@@ -159,7 +159,7 @@ function formHtml() {
       ${hasSt(f.media) ? `<div class="field${fm("st")}"><span>放送局</span>${ddBtn("st")}</div>` : ""}
       ${f.k === "d" ? `<div class="field" id="fSlot"><span>放送枠</span>${ddBtn("slot")}</div>` : ""}</div>`,
     mvod: `<div class="frow3 full">
-      <div class="field${fm("vod")}"><span>配信サイト</span>${ddBtn(f.media === "stream" ? "plat" : "vods")}${nofBox(f.media === "stream" ? "plat" : "vods")}</div></div>`,
+      <div class="field${fm("vod")}"><span>配信サイト</span>${ddBtn(f.media === "stream" ? "plat" : "vods")}</div></div>`,
     from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日（第1話）", sp: "放送日" }[f.media] || "開始日（第1話）"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"><button type="button" class="dtcal" data-dtcal="f-from" aria-label="カレンダーから選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" class="dtpick" tabindex="-1" aria-hidden="true" data-dtfor="f-from"></span></label>`,
     time:
       noSched(f.media)
