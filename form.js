@@ -440,6 +440,7 @@ function closeInlineForm() {
 /* 前面に出す編集（作品・YouTubeの詳細で共通）：消す／置く。
    置く場所は詳細の見えている所の真ん中。詳細はスクロールを止め、編集の中だけスクロールする */
 function inPopClear(wrap) {
+  document.querySelectorAll(`${wrap} .ined`).forEach(x => x._popRO && x._popRO.disconnect());
   document.querySelectorAll(`${wrap} .ined, ${wrap} .inpop-bg`).forEach(x => x.remove());
   document.querySelectorAll(`${wrap} .icard[hidden]`).forEach(x => (x.hidden = false));
 }
@@ -454,6 +455,17 @@ function inPopPlace(box) {
   const top = Math.max(8, (H - box.offsetHeight) / 2);
   box.style.top = st + top + "px";
   if (bg) Object.assign(bg.style, { top: st + "px", height: H + "px" });
+  /* 中身が伸びたら（曲のカードを開く・追加するなど）はみ出さないよう位置を直し続ける。
+     直さないと下の保存ボタンが見えている範囲の外に出て、どこまでスクロールしても届かなくなる */
+  if (box._popRO) box._popRO.disconnect();
+  const fit = () => {
+    const h = box.offsetHeight;
+    const t = parseFloat(box.style.top) || 0;
+    const maxTop = st + H - 8 - h;
+    if (t > maxTop) box.style.top = Math.max(st + 8, maxTop) + "px";
+  };
+  box._popRO = new ResizeObserver(fit);
+  box._popRO.observe(box);
 }
 /* 変更があれば保存、なければ閉じるだけ */
 function commitInlineForm() {
