@@ -693,17 +693,13 @@ function serWhen(i) {
 }
 function seriesCardHtml(it) {
   const ser = it.series || "";
-  const fold = serUI.fold;
   /* アプリの作品（同じシリーズ。シリーズがなければこの作品だけ） */
   const mine = ser ? items.filter(i => i.series === ser) : [];
   if (!mine.some(i => i.id === it.id)) mine.push(it);
-  /* 見出し・編集はほかのカードと同じ。作品の一覧は前と同じ形の行（.sersub）でたたむ */
-  const head = `<div class="ich"><span class="ilamp series">SERIES</span><button type="button" class="u-btn sm iedit" data-jump="fSeries" aria-label="シリーズを編集">編集</button></div><div class="tk-ser">${
+  /* シリーズ専用タブ：SERIESロゴは省き、見出し行にシリーズ名・「一覧で見る」・編集ボタンをそろえる */
+  const head = `<div class="ich">${
     ser ? `<b class="sern">${esc(ser)}</b>` : `<span class="tk-chip miss">シリーズ 未登録</span><button type="button" class="tk-yb" data-cardgo="fSeries">シリーズを登録</button>`
-  }</div><div class="sersub" role="button" tabindex="0" data-serfold="1" aria-expanded="${!fold}"><span>${ser ? "シリーズの作品" : "この作品"}</span><small>${mine.length}作品</small>${
-    fold ? "" : `<span class="vtog vtx" role="group" aria-label="AniListのつながり"><button type="button" data-sertog="0" aria-pressed="${!serUI.al}">アプリ</button><button type="button" data-sertog="1" aria-pressed="${serUI.al}">AniList</button></span>`
-  }${FOLD_IC}</div>`;
-  if (fold) return `<div class="icard iser">${head}</div>`;
+  }${ser ? `<button type="button" class="u-btn sm iser-go" data-series="${esc(ser)}">一覧で見る</button>` : ""}<button type="button" class="u-btn sm iedit" data-jump="fSeries" aria-label="シリーズを編集">編集</button></div><div class="sersub static"><span>${ser ? "シリーズの作品" : "この作品"}</span><small>${mine.length}作品</small><span class="vtog vtx" role="group" aria-label="AniListのつながり"><button type="button" data-sertog="0" aria-pressed="${!serUI.al}">アプリ</button><button type="button" data-sertog="1" aria-pressed="${serUI.al}">AniList</button></span></div>`;
   const rows = mine.map(i => ({ key: serKeyOf(i), html: serAppRow(i, it) }));
   /* AniList のつながり（未登録だけ。非表示にしたものは出さない） */
   let msg = "",

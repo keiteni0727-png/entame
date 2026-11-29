@@ -299,10 +299,10 @@ function readForm() {
     });
 }
 function redrawForm() {
-  const sh = $(".sheet.form") || $("#layer .sheet");
-  const y = sh.scrollTop;
+  const sh = $("#formIn")?.closest(".sheet") || $(".sheet.form") || $("#layer .sheet");
+  const y = sh ? sh.scrollTop : 0;
   $("#formIn").innerHTML = formHtml();
-  sh.scrollTop = y;
+  if (sh) sh.scrollTop = y;
 }
 /* 編集画面の一部だけ描き直す（sels に合う所を、今の form で作った中身と入れかえる） */
 function redrawParts(sels) {
@@ -387,7 +387,7 @@ function openForm(it, target, el) {
   form.fromDetail = !!it && openId === it.id; // 詳細から開いたか（戻るときに前・次の並びを引き継ぐ）
   openId = null;
   const html = `<div class="scrim" data-close></div><div class="sheet form" role="dialog" aria-modal="true" aria-label="${form.id ? "作品を編集" : "作品を追加"}"><div class="wrap" id="formIn">${formHtml()}</div></div>`;
-  dTabBack = form.fromDetail && $("#layer .sheet.t-ep") ? "ep" : "";
+  dTabBack = form.fromDetail && $("#layer .sheet") ? curDTab($("#layer .sheet")) : "";
   $("#layer").innerHTML = html;
   readForm();
   form.init = JSON.stringify({ ...form, init: 0 });
@@ -421,50 +421,29 @@ function openInlineForm(target, el) {
   }
   form.only = target;
   form.inline = true;
-  inPopClear("#sheetIn");
-  /* 詳細の上に前面に出す（押した場所の近くに浮かべる。下の詳細は動かさない） */
-  $("#sheetIn").insertAdjacentHTML("beforeend", `<div class="inpop-bg" aria-hidden="true"></div><div class="ined inpop${target === "onair" ? " insec" : ""}" id="formIn" role="dialog" aria-modal="true">${formHtml()}</div>`);
+  inPopClear();
+  /* 標準の編集モーダル（.sheet.form）と同じ枠・幅・高さで詳細の上に重ねる */
+  $("#layer").insertAdjacentHTML("beforeend", `<div class="inpop-bg" aria-hidden="true"></div><div class="sheet form ined inpop${target === "onair" ? " insec" : ""}" role="dialog" aria-modal="true"><div class="wrap" id="formIn">${formHtml()}</div></div>`);
   readForm();
   form.init = JSON.stringify({ ...form, init: 0 });
   const box = $("#formIn");
-  inPopPlace(box);
   const i = box.querySelector(".fgrid input:not([type=date]):not([type=checkbox]):not([type=file])");
   if (i && !TOUCH) i.focus({ preventScroll: true });
 }
 function closeInlineForm() {
   closeDD();
   form = null;
-  inPopClear("#sheetIn");
+  inPopClear();
 }
-/* 前面に出す編集（作品・YouTubeの詳細で共通）：消す／置く。
-   置く場所は詳細の見えている所の真ん中。詳細はスクロールを止め、編集の中だけスクロールする */
-function inPopClear(wrap) {
-  document.querySelectorAll(`${wrap} .ined`).forEach(x => x._popRO && x._popRO.disconnect());
-  document.querySelectorAll(`${wrap} .ined, ${wrap} .inpop-bg`).forEach(x => x.remove());
-  document.querySelectorAll(`${wrap} .icard[hidden]`).forEach(x => (x.hidden = false));
+/* 前面に出す編集（作品・YouTubeの詳細で共通）：消す／置く */
+function inPopClear() {
+  document.querySelectorAll("#layer .ined").forEach(x => x._popRO && x._popRO.disconnect());
+  document.querySelectorAll("#layer .ined, #layer .inpop-bg").forEach(x => x.remove());
+  document.querySelectorAll("#layer .icard[hidden]").forEach(x => (x.hidden = false));
 }
 function inPopPlace(box) {
-  const sh = box.closest(".sheet"),
-    bg = box.previousElementSibling;
-  if (!sh) return;
-  const H = sh.clientHeight,
-    st = sh.scrollTop;
-  box.style.maxHeight = H - 16 + "px";
-  /* 詳細の見えている所の真ん中に置く */
-  const top = Math.max(8, (H - box.offsetHeight) / 2);
-  box.style.top = st + top + "px";
-  if (bg) Object.assign(bg.style, { top: st + "px", height: H + "px" });
-  /* 中身が伸びたら（曲のカードを開く・追加するなど）はみ出さないよう位置を直し続ける。
-     直さないと下の保存ボタンが見えている範囲の外に出て、どこまでスクロールしても届かなくなる */
-  if (box._popRO) box._popRO.disconnect();
-  const fit = () => {
-    const h = box.offsetHeight;
-    const t = parseFloat(box.style.top) || 0;
-    const maxTop = st + H - 8 - h;
-    if (t > maxTop) box.style.top = Math.max(st + 8, maxTop) + "px";
-  };
-  box._popRO = new ResizeObserver(fit);
-  box._popRO.observe(box);
+  /* position: fixed で画面中央に十分な幅・高さで出すため、JSでの座標上書きは不要 */
+  if (!box) return;
 }
 /* 変更があれば保存、なければ閉じるだけ */
 function commitInlineForm() {
@@ -574,7 +553,7 @@ async function submitForm() {
     }
   }
   if (f.id && f.inline) {
-    form = null;
+    closeInlineForm();
     await saveTitle(f.id, patch, "保存しました");
     return;
   }

@@ -257,26 +257,26 @@ function ytOpenInline(target) {
   const inn = $("#ytIn");
   yform.only = target;
   yform.inline = true;
-  inPopClear("#ytIn");
+  inPopClear();
   const card = target === "ycard" && inn.querySelector(".icard.ibc");
   const anc = card || inn.querySelector(".yhx") || inn.querySelector(".ydhead");
   if (!anc) {
     yform = null;
     return;
   }
-  /* 詳細の上に前面に出す（作品の詳細と同じ） */
-  inn.insertAdjacentHTML("beforeend", `<div class="inpop-bg" aria-hidden="true"></div><div class="ined inpop" id="ytFormIn" role="dialog" aria-modal="true">${ytFormHtml()}</div>`);
+  /* 標準の編集モーダル（.sheet.form）と同じ枠・幅・高さで詳細の上に重ねる */
+  $("#layer").insertAdjacentHTML("beforeend", `<div class="inpop-bg" aria-hidden="true"></div><div class="sheet form ined inpop" role="dialog" aria-modal="true"><div class="wrap" id="ytFormIn">${ytFormHtml()}</div></div>`);
   yform.init = ytFormSig(yform);
   /* 編集中は前・次の矢印を押せないように */
   inn.querySelectorAll(".dnav").forEach(b => (b.disabled = true));
   const box = $("#ytFormIn");
-  inPopPlace(box);
   const i = box.querySelector(".fgrid.only input:not([type=checkbox])");
   if (i && !TOUCH) i.focus({ preventScroll: true });
 }
 /* 詳細の中の編集をやめる（取り消し） */
 function ytCloseInline() {
   yform = null;
+  if (typeof inPopClear === "function") inPopClear();
   ytRefresh();
 }
 async function ytSubmit() {
@@ -315,6 +315,7 @@ async function ytSubmit() {
   if (f.inline) {
     if (ytFormSig(f) === f.init) return ytCloseInline();
     yform = null;
+    if (typeof inPopClear === "function") inPopClear();
     await ytSave(id, patch, "保存しました");
     return;
   }

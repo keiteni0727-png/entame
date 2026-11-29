@@ -2078,10 +2078,6 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .sheet.form .u-btn.icon.sm.close{border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink);box-shadow:2px 2px 0 var(--ks)}
 .ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn{border:2px solid var(--k);font-weight:900;box-shadow:2px 2px 0 var(--ks)}
 .ffoot .u-btn:not(.pri),.alx-swap .u-btn{background:var(--u-surface);color:var(--u-ink)}
-/* --- 詳細の中の編集（ON AIR・MUSIC・SERIESなど）：詳細の上に前面に出す。下の詳細は暗くして止める（置く位置は inPopPlace） --- */
-.sheet:has(.inpop){overflow:hidden}
-.inpop-bg{position:absolute;left:-16px;right:-16px;z-index:6;background:var(--u-scrim)}
-.ined.inpop{position:absolute;left:10px;right:10px;z-index:7;margin:0;overflow:auto;overscroll-behavior:contain}
 /* グリッドの画像の左下の札（放送形態・YouTubeの投稿者） */
 .ptag{position:absolute;left:6px;bottom:6px;z-index:1;margin:0;max-width:calc(100% - 12px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1.5px solid var(--k2);box-shadow:1px 1px 0 var(--ks);pointer-events:none}
 /* --- 詳細の ON AIR・MUSIC・SERIES（チケットの形）：項目名は出さず、大きな数字と札で見せる。未入力は点線の札＋「!」 --- */
@@ -2166,4 +2162,98 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
   .dhx:not(.yhx){margin-top:0;padding-top:6px}
   .dhx:not(.yhx) .dtc{padding-top:0}
   .dhx .dtimg{margin-top:4px}
+}
+
+/* ===== 作品詳細：色分けインデックス付箋＋方眼ノート ===== */
+.sheet.t-info .dp-ep,.sheet.t-info .dp-mu,.sheet.t-info .dp-sr,
+.sheet.t-ep .dp-info,.sheet.t-ep .dp-mu,.sheet.t-ep .dp-sr,
+.sheet.t-mu .dp-info,.sheet.t-mu .dp-ep,.sheet.t-mu .dp-sr,
+.sheet.t-sr .dp-info,.sheet.t-sr .dp-ep,.sheet.t-sr .dp-mu{display:none}
+
+.dnote-wrap{margin-top:12px}
+.dnote-tabs.dtabs{position:sticky;top:var(--dhh,0px);z-index:3;display:flex;align-items:flex-end;gap:4px;margin:0;padding:4px 0 0;border:0;background:var(--u-bg);overflow-x:auto;scrollbar-width:none}
+.dnote-tabs.dtabs::-webkit-scrollbar{display:none}
+.dnote-tabs.dtabs::before{display:none}
+.dnote-tabs.dtabs button{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;padding:0 13px;margin:0;border:2px solid var(--k);border-bottom:0;border-radius:12px 12px 0 0;background:var(--u-chip);color:var(--u-sub);font-size:var(--fs-m);font-weight:900;line-height:1;white-space:nowrap;opacity:.88;cursor:pointer}
+.dnote-tabs.dtabs button small{font-size:var(--fs-xs);font-family:var(--fn);font-weight:800;color:var(--u-accent);line-height:1}
+.sheet.t-info .dnote-tabs [data-dtab="info"],
+.sheet.t-ep .dnote-tabs [data-dtab="ep"],
+.sheet.t-mu .dnote-tabs [data-dtab="mu"],
+.sheet.t-sr .dnote-tabs [data-dtab="sr"]{height:36px;margin-bottom:-2px;padding-bottom:2px;opacity:1;z-index:2;color:#1a1714}
+.sheet.t-info .dnote-tabs [data-dtab="info"]{background:#ffe5d9}
+.sheet.t-ep .dnote-tabs [data-dtab="ep"]{background:var(--pop);color:var(--onpop)}
+.sheet.t-mu .dnote-tabs [data-dtab="mu"]{background:#e9ddff}
+.sheet.t-sr .dnote-tabs [data-dtab="sr"]{background:#d4f5e4}
+html.th-d .sheet.t-info .dnote-tabs [data-dtab="info"]{background:#5a3222;color:#fff}
+html.th-d .sheet.t-mu .dnote-tabs [data-dtab="mu"]{background:#402e63;color:#fff}
+html.th-d .sheet.t-sr .dnote-tabs [data-dtab="sr"]{background:#1d4d3a;color:#fff}
+
+.dnote{position:relative;z-index:1;min-height:180px;padding:14px 14px 16px;border:2px solid var(--k);border-radius:0 16px 16px 16px;box-shadow:4px 4px 0 var(--ks);background-color:#fffdf9;background-image:radial-gradient(#d8ccb8 1px,transparent 1px);background-size:16px 16px}
+html.th-d .dnote{background-color:var(--u-surface);background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px)}
+.dnote .icard{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+/* 全4タブの見出し行（右端の編集ボタンの位置・高さを全タブ完全一致） */
+.dnote .ich{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:36px;margin:0 0 10px;padding:0 0 8px;border-bottom:1.5px dashed var(--u-line)}
+.dnote .ich .ich-sub{font-size:var(--fs-s);font-weight:800;color:var(--u-sub)}
+.dnote .ich .sern{flex:1;min-width:0;font-family:var(--fd);font-weight:400;font-size:var(--fs-l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dnote .ich .iedit{margin-left:auto;flex:none}
+.dnote .ich .iser-go{margin-left:auto;flex:none;background:var(--pop)!important;color:var(--onpop)!important}
+.dnote .ich .iser-go+.iedit{margin-left:0}
+.dnote .ep-ich .progrow{flex:1;min-width:0}
+.dnote .ep-ich .hpaste{margin-left:auto;flex:none}
+.dnote .ep-ich .hpaste+.iedit{margin-left:0}
+
+/* 作品情報：スッキリしたカテゴリ表示（● アニメ / TV ▾） */
+.dcat{display:inline-flex;align-items:center;gap:6px;min-height:28px;font-size:var(--fs-m);font-weight:900;color:var(--u-ink)}
+.dcat-k{display:inline-flex;align-items:center;gap:6px}
+.dcat-k i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--k);background:var(--drama)}
+.dcat-k.k-a i{background:var(--anime)}
+.dcat-k.k-d i{background:var(--drama)}
+.dcat-k.k-f i{background:var(--movie)}
+.dcat-k.k-r i{background:var(--reality)}
+.dcat-sep{color:var(--u-strong);font-weight:700}
+.dcat-m{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px;border:1.5px solid var(--k2);border-radius:999px;background:var(--u-surface);color:var(--u-ink);font:inherit;font-size:var(--fs-xs);font-weight:900;cursor:pointer}
+.dcat-m span{font-size:10px;opacity:.7}
+
+/* 作品情報：縦を使った見やすいリスト表示（ラベル＋値） */
+.dinfo-list{display:flex;flex-direction:column}
+.dinfo-row{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--u-soft)}
+.dinfo-row:first-child{border-top:0;padding-top:2px}
+.dinfo-k{font-size:var(--fs-s);font-weight:800;color:var(--u-sub);white-space:nowrap}
+.dinfo-v{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.di-time{display:inline-flex;align-items:baseline;gap:6px}
+.di-time .tk-dow{font-size:var(--fs-m)}
+.di-time .tk-time{font-size:20px;line-height:1.1}
+.di-per{display:inline-flex;align-items:baseline;gap:4px;font-size:var(--fs-base);font-weight:800;color:var(--u-ink)}
+.di-tilde{color:var(--u-sub);font-weight:700}
+.di-st{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:var(--fs-xs);font-weight:900;line-height:1.3;white-space:nowrap}
+.di-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.di-st.on{background:var(--u-live2);color:var(--u-live)}
+.di-st.end{background:var(--u-chip);color:var(--u-sub)}
+.di-st.pre{background:var(--u-accent2);color:var(--u-acct)}
+.di-stchip{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 10px;border:1.5px solid var(--k2);border-radius:999px;background:var(--u-surface);color:var(--u-ink);font-size:var(--fs-s);font-weight:800;white-space:nowrap}
+.di-slot{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:999px;background:var(--u-chip);color:var(--u-sub);font-size:var(--fs-xs);font-weight:800}
+.dinfo-v .lab.v{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:0 10px;border:1.5px solid var(--k2);border-radius:999px;font-size:var(--fs-xs);font-weight:900;margin:0}
+.dinfo-v .lab.v.vc{background:var(--vc);color:var(--vt);border-color:var(--k)}
+.dinfo-v .lab.v.hl .lgi{width:14px;height:14px;border-radius:3px}
+
+.dnote .dp-info{padding-top:0!important}
+.dnote .links{margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--u-line)}
+.dnote .sersub.static{cursor:default}
+
+/* インライン編集（曲・作品情報・シリーズ等）：標準 .sheet.form として画面中央にゆったり重ねる */
+#layer>.inpop-bg{position:fixed;inset:-32px;z-index:34;background:var(--u-scrim);width:calc(100vw + 64px);height:calc(100vh + 64px)}
+#layer>.sheet.form.ined.inpop{position:fixed;top:50%;bottom:auto;left:50%;right:auto;transform:translate(-50%,-50%);z-index:35;margin:0;padding:0;background:var(--u-bg)}
+#layer>.sheet.form.ined.inpop .wrap{padding:14px 16px 0}
+#layer>.sheet.form.ined.inpop .ffoot{position:sticky;bottom:0;background:var(--u-bg);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));margin-top:14px}
+
+@media (max-width:430px){
+  .dnote-tabs.dtabs{gap:3px}
+  .dnote-tabs.dtabs button{height:32px;padding:0 10px;font-size:var(--fs-s)}
+  .sheet.t-info .dnote-tabs [data-dtab="info"],
+  .sheet.t-ep .dnote-tabs [data-dtab="ep"],
+  .sheet.t-mu .dnote-tabs [data-dtab="mu"],
+  .sheet.t-sr .dnote-tabs [data-dtab="sr"]{height:34px}
+  .dnote{padding:12px 12px 14px}
+  .dinfo-row{grid-template-columns:68px minmax(0,1fr);gap:8px;padding:8px 0}
+  .dnote .ich .iser-go{padding:0 8px;font-size:var(--fs-xs)}
 }
