@@ -5,7 +5,7 @@
    ・枠の色は --k（太枠）／--k2（細い枠）、ずらした影は --ks、黒い地は --kbg、黄・緑の上の文字は --onpop
    ・アプリの外枠は class="u-app"（PCは左のアイコンのレール #sb、スマホは下の浮いたドック #bnav）
    ============================================================ */
-:root{--pop:#ffd23f;--pop2:#fff3c4;--onpop:#1a1714;--seen:#3ddc97;--k:#1a1714;--ks:#1a1714;--k2:#1a1714;--kbg:#1a1714;--fd:"Mochiy Pop One",var(--u-f);--fn:"Rubik",var(--u-f);--u-bg:#f7f1e8;--u-surface:#ffffff;--u-ink:#1a1714;--u-sub:#6b6257;--u-line:#e4dacb;--u-soft:#f0e8dc;--u-strong:#cbbca6;--u-chip:#efe6d8;--u-accent:#ff5a1f;--u-accent2:#ffe5d9;--u-acct:#c43e0c;--u-live:#d4342a;--u-live2:#fbe9e7;--u-danger:#c8382e;--u-danger2:#fbe9e7;--u-ok:#1f8a52;--u-ok2:#e3f3ea;--u-warn:#a36800;--u-warn2:#f8eed5;--u-on:#ffffff;--u-scrim:rgba(12,16,24,.45);--u-shadow:0 10px 32px rgba(16,24,40,.18);--u-r:10px;--u-rl:14px;--u-f:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;--u-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:28px;--fs-3xl:40px;--r-s:6px;--r-m:var(--u-r);--r-l:var(--u-rl);--r-full:999px;--h-s:32px;--h-m:40px;--h-l:48px;--h-chip:28px;--h-in:36px;--u-navb:max(14px,calc(env(safe-area-inset-bottom,0px) - 6px));--sbw:88px;--pw:470px;--z:1;--anime:#d4342a;--drama:#2457d6;--movie:#7b4bd1;--stream:#0f8a8a;--reality:#d2457a;--yt:#e5221a;--sp:#d2457a;--su:#14896a;--au:#c8611a;--wi:#2f6fc9;--accent:#2f5bd6;--st-want:#1f8a52;--st-now:#c77a00;--st-done:#8a3b52;--st-drop:#7a8090;--sg-op:#2f6fd1;--sg-ed:#7a4fd0;--sg-th:#1f8a6d;--sg-in:#c46a12;--tbh:64px}
+:root{--pop:#ffd23f;--pop2:#fff3c4;--onpop:#1a1714;--seen:#3ddc97;--k:#1a1714;--ks:#1a1714;--k2:#1a1714;--kbg:#1a1714;--fd:"Mochiy Pop One",var(--u-f);--fn:"Rubik",var(--u-f);--u-bg:#f7f1e8;--u-surface:#ffffff;--u-ink:#1a1714;--u-sub:#6b6257;--u-line:#e4dacb;--u-soft:#f0e8dc;--u-strong:#cbbca6;--u-chip:#efe6d8;--u-accent:#ff5a1f;--u-accent2:#ffe5d9;--u-acct:#c43e0c;--u-live:#d4342a;--u-live2:#fbe9e7;--u-danger:#c8382e;--u-danger2:#fbe9e7;--u-ok:#1f8a52;--u-ok2:#e3f3ea;--u-warn:#a36800;--u-warn2:#f8eed5;--u-on:#ffffff;--u-scrim:rgba(12,16,24,.45);--u-shadow:0 10px 32px rgba(16,24,40,.18);--u-r:10px;--u-rl:14px;--u-f:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;--u-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:28px;--fs-3xl:40px;--r-s:6px;--r-m:var(--u-r);--r-l:var(--u-rl);--r-full:999px;--h-s:32px;--h-m:40px;--h-l:48px;--h-chip:28px;--h-in:36px;--u-navb:max(14px,calc(env(safe-area-inset-bottom,0px) - 6px));--sbw:88px;--z:1;--anime:#d4342a;--drama:#2457d6;--movie:#7b4bd1;--stream:#0f8a8a;--reality:#d2457a;--yt:#e5221a;--sp:#d2457a;--su:#14896a;--au:#c8611a;--wi:#2f6fc9;--accent:#2f5bd6;--st-want:#1f8a52;--st-now:#c77a00;--st-done:#8a3b52;--st-drop:#7a8090;--sg-op:#2f6fd1;--sg-ed:#7a4fd0;--sg-th:#1f8a6d;--sg-in:#c46a12;--tbh:64px}
 
 /* ===== 土台：ページ全体をスクロールさせる。端を越えて引っ張れないようにする ===== */
 *{box-sizing:border-box}
@@ -168,7 +168,7 @@ body{-webkit-text-size-adjust:100%;background:var(--u-bg);color:var(--u-ink);fon
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--u-surface)}
 button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default;opacity:.45}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--u-accent);outline-offset:2px}
 .wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--u-surface);border-bottom:1px solid var(--u-line)}
 [hidden]{display:none!important}
@@ -178,8 +178,6 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 .banner b{display:block}
 .banner button{border:1px solid var(--u-line);background:var(--u-bg);border-radius:var(--r-m);padding:6px 10px;font-size:var(--fs-m)}
 main{padding-bottom:20px}
-/* 一覧の行：画面の外にある行は、並べる計算・描く処理を後回しにする（作品が多いと描き直しが重くなるため）。高さはだいたいの値 */
-.slots>.row{content-visibility:auto;contain-intrinsic-size:auto 76px}
 /* ライブラリの行のまとまり：カードと同じ太枠＋影 */
 .slots{background:var(--u-surface);border:2px solid var(--k);border-radius:18px;box-shadow:4px 4px 0 var(--ks);overflow:hidden}
 .row{display:flex;align-items:stretch;border-top:1px solid var(--u-line)}
@@ -251,9 +249,6 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .ep .epn{font-family:var(--u-num);font-weight:600;font-variant-numeric:tabular-nums}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .note{font-size:var(--fs-s);color:var(--u-sub);margin:22px 0 0}
-@media (prefers-reduced-motion:no-preference){
-  @keyframes up{from{transform:translateY(30px);opacity:.6}}
-}
 .loading{padding:60px 16px;text-align:center;color:var(--u-sub)}
 /* 未視聴あり・未入力ありのスイッチ */
 
@@ -263,12 +258,12 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .fgroup{margin-top:16px}
 .fgroup h5{font-size:var(--fs-s);color:var(--u-sub);margin:0 0 8px;font-weight:700;letter-spacing:.04em}
 .fgroup .chips{padding-top:0}
-.ffoot{position:sticky;bottom:0;background:var(--u-surface);display:flex;gap:10px;padding-block:10px calc(4px + env(safe-area-inset-bottom,0px));margin-top:12px;border-top:1px solid var(--u-line)}
+.ffoot{position:sticky;bottom:0;background:var(--u-surface);display:flex;align-items:center;gap:10px;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));margin-top:12px;border-top:1px solid var(--u-line)}
 .ffoot .primary{flex:1}
 /* ボタンの大きさ・形は共通部品（u-btn）。枠線だけのボタンは、下の色を透かす */
-/* 詳細・編集画面のシート（画面の真ん中に出す） */
-.sheet,.sheet.form{top:50%;bottom:auto;left:50%;right:auto;width:calc(100% - 24px);max-width:720px;transform:translate(-50%,-50%);max-height:calc(100% - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding-bottom:0;animation:none;border-radius:var(--r-l);box-shadow:var(--u-shadow)}
-.sheet:not(.form){max-width:640px;background:var(--u-bg)}
+/* 詳細・編集画面のシート（画面の真ん中に出す・カードと同じ太枠で統一） */
+.sheet,.sheet.form{top:50%;bottom:auto;left:50%;right:auto;width:calc(100% - 24px);max-width:720px;transform:translate(-50%,-50%);max-height:calc(100% - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding-bottom:0;animation:none;border:2px solid var(--k);border-radius:18px;box-shadow:var(--u-shadow)}
+.sheet:not(.form){max-width:660px;background:var(--u-bg)}
 .fgrid{display:grid;gap:10px;margin-top:6px}
 .field{display:grid;gap:4px;min-width:0;align-content:start}
 .field>span{font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
@@ -404,9 +399,6 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .epadd{margin-left:auto}
 .epadd+.delsm{margin-left:10px}
 #ytIn .links,#sheetIn .links{display:flex;justify-content:flex-end;margin-top:20px}
-/* 詳細の項目（押すと編集） */
-
-@keyframes flash{0%,40%{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 14%,transparent);border-radius:var(--r-m)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
 .fsdrop{margin-top:8px;border:1px solid var(--u-line);background:var(--u-surface);padding:4px 12px 10px}
 .fsdrop .fgroup:first-child{margin-top:8px}
 .chips button.pri.s-未視聴{background:var(--st-want);border-color:var(--st-want);color:#fff}
@@ -511,7 +503,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .spop-f button{padding:8px 16px;font-weight:700}
 /* ===== ヘッダー：支払管理・家計簿と同じ1行構成 ===== */
 .hbar{display:flex;align-items:center;gap:12px;padding-block:10px;min-width:0}
-@media (max-width:900px){
+@media (max-width:899px){
   .hbar{gap:8px}
 }
 
@@ -519,7 +511,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .sv i{width:8px;height:8px;border-radius:50%;background:currentColor}
 .sv.ok{color:var(--u-ok)}
 .sv.err{color:var(--u-danger)}
-@keyframes svb{50%{opacity:.25}}
 .svat{color:var(--u-sub);font-family:var(--u-num);font-size:var(--fs-s)}
 @media (max-width:600px){
   .hbar{gap:6px;padding-block:8px}
@@ -720,17 +711,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .frow.yt{grid-template-columns:repeat(2,minmax(0,1fr)) 42px}
 
 @media (min-width:900px){.frow.yt{grid-template-columns:repeat(2,minmax(0,170px)) 42px}}
-/* 横スワイプで切り替えたときの小さな動き */
-@keyframes swl{from{opacity:.4;transform:translateX(24px)}to{opacity:1;transform:none}}
-@keyframes swr{from{opacity:.4;transform:translateX(-24px)}to{opacity:1;transform:none}}
-/* メニューのアイコン */
 /* ===== 番組表（新） ===== */
-
 .wcard.live{border:2px solid var(--u-live);box-shadow:0 0 0 4px color-mix(in srgb,var(--u-live) 14%,transparent)}
-
-@media (prefers-reduced-motion:no-preference){@keyframes onair{50%{opacity:.55}}}
 .wday{margin-top:22px}
-.wdayhd{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.wdayhd{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
 .wdayhd h2{font-size:var(--fs-xl);margin:0;font-family:var(--fd);font-weight:400}
 .wdayhd span{font-family:var(--u-num);font-size:var(--fs-m);color:var(--u-sub);font-weight:600}
 .wdayhd small{margin-left:auto;font-size:var(--fs-s);color:var(--u-sub)}
@@ -1174,16 +1158,8 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .fsh-subb.chipsmode .serbox button{border:1px solid var(--u-line);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-full);padding:6px 12px;font:inherit;font-size:var(--fs-m);cursor:pointer}
 .fsh-subb.chipsmode .serbox button small{font-family:var(--u-num);font-size:var(--fs-xs);opacity:.7;margin-left:4px}
 @media (max-width:899px){
-  html.fshopen,html.fshopen body,html.pkopen,html.pkopen body{overflow:hidden}
+  html.fshopen,html.fshopen body{overflow:hidden}
 }
-@keyframes fshin{from{transform:translateX(24px);opacity:.5}}
-@keyframes fshpc{from{transform:translateX(30px);opacity:.6}}
-/* プルダウン（端末標準だった選択も同じ見た目に） */
-
-/* 設定：表示（自動・ライト・ダーク） */
-.setthm{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
-.setthm b{flex:none;font-size:var(--fs-m)}
-.setthm .hseg3{flex:1;max-width:320px}
 .dd-l .dd-dot{display:inline-block;margin-right:10px;vertical-align:0}
 
 /* --- 2026-11-17 手直し --- */
@@ -1266,9 +1242,9 @@ button.setrow:hover{background:var(--u-soft)}
 .setl{flex:none;font-weight:700}
 .setv{margin-left:auto;color:var(--u-sub);font-size:var(--fs-m);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--u-num)}
 .setcv{flex:none;color:var(--u-sub)}
-.setrow.danger,.setrow.danger .seti{color:var(--u-warn,#e5534b)}
-.setthm3{margin-left:auto;width:200px;padding:2px;border:2px solid var(--k);border-radius:12px}
-.setthm3 button{padding:6px 0;font-size:var(--fs-m)}
+.setrow.danger,.setrow.danger .seti{color:var(--u-danger)}
+.setthm3{margin-left:auto;width:min(196px,54%);padding:3px;border:2px solid var(--k);border-radius:12px}
+.setthm3 button{display:flex;align-items:center;justify-content:center;height:30px;padding:0;font-size:var(--fs-m);line-height:1}
 .sethd{display:flex;align-items:center;gap:6px}
 .setback{margin-left:-8px}
 .sethd h3{flex:1}
@@ -1395,12 +1371,12 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 .eps>.e1::before{content:"";position:absolute;left:25px;top:0;bottom:0;width:2px;background:var(--u-line)}
 .eps>.e1.seen::before{background:var(--u-accent)}
 @media (max-width:520px){
-  .e1,.e1.nosub{grid-template-columns:96px 1fr}
+  .e1,.e1.nosub{grid-template-columns:76px minmax(0,1fr)}
   .e1 .e1-dt{grid-column:2;grid-row:1;width:100%}
   .eps>.e1{padding-right:10px}
 }
 /* 主題歌の種類・編へ移動：ほかの選択ボタンと同じ見た目（文字色・太さ・矢印） */
-select#arcJump{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:26px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+select#arcJump{cursor:pointer;-webkit-appearance:none!important;appearance:none!important;padding-right:28px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
 /* 設定の保存状況：「保存済み」と「最終変更」の間をあける */
 .setv .sv+.svat{margin-left:8px}
 /* 関連作品（旧作・再放送など）：MUSICの中に点線で区切って表示 */
@@ -1529,7 +1505,7 @@ select#arcJump{cursor:pointer;-webkit-appearance:none;appearance:none;padding-ri
 .ephead{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .progrow{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .progn{white-space:nowrap;font-size:var(--fs-m);font-weight:600;color:var(--u-sub)}
-.progn b{color:var(--u-ink);font-size:var(--fs-lg)}
+.progn b{color:var(--u-ink);font-size:var(--fs-l)}
 .progrow .prog{flex:1;margin:0;height:10px;box-sizing:border-box;border:1.5px solid var(--k2);border-radius:6px;background:var(--u-surface);overflow:hidden}
 .ephead .ephb{flex:1}
 .epwarn{display:flex;align-items:center;width:100%;margin:0 0 8px;border:1px solid color-mix(in srgb,var(--u-danger) 35%,transparent);border-radius:var(--r-m);background:var(--u-danger2);color:var(--u-danger);font:inherit;font-weight:700;text-align:left;cursor:pointer;padding:6px 10px;font-size:var(--fs-m);gap:8px}
@@ -1780,10 +1756,6 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .pprog b{flex:none;font-family:var(--fn);font-weight:800;font-size:var(--fs-xs);color:var(--u-sub)}
 @media (hover:hover){.pcell:hover .pimg{box-shadow:4px 4px 0 var(--u-accent)}}
 .pcell:active .pimg{opacity:.85}
-/* PCの右のパネルで開いている作品：オレンジの影＋外側のオレンジ線 */
-.pcell.sel .pimg{box-shadow:4px 4px 0 var(--u-accent);outline:3px solid var(--u-accent);outline-offset:3px}
-/* 選んでいる行は行ぜんたいを囲む（YouTube の行の右の「再生」も含める） */
-.row:has(>.slot.sel){outline:3px solid var(--u-accent);outline-offset:-3px}
 .cgroup .pgrid{margin-top:-4px}
 /* YouTube：一覧のサムネは横長、グリッドも横長 */
 .row.thr.yrow .slot{grid-template-columns:48px 64px minmax(0,1fr) auto!important}
@@ -1938,7 +1910,7 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .edact{flex:none}
 .hpaste{width:var(--h-s);padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .edpan{flex-basis:100%;display:flex;flex-direction:column;gap:4px;padding:4px 0 4px 10px;border-left:2px solid var(--u-line);margin-left:4px}
-.edaddb{margin-top:8px;display:flex;gap:8px;align-items:center}
+.edaddb{margin:10px 0 14px;display:flex;gap:8px;align-items:center}
 .edaddbtn{flex:1}
 .edt-in span{font-size:var(--fs-s);color:var(--u-sub)}
 
@@ -2054,7 +2026,7 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .whd small{display:block;font-family:var(--fn);font-weight:900;font-size:var(--fs-s);letter-spacing:.24em;color:var(--u-accent)}
 .whd h1{margin:2px 0 0;font-family:var(--fd);font-weight:400;font-size:var(--fs-2xl);line-height:1.25}
 /* カードの右上に斜めに貼ったシール（ON AIR・NEXT・見た） */
-.wc-seal{position:absolute;z-index:2;top:-16px;right:-12px;transform:rotate(7deg);padding:2px 9px;border:2px solid var(--k);border-radius:8px;box-shadow:2px 2px 0 var(--ks);font-family:var(--fn);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:1.4;white-space:nowrap;pointer-events:none}
+.wc-seal{position:absolute;z-index:2;top:-11px;right:-4px;transform:rotate(6deg);padding:2px 9px;border:2px solid var(--k);border-radius:8px;box-shadow:2px 2px 0 var(--ks);font-family:var(--fn);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:1.35;white-space:nowrap;pointer-events:none}
 .wc-seal.live{background:var(--u-live);color:#fff}
 .wc-seal.nx{background:var(--pop);color:var(--onpop)}
 .wc-seal.seen{background:var(--seen);color:var(--onpop)}
@@ -2066,16 +2038,6 @@ html[data-gsz="s"] .pgrid{--gc:3}
   .whd small{font-size:var(--fs-m)}
   .whd h1{font-size:var(--fs-3xl)}
   .wnow{margin-bottom:24px}
-}
-/* --- PC：作品・YouTubeの詳細は右に開いたままのパネル（幅470px・左に太枠の境目）。一覧は暗くせず、そのまま操作できる --- */
-@media (min-width:900px){
-  #layer .sheet.dpanel{top:0;bottom:0;left:auto;right:0;width:var(--pw);max-width:none;max-height:none;transform:none;border-radius:0;border-left:3px solid var(--k);box-shadow:none}
-  #layer .sheet.dpanel .wrap{flex:1 1 auto;width:100%;min-width:0;max-width:none;padding-left:16px;padding-right:16px}
-  #layer:has(.sheet.dpanel:not(.dbg)) .scrim{display:none}
-  /* 編集画面を詳細の上に重ねるとき：後ろの詳細（.dbg）は押せない。編集画面の暗い幕と編集画面はその上 */
-  #layer .dbg~.scrim{z-index:22}
-  #layer .dbg~.sheet{z-index:23}
-  body:has(#layer .sheet.dpanel){padding-right:calc(var(--pw) * var(--z))}
 }
 /* --- YouTubeの詳細の見出し：上に少し傾けた横長の画像（太枠＋影）、その下にラベル・タイトル・YouTubeで見る／まとめ動画 --- */
 .yhx .yimg{display:block;width:calc(100% - 8px);aspect-ratio:16/9;margin:6px 0 16px 4px;padding:0;border:2px solid var(--k);border-radius:16px;box-shadow:5px 5px 0 var(--ks);overflow:hidden;background:var(--u-soft);transform:rotate(-1.5deg);cursor:zoom-in}
@@ -2185,29 +2147,23 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .icard>.ich:last-child{margin-bottom:0}
 /* 種類の札：日本語（主題歌・挿入歌）は字の高さが違うので少し下げる */
 .tk-tp.t-th,.tk-tp.t-in{padding-top:4px;padding-bottom:2px}
-/* --- PC：右のパネルの幅を変える境目（左の太枠の上。ドラッグで幅を変える） --- */
-.dp-grip{display:none}
-@media (min-width:900px){
-  #layer .dp-grip{display:block;position:fixed;top:0;bottom:0;right:var(--pw);z-index:22;width:12px;margin-right:-7px;cursor:ew-resize;touch-action:none}
-  #layer .dp-grip::after{content:"";position:absolute;left:3px;top:50%;width:6px;height:44px;margin-top:-22px;border-radius:3px;background:var(--k);opacity:0;transition:opacity .15s}
-  #layer .dp-grip:hover::after,html.pwdrag #layer .dp-grip::after{opacity:1}
-  html.pwdrag,html.pwdrag *{cursor:ew-resize!important;user-select:none}
-  /* パネルを開いている間：一覧のグリッドは空いた幅に合わせて列の数を変える */
-  body:has(#layer .sheet.dpanel) .pgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
-  html[data-gsz="s"] body:has(#layer .sheet.dpanel) .pgrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
-  body:has(#layer .sheet.dpanel) .ygrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-  html[data-gsz="s"] body:has(#layer .sheet.dpanel) .ygrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-}
-/* パネルが横に広いとき（.pwide。幅760px以上）：番組情報のカードを左右2列に（間延びしないように） */
-.sheet.dpanel.pwide .dp-info{column-count:2;column-gap:12px}
-.sheet.dpanel.pwide .dp-info>*{break-inside:avoid}
-.sheet.dpanel.pwide .dp-info>.links{column-span:all}
-/* 一覧の幅が狭いとき（パネルを広げたとき。html.nlist）：番組表のカードはスマホと同じ大きさ */
-@media (min-width:900px){
-  html.nlist .wcard.v-tl{grid-template-columns:50px 14px 90px minmax(0,1fr);column-gap:10px;padding-bottom:28px!important}
-  html.nlist .v-tl .wc-time{font-size:18px}
-  html.nlist .v-tl .wc-line i{margin-top:9px;width:10px;height:10px;box-shadow:0 0 0 3px var(--u-bg)}
-  html.nlist .v-tl .wc-body{height:auto;min-height:135px}
-  html.nlist .v-tl .wc-img{width:100%;height:auto;aspect-ratio:2/3}
-  html.nlist .v-tl .wc-tags{flex-wrap:wrap}
+
+/* ===== 全体の見た目・枠・上下余白バランスの統一 ===== */
+/* ボタン・札・切り替え・プルダウンの文字を上下ど真ん中にそろえる */
+.u-btn,.u-chip,.u-seg>button,.u-dd{line-height:1.15;align-items:center}
+.u-seg>button{display:inline-flex;align-items:center;justify-content:center}
+/* 枠の形を統一（ポップアップ・絞り込み・プルダウン） */
+.fsh,#pkPop .dd-sheet,#ddPop .dd-sheet{border:2px solid var(--k);border-radius:18px}
+/* ポップアップ内の上下余白バランスをそろえる */
+.sheet .wrap{padding-top:14px;padding-bottom:18px}
+.sheet.form .wrap{padding-bottom:0}
+/* 暗転幕がスクロールバー領域の右端まで隙間なく覆うように */
+.scrim{top:-32px;left:-32px;right:-32px;bottom:-32px;width:calc(100vw + 64px);height:calc(100vh + 64px)}
+/* 「編へ移動」プルダウンの矢印を1本に統一 */
+select#arcJump{-webkit-appearance:none!important;appearance:none!important;background:var(--u-chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center!important}
+/* スマホ詳細：上のステータス札とポスター左上の角が重ならないように上の段の下に配置 */
+@media (max-width:600px){
+  .dhx:not(.yhx){margin-top:0;padding-top:6px}
+  .dhx:not(.yhx) .dtc{padding-top:0}
+  .dhx .dtimg{margin-top:4px}
 }

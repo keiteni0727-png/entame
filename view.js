@@ -68,22 +68,6 @@ const slotOk = i => !state.slot || i.slot === state.slot;
 /* ジャンル：a=アニメ d=ドラマ f=映画（ドラマと関係ない実写映画） r=バラエティ（恋愛リアリティなど、アニメでもドラマでもない配信番組） */
 const KIND_LAB = { a: "アニメ", d: "ドラマ", f: "映画", r: "バラエティ" };
 const kindTag = i => `<span class="kind ${i.k}">${KIND_LAB[i.k] || "ドラマ"}</span>`;
-/* 放送局・配信サイトのラベル。tag=true：作品詳細用。種別（TV・TV SP・映画・OVA・配信）を一覧と同じタグで先頭に出す */
-function mediaLabels(i, tag) {
-  const m = mediaOf(i);
-  const head = tag ? mediaTag(i) : "";
-  if (m.media === "stream")
-    return `${head || `<span class="lab">配信</span>`}${m.plat.map(v => `${vlab(v)}`).join("")}`;
-  return (
-    head +
-    (noSched(m.media) && !hasSt(m.media)
-      ? tag
-        ? ""
-        : `<span class="lab">${MEDIA_LAB[m.media]}</span>`
-      : (tag || !noSched(m.media) ? "" : `<span class="lab">${MEDIA_LAB[m.media]}</span>`) + m.stations.map(s => `<span class="lab">${esc(s)}</span>`).join("")) +
-    m.vods.map(v => `${vlab(v)}`).join("")
-  );
-}
 const SEASON_CLS = { 冬: "wi", 春: "sp", 夏: "su", 秋: "au" };
 const stPill = i =>
   `<span class="pill s-${esc(i.s)}" ${i.s ? "" : "style='background:var(--u-chip);color:var(--u-sub)'"}>${esc(stLabel(i.s || "未設定"))}</span>`;
@@ -581,9 +565,9 @@ function placeFsh() {
 addEventListener("resize", () => placeFsh());
 function setMain(html) {
   const main = $("#main");
-  /* 絞り込みシートを開いたまま選んだときは、シートの中だけ描き直す（後ろの一覧まで作り直すと画面が揺れるため。一覧は閉じたときに描き直す） */
+  /* スマホで絞り込みシートを開いたまま選んだときは、シートの中だけ描き直す（後ろの一覧まで作り直すと画面が揺れるため。PCは後ろの一覧が見えるのでそのまま更新） */
   const fb = main.querySelector("#fshBox");
-  if (fb && fb.firstElementChild && html.includes('<div id="fshBox"><div class="fsh-scrim"')) {
+  if (!IS_PC() && fb && fb.firstElementChild && html.includes('<div id="fshBox"><div class="fsh-scrim"')) {
     const t = document.createElement("template");
     t.innerHTML = html;
     const nb = t.content.querySelector("#fshBox");
@@ -663,6 +647,9 @@ function render() {
   document.documentElement.classList.toggle("fshopen", state.mode === "yt" ? yst.fp === "all" : state.mode === "sr" || state.mode === "mu" ? lui.fp === "all" : state.fOpen === "all");
   if (!loaded) return;
   const y = U.lockY ?? scrollY;
+  const mainEl = $("#main");
+  const prevH = mainEl ? mainEl.offsetHeight : 0;
+  if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
   let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : renderList();
   /* 「すべて開く／閉じる」は件数と同じ行の右端に置く */
   const gb = /<span class="gbulk">[\s\S]*?<\/span>/.exec(body);
@@ -673,7 +660,6 @@ function render() {
     body = body.slice(0, ce) + gb[0] + body.slice(ce);
   }
   setMain(navTabsHtml() + body);
-  markSel();
   navResync();
   /* 上の大きな文字のタブ：選んでいるタブが画面の外なら横にずらして見せる（YouTube を選ぶと大きな文字が右にはみ出すため） */
   const gt = document.querySelector(".gtabs"),
@@ -683,6 +669,7 @@ function render() {
     scrollTo(0, xserY);
     xserY = null;
   } else if (U.lockY === null) scrollTo(0, y);
+  if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
   placeFsh();
   if (typeof markStuck === "function") markStuck();
   saveUI();
@@ -698,9 +685,8 @@ function setMode(m) {
   Object.assign(lui, { q: "", qOpen: false, fp: "", fSub: "" });
   if (!state.xser && !["w", "yt", "sr", "mu"].includes(state.mode)) state.fm[state.mode] = Object.fromEntries(FKEEP.map(k => [k, state[k]]));
   const saved = state.fm[m] || {};
-  Object.assign(state, FEMPTY, Object.fromEntries(FKEEP.filter(k => k in saved).map(k => [k, saved[k]])));
+  Object.assign(state, FEMPTY, Object.fromEntries(FKEEP.filter(k => k in saved).map(k => [k, Array.isArray(saved[k]) ? [...saved[k]] : saved[k]])));
   state.mode = m;
-  state.sub = "all";
   state.wday = "";
   state.xser = false;
   state.fOpen = "";
@@ -722,6 +708,6 @@ function showSeries(name, g) {
   if (!["a", "d", "m", "s"].includes(state.mode)) setMode(g === "d" ? "d" : "a");
   if (!state.xser)
     xserBack = { mode: state.mode, st: Object.fromEntries([...FKEEP, "sort", "limit"].map(k => [k, Array.isArray(state[k]) ? [...state[k]] : state[k]])), col: [...collapsed], y: scrollY };
-  Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], limit: 200 });
+  Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all", limit: 200 });
   go();
 }

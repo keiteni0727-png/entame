@@ -71,7 +71,6 @@ function closeDropdownOnOutsideClick(e) {
     yst.fSub = "";
     saveYtUI();
   } else if (state.mode !== "yt" && state.fOpen) {
-    state.fSub = "";
     state.fOpen = "";
     state.fSub = "";
     state.svMode = "";
@@ -304,22 +303,6 @@ const CHANGE_ACTIONS = [
       updSched();
     },
   ],
-  [
-    "#f-cy",
-    t => {
-      if (!form) return false;
-      form.cy = +t.value;
-    },
-  ],
-  /* 絞り込み：放送クールの年 */
-  [
-    "#courY",
-    t => {
-      state.courY = +t.value;
-      saveUI();
-      render();
-    },
-  ],
   /* 1話だけ編集：「未放送」を付けたら放送日・時刻の欄を消す */
   [
     ".e1-nac",
@@ -542,4 +525,7 @@ const KEY_ACTIONS = [
   [null, (t, e) => (e.key === "Escape" ? closeBack() : false)],
   ["#seriesQ", enterClick("#serSug [data-seradd]")],
 ];
-document.addEventListener("keydown", e => runInputs(KEY_ACTIONS, e));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && (e.isComposing || e.keyCode === 229)) return;
+  runInputs(KEY_ACTIONS, e);
+});

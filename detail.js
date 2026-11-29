@@ -233,7 +233,7 @@ let fitMemo = null; // 前に合わせた結果 { key, fs, cls }（同じタイ�
 function fitTitle() {
   const h = $("#layer .sheet .dhx h3");
   if (!h || !h.offsetParent) return;
-  const key = `${h.textContent}|${innerWidth}|${document.documentElement.style.getPropertyValue("--pw")}|${document.fonts ? document.fonts.status : ""}`;
+  const key = `${h.textContent}|${innerWidth}|${document.fonts ? document.fonts.status : ""}`;
   if (fitMemo && fitMemo.key === key) {
     h.style.fontSize = fitMemo.fs;
     h.classList.remove("clamp3", "jbrx");
@@ -269,7 +269,6 @@ addEventListener("resize", () => syncDhh());
 if (document.fonts) document.fonts.ready.then(() => syncDhh());
 function renderDetail(it) {
   const cs = coursOf(it);
-  const stv = mediaLabels(it);
   /* 最初・最後が空の曲は、話数リストの最初・最後の話を入れて出す（保存は空のまま。話数が増えると表示も変わる） */
   const sl = songsOf(it);
   /* 1曲1行：曲名／アーティスト・使われた話。同じ種類が複数ある作品だけ話数の列を出す */
@@ -313,7 +312,7 @@ function renderDetail(it) {
     <div class="dtit dhx"><div class="dhrow">${it.img ? `<button type="button" class="dtimg" data-imgview="1" aria-label="画像を大きく表示">${imgTag(it, "l", "dtimgi")}</button>` : `<button type="button" class="dtimg none" data-imgadd="1" aria-label="画像を貼り付け">${IMG_ICON}</button>`}<div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}<button type="button" class="tcopy" id="copyTitle" aria-label="タイトルをコピー" title="タイトルをコピー"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></h3>
     ${lnk ? `<div class="dtbtns">${lnk}</div>` : ""}</div></div></div>
     ${noEp ? "" : `<div class="dtabs" role="tablist"><button type="button" role="tab" data-dtab="info">番組情報</button><button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${watchable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button></div>`}
-    <div class="dpane dp-info">${infoCards(it, { md, ns, mv, stv, cs, songRows })}
+    <div class="dpane dp-info">${infoCards(it, { md, ns, mv, cs, songRows })}
     <div class="links">${typeof alChkOpen === "function" ? `<button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認</button>` : ""}${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}<button type="button" class="u-btn sm txt danger delsm" id="delItem">削除</button></div></div>
     <div class="dpane dp-ep"><h4><span class="h4l">話数</span>${eps.length && !epEdit ? `<span class="progrow"><span class="progn"><b>${w}</b> / ${watchable(eps).length}話</span><span class="prog"><i style="width:${Math.round((w / (watchable(eps).length || 1)) * 100)}%"></i></span></span>` : ""}${eps.length && it.k === "a" && !epEdit && !arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm hpaste" id="spOpen" aria-label="貼り付け" title="貼り付け">${PASTE_IC}</button>` : ""}${eps.length && !epEdit && !arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm iedit" id="epEditBtn">編集</button>` : ""}</h4>
     <div id="epArea">${subPaste ? subPasteHtml(it) : arcEdit ? arcEditHtml() : slotEdit ? slotEditHtml(it) : epEdit ? epEditorHtml(it) : epListHtml(it, eps)}</div></div></div>`;
@@ -344,7 +343,7 @@ function noTabInfo() {
   const sh = $("#layer .sheet");
   if (sh && !sh.querySelector(".dtabs") && sh.classList.contains("t-ep")) setDTab("info");
 }
-function refreshEditor() {
+function refreshEditor(noRaf) {
   const it = items.find(x => x.id === openId);
   const a = $("#epArea");
   if (!(it && a && epEdit && !subPaste && !arcEdit && !slotEdit)) return;
@@ -354,11 +353,18 @@ function refreshEditor() {
   a.innerHTML = epEditorHtml(it);
   const back = () => ss.forEach(([e, v]) => { e.scrollTop = v; });
   back();
-  requestAnimationFrame(back);
+  if (!noRaf) requestAnimationFrame(back);
 }
 function openDetail(id, dir, keepNav) {
   const it = items.find(x => x.id === id);
   if (!it) return;
+  if (typeof closeDD === "function") closeDD();
+  if (form && form.inline) {
+    if (typeof inPopClear === "function") inPopClear("#sheetIn");
+    form = null;
+  }
+  if (typeof ytOpen !== "undefined") ytOpen = null;
+  if (typeof yform !== "undefined" && yform && yform.inline) yform = null;
   /* 前・次の作品へ移るときはシートを作り直さず中身だけ入れかえ、今のタブもそのまま */
   const sh = dir && $("#layer .sheet");
   /* 並びは今の画面のもの。編集画面から戻ったときに、編集で絞り込みから外れて画面にない作品なら前の並びのまま（前・次へ移れるように） */
@@ -386,32 +392,17 @@ function openDetail(id, dir, keepNav) {
     w.classList.add(dir > 0 ? "dsl-r" : "dsl-l");
     setDTab(tab);
     noTabInfo();
-    markSel();
     return;
   }
   $("#layer").innerHTML =
-    `<div class="scrim" data-close></div><div class="dp-grip" title="ドラッグで幅を変える（ダブルクリックで元の幅）" aria-hidden="true"></div><div class="sheet dpanel" role="dialog" aria-modal="true" aria-label="${esc(it.t)}"><div class="wrap" id="sheetIn">${renderDetail(it)}</div></div>`;
+    `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(it.t)}"><div class="wrap" id="sheetIn">${renderDetail(it)}</div></div>`;
   syncDhh();
   setDTab(dTabBack || "info");
   dTabBack = "";
-  markSel();
   /* スクロールしたら上の段に地の色を付ける（スクロール前は透明で、ポスターが上の段の横まで上がる） */
   const sh2 = $("#layer .sheet");
   sh2.addEventListener("scroll", () => sh2.classList.toggle("scrolled", sh2.scrollTop > 4), { passive: true });
   if (!TOUCH) $(".sheet .close").focus({ preventScroll: true });
-}
-/* 編集画面を出す。PCで右の詳細を開いているときは、詳細を押せない状態（.dbg）で後ろに残して、その上に重ねる（閉じると詳細に戻る） */
-function openOverDetail(html) {
-  const sh = IS_PC() && $("#layer .sheet.dpanel");
-  if (!sh) {
-    $("#layer").innerHTML = html;
-    return;
-  }
-  sh.inert = true;
-  sh.classList.add("dbg");
-  $("#layer").replaceChildren(sh);
-  sh.insertAdjacentHTML("afterend", html);
-  markSel();
 }
 /* 詳細を「基本情報／話数」タブで切り替え（PC・スマホ共通）（タブの状態はシート自体のクラスで持つ） */
 function setDTab(t) {
@@ -449,13 +440,16 @@ async function saveTitle(id, patch, msg) {
     msg = "";
   }
   /* ステータスを視聴済み／未視聴に変えたら、視聴チェックもそろえる */
+  let syncedWatch = false;
   if (patch.s === "視聴済み" || patch.s === "未視聴") {
     const sit = items.find(x => x.id === id);
-    if (sit && prevS !== patch.s) syncWatchToStatus(sit, patch.s, prevS);
+    if (sit && prevS !== patch.s) syncedWatch = !!syncWatchToStatus(sit, patch.s, prevS);
   }
-  render();
-  if (openId === id && !epEdit) refreshSheet();
-  if (msg) toast(msg);
+  if (!syncedWatch) {
+    render();
+    if (openId === id && !epEdit) refreshSheet();
+    if (msg) toast(msg);
+  }
   try {
     /* 変えた項目だけ保存（まるごと上書きすると、ほかの端末で入れた曲やクールが古いまま戻ってしまうため） */
     await mergeDoc("titles", id, patch);
@@ -509,7 +503,7 @@ function syncWatchToStatus(it, s, prevS) {
       ch.push(i);
     }
   });
-  if (!ch.length) return;
+  if (!ch.length) return false;
   saveWatch(it, l, ch, "", true);
   /* 誤タップでも戻せるように「元に戻す」を出す（チェックとステータスの両方を戻す） */
   toastUndo(on ? `放送済みの${ch.length}話をチェックしました` : `チェックを${ch.length}話外しました（見た日時も消えます）`, () => {
@@ -532,6 +526,7 @@ function syncWatchToStatus(it, s, prevS) {
     render();
     if (openId === it.id && !epEdit) refreshSheet();
   });
+  return true;
 }
 /* 作品の詳細画面（it＝開いている作品） */
 const DETAIL_ACTIONS = [
@@ -719,7 +714,6 @@ const DETAIL_ACTIONS = [
       stMenu = false;
       if (it.s === el.dataset.set) return refreshSheet();
       setStatus(it, el.dataset.set);
-      refreshSheet();
     },
   ],
   /* 視聴ステータスのラベル：押すと選択肢を開く／閉じる。ほかの場所を押したら閉じる */
@@ -747,7 +741,8 @@ const DETAIL_ACTIONS = [
     "[data-ep]",
     (el, it) => {
       const i = +el.dataset.ep;
-      toggleEp(it, i, !episodes(it)[i].w);
+      const e = episodes(it)[i];
+      if (e) toggleEp(it, i, !e.w);
     },
   ],
   /* 編（〇〇編）の登録 */
@@ -780,7 +775,7 @@ const DETAIL_ACTIONS = [
         arcFold.set(arcKey(r), true);
         refreshSheet();
       }
-      requestAnimationFrame(() => document.getElementById("epr-" + i)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+      requestAnimationFrame(() => scrollInSheet(document.getElementById("epr-" + i), { block: "center", behavior: "smooth" }));
     },
   ],
   [
@@ -840,7 +835,7 @@ const DETAIL_ACTIONS = [
       close();
       render();
       mergeDoc("titles", id, { deleted: at }).catch(fail);
-      toastUndo(`「${it.t.slice(0, 18)}」をゴミ箱に移しました`, () => trashRestore("titles", id, true));
+      toastUndo(`「${it.t.length > 18 ? it.t.slice(0, 18) + "…" : it.t}」をゴミ箱に移しました`, () => trashRestore("titles", id, true));
     },
   ],
 ];
@@ -857,77 +852,4 @@ function detailNav(d) {
 function onDetailClick(e) {
   const it = openId && items.find(x => x.id === openId);
   return !!it && runActions(DETAIL_ACTIONS, e, it);
-}
-
-/* ---------- PC：右の詳細パネルの幅（左の境目をドラッグ。最小は今の幅、最大はアプリの部分（左のレールを除く）の真ん中まで。ダブルクリックで元の幅。この端末で覚える） ---------- */
-const PW_MIN = 470,
-  K_PW = "adb.v3.pw";
-const pwZoom = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1;
-/* 最大：左のレールを除いたアプリの部分の真ん中まで */
-/* パネルの右端（スクロールバーの分を除いた画面の右端） */
-const pwRight = () => ($("#layer .sheet.dpanel") ? $("#layer .sheet.dpanel").getBoundingClientRect().right : document.documentElement.clientWidth);
-const pwMax = () => {
-  const rail = $("#sb") ? $("#sb").getBoundingClientRect().width : 0;
-  return Math.max(PW_MIN, Math.floor((pwRight() - rail) / 2 / pwZoom()));
-};
-function pwApply(w) {
-  const r = document.documentElement.style;
-  if (!w || w <= PW_MIN) r.removeProperty("--pw");
-  else r.setProperty("--pw", Math.min(w, pwMax()) + "px");
-}
-pwApply(+ls.get(K_PW) || 0);
-addEventListener("resize", () => pwApply(+ls.get(K_PW) || 0));
-document.addEventListener("pointerdown", e => {
-  const g = e.target.closest && e.target.closest(".dp-grip");
-  if (!g || e.button > 0) return;
-  e.preventDefault();
-  try {
-    g.setPointerCapture(e.pointerId);
-  } catch (_) {}
-  document.documentElement.classList.add("pwdrag");
-  const R = pwRight();
-  const move = ev => pwApply(Math.round((R - ev.clientX) / pwZoom()));
-  const up = ev => {
-    g.removeEventListener("pointermove", move);
-    g.removeEventListener("pointerup", up);
-    g.removeEventListener("pointercancel", up);
-    document.documentElement.classList.remove("pwdrag");
-    const w = parseFloat(document.documentElement.style.getPropertyValue("--pw")) || 0;
-    ls.set(K_PW, w > PW_MIN ? w : 0);
-    syncDhh();
-  };
-  g.addEventListener("pointermove", move);
-  g.addEventListener("pointerup", up);
-  g.addEventListener("pointercancel", up);
-});
-document.addEventListener("dblclick", e => {
-  if (!(e.target.closest && e.target.closest(".dp-grip"))) return;
-  pwApply(0);
-  ls.set(K_PW, 0);
-});
-/* 境目を押しても「外を押した」扱いにしない（詳細の中の編集を閉じない） */
-document.addEventListener(
-  "click",
-  e => {
-    if (e.target.closest && e.target.closest(".dp-grip")) e.stopImmediatePropagation();
-  },
-  true,
-);
-/* パネルの幅・一覧の幅に合わせて印を付ける（パネルが広い＝.pwide、一覧が狭い＝html.nlist） */
-const pwRO =
-  "ResizeObserver" in window
-    ? new ResizeObserver(() => {
-        const sh = $("#layer .sheet.dpanel"),
-          m = $("#main");
-        if (sh) sh.classList.toggle("pwide", IS_PC() && sh.clientWidth >= 760);
-        document.documentElement.classList.toggle("nlist", !!(IS_PC() && sh && m && m.clientWidth < 640));
-      })
-    : null;
-if (pwRO) {
-  pwRO.observe($("#main"));
-  new MutationObserver(() => {
-    const sh = $("#layer .sheet.dpanel");
-    if (sh) pwRO.observe(sh);
-    else document.documentElement.classList.remove("nlist");
-  }).observe($("#layer"), { childList: true });
 }

@@ -95,13 +95,11 @@ function ytOpenDetail(id, dir) {
     inn.innerHTML = ytDetailHtml(x);
     sh.scrollTop = 0;
     syncDhh();
-    markSel();
     return;
   }
   $("#layer").innerHTML =
-    `<div class="scrim" data-close></div><div class="dp-grip" title="ドラッグで幅を変える（ダブルクリックで元の幅）" aria-hidden="true"></div><div class="sheet dpanel" role="dialog" aria-modal="true" aria-label="${esc(x.t)}"><div class="wrap" id="ytIn">${ytDetailHtml(x)}</div></div>`;
+    `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(x.t)}"><div class="wrap" id="ytIn">${ytDetailHtml(x)}</div></div>`;
   syncDhh();
-  markSel();
 }
 function ytRefresh() {
   const x = ytItems.find(y => y.id === ytOpen);
@@ -247,10 +245,10 @@ function ytOpenForm(x, target) {
   openId = null;
   form = null;
   const html = `<div class="scrim" data-close></div><div class="sheet form" role="dialog" aria-modal="true" aria-label="YouTubeを${yform.id ? "編集" : "追加"}"><div class="wrap" id="ytFormIn">${ytFormHtml()}</div></div>`;
-  yform.fromDetail ? openOverDetail(html) : ($("#layer").innerHTML = html);
+  $("#layer").innerHTML = html;
   if (target && document.getElementById(target)) {
     const el = document.getElementById(target);
-    el.scrollIntoView({ block: "center" });
+    scrollInSheet(el, { block: "center" });
     if (!TOUCH) el.focus({ preventScroll: true });
   } else if (!TOUCH) $("#y-t").focus({ preventScroll: true });
 }
@@ -345,6 +343,8 @@ const ytUI = fn => el => {
 /* 詳細の中で編集しているとき：✕・キャンセルで取り消し、外を押したら保存して閉じる（別の項目を押したらそのまま次を編集）。作品の詳細と同じ */
 function ytCommitInline() {
   if (!yform || !yform.inline) return;
+  const ui = $("#y-up");
+  if (ui && ui.value.trim() && parseDay(ui.value) === null) return ytSubmit();
   ytReadForm();
   if (ytFormSig(yform) === yform.init) ytCloseInline();
   else ytSubmit();

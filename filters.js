@@ -89,8 +89,8 @@ const svList = () => {
   const all = master.savedFilters || {};
   return Array.isArray(all[svKey()]) ? all[svKey()] : [];
 };
-function setSv(l) {
-  master = { ...master, savedFilters: { ...(master.savedFilters || {}), [svKey()]: l } };
+function setSv(l, k = svKey()) {
+  master = { ...master, savedFilters: { ...(master.savedFilters || {}), [k]: l } };
   saveMaster();
 }
 const sameSet = (a, b) => {
@@ -218,14 +218,15 @@ const SAVED_FILTER_ACTIONS = [
   [
     "[data-svdel]",
     el => {
+      const key = svKey();
       const old = svList();
       const f = old.find(x => x.id === el.dataset.svdel);
       if (!f) return;
-      setSv(old.filter(x => x !== f));
+      setSv(old.filter(x => x !== f), key);
       if (!svList().length) state.svMode = "";
       render();
       toastUndo(`「${f.name}」を削除しました`, () => {
-        setSv(old);
+        setSv(old, key);
         render();
       });
     },
@@ -309,19 +310,11 @@ const FILTER_ACTIONS = [
     },
   ],
   [
-    "[data-xseroff]",
-    () => {
-      state.series = [];
-      render();
-    },
-  ],
-  [
     "[data-grp]",
     el => {
       state.grp = el.dataset.grp;
       state.limit = 200;
       state.fOpen = "";
-      saveUI();
       render();
     },
   ],
@@ -330,7 +323,6 @@ const FILTER_ACTIONS = [
     el => {
       state.sort = el.dataset.sort;
       state.fOpen = "";
-      saveUI();
       render();
     },
   ],
@@ -340,7 +332,6 @@ const FILTER_ACTIONS = [
     () => {
       Object.assign(state, { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", fSub: "", limit: 200 });
       if (state.mode === "m") state.sub = "all";
-      saveUI();
       render();
     },
   ],

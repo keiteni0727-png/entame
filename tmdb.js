@@ -168,11 +168,5 @@
     return m;
   }
 
-  async function image(url) {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(`画像 ${r.status}`);
-    return r.blob();
-  }
-
-  globalThis.TM = { search, detail, image, splitSeason, hasKey: () => !!key() };
+  globalThis.TM = { search, detail, splitSeason, hasKey: () => !!key() };
 })();

@@ -72,11 +72,12 @@ function readPaste(it, text = ($("#spText") || {}).value || "") {
 }
 /* 読み取った内容を反映：サブタイトル・放送日を入れ、登録されていない話は追加 */
 function applyPaste(it) {
+  if (syncBlock()) return;
   const l = epEdit ? epEdit.list : episodes(it);
   const p = subPaste;
   /* 放送日の時刻：読み取った時刻、なければその話の今の時刻、それもなければ作品の放送時間 */
   const at = (r, old) => dayTimeToT(r.date, r.time ? hmOf(r.time) : old && old.t && !old.nt ? jst(old.t).hm : hasTime(it) ? it.time : "9:00");
-  const noTm = r => !r.time && !hasTime(it);
+  const noTm = (r, old) => !r.time && !(old && old.t && !old.nt) && !hasTime(it);
   let sn = 0,
     dn = 0,
     an = 0;
@@ -89,7 +90,7 @@ function applyPaste(it) {
     }
     if (r.dateCh) {
       x.t = at(r, x);
-      x.nt = noTm(r);
+      x.nt = noTm(r, x);
       dn++;
     }
   });
@@ -101,19 +102,31 @@ function applyPaste(it) {
       x.sub = r.sub;
       if (r.date) {
         x.t = at(r, null);
-        x.nt = noTm(r);
+        x.nt = noTm(r, null);
       }
       l.push(x);
       an++;
     });
-  if (an) l.sort((a, b) => (epNum(a.n) ?? 0) - (epNum(b.n) ?? 0));
+  if (an) {
+    let prev = null;
+    const keyed = l.map((e, i) => {
+      const v = epVal(e.n);
+      let k;
+      if (v !== "") {
+        k = +v;
+        prev = k;
+      } else k = prev === null ? -1e9 + i : prev + (i + 1) / (l.length + 1);
+      return { e, k, i };
+    });
+    keyed.sort((a, b) => a.k - b.k || a.i - b.i);
+    l.splice(0, l.length, ...keyed.map(x => x.e));
+  }
   subPaste = null;
   const msg = [sn ? `サブタイトル${sn}話` : "", dn ? `放送日${dn}話` : "", an ? `${an}話の追加` : ""].filter(Boolean).join("・") || "変更なし";
   /* 話数の編集の中から開いたときも、編集中の内容ごとそのまま保存して編集を閉じる */
   const out = epEdit ? l.map(({ moved, ...x }) => x) : l;
   epEdit = null;
   saveEps(it, out, msg + "を反映して保存しました");
-  refreshSheet();
 }
 /* 各話リストの貼り付け中 */
 const PASTE_ACTIONS = [

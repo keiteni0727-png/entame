@@ -222,10 +222,6 @@ function renderYt() {
   const years = [...by.keys()].sort((a, b) => (a === "?" ? 1 : b === "?" ? -1 : b - a));
   const keys = years.map(y => "yt:" + y);
   const pris = [UNSEEN, ...YT_STATUS];
-  const act = [];
-  yst.pri.forEach(p => act.push(["data-ytpri", p, "視聴：" + stLabel(p)]));
-  if (yst.genre !== "すべて") act.push(["data-ytg", "すべて", yst.genre]);
-  if (yst.sub !== "すべて") act.push(["data-ytsub", "すべて", yst.sub]);
   /* 一覧の上の視聴ステータス（アニメ・ドラマなどと同じ。1つだけ選ぶ。同じものをもう一度押すと「すべて」） */
   const one = yst.pri.length === 1 ? yst.pri[0] : yst.pri.length ? "*" : "";
   /* 並び順・分け方：作品と同じ順番・見た目（並び順が上、分け方が下） */

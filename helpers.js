@@ -369,3 +369,18 @@ function stickH(sc) {
   });
   return h;
 }
+/* シート（.sheet）の中だけをスクロールさせる（scrollIntoView が後ろのライブラリ一覧まで動かしてしまうのを防ぐ） */
+function scrollInSheet(el, { block = "nearest", behavior = "auto" } = {}) {
+  if (!el) return;
+  const sc = el.closest(".sheet");
+  if (!sc) return el.scrollIntoView({ block, behavior });
+  const sr = sc.getBoundingClientRect(),
+    er = el.getBoundingClientRect(),
+    top = sr.top + stickH(sc) + 12,
+    bot = sr.bottom - 12;
+  let dy = 0;
+  if (block === "center") dy = er.top + er.height / 2 - (top + (bot - top) / 2);
+  else if (er.top < top) dy = er.top - top;
+  else if (er.bottom > bot) dy = er.bottom - bot;
+  if (Math.abs(dy) > 1) sc.scrollTo({ top: Math.max(0, sc.scrollTop + dy), behavior });
+}

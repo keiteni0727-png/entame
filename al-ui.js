@@ -252,7 +252,7 @@ document.addEventListener(
       return alChkBack();
     }
     const id = e.target && e.target.id;
-    if ((id === "alQ" || id === "alCQ") && e.key === "Enter" && !e.isComposing) {
+    if ((id === "alQ" || id === "alCQ") && e.key === "Enter" && !(typeof imeEnter === "function" ? imeEnter(e) : e.isComposing || e.keyCode === 229)) {
       e.preventDefault();
       e.stopPropagation();
       if (id === "alQ") alSearch();
@@ -347,10 +347,14 @@ function alChkDraw() {
     l.id = "alLayer";
     $("#layer").after(l);
   }
+  const sh = l.querySelector(".sheet"),
+    y = sh ? sh.scrollTop : 0;
   const q = $("#alCQ"),
     keep = q && document.activeElement === q;
   l.innerHTML = alChkHtml();
-  if (keep && $("#alCQ")) $("#alCQ").focus();
+  const sh2 = l.querySelector(".sheet");
+  if (sh2 && y) sh2.scrollTop = y;
+  if (keep && $("#alCQ")) $("#alCQ").focus({ preventScroll: true });
 }
 /* 確認画面だけ閉じる。詳細が開いていなければ開く */
 function alChkBack() {
@@ -382,17 +386,19 @@ async function alChkOpen(id, src) {
   alChkDraw();
 }
 async function alChkLoad(alId) {
+  const c = alC;
   Object.assign(alC, { step: "busy", msg: "作品の情報を取得しています…", err: "" });
   alChkDraw();
   const S = SRC[alC.src];
   try {
     const m = await S.api().detail(alId);
-    if (!alC) return;
+    if (alC !== c) return;
     const it = items.find(x => x.id === alC.id);
+    if (!it) return alChkBack();
     const v = S.toForm(m);
     Object.assign(alC, { step: "cmp", m, v, rows: alRowsOf(it, v, S) });
   } catch (e) {
-    if (!alC) return;
+    if (alC !== c) return;
     Object.assign(alC, { step: "pick", err: e && e.noKey ? srcErr(e, S) : "作品の情報を取得できませんでした。少し時間をおいてお試しください" });
   }
   alChkDraw();

@@ -122,8 +122,9 @@ function renderSongs() {
   /* ② その中の順番：古い順＝放送が古い作品から（同じ作品は種類→話数の順） */
   const TO = t => (MU_TYPES.indexOf(t) + 9) % 9;
   const dt = r => String(r.it.from || "");
+  const dtOld = r => String(r.it.from || "9");
   const ORD = {
-    old: (a, b) => dt(a).localeCompare(dt(b)) || a.it.t.localeCompare(b.it.t, "ja") || TO(a.type) - TO(b.type) || a.a - b.a,
+    old: (a, b) => dtOld(a).localeCompare(dtOld(b)) || a.it.t.localeCompare(b.it.t, "ja") || TO(a.type) - TO(b.type) || a.a - b.a,
     new: (a, b) => dt(b).localeCompare(dt(a)) || a.it.t.localeCompare(b.it.t, "ja") || TO(a.type) - TO(b.type) || a.a - b.a,
     name: (a, b) => a.st.localeCompare(b.st, "ja"),
   };
@@ -181,7 +182,8 @@ const LIST_ACTIONS = [
     "[data-lfsub]",
     el => {
       const was = lui.fSub;
-      lui.fSub = el.dataset.lfsub && lui.fSub !== el.dataset.lfsub ? el.dataset.lfsub : "";
+      const nx = el.dataset.lfsub;
+      lui.fSub = nx && (IS_PC() || lui.fSub !== nx) ? nx : "";
       fSubOpenedAt = Date.now();
       render();
       fshFocusAfter(was);
@@ -194,7 +196,7 @@ const LIST_ACTIONS = [
       const [path, v] = el.dataset.lset.split(":");
       const [a, b] = path.split(".");
       lst[a][b] = v;
-      lui.fSub = "";
+      if (!IS_PC()) lui.fSub = "";
       lRender();
     },
   ],

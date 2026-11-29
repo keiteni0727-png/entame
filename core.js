@@ -1731,10 +1731,14 @@ async function initStore() {
   );
   db.collection("master").onSnapshot(s => {
     const d = s.docs.find(x => x.id === "all");
-    master = d ? d.data() : {};
+    const nx = d ? d.data() : {};
+    const same = got.master && sameData(master, nx);
+    if (!same) master = nx;
     got.master = true;
-    if (got.titles) fixOldData();
-    renderSoon({ set: 1 });
+    if (!same) {
+      if (got.titles) fixOldData();
+      renderSoon({ set: 1 });
+    }
   }, onErr());
   db.collection("yt").onSnapshot(s => {
     ytOver = docsOf(s);

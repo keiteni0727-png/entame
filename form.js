@@ -259,8 +259,6 @@ function readForm() {
   v("#f-rbt", "rbT");
   if ($("#f-rbf")) form.rbF = normDate($("#f-rbf").value) || "";
   if ($("#f-rbto")) form.rbTo = normDate($("#f-rbto").value) || "";
-  const cy = g("#f-cy");
-  if (cy) form.cy = +cy;
   document.querySelectorAll("#titleF .nof").forEach(c => {
     const l = (form.noF || []).filter(x => x !== c.value);
     form.noF = c.checked ? [...l, c.value] : l;
@@ -389,7 +387,8 @@ function openForm(it, target, el) {
   form.fromDetail = !!it && openId === it.id; // 詳細から開いたか（戻るときに前・次の並びを引き継ぐ）
   openId = null;
   const html = `<div class="scrim" data-close></div><div class="sheet form" role="dialog" aria-modal="true" aria-label="${form.id ? "作品を編集" : "作品を追加"}"><div class="wrap" id="formIn">${formHtml()}</div></div>`;
-  form.fromDetail ? openOverDetail(html) : ($("#layer").innerHTML = html);
+  dTabBack = form.fromDetail && $("#layer .sheet.t-ep") ? "ep" : "";
+  $("#layer").innerHTML = html;
   readForm();
   form.init = JSON.stringify({ ...form, init: 0 });
   if (!TOUCH) $("#f-t").focus({ preventScroll: true });
@@ -478,7 +477,7 @@ function commitInlineForm() {
 function buildPatch(f) {
   const t = (f.t || "").trim();
   const songs = f.songs
-    .map(({ ex, one, dl, ...x }) => {
+    .map(({ ex, one, ...x }) => {
       /* 飛び飛びの話：「最初」が空の行は保存しない。最後が最初より小さいときは入れ替える */
       const e = (ex || []).filter(r => r && r.a != null).map(r => (r.b != null && r.b < r.a ? { a: r.b, b: r.a } : r.b === r.a ? { a: r.a, b: null } : r));
       return { ...x, ...(e.length ? { ex: e } : {}), st: (x.st ?? x.s ?? "").trim(), ar: (x.ar || "").trim(), s: (x.s || "").trim() };
@@ -600,8 +599,8 @@ async function submitForm() {
 /* ポップアップ表示中は背景を固定する（共通部品 U.lock） */
 const TOUCH = U.TOUCH;
 const lockScroll = U.lock;
-/* 後ろの画面を止めるのは、真ん中に出す画面のときだけ（PCの右のパネルで開いた詳細は、一覧もそのまま動かせる） */
-new MutationObserver(() => lockScroll(!!$("#layer").firstElementChild && !(IS_PC() && $("#layer .sheet.dpanel:not(.dbg)")))).observe($("#layer"), { childList: true });
+/* ポップアップ表示中は後ろの画面を固定（PC・スマホ共通） */
+new MutationObserver(() => lockScroll(!!$("#layer").firstElementChild)).observe($("#layer"), { childList: true });
 /* 作品の追加・編集画面：入力中の内容を読み取ってから変えて、描き直す */
 let sgExK = -1; // 飛び飛びの話を足した曲（足したあとその入力欄へ移るため）
 const formEdit = (fn, after) => el => {
@@ -636,7 +635,6 @@ const FORM_ACTIONS = [
       saveRelb(form, true);
     },
   ],
-  ["[data-fm]", formEdit(el => (form.media = el.dataset.fm))],
   ["[data-frel]", formEdit(el => (form.rel = el.dataset.frel))],
   /* 関連作品の放送形態：もう一度押すと外す */
   ["[data-frbm]", formEdit(el => (form.rbM = form.rbM === el.dataset.frbm ? "" : el.dataset.frbm))],
@@ -674,7 +672,7 @@ const FORM_ACTIONS = [
         const c = document.querySelector(`.sg[data-sg="${sgAddK}"]`);
         if (!c) return;
         if (!TOUCH) c.querySelector(".sg-st")?.focus({ preventScroll: true });
-        c.scrollIntoView({ block: "nearest" });
+        scrollInSheet(c, { block: "nearest" });
       },
     ),
   ],
@@ -716,7 +714,7 @@ const FORM_ACTIONS = [
       },
       () => {
         const l = document.querySelectorAll(`.sg[data-sg="${sgExK}"] .sg-xa`);
-        if (!TOUCH && l.length) l[l.length - 1].focus();
+        if (!TOUCH && l.length) l[l.length - 1].focus({ preventScroll: true });
       },
     ),
   ],
@@ -774,7 +772,7 @@ function onTitleFormClick(e) {
       const jp = e.target.closest("#sheetIn [data-jump]");
       const tgt = jp && jp.dataset.jump;
       commitInlineForm();
-      closeInlineForm();
+      if (form && form.inline) return true; // 入力エラーなどで保存できなかったときは閉じずにとどめる
       if (!tgt || e.target.closest("a,button:not([data-jump])")) return false; // ほかのボタン（閉じる・タブなど）はそのまま動かす
       const it = items.find(x => x.id === openId);
       if (it) openForm(it, tgt, jp);

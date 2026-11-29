@@ -295,9 +295,16 @@ function openSettings(page = "") {
   trashOpen = setPage === "trash";
   trashArm = "";
   bkArm = false;
+  closeDD();
   openId = null;
   ytOpen = null;
+  yform = null;
+  epEdit = null;
   form = null;
+  if (typeof alC !== "undefined") {
+    alC = null;
+    if ($("#alLayer")) $("#alLayer").innerHTML = "";
+  }
   setQ = "";
   setDel = null;
   setRen = null;
@@ -319,8 +326,10 @@ function refreshSettings(keepScroll = true) {
   }
   if (f === "mq") {
     const q = $("#mq");
-    q.focus();
-    q.setSelectionRange(q.value.length, q.value.length);
+    if (q) {
+      q.focus({ preventScroll: true });
+      q.setSelectionRange(q.value.length, q.value.length);
+    }
   }
 }
 function setMasterList(key, list) {
@@ -383,8 +392,6 @@ function propagate(key, from, to) {
   return ch.length;
 }
 function close() {
-  /* 詳細の上に重ねた編集画面を閉じるとき：詳細に戻ったら同じタブ（話数など）を開く */
-  dTabBack = $("#layer .sheet.dbg.t-ep") ? "ep" : "";
   closeDD();
   lockScroll(false);
   ytOpen = null;
@@ -392,8 +399,13 @@ function close() {
   openId = null;
   epEdit = null;
   form = null;
+  if (typeof alC !== "undefined") {
+    alC = null;
+    if ($("#alLayer")) $("#alLayer").innerHTML = "";
+  }
+  if (typeof closeSub === "function") closeSub();
+  document.querySelectorAll(".imgview").forEach(e => e.remove());
   $("#layer").innerHTML = "";
-  markSel();
 }
 /* 通知は共通部品（U.toast） */
 function toastUndo(m, undo) {
@@ -407,6 +419,14 @@ function toastUndo(m, undo) {
 const toast = m => U.toast(stLabel(m));
 /* 設定画面の中の操作 */
 const SETTINGS_ACTIONS = [
+  /* 名前変更中に別の場所やボタンを押したときは、先に名前の変更を確定させる */
+  [
+    null,
+    (el, x, e) => {
+      if (setRen && !e.target.closest(".mren")) commitRename();
+      return false;
+    },
+  ],
   [
     "[data-setedit]",
     () => {
@@ -502,17 +522,6 @@ const SETTINGS_ACTIONS = [
       backupRestore();
     },
   ],
-  /* 上のタブ（シリーズ・放送局…） */
-  [
-    "[data-mkey]",
-    el => {
-      setKey = el.dataset.mkey;
-      setQ = "";
-      setDel = null;
-      setRen = null;
-      refreshSettings(false);
-    },
-  ],
   /* シリーズ：ジャンルで分ける・並び順 */
   [
     "[data-serg]",
@@ -596,12 +605,12 @@ const SETTINGS_ACTIONS = [
     "[data-madd]",
     () => {
       const v = ($("#maddIn")?.value || "").trim();
-      if (!v) return $("#maddIn")?.focus();
+      if (!v) return $("#maddIn")?.focus({ preventScroll: true });
       const l = M(setKey);
       if (l.includes(v)) return toast(`「${v}」はすでにあります`);
       setMasterList(setKey, [...l, v]);
       toast(`「${v}」を追加しました`);
-      setTimeout(() => $("#maddIn")?.focus(), 0);
+      setTimeout(() => $("#maddIn")?.focus({ preventScroll: true }), 0);
     },
   ],
   /* ほかの場所を押したら、名前の変更を確定 */

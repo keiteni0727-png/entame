@@ -43,8 +43,6 @@ function epWarn(it) {
 }
 const warnAny = x => x.n || x.s || x.d || x.gap || x.dup;
 function epListHtml(it, eps) {
-  if (arcEdit) return arcEditHtml();
-  if (slotEdit) return slotEditHtml(it);
   const A = it.k === "a";
   if (!eps.length)
     return (
@@ -289,7 +287,8 @@ function toggleEp(it, idx, val) {
   if (!l[idx]) return;
   l[idx].w = val;
   l[idx].wt = val ? Date.now() : 0;
-  saveWatch(it, l, [idx], `${l[idx].n}を${val ? "視聴済み" : "未視聴"}にしました`);
+  const lab = epVal(l[idx].n) ? `${epVal(l[idx].n)}話` : l[idx].n;
+  saveWatch(it, l, [idx], `${lab}を${val ? "視聴済み" : "未視聴"}にしました`);
   if (val) askSub(it, idx);
 }
 /* サブタイトルが空の話を視聴済みにしたら、その場で入力できる小さな画面を出す（アニメのみ） */
@@ -308,7 +307,7 @@ function askSub(it, idx) {
     <p class="spop-h"><small>${esc(it.t)}</small><b>${esc(e.n)}</b>のサブタイトル</p>
     <input id="spopIn" autocomplete="off" enterkeyhint="done" placeholder="サブタイトルを入力" aria-label="サブタイトル">
     <div class="spop-f"><button type="button" class="u-btn" data-spopx>あとで</button><button type="button" class="u-btn pri primary" data-spopok>保存</button></div></div>`;
-  if (!TOUCH) setTimeout(() => $("#spopIn")?.focus(), 30);
+  if (!TOUCH) setTimeout(() => $("#spopIn")?.focus({ preventScroll: true }), 30);
 }
 function closeSub() {
   subAsk = null;
@@ -439,7 +438,7 @@ const SLOT_ACTIONS = [
       }
       slotEdit = null;
       saveTitle(it.id, { slots: ded }, ded.length ? "放送枠の変更を保存しました" : "放送枠の変更を消しました");
-      refreshSheet();
+      if (epEdit) refreshSheet();
     },
   ],
 ];
@@ -460,7 +459,7 @@ const ARC_ACTIONS = [
       arcEdit.push({ name: "", a: last ? (last.b != null ? last.b + 1 : null) : 1, b: null });
       refreshSheet();
       const ins = document.querySelectorAll(".ar-nm");
-      if (!TOUCH) ins[ins.length - 1]?.focus();
+      if (!TOUCH) ins[ins.length - 1]?.focus({ preventScroll: true });
     },
   ],
   [
@@ -481,7 +480,7 @@ const ARC_ACTIONS = [
       l.sort((x, y) => x.a - y.a);
       arcEdit = null;
       saveTitle(it.id, { arcs: l }, l.length ? "編を保存しました" : "編を消しました");
-      refreshSheet();
+      if (epEdit) refreshSheet();
     },
   ],
 ];
@@ -525,10 +524,10 @@ const EPEDIT_ACTIONS = [
   [
     "#erSave",
     (el, it) => {
+      if (syncBlock()) return;
       const l = epEdit.list.map(({ moved, ...x }) => x);
       epEdit = null;
       saveEps(it, l, "話数を保存しました");
-      refreshSheet();
     },
   ],
   /* 日付のない話を、前の日付のある話から1週間おきに埋める（最初の話に日付がなければ開始日から） */
@@ -555,8 +554,8 @@ const EPEDIT_ACTIONS = [
       const cnt = Math.min(200, Math.max(1, +($("#erAddN") || {}).value || 1));
       for (let k = 0; k < cnt; k++) epEdit.list.push(nextEp(it, epEdit.list));
       erOpenLastArc(it);
-      refreshEditor();
-      document.querySelector(`#epArea .er[data-er="${epEdit.list.length - 1}"]`)?.scrollIntoView({ block: "nearest" });
+      refreshEditor(true);
+      scrollInSheet(document.querySelector(`#epArea .er[data-er="${epEdit.list.length - 1}"]`), { block: "nearest" });
     },
   ],
   /* 番号順に並べ替え：数字の話数は番号順に。名前の話（SPなど）は、直前の話の後ろに付いたままにする */
@@ -645,7 +644,8 @@ function saveEpOne(it) {
   /* 時刻：「24:30」「2430」→「24:30」。空欄は時刻なし。変えたときだけ書き換える */
   const hmNew = na ? "" : normHM(r.querySelector(".e1-tm").value);
   if (hmNew === null) return toast("時刻は 24:30 のように入力してください");
-  const timeCh = hmNew !== (j && !x.nt ? j.hm : "");
+  if (syncBlock()) return;
+  const timeCh = !na && hmNew !== (j && !x.nt ? j.hm : "");
   if (!day) x.t = 0;
   else if (!j || j.day !== day) {
     const hm = hmNew || (j ? j.hm : hasTime(it) ? it.time : "9:00");

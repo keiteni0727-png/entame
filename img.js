@@ -392,14 +392,6 @@ const gridTag = (it, attr) => {
 };
 const gridCell = (it, attr = "data-id", ik = it) =>
   `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}</span><span class="pttl jbr">${jbr(it.t || "（タイトルなし）")}</span>${gridProg(it, attr)}</button>`;
-/* 詳細で開いている作品を一覧で目立たせる（PCの右のパネルで開いている間） */
-function markSel() {
-  document.querySelectorAll("#main .sel").forEach(el => el.classList.remove("sel"));
-  /* 編集画面を詳細の上に重ねている間も、編集中の作品を目立たせたまま */
-  const id = openId || ytOpen || (form && !form.inline && form.id) || (typeof yform !== "undefined" && yform && !yform.inline && yform.id);
-  if (!id || !$("#layer .sheet.dpanel")) return;
-  document.querySelectorAll(`#main [data-id="${CSS.escape(id)}"], #main [data-yt="${CSS.escape(id)}"]`).forEach(el => el.classList.add("sel"));
-}
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-lview],[data-yview]");
   if (!b) return;
@@ -408,8 +400,13 @@ document.addEventListener("click", e => {
   if (v === "grid" && b.getAttribute("aria-pressed") === "true") {
     ls.set(K_GSZ, GSZ[(GSZ.indexOf(gsz()) + 1) % GSZ.length]);
     gszApply();
-  } else if (b.dataset.lview) state.view = v;
-  else if (typeof ytSetView === "function") ytSetView(v);
+  } else if (b.dataset.lview) {
+    state.view = v;
+    if (typeof saveUI === "function") saveUI();
+  } else if (typeof ytSetView === "function") {
+    ytSetView(v);
+    if (typeof saveYtUI === "function") saveYtUI();
+  }
   render();
 });
 
