@@ -577,7 +577,13 @@ const DETAIL_ACTIONS = [
         refreshSheet();
         if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
       };
-      set([...new Set([...prev, id])]);
+      /* 行だけ消す（全体を描き直すとスクロール位置がずれて画面が動くため。元に戻すときは描き直して行を戻す） */
+      master.alHide = [...new Set([...prev, id])];
+      saveMaster();
+      const row = el.closest(".serit");
+      if (row) row.remove();
+      else refreshSheet();
+      if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
       toastUndo(`「${el.dataset.altitle}」を表示しないようにしました（新作・続編のお知らせにも出しません）`, () => set(prev));
     },
   ],
