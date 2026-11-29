@@ -168,10 +168,10 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   if (ms.some(x => x.k === "配信URL" || x.k === "配信URLのずれ")) missLnk.push(tkMiss(`配信URL ${it.vurl ? "確認" : "未設定"}`, "r:配信URL", ["配信URL", "配信URLのずれ"]));
   if (missLnk.length) addRow("リンク確認", missLnk.join(""));
 
-  /* 見出し行：スッキリしたカテゴリ表示（● アニメ ／ TV）＋右端の編集ボタン（他タブとY座標完全一致） */
+  /* 見出し行：ジャンルと放送形態のラベル＋右端の編集ボタン（他タブとY座標完全一致） */
   const mlab = mediaLabOf(it);
   const kName = KIND_LAB[it.k] || "ドラマ";
-  const cat = `<span class="dcat"><span class="dcat-k k-${esc(it.k)}"><i></i>${esc(kName)}</span>${mlab ? `<span class="dcat-sep" aria-hidden="true">/</span><button type="button" class="dcat-m" data-jump="fMedia" title="放送形態を変える">${esc(mlab[0])}<span aria-hidden="true">▾</span></button>` : ""}</span>`;
+  const cat = `<span class="dcat"><span class="dkind k-${esc(it.k)}">${esc(kName)}</span>${mlab ? `<button type="button" class="dmed mtag m-${md}" data-jump="fMedia" title="放送形態を変える">${esc(mlab[0])}<span aria-hidden="true">▾</span></button>` : ""}</span>`;
   const bc = `<div class="icard ibc"><div class="ich">${cat}${edB("onair", "作品情報")}</div><div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
   const sgMax = Math.max(0, ...episodes(it).filter(e => !e.sp).map(e => epNum(e.n)).filter(n => n != null));
@@ -336,7 +336,7 @@ function renderDetail(it) {
     busy = !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
   const navB = (d, lab, ic) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${ic}</button>`;
   return `<div class="dmain"><div class="dhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>${navB(-1, "前の作品", CHEV(-1))}${navB(1, "次の作品", CHEV(1))}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
-    <div class="dtit dhx"><div class="dhrow">${it.img ? `<button type="button" class="dtimg" data-imgview="1" aria-label="画像を大きく表示">${imgTag(it, "l", "dtimgi")}</button>` : `<button type="button" class="dtimg none" data-imgadd="1" aria-label="画像を貼り付け">${IMG_ICON}</button>`}<div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}<button type="button" class="tcopy" id="copyTitle" aria-label="タイトルをコピー" title="タイトルをコピー"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></h3>
+    <div class="dtit dhx"><div class="dhrow">${it.img ? `<button type="button" class="dtimg" data-imgview="1" aria-label="画像を大きく表示">${imgTag(it, "l", "dtimgi")}</button>` : `<button type="button" class="dtimg none" data-imgadd="1" aria-label="画像を貼り付け">${IMG_ICON}</button>`}<div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3>
     ${lnk ? `<div class="dtbtns">${lnk}</div>` : ""}</div></div></div>
     ${(() => {
       const cards = infoCards(it, { md, ns, mv, cs, songRows });
@@ -669,7 +669,6 @@ const DETAIL_ACTIONS = [
       refreshSheet();
     },
   ],
-  ["#copyTitle", (el, it) => U.copy(it.t).then(ok => toast(ok ? "タイトルをコピーしました" : "コピーできませんでした"))],
   /* 未入力アラートの「なし」 */
   [
     "[data-nof]",
