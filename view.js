@@ -276,7 +276,7 @@ function weekDayTabs(g) {
   return g.map(x => {
     const lab = x.day ? DOW[(x.day.getDay() + 6) % 7] : "他";
     const sub = x.day ? (x.day.getTime() === t0Today() ? "今日" : `${x.day.getDate()}`) : "";
-    return [x.k, x.k === cur, `<b>${lab}</b>${sub ? `<small>${sub}</small>` : ""}${x.list.length ? '<i class="wdot" aria-label="放送あり"></i>' : ""}`];
+    return [x.k, x.k === cur, `<b>${lab}</b>${sub ? `<small>${sub}</small>` : ""}`];
   });
 }
 /* 番組表の札：新作・続編のお知らせ */
