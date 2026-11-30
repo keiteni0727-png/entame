@@ -1,5 +1,5 @@
 /* ===================== AniList から作品の情報を取る（画面には触らない） =====================
-   AniList（https://anilist.co）：作品の検索・放送日時・縦画像・公式サイト・配信のリンク・続編などのつながり・今季／来季の新作。
+   AniList（https://anilist.co）：作品の検索・放送日時・縦画像・公式サイト・配信のリンク・続編などのつながり・これから始まる新作。
    無料・登録なしで使える（1分に30回くらいまで）。あるのはアニメだけ（ドラマは対象外）。放送局・サブタイトル・主題歌は取れない */
 (() => {
   const AL_URL = "https://graphql.anilist.co";
@@ -47,22 +47,11 @@
     return { cur: m, list: (m.relations?.edges || []).filter(e => e.node.type === "ANIME").map(e => ({ ...e.node, rel: e.relationType })) };
   }
 
-  /* 今のクールと次のクール（日本時間）。冬＝1〜3月、春＝4〜6月、夏＝7〜9月、秋＝10〜12月 */
-  const SEASON_EN = ["WINTER", "SPRING", "SUMMER", "FALL"];
-  function seasonsNow(now = Date.now()) {
-    const d = new Date(now + 540 * 60000);
-    const y = d.getUTCFullYear(),
-      s = Math.floor(d.getUTCMonth() / 3);
-    return [
-      { season: SEASON_EN[s], year: y },
-      s === 3 ? { season: SEASON_EN[0], year: y + 1 } : { season: SEASON_EN[s + 1], year: y },
-    ];
-  }
-
-  /* 新作の一覧：今のクール・次のクール・それより先に決まっている作品（人気順）。日本の作品だけ */
-  async function upcoming(now) {
-    const q = `query($p:Int,$s:MediaSeason,$y:Int,$st:MediaStatus){Page(page:$p,perPage:50){pageInfo{hasNextPage}
-      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",season:$s,seasonYear:$y,status:$st,sort:POPULARITY_DESC){${BASE} ${REL}}}}`;
+  /* 新作の一覧：開始日が a より後・b より前（YYYYMMDD の数字）の作品と、開始日が未定・先の作品（どちらも人気順）。日本の作品だけ。
+     ジャンル・配信サイトのリンク・つながりも一緒に取る */
+  async function upcoming(a, b) {
+    const q = `query($p:Int,$a:FuzzyDateInt,$b:FuzzyDateInt,$st:MediaStatus){Page(page:$p,perPage:50){pageInfo{hasNextPage}
+      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",startDate_greater:$a,startDate_lesser:$b,status:$st,sort:POPULARITY_DESC){${BASE} popularity genres externalLinks{site type} ${REL}}}}`;
     const out = new Map();
     const run = async (vars, pages) => {
       for (let p = 1; p <= pages; p++) {
@@ -71,7 +60,7 @@
         if (!d.Page.pageInfo.hasNextPage) break;
       }
     };
-    for (const s of seasonsNow(now)) await run({ s: s.season, y: s.year }, 4);
+    await run({ a, b }, 8);
     await run({ st: "NOT_YET_RELEASED" }, 3);
     return [...out.values()];
   }
@@ -83,5 +72,5 @@
     return r.blob();
   }
 
-  globalThis.AL = { gql, search, detail, rels, upcoming, image, seasonsNow };
+  globalThis.AL = { gql, search, detail, rels, upcoming, image };
 })();

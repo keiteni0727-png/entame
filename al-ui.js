@@ -508,12 +508,25 @@ document.addEventListener("change", e => {
 });
 
 /* ---------- 番組表：新作・続編のお知らせ ----------
-   今のクール・次のクール・それより先に決まっている新作のうち、登録済みのアニメにつながるもの（続編・外伝・リメイクなど）。
-   1日1回だけ取りに行き、この端末に控える。「表示しない」にしたものは設定（master.alHide）に保存して、どの端末でも出さない */
-const K_AL = "entame.al.feed.v1";
-const AL_REL = { PREQUEL: "続編", PARENT: "派生作品", SIDE_STORY: "関連作品", ALTERNATIVE: "別バージョン" };
-let alFeed = (ls.get(K_AL) || null),
+   アニメは AniList、日本のドラマは TMDB（APIキーがあるときだけ）から、今日から半年以内に始まる作品と、開始日が未定のアニメを取る。
+   開始月ごとのタブに分け、登録済みの作品につながるもの（続編・外伝・劇場版など）を「続編・つながる作品」に、
+   ほかは3か月以内に始まるものだけ「そのほかの新作」（人気順）に出す。開始日が未定の続編は「時期未定」タブ。
+   つながりは、アニメは AniList のつながり、ドラマ（TMDB にはつながりがない）は登録済みのドラマのタイトルとの一致で見る。
+   取りに行くのは12時間に1回で、この端末に控える。「表示しない」は設定（master.alHide）に保存して、どの端末でも出さない */
+const K_AL = "entame.al.feed.v2";
+const K_ALUI = "entame.al.ui.v1";
+/* 新作から見た登録済みの作品とのつながり → [左上のシール, 説明（「〇〇」の続編）] */
+const AL_REL = { PREQUEL: ["続編", "続編"], PARENT: ["外伝", "派生作品"], SIDE_STORY: ["関連", "関連作品"], ALTERNATIVE: ["リメイク", "別バージョン"] };
+const AL_GENRE = { Action: "アクション", Adventure: "冒険", Comedy: "コメディ", Drama: "ドラマ", Ecchi: "お色気", Fantasy: "ファンタジー", Horror: "ホラー", "Mahou Shoujo": "魔法少女", Mecha: "ロボット", Music: "音楽", Mystery: "ミステリー", Psychological: "サイコ", Romance: "恋愛", "Sci-Fi": "SF", "Slice of Life": "日常", Sports: "スポーツ", Supernatural: "超常", Thriller: "サスペンス" };
+/* AniList の配信サイトのリンク → 日本で見られる配信サイトの名前 */
+const AL_SITE = { Netflix: "Netflix", "Amazon Prime Video": "Prime Video", "Disney Plus": "Disney+", Hulu: "Hulu", "U-NEXT": "U-NEXT", ABEMA: "ABEMA", "d Anime Store": "dアニメストア", "Bandai Channel": "バンダイチャンネル", Niconico: "ニコニコ", Lemino: "Lemino", FOD: "FOD", TVer: "TVer" };
+try {
+  localStorage.removeItem("entame.al.feed.v1"); // 前の形の控え（クールごとに取っていたころ）
+} catch (e) {}
+let alFeed = ls.get(K_AL) || null,
   alFeedBusy = false;
+let alUI = Object.assign({ kind: "all", hideOwn: false }, ls.get(K_ALUI) || {}),
+  alTab = "";
 /* 名前を比べる形にそろえる（「第2期」なども残す。完全一致・前方一致で見る） */
 /* 括弧・記号も外して比べる（【推しの子】と「推しの子」を同じに） */
 const alNorm = t => norm(t).replace(/[【】「」『』()（）\[\]＜＞〈〉《》<>:：/／.,，．'"’”]/g, "");
@@ -521,124 +534,280 @@ const alNames = m => [m.title?.native, m.title?.romaji, m.title?.english, ...(m.
 const alSame = (a, b) => !!a && !!b && (a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))));
 /* 控えに残す分だけにする（端末の容量を使いすぎないように） */
 const alSlim = m => ({
+  k: "a",
   id: m.id,
   title: m.title,
   synonyms: (m.synonyms || []).slice(0, 6),
   format: m.format,
-  status: m.status,
-  episodes: m.episodes,
   season: m.season,
   seasonYear: m.seasonYear,
   startDate: m.startDate,
-  coverImage: { medium: m.coverImage?.medium || "" },
+  cover: m.coverImage?.large || m.coverImage?.medium || "",
+  genres: (m.genres || []).map(g => AL_GENRE[g]).filter(Boolean).slice(0, 3),
+  nets: [...new Set((m.externalLinks || []).filter(l => l.type === "STREAMING" && AL_SITE[l.site]).map(l => AL_SITE[l.site]))].slice(0, 3),
   relations: { edges: (m.relations?.edges || []).filter(e => e.node.type === "ANIME" && AL_REL[e.relationType]).map(e => ({ relationType: e.relationType, node: { id: e.node.id, type: e.node.type, title: e.node.title, synonyms: (e.node.synonyms || []).slice(0, 6) } })) },
 });
+const tmSlim = m => ({ k: "d", id: m.id, title: m.title, synonyms: (m.synonyms || []).slice(0, 3), format: "TV", startDate: m.startDate, cover: m.coverImage?.large || m.coverImage?.medium || "", genres: (m.genres || []).slice(0, 3) });
+/* 日付（YYYY-MM-DD）の nか月後。月末は丸める */
+const alAddM = (ymd, n) => {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + n, 1));
+  const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+};
+/* 取る範囲：今日・3か月後（新作）・半年後（続編） */
+const alRange = () => {
+  const t = todayStr();
+  return { t, t3: alAddM(t, 3), t6: alAddM(t, 6) };
+};
+const alNum = s => +s.replace(/-/g, "");
 async function alRefresh(force) {
   if (alFeedBusy || typeof AL === "undefined") return;
-  if (!force && alFeed && Date.now() - alFeed.at < 12 * 3600e3) return;
+  const tmOn = typeof TM !== "undefined" && TM.hasKey();
+  if (!force && alFeed && alFeed.tmOn === tmOn && Date.now() - alFeed.at < 12 * 3600e3) return;
   alFeedBusy = true;
+  const r = alRange();
+  let al = null,
+    tm = null;
   try {
-    const l = await AL.upcoming();
-    alFeed = { at: Date.now(), list: l.filter(m => m.format !== "MUSIC").map(alSlim) };
-    ls.set(K_AL, alFeed);
+    /* AniList の範囲は「より後・より前」なので、昨日より後・半年後の翌日より前 */
+    const y = new Date(Date.parse(r.t) - 86400e3).toISOString().slice(0, 10);
+    al = (await AL.upcoming(alNum(y), alNum(r.t6) + 1)).filter(m => m.format !== "MUSIC").map(alSlim);
   } catch (e) {
     console.warn("AniList", e);
+  }
+  if (tmOn)
+    try {
+      tm = (await TM.upcoming(r.t, r.t6)).map(tmSlim);
+    } catch (e) {
+      console.warn("TMDB", e);
+    }
+  if (al) {
+    alFeed = { at: Date.now(), tmOn, al, tm: tm || [], nets: {} };
+    ls.set(K_AL, alFeed);
   }
   alFeedBusy = false;
   if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
   if ($(".alsheet")) alOpenNotes();
 }
-/* お知らせの中身：[{ m, base: 登録済みの作品, why }] */
-/* 計算した結果を覚えておき、お知らせ・アニメのタイトルとAniListの番号・表示しない設定が変わったときだけ計算し直す
-   （番組表を描き直すたびに数百件の新作と全作品のタイトルを比べ直して重くなっていたため） */
+/* 開始日の並びのキーと、入るタブ（YYYY-MM／未定は "tbd"）。範囲の外・今日より前に始まったものは null */
+function alSlot(m, r) {
+  const s = m.startDate || {};
+  if (!s.year || !s.month) return { tab: "tbd", key: `${s.year || m.seasonYear || 9999}-${String((["WINTER", "SPRING", "SUMMER", "FALL"].indexOf(m.season) + 1) * 3 || 13).padStart(2, "0")}` };
+  const ym = `${s.year}-${String(s.month).padStart(2, "0")}`;
+  const day = s.day ? `${ym}-${String(s.day).padStart(2, "0")}` : "";
+  if (day ? day < r.t || day > r.t6 : ym < r.t.slice(0, 7) || ym > r.t6.slice(0, 7)) return null;
+  return { tab: ym, key: day || `${ym}-99`, day, near: day ? day <= r.t3 : ym <= r.t3.slice(0, 7) };
+}
+/* お知らせの中身：[{ m, k, tab, key, seq: { base: 登録済みの作品, why, tag } | null, own: 登録済み, r: 人気の順位（0〜1） }] */
+/* 計算した結果を覚えておき、控え・作品のタイトルと番号・表示しない設定・日付が変わったときだけ計算し直す
+   （番組表を描き直すたびに数百件の新作と全作品のタイトルを比べ直して重くならないように） */
 let alNotesMemo = null;
 function alNotes() {
-  if (!alFeed) return [];
-  const key = [alFeed, items.filter(i => i.k === "a").map(i => `${i.id}\t${i.al || ""}\t${i.t}`).join("\n"), (master.alHide || []).join(",")];
+  if (!alFeed || !alFeed.al) return [];
+  const key = [alFeed, items.filter(i => i.k === "a" || i.k === "d").map(i => `${i.id}\t${i.k}\t${i.al || ""}\t${i.tm || ""}\t${i.t}\t${i.series || ""}`).join("\n"), (master.alHide || []).join(","), todayStr()];
   if (alNotesMemo && alNotesMemo.key.every((v, i) => v === key[i])) return alNotesMemo.out;
   const out = alNotesCalc();
   alNotesMemo = { key, out };
   return out;
 }
 function alNotesCalc() {
-  const hide = new Set(master.alHide || []);
-  const anime = items.filter(i => i.k === "a");
-  const have = new Set(anime.map(i => i.al).filter(Boolean));
-  const own = anime.map(i => ({ i, n: alNorm(i.t) }));
+  const r = alRange();
+  const hide = new Set((master.alHide || []).map(String));
+  const own = k => items.filter(i => i.k === k).map(i => ({ i, n: alNorm(i.t) }));
+  const anime = own("a"),
+    drama = own("d");
+  const haveAl = new Set(anime.map(o => o.i.al).filter(Boolean));
+  const haveTm = new Set(items.map(i => String(i.tm || "").split(":").slice(0, 2).join(":")).filter(Boolean));
   const out = [];
-  alFeed.list.forEach(m => {
-    if (hide.has(m.id) || have.has(m.id)) return;
+  const add = (m, rank, seqOf, isOwn) => {
+    if (hide.has(String(m.id))) return;
+    const sl = alSlot(m, r);
+    if (!sl) return;
+    const seq = seqOf();
+    /* つながりのない新作は、3か月以内に始まるものだけ */
+    if (!seq && (sl.tab === "tbd" || !sl.near)) return;
+    out.push({ m, k: m.k, ...sl, seq, own: isOwn, r: rank });
+  };
+  const al = alFeed.al;
+  al.forEach((m, n) => {
     const mine = alNames(m);
-    /* すでに登録してある（同じタイトル） */
-    if (own.some(o => mine.includes(o.n))) return;
-    let hit = null;
-    for (const e of m.relations.edges) {
-      const ns = alNames(e.node);
-      const o = own.find(o => o.i.al === e.node.id || ns.some(n => alSame(n, o.n)));
-      if (o) {
-        hit = { base: o.i, why: AL_REL[e.relationType] };
-        break;
+    const isOwn = haveAl.has(m.id) || anime.some(o => mine.includes(o.n));
+    add(m, n / al.length, () => {
+      for (const e of m.relations.edges) {
+        const ns = alNames(e.node);
+        const o = anime.find(o => o.i.al === e.node.id || ns.some(x => alSame(x, o.n)));
+        if (o) return { base: o.i, rel: e.relationType };
       }
-    }
-    /* つながりが未登録の新作：タイトルが登録済みの作品名で始まる */
-    if (!hit) {
-      const o = own.find(o => o.n.length >= 4 && mine.some(n => n !== o.n && n.includes(o.n)));
-      if (o) hit = { base: o.i, why: "関連作品" };
-    }
-    if (hit) out.push({ m, ...hit });
+      /* つながりが未登録の新作：タイトルが登録済みの作品名で始まる */
+      const o = anime.find(o => o.n.length >= 4 && mine.some(x => x !== o.n && x.includes(o.n)));
+      return o ? { base: o.i, rel: "SIDE_STORY" } : null;
+    }, isOwn);
   });
-  const rank = m => (m.status === "RELEASING" ? 0 : 1);
-  const key = m => alYmd(m.startDate) || (m.seasonYear ? `${m.seasonYear}-${String(["WINTER", "SPRING", "SUMMER", "FALL"].indexOf(m.season) * 3 + 1).padStart(2, "0")}-01` : "9999");
-  return out.sort((a, b) => rank(a.m) - rank(b.m) || (key(a.m) < key(b.m) ? -1 : key(a.m) > key(b.m) ? 1 : 0));
+  const tm = alFeed.tm || [];
+  tm.forEach((m, n) => {
+    const mine = alNames(m);
+    const isOwn = haveTm.has(m.id) || drama.some(o => mine.includes(o.n));
+    add(m, n / tm.length, () => {
+      /* ドラマ：シーズンの番号を外すと登録済みのタイトルになる（相棒 season25 → 相棒）か、登録済みのタイトルで始まる */
+      const o = drama.find(o => o.n && mine.some(x => x !== o.n && (alNorm(TM.splitSeason(x).base) === o.n || (o.n.length >= 4 && x.startsWith(o.n)))));
+      return o ? { base: o.i, rel: "PREQUEL" } : null;
+    }, isOwn);
+  });
+  out.forEach(x => {
+    if (!x.seq) return;
+    const movie = x.m.format === "MOVIE";
+    const [tag, why] = AL_REL[x.seq.rel];
+    Object.assign(x.seq, { tag: movie ? "劇場版" : tag, why: movie ? "映画" : why });
+  });
+  return out.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.r - b.r));
 }
-/* 番組表の上：お知らせがあるときだけ小さな札を出す */
+/* 番組表の上の札：未登録の続編の件数 */
 function alNoteBtn() {
-  const n = alNotes().length;
-  if (!n) return "";
-  return `<button type="button" class="wt-al" data-alnote="open"><span class="wt-l">新作・続編</span><b>${n}<small>件</small></b><span class="wt-go">見る ›</span></button>`;
+  if (!alFeed || !alFeed.al) return "";
+  const n = alNotes().filter(x => x.seq && !x.own).length;
+  return `<button type="button" class="wt-al" data-alnote="open"><span class="wt-l">新作・続編</span>${n ? `<b>${n}<small>件</small></b>` : ""}<span class="wt-go">見る ›</span></button>`;
 }
-function alNoteRow(x) {
+const AL_DOW = "日月火水木金土";
+/* 開始日：12/5（金）〜／1月中／2027年春／未定。short＝ポスターの下の短い形（12/5・1月） */
+function alStart(x, short) {
+  const s = x.m.startDate || {};
+  if (x.tab === "tbd") return x.m.season && (x.m.seasonYear || s.year) ? `${x.m.seasonYear || s.year}年${AL_SEASON[x.m.season]}` : s.year ? `${s.year}年` : "未定";
+  if (!s.day) return short ? `${s.month}月` : `${s.month}月中`;
+  return short ? `${s.month}/${s.day}` : `${s.month}/${s.day}（${AL_DOW[new Date(Date.UTC(s.year, s.month - 1, s.day)).getUTCDay()]}）〜`;
+}
+const AL_KIND = { a: "アニメ", d: "ドラマ" };
+const alImg = (m, cls) => `<span class="${cls}">${m.cover ? `<img src="${esc(m.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+const alAct = (x, cls) => (x.own ? `<span class="al-own">登録済み</span>` : `<button type="button" class="al-add ${cls}" data-alnote="add" aria-label="「${esc(alTitle(x.m))}」を登録">＋</button>`);
+/* 続編のカード：ポスター・左上のシール・タイトル・「〇〇」の続編・種類・ジャンル・放送局／配信・開始日・登録／表示しない */
+function alSeqCard(x) {
   const m = x.m;
-  return `<div class="aln" data-alid="${m.id}"><span class="alx-im">${m.coverImage?.medium ? `<img src="${esc(m.coverImage.medium)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>
-    <div class="aln-tx"><span class="aln-tags"><span class="aln-when${m.status === "RELEASING" ? " now" : ""}">${esc(alWhen(m))}</span>${m.format ? `<span class="aln-fmt">${esc(AL_FMT[m.format] || m.format)}</span>` : ""}</span>
-      <b>${esc(alTitle(m))}</b><small>「${esc(x.base.t)}」の${esc(x.why)}</small>
-      <span class="aln-btns"><button type="button" class="u-btn sm pri" data-alnote="add">登録する</button><button type="button" class="u-btn sm txt" data-alnote="hide">表示しない</button></span></div></div>`;
+  const nets = x.k === "a" ? m.nets || [] : alFeed.nets[m.id] || [];
+  const labs = [AL_KIND[x.k], m.format && m.format !== "TV" ? AL_FMT[m.format] || m.format : "", ...(m.genres || []).slice(0, 2), ...nets.slice(0, 2)].filter(Boolean);
+  return `<div class="alc" data-alid="${esc(m.id)}" data-alk="${x.k}">${alImg(m, "alc-im")}<span class="alc-tag">${esc(x.seq.tag)}</span>
+    <div class="alc-tx"><b class="jbr">${jbr(alTitle(m))}</b><small>「${esc(x.seq.base.t)}」の${esc(x.seq.why)}</small>
+      <span class="alc-meta">${labs.map(t => `<span class="alc-lab">${esc(t)}</span>`).join("")}<span class="alc-when">${esc(alStart(x))}</span></span></div>
+    <div class="alc-act">${alAct(x, "")}<button type="button" class="alc-hide" data-alnote="hide">表示しない</button></div></div>`;
 }
+/* そのほかの新作：ポスター・タイトル・開始日と種類 */
+const alNewItem = x =>
+  `<div class="alg" data-alid="${esc(x.m.id)}" data-alk="${x.k}"><div class="alg-p">${alImg(x.m, "alg-im")}${alAct(x, "sm")}</div><b class="alg-t">${esc(alTitle(x.m))}</b><small class="alg-m">${esc(alStart(x, true))} ${AL_KIND[x.k]}</small></div>`;
+/* タブ：今月〜半年後の月（今月は作品があるときだけ）と「時期未定」。件数は切り替えを当てたあとの数 */
+function alTabs(l) {
+  const r = alRange();
+  const tabs = [];
+  for (let n = 0; n <= 6; n++) {
+    const ym = alAddM(r.t.slice(0, 8) + "01", n).slice(0, 7);
+    if (ym > r.t6.slice(0, 7)) break;
+    tabs.push({ v: ym, lab: `${+ym.slice(5)}月`, near: ym <= r.t3.slice(0, 7) });
+  }
+  tabs.push({ v: "tbd", lab: "時期未定", near: false });
+  tabs.forEach(t => (t.n = l.filter(x => x.tab === t.v).length));
+  return tabs.filter((t, i) => i > 0 || t.n);
+}
+const alSec = (h, n, body, sub) => `<section class="aln-sec"><div class="aln-h"><h4>${h}</h4><b>${n}</b>${sub ? `<small>${sub}</small>` : ""}</div>${body}</section>`;
 function alOpenNotes() {
-  const l = alNotes();
-  const body = l.length ? l.map(alNoteRow).join("") : `<p class="alx-msg">登録済みのアニメにつながる新作は、今のところありません</p>`;
+  const all = alNotes().filter(x => (alUI.kind === "all" || x.k === alUI.kind) && !(alUI.hideOwn && x.own));
+  const tabs = alTabs(all);
+  if (!tabs.some(t => t.v === alTab)) alTab = (tabs.find(t => t.n) || tabs[0]).v;
+  const tab = tabs.find(t => t.v === alTab);
+  const l = all.filter(x => x.tab === alTab);
+  const seq = l.filter(x => x.seq);
+  const fresh = l.filter(x => !x.seq).sort((a, b) => a.r - b.r);
+  const tmOn = !!alFeed?.tmOn;
+  const noTm = !tmOn && alUI.kind === "d" ? `<p class="alx-msg">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>` : "";
+  let body = alFeed ? "" : `<p class="alx-msg">AniListから読み込み中…</p>`;
+  if (alFeed) {
+    body += alSec("続編・つながる作品", seq.length, seq.length ? `<div class="aln-cards">${seq.map(alSeqCard).join("")}</div>` : noTm || `<p class="alx-msg">${alTab === "tbd" ? "開始日が未定の続編はありません" : "この月に始まる続編はありません"}</p>`);
+    if (tab.near) body += alSec("そのほかの新作", fresh.length, fresh.length ? `<div class="aln-grid">${fresh.map(alNewItem).join("")}</div>` : noTm || `<p class="alx-msg">この月に始まる新作はありません</p>`, "人気順");
+  }
+  const old = $(".alsheet");
+  const keep = old && old.dataset.tab === alTab ? $(".aln-body")?.scrollTop || 0 : 0;
   const at = alFeed ? fmtAt(alFeed.at) : "";
-  $("#layer").innerHTML =
-    `<div class="scrim" data-close></div><div class="sheet alsheet" role="dialog" aria-modal="true" aria-label="新作・続編のお知らせ"><div class="wrap">
-    <div class="hdrow"><h3>新作・続編のお知らせ</h3><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
-    <p class="aln-note">今のクール・次のクール・発表済みの新作から、登録済みのアニメにつながるものを出しています（AniListの情報・${esc(at)}に確認）</p>
-    <div class="aln-list">${body}</div></div></div>`;
+  const seg = [["all", "すべて"], ["a", "アニメ"], ["d", "ドラマ"]].map(([v, t]) => `<button type="button" data-alnote="kind" data-alkind="${v}" aria-pressed="${alUI.kind === v}">${t}</button>`).join("");
+  $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="sheet alsheet" role="dialog" aria-modal="true" aria-label="新作・続編のお知らせ" data-tab="${alTab}">
+    <div class="aln-top"><div class="hdrow"><h3>新作・続編</h3><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
+    <p class="aln-note">${alFeed ? `AniList${tmOn ? "・TMDB" : ""}の情報（${esc(at)}に確認）／今日から半年以内に始まるアニメ${tmOn ? "・日本のドラマ" : "（ドラマは設定の「TMDB APIキー」を入れると出ます）"}` : ""}</p>
+    <div class="aln-bar"><div class="aln-tabs" role="tablist" aria-label="開始月">${tabs.map(t => `<button type="button" role="tab" data-alnote="tab" data-altab="${t.v}" aria-selected="${t.v === alTab}">${t.lab}<b>${t.n}</b></button>`).join("")}</div>
+    <div class="aln-filt"><span class="aln-seg" role="group" aria-label="種類">${seg}</span><button type="button" class="aln-own" data-alnote="own" aria-pressed="${!!alUI.hideOwn}">登録済みを隠す</button></div></div></div>
+    <div class="aln-body">${body}</div></div>`;
+  if (keep) $(".aln-body").scrollTop = keep;
+  $('.aln-tabs [aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  alNetsLoad(seq);
 }
+/* ドラマの続編だけ、放送局・配信を TMDB に1件ずつ聞く（控えに残す） */
+const alNetBusy = new Set();
+function alNetsLoad(l) {
+  if (!alFeed || typeof TM === "undefined" || !TM.hasKey()) return;
+  l.filter(x => x.k === "d" && !(x.m.id in alFeed.nets) && !alNetBusy.has(x.m.id))
+    .slice(0, 12)
+    .forEach(async x => {
+      alNetBusy.add(x.m.id);
+      let v = [];
+      try {
+        const d = await TM.detail(x.m.id);
+        v = [...new Set([...(d.networks || []).map(n => TM_NET[n] || n), ...(d.providers || [])])].slice(0, 3);
+      } catch (e) {
+        console.warn("TMDB", e);
+      }
+      alFeed.nets[x.m.id] = v;
+      ls.set(K_AL, alFeed);
+      if ($(".alsheet")) alOpenNotes();
+    });
+}
+const alSaveUI = () => ls.set(K_ALUI, alUI);
+const alRowOf = el => el.closest("[data-alid]");
 const AL_NOTE_ACTIONS = [
   ['[data-alnote="open"]', () => alOpenNotes()],
   [
+    '[data-alnote="tab"]',
+    el => {
+      alTab = el.dataset.altab;
+      alOpenNotes();
+    },
+  ],
+  [
+    '[data-alnote="kind"]',
+    el => {
+      alUI.kind = el.dataset.alkind;
+      alSaveUI();
+      alOpenNotes();
+    },
+  ],
+  [
+    '[data-alnote="own"]',
+    () => {
+      alUI.hideOwn = !alUI.hideOwn;
+      alSaveUI();
+      alOpenNotes();
+    },
+  ],
+  [
     '[data-alnote="add"]',
     el => {
-      const id = +el.closest("[data-alid]").dataset.alid;
-      const x = alNotes().find(n => n.m.id === id);
+      const row = alRowOf(el);
+      const x = alNotes().find(n => String(n.m.id) === row.dataset.alid);
       close();
       openForm(null);
-      form.k = "a";
+      form.k = row.dataset.alk;
       alReset();
       redrawForm();
-      alPick(id, { series: x && x.base.series });
+      alPick(alPid(row.dataset.alid), { series: x && x.seq && x.seq.base.series });
     },
   ],
   [
     '[data-alnote="hide"]',
     el => {
-      const id = +el.closest("[data-alid]").dataset.alid;
-      master.alHide = [...new Set([...(master.alHide || []), id])];
-      saveMaster();
-      el.closest(".aln").remove();
-      if (!document.querySelector(".aln")) alOpenNotes();
-      if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
-      toast("このお知らせを表示しないようにしました");
+      const id = alPid(alRowOf(el).dataset.alid);
+      const prev = master.alHide || [];
+      const set = l => {
+        master.alHide = l;
+        saveMaster();
+        if ($(".alsheet")) alOpenNotes();
+        if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
+      };
+      set([...new Set([...prev, id])]);
+      toastUndo("このお知らせを表示しないようにしました", () => set(prev));
     },
   ],
 ];

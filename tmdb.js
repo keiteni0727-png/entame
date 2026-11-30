@@ -168,5 +168,32 @@
     return m;
   }
 
-  globalThis.TM = { search, detail, splitSeason, hasKey: () => !!key() };
+  /* これから始まる日本のドラマ：初回の放送日が from〜to（YYYY-MM-DD）の番組（人気順）。
+     アニメ・ドキュメンタリー・子ども向け・ニュース・リアリティ・トークは除く。
+     TMDB は番組の初回の放送日で探すため、同じ番組の新しいシーズンは出てこない */
+  const TV_GENRE = { 10759: "アクション", 35: "コメディ", 80: "犯罪", 10751: "ファミリー", 9648: "ミステリー", 10765: "SF・ファンタジー", 10766: "連続ドラマ", 10768: "社会派", 37: "時代劇", 18: "ドラマ" };
+  async function upcoming(from, to) {
+    const l = [];
+    for (let page = 1; page <= 5; page++) {
+      const j = await get("/discover/tv", {
+        with_origin_country: "JP",
+        with_original_language: "ja",
+        "first_air_date.gte": from,
+        "first_air_date.lte": to,
+        without_genres: "16,99,10762,10763,10764,10767",
+        sort_by: "popularity.desc",
+        page,
+      });
+      l.push(...(j.results || []));
+      if (page >= (j.total_pages || 1)) break;
+    }
+    return l.map(x => {
+      const m = shape(x, "tv");
+      if (x.poster_path) m.coverImage.large = `${IMG}w342${x.poster_path}`;
+      m.genres = (x.genre_ids || []).map(g => TV_GENRE[g]).filter(g => g && g !== "ドラマ");
+      return m;
+    });
+  }
+
+  globalThis.TM = { search, detail, splitSeason, upcoming, hasKey: () => !!key() };
 })();
