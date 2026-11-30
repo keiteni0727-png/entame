@@ -1428,7 +1428,12 @@ function buildEras() {
   state.era = state.era.filter(k => eras.some(e => e.key === k));
 }
 const courOk = i => !state.cour.length || coursOf(i).some(c => state.cour.includes(c));
-const seriesOk = i => !state.series.length || state.series.includes(i.series);
+const SER_SINGLE = "__single__",
+  SER_UNSET = "__unset__";
+const serLab = v => (v === SER_SINGLE ? "単発" : v === SER_UNSET ? "未登録" : v);
+const seriesOk = i =>
+  !state.series.length ||
+  state.series.some(v => (v === SER_SINGLE ? !i.series && nofHas(i, "ser") : v === SER_UNSET ? !i.series && !nofHas(i, "ser") : i.series === v));
 const sfOk = i => !state.sf.length || state.sf.some(s => (s === "未設定" ? !i.s : i.s === s));
 const eraOk = i => !state.era.length || eras.some(e => state.era.includes(e.key) && e.test(i));
 const toggle = (arr, v) => (arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]);

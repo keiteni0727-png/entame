@@ -58,24 +58,29 @@ function renderSeries() {
   const singlesAll = items
     .filter(i => !i.series && nofHas(i, "ser"))
     .map(i => ({ it: i, name: i.t || "", main: i.k === "a" ? "a" : "d", done: i.s === "視聴済み" ? 1 : 0, now: i.s === "視聴中" ? 1 : 0, want: !i.s || i.s === "未視聴" ? 1 : 0, drop: i.s === "見ない" ? 1 : 0, last: String(i.from || "") }));
+  const unsetAll = items
+    .filter(i => !i.series && !nofHas(i, "ser"))
+    .map(i => ({ it: i, name: i.t || "", main: i.k === "a" ? "a" : "d", done: i.s === "視聴済み" ? 1 : 0, now: i.s === "視聴中" ? 1 : 0, want: !i.s || i.s === "未視聴" ? 1 : 0, drop: i.s === "見ない" ? 1 : 0, last: String(i.from || "") }));
   const f = lst.sr;
   const nq = norm(lui.q);
   const gOk = x => f.g === "all" || x.main === f.g;
   const pOk = x => f.prog === "all" || (f.prog === "left" ? x.want + x.now > 0 : f.prog === "done" ? x.want + x.now === 0 && x.done > 0 : true);
   const qOk = x => !nq || norm(x.name).includes(nq);
   const S = { count: (a, b) => (b.l ? b.l.length : 1) - (a.l ? a.l.length : 1), name: (a, b) => a.name.localeCompare(b.name, "ja"), new: (a, b) => b.last.localeCompare(a.last), left: (a, b) => b.want + b.now - (a.want + a.now) };
-  const serList = f.kind === "single" ? [] : all.filter(x => gOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
-  const sinList = f.kind === "ser" ? [] : singlesAll.filter(x => gOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
-  const KL = { all: "すべて", ser: "シリーズ", single: "単発" };
+  const serList = f.kind === "single" || f.kind === "unset" ? [] : all.filter(x => gOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
+  const sinList = f.kind === "ser" || f.kind === "unset" ? [] : singlesAll.filter(x => gOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
+  const unsetList = f.kind !== "unset" ? [] : unsetAll.filter(x => gOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
+  const KL = { all: "すべて", ser: "シリーズ", single: "単発", unset: "未登録" };
   const GL = { all: "すべて", a: "アニメ", d: "ドラマ・実写" };
   const PL = { all: "すべて", left: "まだ見ていない作品がある", done: "全部見た" };
   const conds = [...(f.kind !== "all" ? [KL[f.kind]] : []), ...(f.g !== "all" ? [GL[f.g]] : []), ...(f.prog !== "all" ? [PL[f.prog]] : [])];
-  const pool = f.kind === "single" ? singlesAll : f.kind === "ser" ? all : [...all, ...singlesAll];
+  const pool = f.kind === "unset" ? unsetAll : f.kind === "single" ? singlesAll : f.kind === "ser" ? all : [...all, ...singlesAll];
   const cnt = (fn, keep) => pool.filter(x => keep(x) && qOk(x) && fn(x)).length;
   const serCnt = all.filter(x => gOk(x) && pOk(x) && qOk(x)).length;
   const sinCnt = singlesAll.filter(x => gOk(x) && pOk(x) && qOk(x)).length;
+  const unsetCnt = unsetAll.filter(x => gOk(x) && pOk(x) && qOk(x)).length;
   const rows = [
-    ["kind", "種類", KL[f.kind], () => lOpts("sr.kind", f.kind, [["all", "すべて", serCnt + sinCnt], ["ser", "シリーズ", serCnt], ["single", "単発", sinCnt]])],
+    ["kind", "種類", KL[f.kind], () => lOpts("sr.kind", f.kind, [["all", "すべて", serCnt + sinCnt], ["ser", "シリーズ", serCnt], ["single", "単発", sinCnt], ["unset", "未登録", unsetCnt]])],
     ["g", "ジャンル", GL[f.g], () => lOpts("sr.g", f.g, ["all", "a", "d"].map(v => [v, GL[v], cnt(x => v === "all" || x.main === v, pOk)]))],
     ["prog", "見た作品", PL[f.prog], () => lOpts("sr.prog", f.prog, ["all", "left", "done"].map(v => [v, PL[v], cnt(x => (v === "all" ? true : v === "left" ? x.want + x.now > 0 : x.want + x.now === 0 && x.done > 0), gOk)]))],
   ];
@@ -99,10 +104,11 @@ function renderSeries() {
     const st = it.s || "未視聴";
     return `<button type="button" class="srcard srcard-sin" data-id="${esc(it.id)}"><span class="srt1"><b>${esc(it.t)}</b><span class="kind ${x.main}">${KIND_LAB[it.k] || "ドラマ"}</span><span class="pill s-${esc(st)}">${esc(stLabel(st))}</span></span></button>`;
   };
-  const totalCount = serList.length + sinList.length;
-  const unit = f.kind === "single" ? "作品" : f.kind === "ser" ? "シリーズ" : "件";
+  const totalCount = serList.length + sinList.length + unsetList.length;
+  const unit = f.kind === "single" || f.kind === "unset" ? "作品" : f.kind === "ser" ? "シリーズ" : "件";
   const shownSer = serList.slice(0, state.limit);
   const shownSin = sinList.slice(0, Math.max(0, state.limit - shownSer.length));
+  const shownUnset = unsetList.slice(0, state.limit);
   const serBody = !shownSer.length
     ? ""
     : f.grp === "genre"
@@ -118,7 +124,8 @@ function renderSeries() {
     : f.kind === "all" && shownSer.length
       ? `<section class="mugrp"><h3 class="muh">単発作品<small>${sinList.length}作品</small></h3><div class="srlist">${shownSin.map(singleCard).join("")}</div></section>`
       : `<div class="srlist">${shownSin.map(singleCard).join("")}</div>`;
-  const body = serBody + sinBody;
+  const unsetBody = !shownUnset.length ? "" : `<div class="srlist">${shownUnset.map(singleCard).join("")}</div>`;
+  const body = serBody + sinBody + unsetBody;
   return `${lHead(bar, conds, totalCount, unit)}
     <div id="fshBox">${lSheet("sr", rows, totalCount, unit, conds.length)}</div>
     ${totalCount ? `${body}${totalCount > state.limit ? `<button type="button" class="u-btn wide more" id="more">さらに表示（残り${totalCount - state.limit}件）</button>` : ""}` : `<p class="empty">${all.length || singlesAll.length ? "条件に合う作品・シリーズはありません。" : "シリーズ・単発が設定された作品はまだありません。"}</p>`}`;

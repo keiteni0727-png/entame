@@ -10,7 +10,7 @@ function fBtnLab(k) {
   const many = (lab, l, one) => (!l.length ? [lab, false] : l.length === 1 ? [one(l[0]), true] : [`${lab} ${l.length}`, true]);
   if (k === "vod") return state.vod ? [state.vod, true] : ["配信", false];
   if (k === "time") return many("時期", [...state.cour, ...state.era], v => (/^\d{4}/.test(v) ? `${v.slice(2, 4)}年${v.slice(4)}` : v === ALLYEAR ? "通年" : v));
-  if (k === "series") return many("シリーズ", state.series, v => v);
+  if (k === "series") return many("シリーズ", state.series, serLab);
   if (k === "sv") {
     const cur = svCur();
     return cur ? ["★" + cur.name, true] : ["★保存", false];
@@ -25,9 +25,12 @@ function fPopHtml(body) {
   return `<div class="fpop-scrim"></div><div class="fsdrop fpop k-${k}" role="dialog" aria-label="${FTITLE[k]}"><div class="fpop-h"><b>${FTITLE[k]}</b>${done}</div>${body}</div>`;
 }
 function seriesCounts() {
-  const cnt = {};
+  const cnt = { [SER_SINGLE]: 0, [SER_UNSET]: 0 };
   items.forEach(i => {
-    if (i.series && ofKind(i)) cnt[i.series] = (cnt[i.series] || 0) + 1;
+    if (!ofKind(i)) return;
+    if (i.series) cnt[i.series] = (cnt[i.series] || 0) + 1;
+    else if (nofHas(i, "ser")) cnt[SER_SINGLE]++;
+    else cnt[SER_UNSET]++;
   });
   return cnt;
 }
@@ -35,7 +38,7 @@ function seriesCounts() {
 function seriesSugHtml(q) {
   const nq = norm(q);
   const cnt = seriesCounts();
-  let names = Object.keys(cnt).filter(n => !state.series.includes(n));
+  let names = Object.keys(cnt).filter(n => n !== SER_SINGLE && n !== SER_UNSET && !state.series.includes(n));
   if (nq)
     names = names
       .filter(n => norm(n).includes(nq))
@@ -48,8 +51,13 @@ function seriesSugHtml(q) {
 /* 絞り込みの中身：シリーズ */
 function seriesPanelHtml() {
   const cnt = seriesCounts();
+  const spChip = (v, lab) => {
+    const on = state.series.includes(v);
+    return `<button type="button" ${on ? `aria-pressed="true" data-serdel="${v}"` : `data-seradd="${v}"`}>${lab}<small>${cnt[v] || 0}</small></button>`;
+  };
+  const named = state.series.filter(n => n !== SER_SINGLE && n !== SER_UNSET);
   return `<div class="fgroup"><h5>シリーズ</h5>
-      ${state.series.length ? `<div class="chips" style="margin-bottom:8px">${state.series.map(n => `<button type="button" aria-pressed="true" data-serdel="${esc(n)}">${esc(n)}<small>${cnt[n] || 0}</small> ✕</button>`).join("")}</div>` : ""}
+      <div class="chips" style="margin-bottom:8px">${spChip(SER_SINGLE, "単発")}${spChip(SER_UNSET, "未登録")}${named.map(n => `<button type="button" aria-pressed="true" data-serdel="${esc(n)}">${esc(n)}<small>${cnt[n] || 0}</small> ✕</button>`).join("")}</div>
       <input class="u-input" id="seriesQ" type="search" autocomplete="off" placeholder="シリーズ名で検索" aria-label="シリーズを検索">
       <div class="chips" id="serSug">${seriesSugHtml("")}</div></div>`;
 }
@@ -116,7 +124,7 @@ function svApply(f) {
 function svDesc(f) {
   const p = [];
   arrOf(f.sf).forEach(v => p.push(stLabel(v)));
-  arrOf(f.series).forEach(v => p.push(v));
+  arrOf(f.series).forEach(v => p.push(serLab(v)));
   arrOf(f.type).forEach(v => p.push((TYPES.find(t => t[0] === v) || [, v])[1]));
   arrOf(f.era).forEach(v => p.push(v));
   arrOf(f.cour).forEach(v => p.push(courLabel(v)));
@@ -464,7 +472,7 @@ const courTxt = v => (/^\d{4}/.test(v) ? `${v.slice(0, 4)}年${v.slice(4)}` : v)
 function fConds() {
   const c = [];
   state.sf.forEach(v => c.push(stLabel(v)));
-  state.series.forEach(v => c.push(v));
+  state.series.forEach(v => c.push(serLab(v)));
   if (state.vod) c.push(state.vod);
   if (state.slot) c.push(state.slot);
   if (state.mode === "m" && state.sub !== "all") c.push(state.sub === "a" ? "アニメ映画" : "実写映画");
@@ -546,7 +554,7 @@ function fSheetHtml() {
   if (state.mode === "d") rows.push(["slot", "放送枠", state.slot || "すべて"]);
   rows.push(["cour", "放送クール", one(state.cour.map(courTxt)), , "grid"]);
   rows.push(["era", "放送年", one(state.era), , "grid"]);
-  rows.push(["series", "シリーズ", one(state.series), , true]);
+  rows.push(["series", "シリーズ", one(state.series.map(serLab)), , true]);
   rows.push(["miss", "要確認", missVal(state.missOnly, state.missKey), , "grid"]);
   const curSv = svCur();
   rows.push(["sv", "★ 保存した条件", curSv ? curSv.name : "なし", , "sv"]);
