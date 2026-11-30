@@ -392,7 +392,7 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .gtog[aria-expanded="false"] .chev{background:var(--u-chip)}
 .gtog:active .chev{transform:scale(.92)}
 .ghd{display:flex;gap:8px;margin:0 0 6px;font-family:var(--u-f);font-weight:700;font-size:var(--fs-l);letter-spacing:.02em;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdh,124px));z-index:2;background:var(--u-bg);padding-block:6px;align-items:center}
-.gbulk{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 auto;flex:none}
+.gbulk{display:inline-flex;align-items:center;gap:6px;margin:0;flex:none}
 /* 削除ボタン・YouTubeの詳細 */
 .delsm{margin-left:auto;text-underline-offset:3px}
 .epadd{margin-left:auto}
@@ -1113,12 +1113,31 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 }
 
 
-/* 一覧の上の1列：絞り込み・並び順・検索（同じ大きさのアイコンボタン）＋一括開閉 */
+/* 一覧の上の1列：視聴ステータス・絞り込み・並び順・検索 ＋ 右端に一括開閉・表示切替 */
 .fbar{display:flex;align-items:center;gap:6px;margin-top:8px}
-.fbar .fsh-b,.fbar .srt,.fbar .fq,.fbar .gbulk-b{width:42px;flex:none;padding:0;position:relative}
+.fbar-r{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+.fbar .fsh-b,.fbar .srt,.fbar .fq,.fbar .gbulk-b,.fbar .vtog-b{width:40px;flex:none;padding:0;position:relative}
+.fbar .fst-b{flex:0 1 auto;min-width:0;padding:0 11px;gap:6px;font-size:var(--fs-m)}
+.fbar .fst-b .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbar .fst-b.on.s-未視聴{background:var(--st-want);color:#fff}
+.fbar .fst-b.on.s-視聴中{background:var(--st-now);color:#fff}
+.fbar .fst-b.on.s-視聴済み{background:var(--st-done);color:#fff}
+.fbar .fst-b.on.s-見ない{background:var(--st-drop);color:#fff}
+.fst-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--u-strong)}
+.fst-dot.s-未視聴{background:var(--st-want)}
+.fst-dot.s-視聴中{background:var(--st-now)}
+.fst-dot.s-視聴済み{background:var(--st-done)}
+.fst-dot.s-見ない{background:var(--st-drop)}
+.fbar .fst-b.on .fst-dot{background:#fff}
+.fst-cv{flex:none;opacity:.75}
+.dd-l .fst-dot{margin-right:8px;vertical-align:0}
 .fbar .srmgr{flex:none;padding:0 12px}
-.fsh-b svg,.gbulk-b svg{flex:none}
+.fsh-b svg,.gbulk-b svg,.vtog-b svg{flex:none;width:18px;height:18px}
 .fsh-n{position:absolute;top:-6px;right:-6px;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border:1.5px solid var(--k);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);font-family:var(--u-num);font-size:11px;font-weight:900;line-height:1}
+@media (max-width:420px){
+  .fbar,.fbar-r{gap:5px}
+  .fbar .fst-b{padding:0 8px;gap:4px;font-size:var(--fs-s)}
+}
 /* 検索欄（虫めがねを押したとき） */
 .ftools .fq-x{flex:none}
 /* 条件のラベル（2つまで＋他○件）・解除・件数。高さは1行のまま */
@@ -1253,6 +1272,10 @@ button.setrow:hover{background:var(--u-soft)}
 /* 並び替え：ボタンのすぐ下に小さく開く（画面の下からは出さない） */
 /* 並び替え：札が1行に収まる幅（入りきらないスマホでは折り返す） */
 .fsdrop.fpop.k-sort{left:0;right:auto;width:max-content;max-width:100%;top:calc(100% + 6px);padding:10px 12px 12px}
+.fsdrop.fpop.k-st{left:0;right:auto;min-width:176px;width:max-content;max-width:min(240px,100%);top:calc(100% + 6px);padding:4px}
+.fsdrop.fpop.k-st .fpop-h{display:none}
+.fsdrop.fpop.k-st .dd-row:first-child{border-top:0}
+.fpop-scrim:has(+ .k-st){background:rgba(0,0,0,.12)}
 .fpop-scrim:has(+ .k-sort){background:rgba(0,0,0,.12)}
 .fsdrop.fpop.k-sort .fgroup.sstep{display:block!important;grid-template-columns:none;margin-top:10px}
 @media (max-width:899px){.fsdrop.fpop.k-sort{position:absolute;z-index:61;max-height:min(70vh,520px)}}

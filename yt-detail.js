@@ -428,7 +428,10 @@ const YT_ACTIONS = [
   ],
   ["[data-ytsub]", el => ytPicked(() => (yst.sub = el.dataset.ytsub))],
   ["[data-ytau]", el => ytPicked(() => (yst.author = el.dataset.ytau))],
-  ["[data-ytstf]", el => ytPicked(() => (yst.pri = !el.dataset.ytstf || (yst.pri.length === 1 && yst.pri[0] === el.dataset.ytstf) ? [] : [el.dataset.ytstf]))],
+  ["[data-ytstf]", el => ytPicked(() => {
+    yst.pri = !el.dataset.ytstf || (yst.pri.length === 1 && yst.pri[0] === el.dataset.ytstf) ? [] : [el.dataset.ytstf];
+    if (yst.fp === "st") yst.fp = "";
+  })],
   ["[data-ytfmiss]", el => ytPicked(() => missSet(yst, el.dataset.ytfmiss))],
   ["[data-yt]", el => ytOpenDetail(el.dataset.yt)],
   [null, (el, x, e) => !!yform && runActions(YT_FORM_ACTIONS, e)],

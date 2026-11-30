@@ -359,13 +359,11 @@ const GSZ = ["m", "s"],
 const gsz = () => (GSZ.includes(ls.get(K_GSZ)) ? ls.get(K_GSZ) : "m");
 const gszApply = () => (document.documentElement.dataset.gsz = gsz());
 gszApply();
-const viewTog = (cur, attr) =>
-  `<span class="vtog" role="group" aria-label="表示のしかた">${[["list", "リスト"], ["grid", "グリッド"]]
-    .map(([v, l]) => {
-      const g = v === "grid" && cur === "grid";
-      return `<button type="button" ${attr}="${v}" aria-pressed="${cur === v}" aria-label="${g ? `大きさ：${GSZ_L[gsz()]}（押すと切り替え）` : l + "で表示"}" title="${g ? "押すと大きさを切り替え" : l}">${VIEW_IC[v]}</button>`;
-    })
-    .join("")}</span>`;
+const viewTog = (cur, attr) => {
+  const next = cur === "grid" ? "list" : "grid";
+  const lab = next === "grid" ? "グリッド表示に切替" : "リスト表示に切替";
+  return `<button type="button" class="u-btn fb vtog-b" ${attr}="${next}" aria-label="${lab}" title="${lab}">${VIEW_IC[next]}</button>`;
+};
 /* グリッドの1マス：太枠と影の縦長の画像（1枚ずつ少し傾ける）とタイトル。左上に斜めのステータスのシール、左下に放送形態（YouTubeは投稿者）、下に進み具合 */
 const gridSeal = (it, attr) => (s => (s ? `<span class="pseal s-${esc(s)}">${esc(stLabel(s))}</span>` : ""))(attr === "data-yt" ? ytSt(it) || UNSEEN : attr === "data-id" ? it.s : "");
 const gridProg = (it, attr) => {

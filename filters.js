@@ -3,7 +3,7 @@
 
 /* ---------- 絞り込み：画面幅に収まる1列のボタン。押すとその項目だけ下から出す ---------- */
 /* 絞り込みボタン（視聴ステータスは一覧の上の切り替え、種別は左のメニューで選ぶ） */
-const FTITLE = { vod: "配信サイト", time: "時期", series: "シリーズ", sv: "保存したフィルタ", sort: "並び替え" };
+const FTITLE = { st: "視聴ステータス", vod: "配信サイト", time: "時期", series: "シリーズ", sv: "保存したフィルタ", sort: "並び替え" };
 const SORT_IC =
   '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>';
 function fBtnLab(k) {
@@ -303,6 +303,7 @@ const FILTER_ACTIONS = [
       const v = el.dataset.stf;
       if (state.fSub === "st" && Date.now() - fSubOpenedAt < 300) return;
       state.sf = !v || (state.sf.length === 1 && state.sf[0] === v) ? [] : [v];
+      if (state.fOpen === "st") state.fOpen = "";
       if (!IS_PC()) state.fSub = "";
       state.limit = 200;
       saveUI();
@@ -358,12 +359,20 @@ const FSH_BACK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" st
 /* 開いたときだけ動きを付ける（選ぶたびに描き直しても、シートが動いて揺れないように） */
 let fshShown = "",
   fshSubShown = "";
+const FST_CHEV = '<svg class="fst-cv" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const fStBtnHtml = (cur, attr, open) => {
+  const lab = cur ? stLabel(cur) : "すべて";
+  const cls = cur ? ` on s-${esc(cur)}` : "";
+  return `<button type="button" class="u-btn fb fst-b${cls}" ${attr} aria-expanded="${open}" aria-label="視聴ステータス：${esc(lab)}" title="視聴ステータス"><i class="fst-dot${cur ? ` s-${esc(cur)}` : ""}"></i><span class="v">${esc(lab)}</span>${FST_CHEV}</button>`;
+};
 /* 共通の部品 */
 const fshBar = o =>
   `<div class="fbar">
+    ${o.st || ""}
     <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}" aria-label="絞り込み" title="絞り込み">${FSH_IC}${o.n ? `<b class="fsh-n">${o.n}</b>` : ""}</button>
     <button type="button" class="u-btn fb srt${o.srtOn ? " on" : ""}" ${o.a.sort} aria-expanded="${o.srtOpen}" aria-label="並び順：${esc(o.srtLab)}" title="並び替え">${SORT_IC}</button>
     <button type="button" class="u-btn fb fq" ${o.a.q}="1" aria-label="検索" title="検索">${FQ_IC}</button>
+    ${o.right ? `<span class="fbar-r">${o.right}</span>` : ""}
   </div>`;
 const fshSearch = o =>
   `<div class="ftools"><input class="u-input" id="${o.id}" type="search" enterkeyhint="search" autocomplete="off" placeholder="${o.ph}" value="${esc(o.q)}" aria-label="検索"><button type="button" class="u-btn txt fq-x" ${o.a}="0">キャンセル</button></div>`;
@@ -457,8 +466,11 @@ function fConds() {
 }
 function fBarHtml() {
   const [, srtOn] = fBtnLab("sort");
+  const curSt = state.sf.length === 1 ? state.sf[0] : "";
   return fshBar({
     a: FA,
+    st: fStBtnHtml(curSt, 'data-fpop="st"', state.fOpen === "st"),
+    right: viewTog(state.view, "data-lview"),
     n: fConds().length,
     open: state.fOpen === "all",
     srtOn,
@@ -471,7 +483,7 @@ const fSumHtml = () => fshSum(fConds(), FA);
 function fSubBody(k) {
   if (k === "st") {
     const one = state.sf.length === 1 ? state.sf[0] : "";
-    return fOpt("data-stf", "", "すべて", !state.sf.length, fCountWithout(["sf"])) + STATUSES.map(v => fOpt("data-stf", v, stLabel(v), one === v, fCountWithout(["sf"], i => i.s === v))).join("");
+    return fOpt("data-stf", "", `<i class="fst-dot"></i>すべて`, !state.sf.length, fCountWithout(["sf"])) + STATUSES.map(v => fOpt("data-stf", v, `<i class="fst-dot s-${esc(v)}"></i>${stLabel(v)}`, one === v, fCountWithout(["sf"], i => i.s === v))).join("");
   }
   if (k === "type") {
     if (state.mode === "m")

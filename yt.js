@@ -193,7 +193,7 @@ function ytGenreGroups(list) {
 function ytPopHtml(panels) {
   const k = yst.fp;
   if (!panels[k]) return "";
-  const T = { genre: "ジャンル", sort: "並び替え" };
+  const T = { st: "視聴ステータス", genre: "ジャンル", sort: "並び替え" };
   return `<div class="fpop-scrim"></div><div class="fsdrop fpop k-${k}" role="dialog" aria-label="${T[k]}"><div class="fpop-h"><b>${T[k]}</b><button type="button" class="u-btn sm" data-ytpop="${k}">完了</button></div>${panels[k]}</div>`;
 }
 function renderYt() {
@@ -238,7 +238,7 @@ function renderYt() {
   const all = ytItems.filter(x => ytGenreOk(x) && qOk(x));
   const rows = [
     ["au", "投稿者", yst.author, () => fOpt("data-ytau", "すべて", "すべて", yst.author === "すべて", all.length) + ytAuthors().map(a => fOpt("data-ytau", a, (EMO[a] ? EMO[a] + " " : "") + esc(a), yst.author === a, all.filter(x => x.a === a).length)).join("")],
-    ["st", "視聴ステータス", one ? stLabel(one) : "すべて", () => fOpt("data-ytstf", "", "すべて", !yst.pri.length, segBase.length) + pris.map(p => fOpt("data-ytstf", p, stLabel(p), one === p, segBase.filter(x => (ytSt(x) || UNSEEN) === p).length)).join("")],
+    ["st", "視聴ステータス", one ? stLabel(one) : "すべて", () => fOpt("data-ytstf", "", `<i class="fst-dot"></i>すべて`, !yst.pri.length, segBase.length) + pris.map(p => fOpt("data-ytstf", p, `<i class="fst-dot s-${esc(p)}"></i>${stLabel(p)}`, one === p, segBase.filter(x => (ytSt(x) || UNSEEN) === p).length)).join("")],
     ["genre", "ジャンル", yst.genre, () => fOpt("data-ytg", "すべて", "すべて", yst.genre === "すべて", ab.length) + [SOLO, COLLAB].map(g => fOpt("data-ytg", g, esc(g), yst.genre === g, ab.filter(x => ytCat(x) === g).length)).join("")],
   ];
   if (yst.genre !== "すべて") rows.push(["sub", "グループ", yst.sub, () => fOpt("data-ytsub", "すべて", "すべて", yst.sub === "すべて", ab.filter(x => ytCat(x) === yst.genre).length) + grpOpts.map(g => fOpt("data-ytsub", g, esc(g), yst.sub === g, ab.filter(x => ytCat(x) === yst.genre && ytGrp(x) === g).length)).join("")]);
@@ -250,9 +250,9 @@ function renderYt() {
       ? fshShell({ id: "yt", a: YA, rows, sub: yst.fSub, nConds: conds.length, n: list.length, unit: "本" })
       : fshClosed();
   return `${searching ? fshSearch({ id: "ytq", ph: "動画タイトル・投稿者で検索", q: yst.q, a: "data-ytqtog" }) : ""}
-    <div class="fwrap">${searching ? "" : fshBar({ a: YA, n: conds.length, open: yst.fp === "all", srtOn: yst.sort !== "new" || yst.grp !== "genre", srtOpen: yst.fp === "sort", srtLab: srt[1] })}${ytPopHtml({ sort: sBody })}</div>
+    <div class="fwrap">${searching ? "" : fshBar({ a: YA, st: fStBtnHtml(one === "*" ? "" : one, 'data-ytpop="st"', yst.fp === "st"), right: viewTog(yst.view, "data-yview"), n: conds.length, open: yst.fp === "all", srtOn: yst.sort !== "new" || yst.grp !== "genre", srtOpen: yst.fp === "sort", srtLab: srt[1] })}${ytPopHtml({ st: `<div class="dd-list">${rows[1][3]()}</div>`, sort: sBody })}</div>
     ${fshSum(conds, YA)}
-    ${fshCount(list.length, "本", yst.q).replace("</p>", viewTog(yst.view, "data-yview") + "</p>")}
+    ${fshCount(list.length, "本", yst.q)}
     <div id="fshBox">${sheet}</div>
     ${
       !list.length

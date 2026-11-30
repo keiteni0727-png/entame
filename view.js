@@ -452,10 +452,11 @@ const GALL_OPEN_IC =
   '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>';
 const GALL_CLOSE_IC =
   '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 5 5 5-5"/><path d="m7 20 5-5 5 5"/></svg>';
-const bulkBtns = keys =>
-  keys.length > 1
-    ? `<span class="gbulk"><button type="button" class="u-btn fb gbulk-b" data-gall="open" data-keys="${esc(JSON.stringify(keys))}" aria-label="すべて開く" title="すべて開く">${GALL_OPEN_IC}</button><button type="button" class="u-btn fb gbulk-b" data-gall="close" data-keys="${esc(JSON.stringify(keys))}" aria-label="すべて閉じる" title="すべて閉じる">${GALL_CLOSE_IC}</button></span>`
-    : "";
+const bulkBtns = keys => {
+  if (keys.length <= 1) return "";
+  const allClosed = keys.every(k => collapsed.has(k));
+  return `<span class="gbulk"><button type="button" class="u-btn fb gbulk-b" data-gall="${allClosed ? "open" : "close"}" data-keys="${esc(JSON.stringify(keys))}" aria-label="${allClosed ? "すべて開く" : "すべて閉じる"}" title="${allClosed ? "すべて開く" : "すべて閉じる"}">${allClosed ? GALL_OPEN_IC : GALL_CLOSE_IC}</button></span>`;
+};
 function groupedHtml(list) {
   const g = new Map();
   list.forEach(i =>
@@ -523,13 +524,13 @@ function renderList() {
     { h: "グループ", attr: "data-grp", cur: state.grp, opts: GROUPS },
     { h: "並び替え", attr: "data-sort", cur: state.sort, opts: SORTS },
   ]);
-  /* 並び順はボタンの下に出す。絞り込みと★保存はシート（fSheetHtml） */
-  const panel = state.fOpen === "sort" ? () => sortHtml : null;
+  /* 視聴ステータス・並び順はボタンの下に出す。絞り込みと★保存はシート（fSheetHtml） */
+  const panel = { st: () => `<div class="dd-list">${fSubBody("st")}</div>`, sort: () => sortHtml }[state.fOpen];
   const searching = state.qOpen || !!state.q;
   return `${searching ? fSearchHtml() : ""}
     <div class="fwrap">${searching ? "" : fBarHtml()}${fPopHtml(panel ? panel() : "")}</div>
     ${fSumHtml()}
-    ${fshCount(list.length, "件", state.q).replace("</p>", viewTog(state.view, "data-lview") + "</p>")}
+    ${fshCount(list.length, "件", state.q)}
     <div id="fshBox">${fSheetHtml()}</div>
     ${list.length ? groupedHtml(list) : `<p class="empty">${state.q ? `「${esc(state.q)}」に一致する作品はありません。` : "条件に合う作品はありません。"}</p>`}`;
 }
@@ -658,14 +659,20 @@ function render() {
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
   let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : renderList();
-  /* 「すべて開く／閉じる」は絞り込み・並び替え・検索と同じ列（.fbar）に置く */
+  /* 「すべて開く／閉じる」はツールバー右端（.fbar-r の先頭、なければ .fbar 末尾）に置く */
   const gb = /<span class="gbulk">[\s\S]*?<\/span>/.exec(body);
   if (gb) {
     body = body.slice(0, gb.index) + body.slice(gb.index + gb[0].length);
-    const fi = body.indexOf('<div class="fbar');
-    if (fi >= 0) {
-      const fe = body.indexOf("</div>", fi);
-      if (fe >= 0) body = body.slice(0, fe) + gb[0] + body.slice(fe);
+    const fr = body.indexOf('<span class="fbar-r">');
+    if (fr >= 0) {
+      const pos = fr + '<span class="fbar-r">'.length;
+      body = body.slice(0, pos) + gb[0] + body.slice(pos);
+    } else {
+      const fi = body.indexOf('<div class="fbar');
+      if (fi >= 0) {
+        const fe = body.indexOf("</div>", fi);
+        if (fe >= 0) body = body.slice(0, fe) + gb[0] + body.slice(fe);
+      }
     }
   }
   setMain(navTabsHtml() + body);
