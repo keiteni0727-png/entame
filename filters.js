@@ -34,7 +34,8 @@ function seriesCounts() {
   });
   return cnt;
 }
-/* シリーズの候補：入力がなければ登録済みのシリーズをすべて（作品数の多い順）、入力があれば一致するもの。枠は高さを決めて中でスクロール */
+let serCatOpen = new Set(); // 絞り込みシート「シリーズ」で開いている大分類（アコーディオン）
+/* シリーズの候補：入力がなければ登録済みのシリーズをすべて（大分類があるときはアコーディオン）、入力があれば一致するもの */
 function seriesSugHtml(q) {
   const nq = norm(q);
   const cnt = seriesCounts();
@@ -52,10 +53,13 @@ function seriesSugHtml(q) {
     const grps = [...cats.map(c => [c, c]), ["", "未分類"]]
       .map(([c, lab]) => {
         const l = names.filter(n => serCatOf(n) === c);
-        return l.length ? `<div class="sercat-g"><span class="sercat-hd">${esc(lab)}</span><div class="serbox">${l.map(btn).join("")}</div></div>` : "";
+        if (!l.length) return "";
+        const key = c || "__none__";
+        const isOpen = serCatOpen.has(key);
+        return `<div class="seracc"><button type="button" class="seracc-hd${isOpen ? " open" : ""}" data-seracc="${esc(key)}" aria-expanded="${isOpen}"><span class="seracc-cv" aria-hidden="true">${isOpen ? "▾" : "▸"}</span><span class="seracc-l">${esc(lab)}</span><small class="seracc-n">${l.length}シリーズ</small></button>${isOpen ? `<div class="serbox">${l.map(btn).join("")}</div>` : ""}</div>`;
       })
       .join("");
-    return `<span class="hint sershd">登録済みのシリーズ ${names.length}件（大分類別）</span>${grps}`;
+    return `<span class="hint sershd">登録済みのシリーズ ${names.length}件（大分類をタップで開閉）</span><div class="seracc-list">${grps}</div>`;
   }
   return `<span class="hint sershd">${nq ? `一致するシリーズ ${names.length}件` : `登録済みのシリーズ ${names.length}件（作品数の多い順）`}</span><div class="serbox">${names.map(btn).join("")}</div>`;
 }
@@ -289,6 +293,16 @@ const FILTER_ACTIONS = [
       state.era = el.dataset.era === "すべて" ? [] : toggle(state.era, el.dataset.era);
       state.limit = 200;
       render();
+    },
+  ],
+  [
+    "[data-seracc]",
+    el => {
+      const k = el.dataset.seracc;
+      if (serCatOpen.has(k)) serCatOpen.delete(k);
+      else serCatOpen.add(k);
+      const box = $("#serSug");
+      if (box) box.innerHTML = seriesSugHtml($("#seriesQ")?.value || "");
     },
   ],
   [

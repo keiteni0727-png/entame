@@ -59,11 +59,15 @@ function seriesSettingsHtml() {
   let rows = gBase.filter(n => catOk(n) && (!q || norm(n).includes(q) || norm(serCatOf(n)).includes(q)));
   rows.sort(setSerSort === "count" ? (a, b) => (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b, "ja") : (a, b) => a.localeCompare(b, "ja"));
   const catBar = `<div class="sercat-bar">
-      <div class="sercat-chips">
-        <button type="button" class="u-chip${setSerCat === "all" ? " on" : ""}" data-setcat="all">すべて<small>${gBase.length}</small></button>
-        ${cats.map(c => `<button type="button" class="u-chip${setSerCat === c ? " on" : ""}" data-setcat="${esc(c)}">${esc(c)}<small>${gBase.filter(n => serCatOf(n) === c).length}</small></button>`).join("")}
-        ${cats.length ? `<button type="button" class="u-chip${setSerCat === "none" ? " on" : ""}" data-setcat="none">未分類<small>${gBase.filter(n => !serCatOf(n)).length}</small></button>` : ""}
-      </div>
+      ${
+        cats.length
+          ? `<select class="sercat-f${setSerCat !== "all" ? " on" : ""}" id="setSerCatSel" aria-label="大分類で絞り込む">
+              <option value="all"${setSerCat === "all" ? " selected" : ""}>大分類：すべて（${gBase.length}）</option>
+              ${cats.map(c => `<option value="${esc(c)}"${setSerCat === c ? " selected" : ""}>${esc(c)}（${gBase.filter(n => serCatOf(n) === c).length}）</option>`).join("")}
+              <option value="none"${setSerCat === "none" ? " selected" : ""}>未分類（${gBase.filter(n => !serCatOf(n)).length}）</option>
+            </select>`
+          : `<span class="hint" style="flex:1">大分類を作るとシリーズをまとめて管理できます</span>`
+      }
       <button type="button" class="u-btn sm sercat-mgr" data-setpg="seriesCats">${cats.length ? "大分類を管理" : "＋ 大分類を作る"}</button>
     </div>`;
   return `<div class="smbar">
@@ -303,6 +307,10 @@ document.addEventListener("change", e => {
     toast(v ? "TMDBのAPIキーを保存しました" : "TMDBのAPIキーを消しました");
   }
   if (e.target.id === "bkFile" && e.target.files[0]) backupRead(e.target.files[0]);
+  if (e.target.id === "setSerCatSel") {
+    setSerCat = e.target.value;
+    refreshSettings(false);
+  }
   if (e.target.matches("[data-sercat]")) {
     const name = e.target.dataset.sercat;
     const cat = e.target.value;

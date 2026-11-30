@@ -2555,12 +2555,13 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .ined.inpane .ffoot{position:static;margin-top:14px;padding:12px 2px 0;border-top:1.5px dashed var(--u-line);background:transparent}
 
 /* ===== シリーズ大分類（設定・コレクション・絞り込み・編集プルダウン） ===== */
-.sercat-bar{display:flex;align-items:center;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
-.sercat-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex:1;min-width:0}
-.sercat-chips .u-chip{height:28px;padding:0 10px;font-size:var(--fs-xs);font-weight:800;border:1.5px solid var(--k2);background:var(--u-surface);color:var(--u-ink)}
-.sercat-chips .u-chip.on{background:var(--pop);color:var(--onpop);border-color:var(--k);box-shadow:1.5px 1.5px 0 var(--ks)}
-.sercat-chips .u-chip small{font-family:var(--u-num);margin-left:3px;opacity:.75}
-.sercat-mgr{flex:none;border:1.5px solid var(--k2)!important;background:var(--u-surface)!important;color:var(--u-ink)!important;font-weight:800}
+.sercat-bar{display:flex;align-items:center;gap:8px;margin:8px 0 4px;flex-wrap:nowrap}
+.sercat-f{
+  flex:1;min-width:0;height:34px;padding:0 10px;border:1.5px solid var(--k2);border-radius:var(--r-m);
+  background:var(--u-surface);color:var(--u-ink);font:inherit;font-size:var(--fs-s);font-weight:800;cursor:pointer;
+}
+.sercat-f.on{background:var(--pop2);border-color:var(--k)}
+.sercat-mgr{flex:none;height:34px!important;border:1.5px solid var(--k2)!important;background:var(--u-surface)!important;color:var(--u-ink)!important;font-weight:800}
 .sercat-sel{
   flex:none;height:26px;max-width:128px;padding:0 6px;border:1.5px solid var(--u-line);border-radius:var(--r-s);
   background:var(--u-bg);color:var(--u-sub);font:inherit;font-size:var(--fs-xs);font-weight:700;cursor:pointer;
@@ -2572,6 +2573,19 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 }
 .sercat-g{margin-top:8px}
 .sercat-hd{display:block;font-size:var(--fs-xs);font-weight:900;color:var(--u-sub);margin:0 0 5px}
+.seracc-list{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.seracc-hd{
+  width:100%;display:flex;align-items:center;gap:8px;padding:8px 11px;
+  border:2px solid var(--u-line)!important;border-radius:12px!important;
+  background:var(--u-bg)!important;color:var(--u-ink)!important;
+  font:inherit;font-size:var(--fs-m);font-weight:900;text-align:left;cursor:pointer;
+  box-shadow:none!important;
+}
+.seracc-hd.open{border-color:var(--k)!important;background:var(--pop2)!important}
+.seracc-cv{flex:none;width:14px;text-align:center;color:var(--u-sub)}
+.seracc-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seracc-n{flex:none;font-family:var(--u-num);font-size:var(--fs-xs);font-weight:700;color:var(--u-sub)}
+.seracc .serbox{padding:8px 2px 2px}
 .dd-l em.dd-cat{background:var(--pop2);color:var(--u-ink);border:1px solid var(--u-strong)}
 .setsheet .sernew.madd2{align-items:center;padding-bottom:14px}
 .setsheet .sernew.madd2 button{height:var(--h-in)}
