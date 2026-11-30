@@ -2575,3 +2575,21 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .dd-l em.dd-cat{background:var(--pop2);color:var(--u-ink);border:1px solid var(--u-strong)}
 .setsheet .sernew.madd2{align-items:center;padding-bottom:14px}
 .setsheet .sernew.madd2 button{height:var(--h-in)}
+
+/* 丸枠モーダル・リストのスクロールバーが角丸からはみ出さないよう細身＆上下余白付きに統一 */
+.sheet,.mlist,.fsh-body,.fsh-pane,.dd-list,.sp-list,.serbox{
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--u-sub) 38%,transparent) transparent;
+}
+.sheet::-webkit-scrollbar,.mlist::-webkit-scrollbar,.fsh-body::-webkit-scrollbar,.fsh-pane::-webkit-scrollbar,.dd-list::-webkit-scrollbar,.sp-list::-webkit-scrollbar,.serbox::-webkit-scrollbar{
+  width:6px;height:6px;
+}
+.sheet::-webkit-scrollbar-track,.mlist::-webkit-scrollbar-track,.fsh-body::-webkit-scrollbar-track,.fsh-pane::-webkit-scrollbar-track,.dd-list::-webkit-scrollbar-track,.sp-list::-webkit-scrollbar-track,.serbox::-webkit-scrollbar-track{
+  background:transparent;margin-block:12px;
+}
+.sheet::-webkit-scrollbar-thumb,.mlist::-webkit-scrollbar-thumb,.fsh-body::-webkit-scrollbar-thumb,.fsh-pane::-webkit-scrollbar-thumb,.dd-list::-webkit-scrollbar-thumb,.sp-list::-webkit-scrollbar-thumb,.serbox::-webkit-scrollbar-thumb{
+  background:color-mix(in srgb,var(--u-sub) 38%,transparent);border-radius:999px;
+}
+.sheet::-webkit-scrollbar-thumb:hover,.mlist::-webkit-scrollbar-thumb:hover,.fsh-body::-webkit-scrollbar-thumb:hover,.fsh-pane::-webkit-scrollbar-thumb:hover,.dd-list::-webkit-scrollbar-thumb:hover,.sp-list::-webkit-scrollbar-thumb:hover,.serbox::-webkit-scrollbar-thumb:hover{
+  background:color-mix(in srgb,var(--u-sub) 60%,transparent);
+}
