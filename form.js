@@ -515,17 +515,26 @@ function inlineAnchor(target, el) {
   if (target === "relb" && el.closest(".links")) return el.closest(".links");
   return el.closest(".icard,.dmiss,.ilinks") || el;
 }
+function inlinePane(target) {
+  if (target === "sgList" || target === "relb") return ["mu", $("#sheetIn .dp-mu")];
+  if (target === "fSeries") {
+    const sr = $("#sheetIn .dp-sr");
+    if (sr) return ["sr", sr];
+  }
+  return ["info", $("#sheetIn .dp-info")];
+}
 function openInlineForm(target, el) {
-  const anc = inlineAnchor(target, el);
-  if (!anc) {
+  const [tab, pane] = inlinePane(target);
+  if (!pane) {
     form = null;
     return;
   }
   form.only = target;
   form.inline = true;
   inPopClear();
-  /* 標準の編集モーダル（.sheet.form）と同じ枠・幅・高さで詳細の上に重ねる */
-  $("#layer").insertAdjacentHTML("beforeend", `<div class="inpop-bg" aria-hidden="true"></div><div class="sheet form ined inpop${target === "onair" ? " insec" : ""}" role="dialog" aria-modal="true"><div class="wrap" id="formIn">${formHtml()}</div></div>`);
+  if (typeof setDTab === "function") setDTab(tab);
+  [...pane.children].forEach(c => (c.hidden = true));
+  pane.insertAdjacentHTML("beforeend", `<div class="ined inpane${target === "onair" ? " insec" : ""}" id="formIn">${formHtml()}</div>`);
   readForm();
   form.init = JSON.stringify({ ...form, init: 0 });
   const box = $("#formIn");
@@ -537,11 +546,11 @@ function closeInlineForm() {
   form = null;
   inPopClear();
 }
-/* 前面に出す編集（作品・YouTubeの詳細で共通）：消す／置く */
+/* 前面に出す編集・タブ内編集（作品・YouTubeの詳細で共通）：消す */
 function inPopClear() {
   document.querySelectorAll("#layer .ined").forEach(x => x._popRO && x._popRO.disconnect());
   document.querySelectorAll("#layer .ined, #layer .inpop-bg").forEach(x => x.remove());
-  document.querySelectorAll("#layer .icard[hidden]").forEach(x => (x.hidden = false));
+  document.querySelectorAll("#layer .dpane > [hidden], #layer .icard[hidden]").forEach(x => (x.hidden = false));
 }
 function inPopPlace(box) {
   /* position: fixed で画面中央に十分な幅・高さで出すため、JSでの座標上書きは不要 */

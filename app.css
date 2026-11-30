@@ -2545,3 +2545,11 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .fsh .mp-ya{height:32px!important;padding:0 12px;border:2px solid var(--k)!important;background:var(--u-surface)!important;color:var(--u-ink)!important;font-weight:800}
 .fsh .mp-ya.on{background:var(--pop)!important;color:var(--onpop)!important;box-shadow:2px 2px 0 var(--ks)!important}
 .dnote .ffoot{padding-inline:2px}
+
+/* 詳細タブ内の直接編集（話数編集と同じく、ポップアップを重ねず .dnote の中がそのまま編集画面になる） */
+.ined.inpane{border:0;border-radius:0;padding:0;margin:0;background:transparent;box-shadow:none}
+.ined.inpane .hdrow{min-height:36px;margin:0 0 10px;padding:0 0 8px;border-bottom:1.5px dashed var(--u-line)}
+.ined.inpane .onlyh{font-size:var(--fs-base);font-weight:900}
+.ined.inpane .fsec.ftbl{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ined.inpane .fgrid.only{margin-top:4px}
+.ined.inpane .ffoot{position:static;margin-top:14px;padding:12px 2px 0;border-top:1.5px dashed var(--u-line);background:transparent}
