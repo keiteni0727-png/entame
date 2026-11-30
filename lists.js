@@ -50,17 +50,17 @@ function seriesStats() {
   return [...m.values()].map(x => {
     const c = s => x.l.filter(i => i.s === s).length;
     const kinds = [...new Set(x.l.map(i => (i.k === "a" ? "a" : "d")))];
-    return { ...x, main: main[x.name] || kinds[0] || "a", cat: serCatOf(x.name), kinds, done: c("視聴済み"), now: c("視聴中"), want: x.l.filter(i => !i.s || i.s === "未視聴").length, drop: c("見ない"), last: x.l.reduce((a, i) => (String(i.from || "") > a ? String(i.from || "") : a), "") };
+    return { ...x, main: main[x.name] || kinds[0] || "a", cat: serCatOf(x.name), kinds, done: c("視聴済み"), now: c("視聴中"), want: x.l.filter(i => !i.s || i.s === "未視聴" || i.s === NEXT).length, drop: c("見ない"), last: x.l.reduce((a, i) => (String(i.from || "") > a ? String(i.from || "") : a), "") };
   });
 }
 function renderSeries() {
   const all = seriesStats();
   const singlesAll = items
     .filter(i => !i.series && nofHas(i, "ser"))
-    .map(i => ({ it: i, name: i.t || "", main: i.k === "a" ? "a" : "d", done: i.s === "視聴済み" ? 1 : 0, now: i.s === "視聴中" ? 1 : 0, want: !i.s || i.s === "未視聴" ? 1 : 0, drop: i.s === "見ない" ? 1 : 0, last: String(i.from || "") }));
+    .map(i => ({ it: i, name: i.t || "", main: i.k === "a" ? "a" : "d", done: i.s === "視聴済み" ? 1 : 0, now: i.s === "視聴中" ? 1 : 0, want: !i.s || i.s === "未視聴" || i.s === NEXT ? 1 : 0, drop: i.s === "見ない" ? 1 : 0, last: String(i.from || "") }));
   const unsetAll = items
     .filter(i => !i.series && !nofHas(i, "ser"))
-    .map(i => ({ it: i, name: i.t || "", main: i.k === "a" ? "a" : "d", done: i.s === "視聴済み" ? 1 : 0, now: i.s === "視聴中" ? 1 : 0, want: !i.s || i.s === "未視聴" ? 1 : 0, drop: i.s === "見ない" ? 1 : 0, last: String(i.from || "") }));
+    .map(i => ({ it: i, name: i.t || "", main: i.k === "a" ? "a" : "d", done: i.s === "視聴済み" ? 1 : 0, now: i.s === "視聴中" ? 1 : 0, want: !i.s || i.s === "未視聴" || i.s === NEXT ? 1 : 0, drop: i.s === "見ない" ? 1 : 0, last: String(i.from || "") }));
   const f = lst.sr;
   const cats = M("seriesCats");
   if (f.cat !== "all" && f.cat !== "none" && !cats.includes(f.cat)) f.cat = "all";

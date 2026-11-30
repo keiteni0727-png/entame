@@ -5,7 +5,7 @@
    ・枠の色は --k（太枠）／--k2（細い枠）、ずらした影は --ks、黒い地は --kbg、黄・緑の上の文字は --onpop
    ・アプリの外枠は class="u-app"（PCは左のアイコンのレール #sb、スマホは下の浮いたドック #bnav）
    ============================================================ */
-:root{--pop:#ffd23f;--pop2:#fff3c4;--onpop:#1a1714;--seen:#3ddc97;--k:#1a1714;--ks:#1a1714;--k2:#1a1714;--kbg:#1a1714;--fd:"Mochiy Pop One",var(--u-f);--fn:"Rubik",var(--u-f);--u-bg:#f7f1e8;--u-surface:#ffffff;--u-ink:#1a1714;--u-sub:#6b6257;--u-line:#e4dacb;--u-soft:#f0e8dc;--u-strong:#cbbca6;--u-chip:#efe6d8;--u-accent:#ff5a1f;--u-accent2:#ffe5d9;--u-acct:#c43e0c;--u-live:#d4342a;--u-live2:#fbe9e7;--u-danger:#c8382e;--u-danger2:#fbe9e7;--u-ok:#1f8a52;--u-ok2:#e3f3ea;--u-warn:#a36800;--u-warn2:#f8eed5;--u-on:#ffffff;--u-scrim:rgba(12,16,24,.45);--u-shadow:0 10px 32px rgba(16,24,40,.18);--u-r:10px;--u-rl:14px;--u-f:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;--u-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:28px;--fs-3xl:40px;--r-s:6px;--r-m:var(--u-r);--r-l:var(--u-rl);--r-full:999px;--h-s:32px;--h-m:40px;--h-l:48px;--h-chip:28px;--h-in:36px;--u-navb:max(14px,calc(env(safe-area-inset-bottom,0px) - 6px));--sbw:88px;--z:1;--anime:#d4342a;--drama:#2457d6;--movie:#7b4bd1;--stream:#0f8a8a;--reality:#d2457a;--yt:#e5221a;--sp:#d2457a;--su:#14896a;--au:#c8611a;--wi:#2f6fc9;--accent:#2f5bd6;--st-want:#1f8a52;--st-now:#c77a00;--st-done:#8a3b52;--st-drop:#7a8090;--sg-op:#2f6fd1;--sg-ed:#7a4fd0;--sg-th:#1f8a6d;--sg-in:#c46a12;--tbh:64px}
+:root{--pop:#ffd23f;--pop2:#fff3c4;--onpop:#1a1714;--seen:#3ddc97;--k:#1a1714;--ks:#1a1714;--k2:#1a1714;--kbg:#1a1714;--fd:"Mochiy Pop One",var(--u-f);--fn:"Rubik",var(--u-f);--u-bg:#f7f1e8;--u-surface:#ffffff;--u-ink:#1a1714;--u-sub:#6b6257;--u-line:#e4dacb;--u-soft:#f0e8dc;--u-strong:#cbbca6;--u-chip:#efe6d8;--u-accent:#ff5a1f;--u-accent2:#ffe5d9;--u-acct:#c43e0c;--u-live:#d4342a;--u-live2:#fbe9e7;--u-danger:#c8382e;--u-danger2:#fbe9e7;--u-ok:#1f8a52;--u-ok2:#e3f3ea;--u-warn:#a36800;--u-warn2:#f8eed5;--u-on:#ffffff;--u-scrim:rgba(12,16,24,.45);--u-shadow:0 10px 32px rgba(16,24,40,.18);--u-r:10px;--u-rl:14px;--u-f:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;--u-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:28px;--fs-3xl:40px;--r-s:6px;--r-m:var(--u-r);--r-l:var(--u-rl);--r-full:999px;--h-s:32px;--h-m:40px;--h-l:48px;--h-chip:28px;--h-in:36px;--u-navb:max(14px,calc(env(safe-area-inset-bottom,0px) - 6px));--sbw:88px;--z:1;--anime:#d4342a;--drama:#2457d6;--movie:#7b4bd1;--stream:#0f8a8a;--reality:#d2457a;--yt:#e5221a;--sp:#d2457a;--su:#14896a;--au:#c8611a;--wi:#2f6fc9;--accent:#2f5bd6;--st-want:#1f8a52;--st-next:#ffd23f;--st-now:#c77a00;--st-done:#8a3b52;--st-drop:#7a8090;--sg-op:#2f6fd1;--sg-ed:#7a4fd0;--sg-th:#1f8a6d;--sg-in:#c46a12;--tbh:64px}
 
 /* ===== 土台：ページ全体をスクロールさせる。端を越えて引っ張れないようにする ===== */
 *{box-sizing:border-box}
@@ -198,6 +198,7 @@ main{padding-bottom:20px}
 .ttl .next{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:var(--fs-s);margin-top:4px}
 .pill{font-weight:700;border-radius:var(--r-full);white-space:nowrap;color:#fff;font-size:var(--fs-xs);padding:2px 8px;align-self:center}
 .s-未視聴{background:var(--st-want)}
+.s-次に見る{background:var(--st-next);color:var(--onpop)}
 .s-視聴中{background:var(--st-now)}
 .s-視聴済み{background:var(--st-done)}
 .s-見ない{background:var(--st-drop)}
@@ -222,6 +223,7 @@ main{padding-bottom:20px}
 .seg button{border:1px solid var(--u-line);background:transparent;border-radius:var(--r-m);padding:8px 4px;font-size:var(--fs-m);font-weight:700}
 .seg button[aria-pressed="true"]{color:#fff;border-color:transparent}
 .seg button.s-未視聴{background:var(--st-want)}
+.seg button.s-次に見る{background:var(--st-next);color:var(--onpop)}
 .seg button.s-視聴中{background:var(--st-now)}
 .seg button.s-視聴済み{background:var(--st-done)}
 .seg button.s-見ない{background:var(--st-drop)}
@@ -401,6 +403,7 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .fsdrop{margin-top:8px;border:1px solid var(--u-line);background:var(--u-surface);padding:4px 12px 10px}
 .fsdrop .fgroup:first-child{margin-top:8px}
 .chips button.pri.s-未視聴{background:var(--st-want);border-color:var(--st-want);color:#fff}
+.chips button.pri.s-次に見る{background:var(--st-next);border-color:var(--k);color:var(--onpop)}
 .chips button.pri.s-視聴中{background:var(--st-now);border-color:var(--st-now);color:#fff}
 .chips button.pri.s-視聴済み{background:var(--st-done);border-color:var(--st-done);color:#fff}
 .chips button.pri.s-見ない{background:var(--st-drop);border-color:var(--st-drop);color:#fff}
@@ -593,6 +596,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 /* ライブラリ：視聴ステータスをいちばん目立たせる（左端の色帯＋大きめのラベル） */
 .row.lst{box-shadow:inset 4px 0 0 var(--lsc,transparent)}
 .row.ls-未視聴{--lsc:var(--st-want)}
+.row.ls-次に見る{--lsc:var(--st-next)}
 .row.ls-視聴中{--lsc:var(--st-now)}
 .row.ls-視聴済み{--lsc:var(--st-done)}
 .row.ls-見ない{--lsc:var(--st-drop);background:color-mix(in srgb,var(--st-drop) 9%,var(--u-surface))}
@@ -786,9 +790,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .pill.dst.s-none{background:var(--u-chip);color:var(--u-sub)}
 .pill.dst .stv{font-size:var(--fs-xs);opacity:.85}
 .stmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:6;display:grid;gap:4px;min-width:132px;padding:6px;background:var(--u-surface);border:2px solid var(--k);border-radius:14px;box-shadow:4px 4px 0 var(--ks)}
-.stmenu button{border:0;border-radius:var(--r-m);padding:8px 12px;text-align:left;font-size:var(--fs-base);font-weight:700;background:transparent;color:var(--u-ink);display:flex;align-items:center;gap:8px}
+.stmenu button{border:0;border-radius:var(--r-m);padding:8px 12px;text-align:left;font-size:var(--fs-base);font-weight:700;background:transparent;color:var(--u-ink);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .stmenu button::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.35}
 .stmenu button.s-未視聴::before{background:var(--st-want);opacity:1}
+.stmenu button.s-次に見る::before{background:var(--st-next);opacity:1;box-shadow:0 0 0 1.5px var(--k)}
 .stmenu button.s-視聴中::before{background:var(--st-now);opacity:1}
 .stmenu button.s-視聴済み::before{background:var(--st-done);opacity:1}
 .stmenu button.s-見ない::before{background:var(--st-drop);opacity:1}
@@ -1120,15 +1125,18 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .fbar .fst-b{flex:0 1 auto;min-width:0;padding:0 11px;gap:6px;font-size:var(--fs-m)}
 .fbar .fst-b .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar .fst-b.on.s-未視聴{background:var(--st-want);color:#fff}
+.fbar .fst-b.on.s-次に見る{background:var(--st-next);color:var(--onpop)}
 .fbar .fst-b.on.s-視聴中{background:var(--st-now);color:#fff}
 .fbar .fst-b.on.s-視聴済み{background:var(--st-done);color:#fff}
 .fbar .fst-b.on.s-見ない{background:var(--st-drop);color:#fff}
 .fst-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--u-strong)}
 .fst-dot.s-未視聴{background:var(--st-want)}
+.fst-dot.s-次に見る{background:var(--st-next);box-shadow:0 0 0 1.5px var(--k)}
 .fst-dot.s-視聴中{background:var(--st-now)}
 .fst-dot.s-視聴済み{background:var(--st-done)}
 .fst-dot.s-見ない{background:var(--st-drop)}
 .fbar .fst-b.on .fst-dot{background:#fff}
+.fbar .fst-b.on.s-次に見る .fst-dot{background:var(--onpop);box-shadow:none}
 .fst-cv{flex:none;opacity:.75}
 .dd-l .fst-dot{margin-right:8px;vertical-align:0}
 .fbar .srmgr{flex:none;padding:0 12px}
@@ -1547,13 +1555,13 @@ select#arcJump{cursor:pointer;-webkit-appearance:none!important;appearance:none!
 .fchips{display:flex;gap:6px;flex-wrap:wrap}
 .fhead .fchip{--chip-fg:#fff}
 .fhead .fchip.ka{--chip-bg:var(--anime)}.fhead .fchip.kd{--chip-bg:var(--drama)}.fhead .fchip.kf{--chip-bg:var(--movie)}.fhead .fchip.kr{--chip-bg:var(--stream)}
-.fhead .fchip.s-未視聴{--chip-bg:var(--st-want)}.fhead .fchip.s-視聴中{--chip-bg:var(--st-now)}.fhead .fchip.s-視聴済み{--chip-bg:var(--st-done)}.fhead .fchip.s-見ない{--chip-bg:var(--st-drop)}
+.fhead .fchip.s-未視聴{--chip-bg:var(--st-want)}.fhead .fchip.s-次に見る{--chip-bg:var(--st-next);--chip-fg:var(--onpop)}.fhead .fchip.s-視聴中{--chip-bg:var(--st-now)}.fhead .fchip.s-視聴済み{--chip-bg:var(--st-done)}.fhead .fchip.s-見ない{--chip-bg:var(--st-drop)}
 .fchip .fdd-cv{width:14px;height:14px;color:inherit;opacity:.85}
 .fchip[aria-expanded="true"] .fdd-cv{transform:rotate(180deg)}
 .fxopt{padding:8px;border:1px solid var(--u-line);border-radius:var(--r-m);background:var(--u-soft)}
 .fxopt button{padding:5px 12px;font-size:var(--fs-m)}
 .fxst button[aria-pressed="true"]{color:#fff;border-color:transparent}
-.fxst button[aria-pressed="true"].s-未視聴{background:var(--st-want)}.fxst button[aria-pressed="true"].s-視聴中{background:var(--st-now)}.fxst button[aria-pressed="true"].s-視聴済み{background:var(--st-done)}.fxst button[aria-pressed="true"].s-見ない{background:var(--st-drop)}
+.fxst button[aria-pressed="true"].s-未視聴{background:var(--st-want)}.fxst button[aria-pressed="true"].s-次に見る{background:var(--st-next);color:var(--onpop)}.fxst button[aria-pressed="true"].s-視聴中{background:var(--st-now)}.fxst button[aria-pressed="true"].s-視聴済み{background:var(--st-done)}.fxst button[aria-pressed="true"].s-見ない{background:var(--st-drop)}
 /* 作品の編集：ON AIR・MUSIC の枠（詳細のカードと同じラベル・枠） */
 .fsec.ftbl,.fsec.fsongs{border:2px solid var(--k);border-radius:18px;padding:12px 14px;background:var(--u-surface);margin-top:12px}
 .fsec.ftbl h4,.fsec.fsongs h4{margin:0 0 8px;align-items:center}
@@ -1760,6 +1768,7 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .pseal{position:absolute;z-index:1;left:-6px;top:10px;transform:rotate(-8deg);padding:2px 8px;border:2px solid var(--k);border-radius:8px;box-shadow:2px 2px 0 var(--ks);font-size:var(--fs-xs);font-weight:900;line-height:1.4;white-space:nowrap;pointer-events:none;color:var(--onpop);background:#fff}
 /* 色は一覧の行・詳細のステータスと同じ（--st-*） */
 .pseal.s-未視聴{background:var(--st-want);color:#fff}
+.pseal.s-次に見る{background:var(--st-next);color:var(--onpop)}
 .pseal.s-視聴中{background:var(--st-now);color:#fff}
 .pseal.s-視聴済み{background:var(--st-done);color:#fff}
 .pseal.s-見ない{background:var(--st-drop);color:#fff}
@@ -1826,9 +1835,11 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .aln-tabs [aria-selected="true"]{background:var(--kbg);color:var(--pop);box-shadow:2px 2px 0 var(--u-accent)}
 .aln-tabs [aria-selected="true"] b{color:var(--pop)}
 .aln-filt{display:flex;align-items:center;gap:6px}
-.aln-seg{display:flex;gap:6px}
-.aln-seg button{height:32px;padding:0 12px;border:2px solid var(--k);border-radius:999px;background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-s)/1 var(--u-f);white-space:nowrap;cursor:pointer}
-.aln-seg [aria-pressed="true"]{background:var(--pop);color:var(--onpop)}
+/* 種類の切り替え（新作・続編のお知らせ・次に見るリスト共通）：見た目は32px、押せる範囲は上下に広げて44px */
+.aln-seg,.nx-seg{display:flex;gap:6px}
+.aln-seg button,.nx-seg button{position:relative;height:32px;padding:0 12px;border:2px solid var(--k);border-radius:999px;background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-s)/1 var(--u-f);white-space:nowrap;cursor:pointer}
+.aln-seg button::after,.nx-seg button::after{content:"";position:absolute;inset:-7px -3px}
+.aln-seg [aria-pressed="true"],.nx-seg [aria-pressed="true"]{background:var(--pop);color:var(--onpop)}
 .aln-own{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 2px;border:0;background:none;color:var(--u-sub);font:700 var(--fs-s)/1 var(--u-f);white-space:nowrap;cursor:pointer}
 .aln-own::before{content:"";display:grid;place-items:center;width:18px;height:18px;box-sizing:border-box;border:2px solid var(--k2);border-radius:5px;background:var(--u-surface);color:var(--onpop);font:900 12px/1 var(--u-f)}
 .aln-own[aria-pressed="true"]{color:var(--u-ink)}
@@ -1894,7 +1905,7 @@ html[data-gsz="s"] .pgrid{--gc:3}
   .aln-bar{display:flex;align-items:center;gap:16px}
   .aln-tabs{flex:1;min-width:0;gap:6px;margin:0;padding:2px 4px 4px 0}
   .aln-tabs button{padding:0 12px}
-  .aln-seg button{height:34px;padding:0 14px;font-size:var(--fs-m)}
+  .aln-seg button,.nx-seg button{height:34px;padding:0 14px;font-size:var(--fs-m)}
   .aln-own{margin-left:4px;font-size:var(--fs-m)}
 }
 /* AniListで確認：今の値と AniList の値を並べる */
@@ -2679,4 +2690,40 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 }
 .sheet::-webkit-scrollbar-thumb:hover,.mlist::-webkit-scrollbar-thumb:hover,.fsh-body::-webkit-scrollbar-thumb:hover,.fsh-pane::-webkit-scrollbar-thumb:hover,.dd-list::-webkit-scrollbar-thumb:hover,.sp-list::-webkit-scrollbar-thumb:hover,.serbox::-webkit-scrollbar-thumb:hover{
   background:color-mix(in srgb,var(--u-sub) 60%,transparent);
+}
+/* ライブラリの「次に見る」リスト：種類の切り替え・≡（並べ替え）・番号・ポスター・タイトル・ジャンル・年と話数・配信サイト・追加した日 */
+.nx-bar{display:flex;align-items:center;margin:16px 0 10px}
+.nx-seg{flex-wrap:wrap}
+.nx-seg b{margin-left:5px;font:800 var(--fs-xs)/1 var(--fn);color:var(--u-accent)}
+.nx-seg [aria-pressed="true"] b{color:var(--onpop)}
+.nx-note{margin:0 0 12px;font-size:var(--fs-xs);line-height:1.5;color:var(--u-sub)}
+.nx-list{display:grid;gap:12px;margin:0;padding:0 0 8px;list-style:none}
+.nxr{position:relative;display:flex;align-items:center;min-width:0;padding:6px 12px 6px 0;border:2px solid var(--k);border-radius:18px;background:var(--u-surface);box-shadow:4px 4px 0 var(--ks)}
+.nxr.is-drag{z-index:5;box-shadow:6px 8px 0 var(--ks);outline:2px solid var(--u-accent);outline-offset:-2px}
+.nx-h{flex:none;display:grid;place-items:center;width:44px;height:64px;padding:0;border:0;background:none;color:var(--u-sub);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.nx-h svg{width:20px;height:20px}
+.nxr.is-drag .nx-h{cursor:grabbing;color:var(--u-accent)}
+.nx-n{flex:none;width:28px;margin-left:-4px;text-align:center;font:900 20px/1 var(--fn);color:var(--u-accent)}
+.nx-main{flex:1;display:flex;align-items:center;gap:12px;min-width:0;min-height:44px;padding:2px 0 2px 6px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nx-im{position:relative;flex:none;width:52px;aspect-ratio:2/3;border:2px solid var(--k);border-radius:8px;overflow:hidden;background:var(--u-chip);transform:rotate(-2deg)}
+.nxr:nth-child(even) .nx-im{transform:rotate(1.5deg)}
+.nx-imi{display:block;width:100%;height:100%;object-fit:cover}
+.nx-im .wc-noimg svg{width:22px;height:22px}
+.nx-tx{flex:1;display:grid;gap:5px;min-width:0}
+.nx-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:var(--fs-base);font-weight:700;line-height:1.35}
+.nx-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nx-y{font:800 var(--fs-s)/1.3 var(--fn)}
+.nx-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:var(--fs-xs);color:var(--u-sub)}
+.nx-s small{font-size:var(--fs-xs);white-space:nowrap}
+.nx-empty{display:grid;gap:8px;margin:24px 0;padding:28px 20px;border:2px dashed var(--u-strong);border-radius:18px;text-align:center}
+.nx-empty b{font:400 var(--fs-l)/1.4 var(--fd)}
+.nx-empty p{margin:0;font-size:var(--fs-m);line-height:1.7;color:var(--u-sub)}
+@media (min-width:900px){
+  .nxr{padding-right:18px}
+  .nx-n{width:32px;font-size:22px}
+  .nx-tx{grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+  .nx-t,.nx-m{grid-column:1}
+  .nx-t{font-size:var(--fs-l)}
+  .nx-s{grid-column:2;grid-row:1/span 2;justify-content:flex-end;max-width:320px;font-size:var(--fs-s)}
+  .nx-s small{font-size:var(--fs-s)}
 }

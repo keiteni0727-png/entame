@@ -180,6 +180,7 @@ const CLICK_HANDLERS = [
   onSubPopClick,
   e => state.mode === "yt" && runActions(YT_ACTIONS, e),
   e => (state.mode === "sr" || state.mode === "mu") && runActions(LIST_ACTIONS, e),
+  e => state.mode === "nx" && runActions(NX_ACTIONS, e),
   e => runActions(ROW_ACTIONS, e),
   e => state.mode !== "yt" && runActions(SAVED_FILTER_ACTIONS, e),
   e => runActions(FILTER_ACTIONS, e),

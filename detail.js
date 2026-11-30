@@ -55,7 +55,7 @@ const WN_TX = {
   "OP・ED・主題歌": "曲が登録されていません",
 };
 function wnText(it, x) {
-  const tx = x.k === "ステータスのずれ" ? (it.s === "視聴中" ? "視聴中ですが、チェックした話がありません" : "未視聴ですが、チェックした話があります") : WN_TX[x.k] || `${x.k}が未入力です`;
+  const tx = x.k === "ステータスのずれ" ? (it.s === "視聴中" ? "視聴中ですが、チェックした話がありません" : `${stLabel(it.s || "未視聴")}ですが、チェックした話があります`) : WN_TX[x.k] || `${x.k}が未入力です`;
   const go = x.j ? `<button type="button" data-jump="${x.j}">入力する</button>` : "";
   const nb = x.ns ? `<button type="button" data-nosong="all">なし</button>` : x.n ? `<button type="button" data-nof="${x.n}">なし</button>` : "";
   return `<p>${esc(tx)}${go}${nb}</p>`;
@@ -465,6 +465,8 @@ function fail(e) {
 }
 async function saveTitle(id, patch, msg) {
   const prevS = (items.find(x => x.id === id) || {}).s;
+  /* 「次に見る」にした日（次に見るリストの「〇/〇に追加」） */
+  if (patch.s === NEXT && prevS !== NEXT) patch = { ...patch, nxAt: Date.now() };
   const o = { ...(over[id] || {}), ...patch };
   over[id] = o;
   rebuild();
@@ -497,7 +499,7 @@ async function saveTitle(id, patch, msg) {
 const setStatus = (it, s) => {
   if (it.s !== s) saveTitle(it.id, { s }, `「${s}」にしました`);
 };
-/* 視聴チェックからステータスを自動で決める：全話✓→視聴済み、1話でも✓→視聴中（「見ない」はそのまま） */
+/* 視聴チェックからステータスを自動で決める：全話✓→視聴済み、1話でも✓→視聴中（未視聴・次に見るも。「見ない」はそのまま） */
 function autoStatus(it, list) {
   if (it.s === "見ない" || !list.length) return null;
   const all = list.every(done),

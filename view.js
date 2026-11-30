@@ -5,7 +5,7 @@
 const EMO = { キヨ: "🐱", 牛沢: "🐮", レトルト: "🦀" };
 /* ---------- メニュー：今夜（番組表）・ライブラリ（アニメ／ドラマ／映画／バラエティ／YouTube）・コレクション（シリーズ／主題歌）・設定
    画面は今までどおり state.mode で切り替え、メニューはそのまとまり（NAV_OF）で見せる ---------- */
-const LIB_MODES = ["a", "d", "m", "s", "yt"];
+const LIB_MODES = ["nx", "a", "d", "m", "s", "yt"];
 const COL_MODES = ["sr", "mu"];
 const NAV_OF = m => (LIB_MODES.includes(m) ? "lib" : COL_MODES.includes(m) ? "col" : "w");
 const NAV_NAME = { w: "今夜", lib: "ライブラリ", col: "コレクション" };
@@ -34,7 +34,7 @@ function renderBnav() {
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
   m === "a" ? i.k === "a" : m === "d" ? i.k === "d" : m === "m" ? mediaOf(i).media === "movie" : m === "s" ? i.k === "r" : false;
-const modeCount = m => (m === "yt" ? ytItems.length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : m === "mu" ? songRows().length : items.filter(i => inMode(m, i)).length);
+const modeCount = m => (m === "yt" ? ytItems.length : m === "nx" ? items.filter(i => i.s === NEXT).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : m === "mu" ? songRows().length : items.filter(i => inMode(m, i)).length);
 /* ライブラリ・コレクションの上：大きな文字のタブ（選んでいるタブだけ大きく、件数はアクセント色の数字） */
 function navTabsHtml() {
   const g = NAV_OF(state.mode);
@@ -658,7 +658,7 @@ function render() {
   const mainEl = $("#main");
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
-  let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : renderList();
+  let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "nx" ? renderNext() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : renderList();
   /* 「すべて開く／閉じる」はツールバー右端（.fbar-r の先頭、なければ .fbar 末尾）に置く */
   const gb = /<span class="gbulk">[\s\S]*?<\/span>/.exec(body);
   if (gb) {
@@ -716,7 +716,7 @@ const FEMPTY = { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot:
 function setMode(m) {
   if (state.mode === m) return;
   Object.assign(lui, { q: "", qOpen: false, fp: "", fSub: "" });
-  if (!state.xser && !["w", "yt", "sr", "mu"].includes(state.mode)) state.fm[state.mode] = Object.fromEntries(FKEEP.map(k => [k, state[k]]));
+  if (!state.xser && !["w", "nx", "yt", "sr", "mu"].includes(state.mode)) state.fm[state.mode] = Object.fromEntries(FKEEP.map(k => [k, state[k]]));
   const saved = state.fm[m] || {};
   Object.assign(state, FEMPTY, Object.fromEntries(FKEEP.filter(k => k in saved).map(k => [k, Array.isArray(saved[k]) ? [...saved[k]] : saved[k]])));
   state.mode = m;
@@ -726,7 +726,7 @@ function setMode(m) {
   state.fSub = "";
   state.qOpen = false;
   state.q = "";
-  if (["w", "yt", "sr", "mu"].includes(m)) return;
+  if (["w", "nx", "yt", "sr", "mu"].includes(m)) return;
   if (m === "m" || m === "s") state.type = [];
   state.limit = 200;
 }
