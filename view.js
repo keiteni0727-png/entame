@@ -619,14 +619,17 @@ function restoreXser() {
   b.col.forEach(k => collapsed.add(k));
   saveCol();
   xserY = b.y;
+  xserId = b.id || "";
 }
-let xserY = null;
+let xserY = null,
+  xserId = "";
 /* シリーズをまたいで見る表示（xser）をやめる（左メニューなどを押したとき）。入る前の一覧の状態に戻す。やめたら true */
 function leaveXser() {
   if (!state.xser) return false;
   state.series = [];
   restoreXser();
   xserY = null;
+  xserId = "";
   return true;
 }
 function render() {
@@ -666,8 +669,19 @@ function render() {
     gs = gt && gt.querySelector('[aria-selected="true"]');
   if (gs && gs.offsetLeft + gs.offsetWidth > gt.scrollLeft + gt.clientWidth) gt.scrollLeft = gs.offsetLeft + gs.offsetWidth - gt.clientWidth + 16;
   if (xserY != null) {
-    scrollTo(0, xserY);
+    const ty = xserY,
+      tid = xserId;
     xserY = null;
+    xserId = "";
+    scrollTo(0, ty);
+    requestAnimationFrame(() => {
+      const card = tid && document.querySelector(`#main [data-id="${CSS.escape(tid)}"]`);
+      if (card) {
+        const r = card.getBoundingClientRect();
+        const want = Math.max(0, scrollY + r.top - (innerHeight - r.height) / 2);
+        scrollTo(0, want);
+      } else scrollTo(0, ty);
+    });
   } else if (U.lockY === null) scrollTo(0, y);
   if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
   placeFsh();
@@ -704,10 +718,12 @@ const go = () => {
 };
 /* シリーズの作品一覧を開く（アニメ・ドラマ・映画・バラエティをまたいで出す）。g＝番組表・YouTubeから開いたときに使うメニュー */
 function showSeries(name, g) {
+  const prevY = U.lockY ?? scrollY,
+    prevId = openId || "";
   close();
   if (!["a", "d", "m", "s"].includes(state.mode)) setMode(g === "d" ? "d" : "a");
   if (!state.xser)
-    xserBack = { mode: state.mode, st: Object.fromEntries([...FKEEP, "sort", "limit"].map(k => [k, Array.isArray(state[k]) ? [...state[k]] : state[k]])), col: [...collapsed], y: scrollY };
+    xserBack = { mode: state.mode, st: Object.fromEntries([...FKEEP, "sort", "limit"].map(k => [k, Array.isArray(state[k]) ? [...state[k]] : state[k]])), col: [...collapsed], y: prevY, id: prevId };
   Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all", limit: 200 });
   go();
 }

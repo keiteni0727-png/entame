@@ -2236,6 +2236,50 @@ html.th-d .di-cour{background:rgba(255,210,63,.18);color:var(--pop)}
 .dnote .links{margin-top:10px;padding-top:12px;border-top:1.5px dashed var(--u-line)}
 .dnote .sersub.static{cursor:default}
 
+/* 話数未登録時の案内とボタン（細長い小ボタンをやめ、標準ステッカーボタンで統一） */
+.ep-empty{padding:18px 8px 12px;text-align:center}
+.ep-empty-t{margin:0;font-size:var(--fs-base);font-weight:800;color:var(--u-ink)}
+.ep-empty-s{margin:4px 0 14px;font-size:var(--fs-s);color:var(--u-sub)}
+.ep-empty-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ep-empty-btns .u-btn{min-width:132px;border:2px solid var(--k);font-weight:900;box-shadow:2px 2px 0 var(--ks)}
+.ep-empty-btns .u-btn:not(.pri){background:var(--u-surface);color:var(--u-ink)}
+
+/* 作品追加・編集画面の色分け付箋タブ＋ノート（上端固定でタブ切替時の上下移動を防止） */
+.sheet.form:has(.fnote-wrap){top:24px;bottom:auto;transform:translateX(-50%);min-height:min(560px,calc(100dvh - 48px));max-height:calc(100dvh - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.sheet.form:has(.fnote-wrap) .wrap{display:flex;flex-direction:column;min-height:100%}
+.sheet.form:has(.fnote-wrap) #titleF{display:flex;flex-direction:column;flex:1}
+.sheet.form:has(.fnote-wrap) .ffoot{margin-top:auto}
+.fnote-wrap{margin-top:10px;margin-bottom:14px}
+.fnote-tabs.dtabs{position:sticky;top:0;z-index:3;background:var(--u-bg)}
+.fnote-tabs.dtabs button[aria-selected="true"]{height:36px;margin-bottom:-2px;padding-bottom:2px;opacity:1;z-index:2;color:#1a1714}
+.fnote-tabs.dtabs [data-ftab="info"][aria-selected="true"]{background:#ffe5d9}
+.fnote-tabs.dtabs [data-ftab="ep"][aria-selected="true"]{background:var(--pop);color:var(--onpop)}
+.fnote-tabs.dtabs [data-ftab="mu"][aria-selected="true"]{background:#e9ddff}
+.fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#d4f5e4}
+html.th-d .fnote-tabs.dtabs [data-ftab="info"][aria-selected="true"]{background:#5a3222;color:#fff}
+html.th-d .fnote-tabs.dtabs [data-ftab="mu"][aria-selected="true"]{background:#402e63;color:#fff}
+html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1d4d3a;color:#fff}
+.fnote .fsec.ftbl{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.fnote .ftbl .fgrid>.field:first-child,
+.fnote .ftbl .fgrid>.frow3:first-child>.field:first-child,
+.ined.insec .ftbl .fgrid>.field:first-child,
+.ined.insec .ftbl .fgrid>.frow3:first-child>.field:first-child{border-top:0;padding-top:2px}
+.fnote-top{display:flex;justify-content:flex-end;margin-bottom:8px}
+.fnote .links{margin-top:12px;padding-top:10px;border-top:1.5px dashed var(--u-line)}
+
+/* 追加・編集画面の「話数」タブ */
+.fep-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fer{display:grid;grid-template-columns:64px minmax(0,1fr) 104px 30px;align-items:center;gap:6px}
+.fer.nosub{grid-template-columns:72px minmax(0,1fr) 30px}
+.fer input{min-width:0;width:100%;height:var(--h-in);box-sizing:border-box;border:1px solid var(--k2);border-radius:var(--r-m);background:var(--u-chip);color:var(--u-ink);padding:0 8px;font:inherit;font-size:var(--fs-base)}
+.fer input:focus{border-color:var(--u-accent);background:var(--u-surface);outline:0}
+.fep-add{display:flex;align-items:center;justify-content:center;gap:10px;padding-top:4px}
+.fep-add .u-btn{min-width:132px;border:2px solid var(--k);font-weight:900;box-shadow:2px 2px 0 var(--ks)}
+@media (max-width:480px){
+  .fer{grid-template-columns:56px minmax(0,1fr) 88px 28px;gap:4px}
+  .fer input{padding:0 6px;font-size:var(--fs-m)}
+}
+
 /* インライン編集（曲・作品情報・シリーズ等）：標準 .sheet.form として画面中央にゆったり重ねる */
 #layer>.inpop-bg{position:fixed;inset:-32px;z-index:34;background:var(--u-scrim);width:calc(100vw + 64px);height:calc(100vh + 64px)}
 #layer>.sheet.form.ined.inpop{position:fixed;top:50%;bottom:auto;left:50%;right:auto;transform:translate(-50%,-50%);z-index:35;margin:0;padding:0;background:var(--u-bg)}

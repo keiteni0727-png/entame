@@ -224,7 +224,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   /* 曲が1曲もなくてもカードは出す（「編集」ボタンから登録できるように） */
   const noSm = ms.find(x => x.k === "OP・ED・主題歌");
   const noS = !songs && ((it.noSongs || []).length ? nn("OP・ED・主題歌 なし") : `${un("未登録")}${noSm ? wnMark("r:曲") : ""}`);
-  const mu = `<div class="icard imusic"><div class="ich">${songRows.nowN != null ? `<span class="inow">${songRows.nowN}話で流れた曲</span>` : `<span class="ich-sub">${songRows.length ? `全${songRows.length}曲` : "OP・ED・主題歌"}</span>`}${edB("sgList", "OP・ED・主題歌")}</div>${songs || `<p class="inos">${noS}</p>${noSm ? wnNote("r:曲", wnText(it, noSm)) : ""}`}${relbBox}</div>`;
+  const mu = `<div class="icard imusic"><div class="ich">${songRows.nowN != null ? `<span class="inow">${songRows.nowN}話で流れた曲</span>` : `<span class="ich-sub">${songRows.length ? `全${songRows.length}曲` : "主題歌"}</span>`}${edB("sgList", "主題歌")}</div>${songs || `<p class="inos">${noS}</p>${noSm ? wnNote("r:曲", wnText(it, noSm)) : ""}`}${relbBox}</div>`;
   const sr = it.k === "a" && typeof seriesCardHtml === "function" ? seriesCardHtml(it) : "";
   return { bc, mu, sr };
 }
@@ -332,7 +332,7 @@ function renderDetail(it) {
         <div class="dtabs dnote-tabs" role="tablist">
           <button type="button" role="tab" data-dtab="info">作品情報</button>
           ${noEp ? "" : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${watchable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
-          <button type="button" role="tab" data-dtab="mu">曲${sl.length ? ` <small>${sl.length}</small>` : ""}${muMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
+          <button type="button" role="tab" data-dtab="mu">主題歌${sl.length ? ` <small>${sl.length}</small>` : ""}${muMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
           ${hasSr ? `<button type="button" role="tab" data-dtab="sr">シリーズ</button>` : ""}
         </div>
         <div class="dnote">

@@ -45,11 +45,9 @@ const warnAny = x => x.n || x.s || x.d || x.gap || x.dup;
 function epListHtml(it, eps) {
   const A = it.k === "a";
   if (!eps.length)
-    return (
-      (A
-        ? `<p class="empty" style="padding:12px 0;text-align:left">話数がまだ登録されていません。各話リストをコピーして「貼り付け」を押すか、「話数を登録」から1話ずつ追加できます。</p><div class="ephead"><button type="button" class="u-btn sm pri ephb ephp" id="spOpen">${PASTE_IC}貼り付け</button><button type="button" class="u-btn sm ephb" id="epEditBtn">話数を登録</button></div>`
-        : `<p class="empty" style="padding:12px 0;text-align:left">話数がまだ登録されていません。「話数を登録」から追加できます。</p><div class="ephead"><button type="button" class="u-btn sm pri ephb" id="epEditBtn">話数を登録</button></div>`)
-    );
+    return A
+      ? `<div class="ep-empty"><p class="ep-empty-t">話数がまだ登録されていません</p><p class="ep-empty-s">各話リストを貼り付けるか、1話ずつ登録できます</p><div class="ep-empty-btns"><button type="button" class="u-btn pri" id="spOpen">${PASTE_IC}貼り付け</button><button type="button" class="u-btn" id="epEditBtn">＋ 話数を登録</button></div></div>`
+      : `<div class="ep-empty"><p class="ep-empty-t">話数がまだ登録されていません</p><p class="ep-empty-s">下のボタンから話数を登録できます</p><div class="ep-empty-btns"><button type="button" class="u-btn pri" id="epEditBtn">＋ 話数を登録</button></div></div>`;
   const nx = nextIdx(eps);
   const arcs = arcsOf(it);
   const warnOf = epWarn(it);

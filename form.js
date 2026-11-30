@@ -100,15 +100,38 @@ const ONLY_A = {
   fMedia: ["放送局・配信", ["media", "vurl"]],
   "f-from": ["放送日", ["from"]],
   coursBox: ["放送クール", ["cours"]],
-  sgList: ["OP・ED・主題歌", ["songs"]],
+  sgList: ["主題歌", ["songs"]],
   relb: ["関連作品", ["relb"]],
-  onair: ["基本情報", ["media", "vurl", "from", "time", "cours", "series", "url"]],
+  onair: ["作品情報", ["media", "vurl", "from", "time", "cours", "series", "url"]],
   "f-url": ["公式サイト", ["url"]],
   "f-vurl": ["配信サイトURL", ["vurl"]],
 };
 /* 日付の入力欄（yyyy/MM/dd・カレンダー付き）。開始日と同じ作り */
 const dtField = (id, lab, v) =>
   `<label class="field"><span>${lab}</span><span class="dtw"><input id="${id}" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(v || ""))}"><button type="button" class="dtcal" data-dtcal="${id}" aria-label="カレンダーから選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" class="dtpick" tabindex="-1" aria-hidden="true" data-dtfor="${id}"></span></label>`;
+/* 新規追加・全体編集の「話数」タブの中身 */
+function formEpsHtml(f) {
+  const l = f.eps || [],
+    A = f.k === "a";
+  const rows = l
+    .map((e, i) => {
+      const d = e.t ? dtShow(jst(e.t).day) : "";
+      return `<div class="fer${A ? "" : " nosub"}" data-fer="${i}">
+        <input class="fer-n" type="text" autocomplete="off" value="${esc(e.n || "")}" placeholder="${i + 1}話" aria-label="話数">
+        ${A ? `<input class="fer-s" type="text" autocomplete="off" value="${esc(e.sub || "")}" placeholder="サブタイトル" aria-label="サブタイトル">` : ""}
+        <input class="fer-d" type="text" inputmode="numeric" autocomplete="off" value="${esc(d)}" placeholder="2026/10/02" aria-label="放送日">
+        <button type="button" class="u-btn icon sm txt del" data-fepdel="${i}" aria-label="この話を削除">✕</button>
+      </div>`;
+    })
+    .join("");
+  return `<div id="fEpList" class="fep-wrap">
+    ${l.length ? `<div class="fep-rows">${rows}</div>` : `<div class="ep-empty"><p class="ep-empty-t">話数がまだ登録されていません</p><p class="ep-empty-s">下のボタンから話数を追加できます（開始日を入れておくと日付も自動入力されます）</p></div>`}
+    <div class="fep-add">
+      <span class="edt-in"><input id="fEpAddN" type="number" min="1" max="200" value="1" inputmode="numeric" aria-label="追加する話数"><span>話</span></span>
+      <button type="button" class="u-btn pri" id="fEpAddGo">＋ 話を追加</button>
+    </div>
+  </div>`;
+}
 function formHtml() {
   const f = form;
   const y = new Date().getFullYear();
@@ -206,10 +229,10 @@ function formHtml() {
     let [lab, keys] = ONLY_A[f.only];
     /* OP・ED・主題歌の「なし」は見出しの行の右に（曲が1曲もないときだけ） */
     const sgNone = f.only === "sgList" ? sgNoneBox() : "";
-    /* ON AIRの編集は、全体編集のON AIRの枠とまったく同じ作り（枠・項目の並び・表形式）にそろえる */
+    /* 作品情報の編集は、全体編集の「作品情報」タブと同じ表形式（ON AIR 見出しは置かない） */
     const body =
       f.only === "onair"
-        ? `<section class="fsec ftbl"><h4><span class="ilamp onair">ON AIR</span></h4><div class="fgrid">${P.mtype + P.mst + P.from + P.time + P.cours + P.mvod + P.vurl + P.series + P.url}</div></section>`
+        ? `<div class="fsec ftbl"><div class="fgrid">${P.mtype + P.mst + P.from + P.time + P.cours + P.mvod + P.vurl + P.series + P.url}</div></div>`
         : `<div class="fgrid only">${keys.map(k => P[k]).join("")}</div>`;
     return `<div class="hdrow"><h3 class="onlyh"><small>${esc(f.t)}</small>${lab}を編集</h3>${sgNone}<button class="u-btn icon sm soft close" type="button" data-back="1" aria-label="戻る">✕</button></div>
     <form id="titleF"${upcoming(f) ? ' class="fup"' : ""} novalidate>${body}
@@ -230,9 +253,28 @@ function formHtml() {
     ${typeof alBoxHtml === "function" ? alBoxHtml() : ""}
     <form id="titleF"${upcoming(f) ? ' class="fup"' : ""} novalidate>
     ${head}
-    ${sec(`<span class="ilamp onair">ON AIR</span>`, P.mtype + P.mst + P.from + P.time + P.cours + P.mvod + P.vurl + P.series + P.url, "", "", "ftbl")}
-    ${sec(`<span class="ilamp music">MUSIC</span>`, P.songs, "", sgNoneBox(), "fsongs" + fm("songs"))}
-    ${f.id ? `<div class="links"><button type="button" class="u-chip add epadd" data-relbadd="1">＋ 関連作品を追加</button></div>` : ""}
+    ${(() => {
+      const ftab = f.tab || "info";
+      const songCnt = ta.length;
+      const epCnt = (f.eps || []).length;
+      const fPane =
+        ftab === "ep"
+          ? formEpsHtml(f)
+          : ftab === "mu"
+            ? `<div class="fnote-mu">${sgNoneBox() ? `<div class="fnote-top">${sgNoneBox()}</div>` : ""}<div class="fgrid">${P.songs}</div>${f.id ? `<div class="links"><button type="button" class="u-chip add epadd" data-relbadd="1">＋ 関連作品を追加</button></div>` : ""}</div>`
+            : ftab === "sr"
+              ? `<div class="fsec ftbl"><div class="fgrid">${P.series}</div></div>`
+              : `<div class="fsec ftbl"><div class="fgrid">${P.mtype + P.mst + P.from + P.time + P.cours + P.mvod + P.vurl + P.url}</div></div>`;
+      return `<div class="dnote-wrap fnote-wrap">
+        <div class="dtabs dnote-tabs fnote-tabs" role="tablist">
+          <button type="button" role="tab" data-ftab="info" aria-selected="${ftab === "info"}">作品情報</button>
+          <button type="button" role="tab" data-ftab="ep" aria-selected="${ftab === "ep"}">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>
+          <button type="button" role="tab" data-ftab="mu" aria-selected="${ftab === "mu"}">主題歌${songCnt ? ` <small>${songCnt}</small>` : ""}${MS.songs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
+          <button type="button" role="tab" data-ftab="sr" aria-selected="${ftab === "sr"}">シリーズ${f.series ? ` <small>✓</small>` : ""}</button>
+        </div>
+        <div class="dnote fnote">${fPane}</div>
+      </div>`;
+    })()}
     <div class="ffoot"><button type="button" class="u-btn" data-close>キャンセル</button><button class="u-btn pri primary" type="submit">${f.id ? "保存する" : "追加する"}</button></div>
     </form>`;
 }
@@ -263,6 +305,36 @@ function readForm() {
     const l = (form.noF || []).filter(x => x !== c.value);
     form.noF = c.checked ? [...l, c.value] : l;
   });
+  if ($("#fEpList") && form.eps) {
+    document.querySelectorAll("#fEpList .fer").forEach(r => {
+      const e = form.eps[+r.dataset.fer];
+      if (!e) return;
+      const nv = r.querySelector(".fer-n")?.value.trim() || "";
+      if (nv && nv !== e.n) {
+        Object.assign(e, parseEpIn(nv));
+        form.epsDirty = true;
+      }
+      const sv = r.querySelector(".fer-s");
+      if (sv && sv.value.trim() !== (e.sub || "")) {
+        e.sub = sv.value.trim();
+        form.epsDirty = true;
+      }
+      const dv = r.querySelector(".fer-d")?.value.trim() || "";
+      const prevD = e.t ? dtShow(jst(e.t).day) : "";
+      if (dv !== prevD) {
+        const nd = normDate(dv);
+        if (!dv) {
+          e.t = 0;
+          form.epsDirty = true;
+        } else if (nd) {
+          const hm = e.t && !e.nt ? jst(e.t).hm : hasTime(form) ? form.time : "";
+          e.t = dayTimeToT(nd, hm || "9:00");
+          e.nt = !hm;
+          form.epsDirty = true;
+        }
+      }
+    });
+  }
   if ($("#sgList")) form.noSongs = document.querySelector(".nos:checked") ? [...SONG_MAIN] : [];
   if ($("#sgList"))
     form.songs = [...document.querySelectorAll("[data-sg]")].map(r => {
@@ -336,6 +408,8 @@ function openForm(it, target, el) {
       plat: [...m.plat],
       vods: [...m.vods],
       songs: songsOf(it).map(x => ({ ...x })),
+      eps: episodes(it).map(x => ({ ...x })),
+      epsDirty: false,
       span: epSpan(it),
       noSongs: [...(it.noSongs || [])],
       noF: [...(it.noF || [])],
@@ -361,6 +435,8 @@ function openForm(it, target, el) {
       plat: [],
       vods: [],
       songs: [],
+      eps: [],
+      epsDirty: false,
       noF: [],
       series: state.series.length === 1 ? state.series[0] : "",
       slot: "",
@@ -519,7 +595,7 @@ async function saveRelb(f, del) {
     if (k >= 0) l[k] = r;
     else l.push(r);
   }
-  form = null;
+  closeInlineForm();
   await saveTitle(f.id, { relb: l }, del ? "関連作品を削除しました" : "保存しました");
 }
 async function submitForm() {
@@ -533,17 +609,23 @@ async function submitForm() {
     return;
   }
   /* 放送時間：「1900」なども「19:00」にそろえる。読めない入力は保存しない */
-  if (normHM(f.time) === null && $("#f-time")) {
-    $("#f-time").focus();
+  if (!noSched(f.media) && normHM(f.time) === null) {
+    if (!f.only && (f.tab || "info") !== "info") {
+      f.tab = "info";
+      redrawForm();
+    }
+    $("#f-time")?.focus();
     toast("時刻は 24:30 のように入力してください");
     return;
   }
   const patch = buildPatch(f);
+  const epsChangedInForm = !f.only && !!(f.epsDirty || (!f.id && (f.eps || []).length));
+  const epsToSave = epsChangedInForm ? (f.eps || []).map(x => ({ ...x })) : null;
   /* 開いたときから変わった項目だけ保存する（触っていない項目で、ほかの端末の変更を消さないため） */
   if (f.id && f.init) {
     const base = buildPatch(JSON.parse(f.init));
     Object.keys(patch).forEach(key => JSON.stringify(patch[key]) === JSON.stringify(base[key]) && delete patch[key]);
-    if (!Object.keys(patch).length) {
+    if (!Object.keys(patch).length && !epsToSave) {
       if (f.inline) closeInlineForm();
       else {
         close();
@@ -560,7 +642,11 @@ async function submitForm() {
   if (f.id) {
     const id = f.id;
     close();
-    await saveTitle(id, patch, "保存しました");
+    if (Object.keys(patch).length) await saveTitle(id, patch, epsToSave ? "" : "保存しました");
+    if (epsToSave) {
+      const sit = items.find(x => x.id === id);
+      if (sit) await saveEps(sit, epsToSave, "保存しました");
+    }
     openDetail(id, 0, f.fromDetail);
     return;
   }
@@ -571,6 +657,10 @@ async function submitForm() {
   if (al) patch[al.src === "tm" ? "tm" : "al"] = al.id;
   close();
   await saveTitle(id, patch, "追加しました");
+  if (epsToSave) {
+    const sit = items.find(x => x.id === id);
+    if (sit) await saveEps(sit, epsToSave, "");
+  }
   if (al && typeof alAfterAdd === "function") alAfterAdd(id, al);
   /* 追加したら一覧に戻らず、その作品の詳細を開く */
   openDetail(id);
@@ -613,6 +703,30 @@ const FORM_ACTIONS = [
       }
       saveRelb(form, true);
     },
+  ],
+  ["[data-ftab]", formEdit(el => (form.tab = el.dataset.ftab))],
+  [
+    "#fEpAddGo",
+    formEdit(
+      () => {
+        const cnt = Math.min(200, Math.max(1, +($("#fEpAddN") || {}).value || 1));
+        if (!form.eps) form.eps = [];
+        for (let k = 0; k < cnt; k++) form.eps.push(nextEp(form, form.eps));
+        form.epsDirty = true;
+      },
+      () => {
+        const last = document.querySelector(`#fEpList .fer[data-fer="${(form.eps || []).length - 1}"]`);
+        if (last) scrollInSheet(last, { block: "nearest" });
+      },
+    ),
+  ],
+  [
+    "[data-fepdel]",
+    formEdit(el => {
+      if (!form.eps) return;
+      form.eps.splice(+el.dataset.fepdel, 1);
+      form.epsDirty = true;
+    }),
   ],
   ["[data-frel]", formEdit(el => (form.rel = el.dataset.frel))],
   /* 関連作品の放送形態：もう一度押すと外す */
