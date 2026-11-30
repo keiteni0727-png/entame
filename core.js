@@ -1505,6 +1505,7 @@ U.sync.on(updateSaveNote);
 let master = {};
 const MKEYS = [
   ["series", "シリーズ"],
+  ["seriesCats", "シリーズ大分類"],
   ["stations", "放送局"],
   ["slots", "放送枠（ドラマ）"],
   ["vods", "配信サイト"],
@@ -1512,6 +1513,7 @@ const MKEYS = [
   ["soloGroups", "一人実況のグループ"],
   ["groups", "コラボのグループ"],
 ];
+const serCatOf = name => (name && master.seriesCat && master.seriesCat[name]) || "";
 function usedNames(key) {
   const c = {};
   const add = n => {
@@ -1519,6 +1521,7 @@ function usedNames(key) {
   };
   /* シリーズはアニメ・ドラマ・映画・バラエティで共通の1つ（実写化などをまたいで同じ名前を使う） */
   if (key === "series") items.forEach(i => add(i.series));
+  else if (key === "seriesCats") Object.values(master.seriesCat || {}).forEach(add);
   else if (key === "stations") items.forEach(i => mediaOf(i).stations.forEach(add));
   else if (key === "slots") items.forEach(i => add(i.slot));
   else if (key === "vods")

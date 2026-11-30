@@ -42,11 +42,14 @@ function ddRows(k, q = "") {
     const { map, cnt } = seriesMainMap();
     const n0 = n => (cnt[n] ? cnt[n].a + cnt[n].d : 0);
     const nq = norm(q);
-    const names = Object.keys(map).filter(n => !nq || norm(n).includes(nq));
+    const names = Object.keys(map).filter(n => !nq || norm(n + " " + serCatOf(n)).includes(nq));
     const sort = l => l.sort((x, y) => (nq ? norm(x).indexOf(nq) - norm(y).indexOf(nq) : 0) || n0(y) - n0(x));
     const mine = sort(names.filter(n => map[n] === grp)),
       other = sort(names.filter(n => map[n] !== grp));
-    const r = n => row(n, `${esc(n)}<small>${n0(n)}</small>${map[n] !== grp ? `<em>${SER_GL[map[n]]}</em>` : ""}`, form.series === n);
+    const r = n => {
+      const cat = serCatOf(n);
+      return row(n, `${esc(n)}<small>${n0(n)}</small>${cat ? `<em class="dd-cat">${esc(cat)}</em>` : ""}${map[n] !== grp ? `<em>${SER_GL[map[n]]}</em>` : ""}`, form.series === n);
+    };
     const exact = names.some(n => norm(n) === nq);
     return (
       (nq ? "" : none((form.noF || []).includes("ser"))) +

@@ -41,12 +41,23 @@ function seriesSugHtml(q) {
   let names = Object.keys(cnt).filter(n => n !== SER_SINGLE && n !== SER_UNSET && !state.series.includes(n));
   if (nq)
     names = names
-      .filter(n => norm(n).includes(nq))
+      .filter(n => norm(n + " " + serCatOf(n)).includes(nq))
       .sort((a, b) => norm(a).indexOf(nq) - norm(b).indexOf(nq) || cnt[b] - cnt[a]);
   else names.sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b, "ja"));
   if (!names.length)
     return nq ? `<span class="hint">「${esc(q)}」に一致するシリーズはありません</span>` : `<span class="hint">登録されているシリーズはありません</span>`;
-  return `<span class="hint sershd">${nq ? `一致するシリーズ ${names.length}件` : `登録済みのシリーズ ${names.length}件（作品数の多い順）`}</span><div class="serbox">${names.map(n => `<button type="button" data-seradd="${esc(n)}">${esc(n)}<small>${cnt[n]}</small></button>`).join("")}</div>`;
+  const cats = M("seriesCats");
+  const btn = n => `<button type="button" data-seradd="${esc(n)}">${esc(n)}<small>${cnt[n]}</small></button>`;
+  if (!nq && cats.length && names.some(n => serCatOf(n))) {
+    const grps = [...cats.map(c => [c, c]), ["", "未分類"]]
+      .map(([c, lab]) => {
+        const l = names.filter(n => serCatOf(n) === c);
+        return l.length ? `<div class="sercat-g"><span class="sercat-hd">${esc(lab)}</span><div class="serbox">${l.map(btn).join("")}</div></div>` : "";
+      })
+      .join("");
+    return `<span class="hint sershd">登録済みのシリーズ ${names.length}件（大分類別）</span>${grps}`;
+  }
+  return `<span class="hint sershd">${nq ? `一致するシリーズ ${names.length}件` : `登録済みのシリーズ ${names.length}件（作品数の多い順）`}</span><div class="serbox">${names.map(btn).join("")}</div>`;
 }
 /* 絞り込みの中身：シリーズ */
 function seriesPanelHtml() {

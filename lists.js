@@ -2,10 +2,10 @@
 
 /* ---------- 共通：簡単な絞り込みシート・並び順・検索の状態 ---------- */
 const lst = Object.assign(
-  { sr: { kind: "all", g: "all", prog: "all", sort: "count", grp: "none" }, mu: { t: "all", dl: "all", k: "all", grp: "ar", ord: "old" } },
+  { sr: { kind: "all", cat: "all", g: "all", prog: "all", sort: "count", grp: "none" }, mu: { t: "all", dl: "all", k: "all", grp: "ar", ord: "old" } },
   ls.get("adb.v3.lists") || {},
 );
-lst.sr = Object.assign({ kind: "all", g: "all", prog: "all", sort: "count", grp: "none" }, lst.sr);
+lst.sr = Object.assign({ kind: "all", cat: "all", g: "all", prog: "all", sort: "count", grp: "none" }, lst.sr);
 lst.mu = Object.assign({ t: "all", dl: "all", k: "all", grp: "ar", ord: "old" }, lst.mu);
 const lui = { q: "", qOpen: false, fp: "", fSub: "" }; // 端末に覚えない
 const saveLists = () => ls.set("adb.v3.lists", { sr: lst.sr, mu: lst.mu });
@@ -37,7 +37,7 @@ const lHead = (bar, conds, n, unit) =>
   ${fshSum(conds, LA)}${fshCount(n, unit, lui.q)}`;
 
 /* ---------- シリーズ ---------- */
-const SR_GRPS = [["none", "分けない"], ["genre", "ジャンル別"]];
+const SR_GRPS = [["none", "分けない"], ["cat", "大分類別"], ["genre", "ジャンル別"]];
 const SR_SORTS = [["count", "作品数の多い順"], ["name", "名前順"], ["new", "新しい作品がある順"], ["left", "未視聴が多い順"]];
 function seriesStats() {
   const m = new Map();
@@ -50,7 +50,7 @@ function seriesStats() {
   return [...m.values()].map(x => {
     const c = s => x.l.filter(i => i.s === s).length;
     const kinds = [...new Set(x.l.map(i => (i.k === "a" ? "a" : "d")))];
-    return { ...x, main: main[x.name] || kinds[0] || "a", kinds, done: c("視聴済み"), now: c("視聴中"), want: x.l.filter(i => !i.s || i.s === "未視聴").length, drop: c("見ない"), last: x.l.reduce((a, i) => (String(i.from || "") > a ? String(i.from || "") : a), "") };
+    return { ...x, main: main[x.name] || kinds[0] || "a", cat: serCatOf(x.name), kinds, done: c("視聴済み"), now: c("視聴中"), want: x.l.filter(i => !i.s || i.s === "未視聴").length, drop: c("見ない"), last: x.l.reduce((a, i) => (String(i.from || "") > a ? String(i.from || "") : a), "") };
   });
 }
 function renderSeries() {
@@ -62,25 +62,31 @@ function renderSeries() {
     .filter(i => !i.series && !nofHas(i, "ser"))
     .map(i => ({ it: i, name: i.t || "", main: i.k === "a" ? "a" : "d", done: i.s === "視聴済み" ? 1 : 0, now: i.s === "視聴中" ? 1 : 0, want: !i.s || i.s === "未視聴" ? 1 : 0, drop: i.s === "見ない" ? 1 : 0, last: String(i.from || "") }));
   const f = lst.sr;
+  const cats = M("seriesCats");
+  if (f.cat !== "all" && f.cat !== "none" && !cats.includes(f.cat)) f.cat = "all";
   const nq = norm(lui.q);
   const gOk = x => f.g === "all" || x.main === f.g;
+  const cOk = x => f.cat === "all" || (f.cat === "none" ? !x.cat : x.cat === f.cat);
   const pOk = x => f.prog === "all" || (f.prog === "left" ? x.want + x.now > 0 : f.prog === "done" ? x.want + x.now === 0 && x.done > 0 : true);
-  const qOk = x => !nq || norm(x.name).includes(nq);
+  const qOk = x => !nq || norm(x.name + " " + (x.cat || "")).includes(nq);
   const S = { count: (a, b) => (b.l ? b.l.length : 1) - (a.l ? a.l.length : 1), name: (a, b) => a.name.localeCompare(b.name, "ja"), new: (a, b) => b.last.localeCompare(a.last), left: (a, b) => b.want + b.now - (a.want + a.now) };
-  const serList = f.kind === "single" || f.kind === "unset" ? [] : all.filter(x => gOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
-  const sinList = f.kind === "ser" || f.kind === "unset" ? [] : singlesAll.filter(x => gOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
+  const serList = f.kind === "single" || f.kind === "unset" ? [] : all.filter(x => gOk(x) && cOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
+  const sinList = f.kind === "ser" || f.kind === "unset" || f.cat !== "all" ? [] : singlesAll.filter(x => gOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
   const unsetList = f.kind !== "unset" ? [] : unsetAll.filter(x => gOk(x) && pOk(x) && qOk(x)).sort((a, b) => S[f.sort](a, b) || a.name.localeCompare(b.name, "ja"));
   const KL = { all: "すべて", ser: "シリーズ", single: "単発", unset: "未登録" };
   const GL = { all: "すべて", a: "アニメ", d: "ドラマ・実写" };
   const PL = { all: "すべて", left: "まだ見ていない作品がある", done: "全部見た" };
-  const conds = [...(f.kind !== "all" ? [KL[f.kind]] : []), ...(f.g !== "all" ? [GL[f.g]] : []), ...(f.prog !== "all" ? [PL[f.prog]] : [])];
-  const pool = f.kind === "unset" ? unsetAll : f.kind === "single" ? singlesAll : f.kind === "ser" ? all : [...all, ...singlesAll];
+  const catLab = f.cat === "all" ? "すべて" : f.cat === "none" ? "未分類" : f.cat;
+  const conds = [...(f.kind !== "all" ? [KL[f.kind]] : []), ...(f.cat !== "all" ? [catLab] : []), ...(f.g !== "all" ? [GL[f.g]] : []), ...(f.prog !== "all" ? [PL[f.prog]] : [])];
+  const pool = f.kind === "unset" ? unsetAll : f.kind === "single" ? singlesAll : f.kind === "ser" || f.cat !== "all" ? all.filter(cOk) : [...all, ...singlesAll];
   const cnt = (fn, keep) => pool.filter(x => keep(x) && qOk(x) && fn(x)).length;
-  const serCnt = all.filter(x => gOk(x) && pOk(x) && qOk(x)).length;
+  const serCnt = all.filter(x => gOk(x) && cOk(x) && pOk(x) && qOk(x)).length;
   const sinCnt = singlesAll.filter(x => gOk(x) && pOk(x) && qOk(x)).length;
   const unsetCnt = unsetAll.filter(x => gOk(x) && pOk(x) && qOk(x)).length;
+  const serBase = all.filter(x => gOk(x) && pOk(x) && qOk(x));
   const rows = [
-    ["kind", "種類", KL[f.kind], () => lOpts("sr.kind", f.kind, [["all", "すべて", serCnt + sinCnt], ["ser", "シリーズ", serCnt], ["single", "単発", sinCnt], ["unset", "未登録", unsetCnt]])],
+    ["kind", "種類", KL[f.kind], () => lOpts("sr.kind", f.kind, [["all", "すべて", serCnt + (f.cat === "all" ? sinCnt : 0)], ["ser", "シリーズ", serCnt], ["single", "単発", sinCnt], ["unset", "未登録", unsetCnt]])],
+    ...(cats.length ? [["cat", "大分類", catLab, () => lOpts("sr.cat", f.cat, [["all", "すべて", serBase.length], ...cats.map(c => [c, c, serBase.filter(x => x.cat === c).length]), ["none", "未分類", serBase.filter(x => !x.cat).length]])]] : []),
     ["g", "ジャンル", GL[f.g], () => lOpts("sr.g", f.g, ["all", "a", "d"].map(v => [v, GL[v], cnt(x => v === "all" || x.main === v, pOk)]))],
     ["prog", "見た作品", PL[f.prog], () => lOpts("sr.prog", f.prog, ["all", "left", "done"].map(v => [v, PL[v], cnt(x => (v === "all" ? true : v === "left" ? x.want + x.now > 0 : x.want + x.now === 0 && x.done > 0), gOk)]))],
   ];
@@ -97,7 +103,7 @@ function renderSeries() {
       circ = +(2 * Math.PI * r).toFixed(1),
       off = +(circ * (1 - pct / 100)).toFixed(1);
     const ring = `<span class="sring${pct === 100 ? " done" : ""}" aria-label="見た割合 ${pct}%"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="sring-bg" cx="22" cy="22" r="${r}"/><circle class="sring-fg" cx="22" cy="22" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></span>`;
-    return `<button type="button" class="srcard" data-seropen2="${esc(x.name)}"><span class="srcard-row"><span class="srcard-main"><span class="srt1"><b>${esc(x.name)}</b><span class="kind ${x.main}">${x.main === "a" ? "アニメ" : "ドラマ"}</span>${other.map(k => `<span class="kind ${k}">${k === "a" ? "アニメ" : "実写"}</span>`).join("")}<small>${x.l.length}作品</small></span><span class="srmini">${x.done ? `<span class="w">視聴済 ${x.done}</span>` : ""}${x.now ? `<span class="c">視聴中 ${x.now}</span>` : ""}${x.want ? `<span class="n">未視聴 ${x.want}</span>` : ""}${x.drop ? `<span>見ない ${x.drop}</span>` : ""}</span></span>${ring}</span></button>`;
+    return `<button type="button" class="srcard" data-seropen2="${esc(x.name)}"><span class="srcard-row"><span class="srcard-main"><span class="srt1"><b>${esc(x.name)}</b><span class="kind ${x.main}">${x.main === "a" ? "アニメ" : "ドラマ"}</span>${other.map(k => `<span class="kind ${k}">${k === "a" ? "アニメ" : "実写"}</span>`).join("")}<small>${x.l.length}作品</small></span><span class="srmini">${x.cat ? `<span class="sercat-tag">${esc(x.cat)}</span>` : ""}${x.done ? `<span class="w">視聴済 ${x.done}</span>` : ""}${x.now ? `<span class="c">視聴中 ${x.now}</span>` : ""}${x.want ? `<span class="n">未視聴 ${x.want}</span>` : ""}${x.drop ? `<span>見ない ${x.drop}</span>` : ""}</span></span>${ring}</span></button>`;
   };
   const singleCard = x => {
     const it = x.it;
@@ -111,14 +117,21 @@ function renderSeries() {
   const shownUnset = unsetList.slice(0, state.limit);
   const serBody = !shownSer.length
     ? ""
-    : f.grp === "genre"
-      ? [["a", "アニメ"], ["d", "ドラマ・実写"]]
-          .map(([g, lab]) => {
-            const l = shownSer.filter(x => x.main === g);
-            return l.length ? `<section class="mugrp"><h3 class="muh">${lab}<small>${serList.filter(x => x.main === g).length}シリーズ</small></h3><div class="srlist">${l.map(card).join("")}</div></section>` : "";
+    : f.grp === "cat"
+      ? [...cats.map(c => [c, c]), ["", "未分類"]]
+          .map(([c, lab]) => {
+            const l = shownSer.filter(x => (x.cat || "") === c);
+            return l.length ? `<section class="mugrp"><h3 class="muh">${esc(lab)}<small>${serList.filter(x => (x.cat || "") === c).length}シリーズ</small></h3><div class="srlist">${l.map(card).join("")}</div></section>` : "";
           })
           .join("")
-      : `<div class="srlist">${shownSer.map(card).join("")}</div>`;
+      : f.grp === "genre"
+        ? [["a", "アニメ"], ["d", "ドラマ・実写"]]
+            .map(([g, lab]) => {
+              const l = shownSer.filter(x => x.main === g);
+              return l.length ? `<section class="mugrp"><h3 class="muh">${lab}<small>${serList.filter(x => x.main === g).length}シリーズ</small></h3><div class="srlist">${l.map(card).join("")}</div></section>` : "";
+            })
+            .join("")
+        : `<div class="srlist">${shownSer.map(card).join("")}</div>`;
   const sinBody = !shownSin.length
     ? ""
     : f.kind === "all" && shownSer.length
@@ -248,7 +261,7 @@ const LIST_ACTIONS = [
   [
     "[data-lreset]",
     () => {
-      if (state.mode === "sr") Object.assign(lst.sr, { kind: "all", g: "all", prog: "all" });
+      if (state.mode === "sr") Object.assign(lst.sr, { kind: "all", cat: "all", g: "all", prog: "all" });
       else Object.assign(lst.mu, { t: "all", dl: "all", k: "all" });
       lui.fSub = "";
       lRender();
