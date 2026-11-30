@@ -2184,7 +2184,7 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
 .sheet.t-sr .dp-info,.sheet.t-sr .dp-ep,.sheet.t-sr .dp-mu{display:none}
 
 .dnote-wrap{margin-top:12px}
-.dnote-tabs.dtabs{position:sticky;top:var(--dhh,0px);z-index:3;display:flex;align-items:flex-end;gap:4px;margin:0;padding:4px 0 0;border:0;background:var(--u-bg);overflow-x:auto;scrollbar-width:none}
+.dnote-tabs.dtabs{position:sticky;top:var(--dhh,0px);z-index:3;display:flex;align-items:flex-end;gap:4px;margin:0;padding:4px 0 0;border:0;background:var(--u-bg);overflow:visible}
 .dnote-tabs.dtabs::-webkit-scrollbar{display:none}
 .sheet.scrolled .dnote-tabs{box-shadow:0 10px 12px -10px rgba(0,0,0,.55)}
 .dnote-tabs.dtabs::before{display:none}
@@ -2258,10 +2258,10 @@ html.th-d .di-cour{background:rgba(255,210,63,.18);color:var(--pop)}
 .ep-empty-btns .u-btn:not(.pri){background:var(--u-surface);color:var(--u-ink)}
 
 /* 作品追加・編集画面の色分け付箋タブ＋ノート（上端固定でタブ切替時の上下移動を防止） */
-.sheet.form:has(.fnote-wrap){top:24px;bottom:auto;transform:translateX(-50%);min-height:min(560px,calc(100dvh - 48px));max-height:calc(100dvh - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.sheet.form:has(.fnote-wrap){top:calc(20px + env(safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%);--fh-max:calc(100dvh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:min(560px,var(--fh-max));max-height:var(--fh-max)}
 .sheet.form:has(.fnote-wrap) .wrap{display:flex;flex-direction:column;min-height:100%}
 .sheet.form:has(.fnote-wrap) #titleF{display:flex;flex-direction:column;flex:1}
-.sheet.form:has(.fnote-wrap) .ffoot{margin-top:auto}
+.sheet.form:has(.fnote-wrap) .ffoot{margin-top:auto;margin-inline:-16px;padding-inline:16px}
 .fnote-wrap{margin-top:10px;margin-bottom:14px}
 .fnote-tabs.dtabs{position:sticky;top:0;z-index:3;background:var(--u-bg)}
 .fnote-tabs.dtabs button[aria-selected="true"]{height:36px;margin-bottom:-2px;padding-bottom:2px;opacity:1;z-index:2;color:#1a1714}
@@ -2305,7 +2305,8 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
   .sheet.t-info .dnote-tabs [data-dtab="info"],
   .sheet.t-ep .dnote-tabs [data-dtab="ep"],
   .sheet.t-mu .dnote-tabs [data-dtab="mu"],
-  .sheet.t-sr .dnote-tabs [data-dtab="sr"]{height:34px}
+  .sheet.t-sr .dnote-tabs [data-dtab="sr"],
+  .fnote-tabs.dtabs button[aria-selected="true"]{height:34px}
   .dnote{padding:12px 12px 14px}
   .dinfo-row{grid-template-columns:68px minmax(0,1fr);gap:8px;padding:8px 0}
   .dinfo-row:first-child{padding-top:2px}
@@ -2451,8 +2452,8 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 /* 16. フローティングラベル（追加・編集フォームの文字入力欄） */
 .fl-field{position:relative;display:block}
 .fl-field.fl-title{width:100%}
-.fl-field input{width:100%;height:46px!important;padding:16px 12px 4px!important;box-sizing:border-box}
-.fl-field.fl-title input.ftitle{height:50px!important;padding:18px 12px 4px!important;border:1.5px solid var(--k2);border-radius:var(--r-m);background:var(--u-surface)}
+.fl-field input{width:100%;height:46px!important;padding:16px 12px 4px!important;box-sizing:border-box;border:2px solid var(--k);border-radius:var(--r-m);background:var(--u-surface);color:var(--u-ink);font:inherit;font-size:var(--fs-base)}
+.fl-field.fl-title input.ftitle{height:50px!important;padding:18px 12px 4px!important;border:2px solid var(--k);border-radius:14px;background:var(--u-surface)}
 .fl-field>span.fl-lab{
   position:absolute;left:12px;top:50%;transform:translateY(-50%);
   font-size:var(--fs-base);font-weight:700;color:var(--u-sub);
@@ -2486,6 +2487,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .sgtab.on.t-th{background:var(--sg-th)}
 .sgtab.on.t-in{background:var(--sg-in)}
 .sgtab:active{transform:translate(1px,1px)}
+.sgtab.on:active{box-shadow:1px 1px 0 var(--ks)}
 
 .sgc-list{display:flex;flex-direction:column}
 .sgc-item{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important}
@@ -2516,6 +2518,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .dmu-row{display:flex;flex-direction:column;gap:4px}
 .dmu-div{border-top:1.5px dashed var(--u-line);padding-top:10px;margin-top:10px}
 .dmu-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dmu-top .tk-eps{max-width:none}
 .dmu-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-left:2px}
 .dmu-main b{font-family:var(--fd);font-weight:400;font-size:var(--fs-base);color:var(--u-ink)}
 .dmu-main small{font-size:var(--fs-s);color:var(--u-sub);font-weight:700}
@@ -2524,6 +2527,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 /* シリーズ編集の「単発」ボタン＆単発カード */
 .fser-row{display:flex;align-items:center;gap:8px;width:100%}
 .fser-row .fdd{flex:1;min-width:0}
+.fser-row .fdd-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fser-single{
   flex:none;height:36px;padding:0 14px;border:2px solid var(--k)!important;
   border-radius:var(--r-m)!important;background:var(--u-surface);color:var(--u-ink);
@@ -2532,3 +2536,12 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .fser-single.on{background:var(--pop)!important;color:var(--onpop)!important}
 .di-single{display:inline-flex;align-items:center;padding:2px 10px;border-radius:var(--r-full);background:var(--u-chip);color:var(--u-ink);font-size:var(--fs-s);font-weight:800}
 .srcard-sin .srt1 .pill{margin-left:auto;flex:none;font-size:var(--fs-xs);padding:2px 9px}
+
+/* 絞り込みシート（放送クール・放送年・要確認）：下枠はみ出し解消＆ボタンデザイン統一 */
+.fsh .mp-t{height:auto!important;min-height:36px;padding:6px 10px;border-radius:12px!important;gap:4px;line-height:1.25}
+.fsh .mp-grid.g4 .mp-t{min-height:48px;padding:6px 4px;gap:2px}
+.fsh .mp-grid.g4 .mp-n{line-height:1.1}
+.fsh .mp-yb{border:2px solid var(--k)!important;background:var(--u-surface)!important;color:var(--u-ink)!important;font-weight:900}
+.fsh .mp-ya{height:32px!important;padding:0 12px;border:2px solid var(--k)!important;background:var(--u-surface)!important;color:var(--u-ink)!important;font-weight:800}
+.fsh .mp-ya.on{background:var(--pop)!important;color:var(--onpop)!important;box-shadow:2px 2px 0 var(--ks)!important}
+.dnote .ffoot{padding-inline:2px}

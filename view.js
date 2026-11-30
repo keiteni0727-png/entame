@@ -34,7 +34,7 @@ function renderBnav() {
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
   m === "a" ? i.k === "a" : m === "d" ? i.k === "d" : m === "m" ? mediaOf(i).media === "movie" : m === "s" ? i.k === "r" : false;
-const modeCount = m => (m === "yt" ? ytItems.length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size : m === "mu" ? songRows().length : items.filter(i => inMode(m, i)).length);
+const modeCount = m => (m === "yt" ? ytItems.length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : m === "mu" ? songRows().length : items.filter(i => inMode(m, i)).length);
 /* ライブラリ・コレクションの上：大きな文字のタブ（選んでいるタブだけ大きく、件数はアクセント色の数字） */
 function navTabsHtml() {
   const g = NAV_OF(state.mode);
@@ -696,9 +696,10 @@ function render() {
       } else scrollTo(0, ty);
     });
   } else if (U.lockY === null) {
+    const seq = ++renderSeq;
     scrollTo(0, y);
     requestAnimationFrame(() => {
-      if (U.lockY === null) scrollTo(0, y);
+      if (seq === renderSeq && U.lockY === null) scrollTo(0, y);
       if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
     });
   } else if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
@@ -730,8 +731,10 @@ function setMode(m) {
   state.limit = 200;
 }
 /* 画面を変えて先頭から表示 */
+let renderSeq = 0;
 const go = () => {
   render();
+  renderSeq++;
   scrollTo(0, 0);
 };
 /* シリーズの作品一覧を開く（アニメ・ドラマ・映画・バラエティをまたいで出す）。g＝番組表・YouTubeから開いたときに使うメニュー */

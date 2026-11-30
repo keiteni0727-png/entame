@@ -23,7 +23,7 @@ function seriesMainMap() {
 const SONG_MAIN = ["OP", "ED", "主題歌"];
 /* OP・ED・主題歌の「なし」：見出しのすぐ右に置く（曲が1曲もないときだけ） */
 const sgNoneBox = () =>
-  form.songs.length ? "" : `<label class="nofl sgno sghno"><input type="checkbox" class="nos" ${(form.noSongs || []).length ? "checked" : ""} aria-label="OP・ED・主題歌 なし"><span>なし</span></label>`;
+  form.songs.some(x => songTA(x).st.trim() || songTA(x).ar.trim()) ? "" : `<label class="nofl sgno sghno"><input type="checkbox" class="nos" ${(form.noSongs || []).length ? "checked" : ""} aria-label="OP・ED・主題歌 なし"><span>なし</span></label>`;
 /* 編集画面でたたんでいる曲（番号）。たためるのは同じ種類に2曲以上あるときだけ。ふだんは全部開いている */
 /* 開いている曲（同じ種類に2曲以上のときは、最初はすべてたたむ） */
 let sgOpen = new Set();
@@ -344,7 +344,10 @@ function readForm() {
       }
     });
   }
-  if ($("#sgList")) form.noSongs = document.querySelector(".nos:checked") ? [...SONG_MAIN] : [];
+  if ($("#sgList")) {
+    const nos = document.querySelector("#titleF .nos");
+    if (nos) form.noSongs = nos.checked ? [...SONG_MAIN] : [];
+  }
   if ($("#sgList"))
     document.querySelectorAll("#sgList [data-sg]").forEach(r => {
       const idx = +r.dataset.sg;
@@ -631,8 +634,8 @@ async function submitForm() {
     toast("タイトルを入れてください");
     return;
   }
-  /* 放送時間：「1900」なども「19:00」にそろえる。読めない入力は保存しない */
-  if (!noSched(f.media) && normHM(f.time) === null) {
+  /* 放送時間：「1900」なども「19:00」にそろえる。読めない入力は保存しない（「なし」のときはスキップ） */
+  if (!noSched(f.media) && !(f.noF || []).includes("time") && normHM(f.time) === null) {
     if (!f.only && (f.tab || "info") !== "info") {
       f.tab = "info";
       redrawForm();
@@ -652,12 +655,17 @@ async function submitForm() {
       if (f.inline) closeInlineForm();
       else {
         const keepY = U.lockY;
-        close();
-        if (keepY !== null) {
-          scrollTo(0, keepY);
-          U.lock(true);
+        keepLock = keepY !== null;
+        try {
+          close();
+          if (keepY !== null) {
+            scrollTo(0, keepY);
+            U.lock(true);
+          }
+          openDetail(f.id, 0, f.fromDetail);
+        } finally {
+          keepLock = false;
         }
-        openDetail(f.id, 0, f.fromDetail);
       }
       return;
     }
@@ -670,17 +678,22 @@ async function submitForm() {
   if (f.id) {
     const id = f.id;
     const keepY = U.lockY;
-    close();
-    if (keepY !== null) {
-      scrollTo(0, keepY);
-      U.lock(true);
+    keepLock = keepY !== null;
+    try {
+      close();
+      if (keepY !== null) {
+        scrollTo(0, keepY);
+        U.lock(true);
+      }
+      if (Object.keys(patch).length) await saveTitle(id, patch, epsToSave ? "" : "保存しました");
+      if (epsToSave) {
+        const sit = items.find(x => x.id === id);
+        if (sit) await saveEps(sit, epsToSave, "保存しました");
+      }
+      openDetail(id, 0, f.fromDetail);
+    } finally {
+      keepLock = false;
     }
-    if (Object.keys(patch).length) await saveTitle(id, patch, epsToSave ? "" : "保存しました");
-    if (epsToSave) {
-      const sit = items.find(x => x.id === id);
-      if (sit) await saveEps(sit, epsToSave, "保存しました");
-    }
-    openDetail(id, 0, f.fromDetail);
     return;
   }
   const id = "u" + Date.now().toString(36);
@@ -689,25 +702,31 @@ async function submitForm() {
   const al = f.al;
   if (al) patch[al.src === "tm" ? "tm" : "al"] = al.id;
   const keepY = U.lockY;
-  close();
-  if (keepY !== null) {
-    scrollTo(0, keepY);
-    U.lock(true);
+  keepLock = keepY !== null;
+  try {
+    close();
+    if (keepY !== null) {
+      scrollTo(0, keepY);
+      U.lock(true);
+    }
+    await saveTitle(id, patch, "追加しました");
+    if (epsToSave) {
+      const sit = items.find(x => x.id === id);
+      if (sit) await saveEps(sit, epsToSave, "");
+    }
+    if (al && typeof alAfterAdd === "function") alAfterAdd(id, al);
+    /* 追加したら一覧に戻らず、その作品の詳細を開く */
+    openDetail(id);
+  } finally {
+    keepLock = false;
   }
-  await saveTitle(id, patch, "追加しました");
-  if (epsToSave) {
-    const sit = items.find(x => x.id === id);
-    if (sit) await saveEps(sit, epsToSave, "");
-  }
-  if (al && typeof alAfterAdd === "function") alAfterAdd(id, al);
-  /* 追加したら一覧に戻らず、その作品の詳細を開く */
-  openDetail(id);
 }
 /* ポップアップ表示中は背景を固定する（共通部品 U.lock） */
 const TOUCH = U.TOUCH;
 const lockScroll = U.lock;
+let keepLock = false;
 /* ポップアップ表示中は後ろの画面を固定（PC・スマホ共通） */
-new MutationObserver(() => lockScroll(!!$("#layer").firstElementChild)).observe($("#layer"), { childList: true });
+new MutationObserver(() => !keepLock && lockScroll(!!$("#layer").firstElementChild)).observe($("#layer"), { childList: true });
 /* 作品の追加・編集画面：入力中の内容を読み取ってから変えて、描き直す */
 let sgExK = -1; // 飛び飛びの話を足した曲（足したあとその入力欄へ移るため）
 const formEdit = (fn, after) => el => {

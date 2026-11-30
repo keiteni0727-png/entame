@@ -2140,7 +2140,7 @@ const nofHas = (i, k) => (i.noF || []).includes(k);
 const nofBox = (k, lab) =>
   `<label class="yr nofl" title="${lab || NOF_LAB[k]}なし"><input type="checkbox" class="nof" value="${k}" ${(form.noF || []).includes(k) ? "checked" : ""} aria-label="${lab || NOF_LAB[k]}なし"><span>なし</span></label>`;
 /* 絞り込みの「要確認」の選択肢のまとまり（MISS_CHECKS から作る） */
-const MISS_GROUPS = ["話数", "基本情報", "曲", "ずれ"].map(g => [g, [...new Set(MISS_CHECKS.filter(x => x.g === g).flatMap(x => [].concat(x.k)))]]);
+const MISS_GROUPS = ["話数", "基本情報", "曲", "ずれ"].map(g => [g === "曲" ? "主題歌" : g, [...new Set(MISS_CHECKS.filter(x => x.g === g).flatMap(x => [].concat(x.k)))]]);
 /* 端末に覚えた「要確認」の項目のうち、今は無いものは外す */
 if (state.missKey && !MISS_CHECKS.some(x => [].concat(x.k).includes(state.missKey))) state.missKey = "";
 /* 一覧のバッジ：件数だけ（話数がないときだけ赤） */

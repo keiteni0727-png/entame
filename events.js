@@ -290,9 +290,10 @@ const CHANGE_ACTIONS = [
   ],
   [
     ".sg-t",
-    () => {
+    el => {
       if (!form) return false;
       readForm();
+      if (el && el.value) form.sgTab = el.value;
       redrawForm();
     },
   ],
