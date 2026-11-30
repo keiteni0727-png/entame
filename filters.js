@@ -138,7 +138,7 @@ function svPanelHtml() {
       .map(
         f => `<div class="svrow" data-sortrow data-svid="${esc(f.id)}">${GRIP("sv")}<input value="${esc(f.name)}" maxlength="30" data-svren="${esc(f.id)}" aria-label="名前を変更"><button type="button" class="u-btn sm svbtn" data-svover="${esc(f.id)}" ${svEmpty() || f === cur ? "disabled" : ""}>今の条件で上書き</button><button type="button" class="u-btn sm svbtn del" data-svdel="${esc(f.id)}">削除</button><p class="cond">${esc(svDesc(f) || "条件なし")}</p></div>`,
       )
-      .join("")}</div></div>`;
+      .join("")}<div class="done"><button type="button" class="u-btn sm svbtn" data-svcancel="1">完了</button></div></div></div>`;
   }
   return `<div class="fgroup">${head}<div class="chips">${l.map(f => `<button type="button" data-svapply="${esc(f.id)}" aria-pressed="${f === cur}">★ ${esc(f.name)}</button>`).join("")}${cur || svEmpty() ? "" : `<button type="button" class="u-chip add svadd" data-svnew="1">＋今の条件を保存</button>`}${l.length ? `<button type="button" class="u-btn sm txt svedit" data-svedit="1">編集</button>` : ""}</div>${!l.length && svEmpty() ? `<p class="svnone">保存したフィルタはまだありません。絞り込みか並び順を選ぶと、今の条件を保存できます</p>` : ""}</div>`;
 }
@@ -360,11 +360,10 @@ let fshShown = "",
   fshSubShown = "";
 /* 共通の部品 */
 const fshBar = o =>
-  `<div class="fbar${o.sv ? "" : " nosv"}">
-    <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}">${FSH_IC}<span class="v">絞り込み</span>${o.n ? `<b class="fsh-n">${o.n}</b>` : ""}</button>
-    ${o.sv || ""}
-    <button type="button" class="u-btn fb srt${o.srtOn ? " on" : ""}" ${o.a.sort} aria-expanded="${o.srtOpen}" aria-label="並び順：${esc(o.srtLab)}">${SORT_IC}</button>
-    <button type="button" class="u-btn fb fq" ${o.a.q}="1" aria-label="検索">${FQ_IC}</button>
+  `<div class="fbar">
+    <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}" aria-label="絞り込み" title="絞り込み">${FSH_IC}${o.n ? `<b class="fsh-n">${o.n}</b>` : ""}</button>
+    <button type="button" class="u-btn fb srt${o.srtOn ? " on" : ""}" ${o.a.sort} aria-expanded="${o.srtOpen}" aria-label="並び順：${esc(o.srtLab)}" title="並び替え">${SORT_IC}</button>
+    <button type="button" class="u-btn fb fq" ${o.a.q}="1" aria-label="検索" title="検索">${FQ_IC}</button>
   </div>`;
 const fshSearch = o =>
   `<div class="ftools"><input class="u-input" id="${o.id}" type="search" enterkeyhint="search" autocomplete="off" placeholder="${o.ph}" value="${esc(o.q)}" aria-label="検索"><button type="button" class="u-btn txt fq-x" ${o.a}="0">キャンセル</button></div>`;
@@ -390,7 +389,7 @@ function fshShell(o) {
   fshSubShown = cur;
   const rows = o.rows
     .map(([k, lab, val]) => {
-      const on = val !== "すべて";
+      const on = val !== "すべて" && val !== "なし";
       return `<button type="button" class="fsh-row${cur === k ? " cur" : ""}" ${o.a.sub}="${k}" aria-expanded="${cur === k}"><span class="fsh-k">${lab}</span><span class="fsh-v${on ? " on" : ""}">${esc(val)}</span>${FSH_CHEV}</button>`;
     })
     .join("");
@@ -457,13 +456,11 @@ function fConds() {
   return c;
 }
 function fBarHtml() {
-  const [svLab, svOn] = fBtnLab("sv");
   const [, srtOn] = fBtnLab("sort");
   return fshBar({
     a: FA,
     n: fConds().length,
     open: state.fOpen === "all",
-    sv: `<button type="button" class="u-btn fb fsv${svOn ? " on" : ""}" data-fpop="sv" aria-expanded="${state.fOpen === "sv"}"><span class="v">${esc(svLab)}</span></button>`,
     srtOn,
     srtOpen: state.fOpen === "sort",
     srtLab: SORTS.find(x => x[0] === state.sort)[1],
@@ -504,6 +501,7 @@ function fSubBody(k) {
   if (k === "cour") return courPanelHtml();
   if (k === "era") return eraPanelHtml();
   if (k === "series") return seriesPanelHtml();
+  if (k === "sv") return svPanelHtml();
   if (k === "miss") {
     const keep = [state.missOnly, state.missKey];
     state.missOnly = false;
@@ -528,6 +526,8 @@ function fSheetHtml() {
   rows.push(["era", "放送年", one(state.era), , "grid"]);
   rows.push(["series", "シリーズ", one(state.series), , true]);
   rows.push(["miss", "要確認", missVal(state.missOnly, state.missKey), , "grid"]);
+  const curSv = svCur();
+  rows.push(["sv", "★ 保存した条件", curSv ? curSv.name : "なし", , "sv"]);
   rows.forEach(r => (r[3] = () => fSubBody(r[0])));
   return fshShell({
     id: "lib",
@@ -573,6 +573,8 @@ const SHEET_ACTIONS = [
     () => {
       state.fOpen = "";
       state.fSub = "";
+      state.svMode = "";
+      state.svName = null;
       saveUI();
       render();
       if (!TOUCH) document.querySelector(".fsh-b")?.focus();
@@ -585,6 +587,10 @@ const SHEET_ACTIONS = [
       const was = state.fSub;
       /* PCは右に選択肢を出したまま切り替えるだけ（同じ項目を押しても閉じない） */
       state.fSub = !k ? "" : IS_PC() || state.fSub !== k ? k : "";
+      if (state.fSub !== "sv") {
+        state.svMode = "";
+        state.svName = null;
+      }
       /* 放送クールを開いたら、選んでいるクールの年から見せる */
       const py = state.cour.filter(c => /^\d{4}/.test(c)).map(c => +c.slice(0, 4));
       if (k === "cour" && k !== was && py.length) state.courY = Math.max(...py);

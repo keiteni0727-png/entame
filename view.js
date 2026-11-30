@@ -448,9 +448,13 @@ const gHead = (key, title, count) => {
   /* 見出しの行のどこを押しても開け閉めできる（右の件数も含めてボタン） */
   return `<h2 class="ghd"><button type="button" class="gtog" data-gtog="${esc(key)}" aria-expanded="${!c}"><span class="chev">${FOLD_IC}</span>${title}<span class="gcnt">${count}</span></button></h2>`;
 };
+const GALL_OPEN_IC =
+  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>';
+const GALL_CLOSE_IC =
+  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 5 5 5-5"/><path d="m7 20 5-5 5 5"/></svg>';
 const bulkBtns = keys =>
   keys.length > 1
-    ? `<span class="gbulk"><button type="button" data-gall="open" data-keys="${esc(JSON.stringify(keys))}">すべて開く</button><button type="button" data-gall="close" data-keys="${esc(JSON.stringify(keys))}">すべて閉じる</button></span>`
+    ? `<span class="gbulk"><button type="button" class="u-btn fb gbulk-b" data-gall="open" data-keys="${esc(JSON.stringify(keys))}" aria-label="すべて開く" title="すべて開く">${GALL_OPEN_IC}</button><button type="button" class="u-btn fb gbulk-b" data-gall="close" data-keys="${esc(JSON.stringify(keys))}" aria-label="すべて閉じる" title="すべて閉じる">${GALL_CLOSE_IC}</button></span>`
     : "";
 function groupedHtml(list) {
   const g = new Map();
@@ -519,8 +523,8 @@ function renderList() {
     { h: "グループ", attr: "data-grp", cur: state.grp, opts: GROUPS },
     { h: "並び替え", attr: "data-sort", cur: state.sort, opts: SORTS },
   ]);
-  /* ★保存・並び順は今までどおりボタンの下に出す。絞り込みはシート（fSheetHtml） */
-  const panel = { sv: svPanelHtml, sort: () => sortHtml }[state.fOpen];
+  /* 並び順はボタンの下に出す。絞り込みと★保存はシート（fSheetHtml） */
+  const panel = state.fOpen === "sort" ? () => sortHtml : null;
   const searching = state.qOpen || !!state.q;
   return `${searching ? fSearchHtml() : ""}
     <div class="fwrap">${searching ? "" : fBarHtml()}${fPopHtml(panel ? panel() : "")}</div>
@@ -654,13 +658,15 @@ function render() {
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
   let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : renderList();
-  /* 「すべて開く／閉じる」は件数と同じ行の右端に置く */
+  /* 「すべて開く／閉じる」は絞り込み・並び替え・検索と同じ列（.fbar）に置く */
   const gb = /<span class="gbulk">[\s\S]*?<\/span>/.exec(body);
-  const ci = body.indexOf('<p class="count">');
-  if (gb && ci >= 0 && gb.index > ci) {
+  if (gb) {
     body = body.slice(0, gb.index) + body.slice(gb.index + gb[0].length);
-    const ce = body.indexOf("</p>", ci);
-    body = body.slice(0, ce) + gb[0] + body.slice(ce);
+    const fi = body.indexOf('<div class="fbar');
+    if (fi >= 0) {
+      const fe = body.indexOf("</div>", fi);
+      if (fe >= 0) body = body.slice(0, fe) + gb[0] + body.slice(fe);
+    }
   }
   setMain(navTabsHtml() + body);
   navResync();

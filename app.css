@@ -392,8 +392,7 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .gtog[aria-expanded="false"] .chev{background:var(--u-chip)}
 .gtog:active .chev{transform:scale(.92)}
 .ghd{display:flex;gap:8px;margin:0 0 6px;font-family:var(--u-f);font-weight:700;font-size:var(--fs-l);letter-spacing:.02em;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdh,124px));z-index:2;background:var(--u-bg);padding-block:6px;align-items:center}
-.gbulk{display:flex;gap:12px;justify-content:flex-end;margin:4px 0 -8px}
-.gbulk button{border:0;background:transparent;color:var(--accent);font-size:var(--fs-m);font-weight:700;padding:2px 0}
+.gbulk{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 auto;flex:none}
 /* 削除ボタン・YouTubeの詳細 */
 .delsm{margin-left:auto;text-underline-offset:3px}
 .epadd{margin-left:auto}
@@ -1114,13 +1113,12 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 }
 
 
-/* 一覧の上の1列：絞り込み・★保存・並び順・検索 */
-.fbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) 42px 42px;gap:6px;margin-top:8px}
-@media (min-width:900px){.fbar{grid-template-columns:minmax(0,180px) minmax(0,auto) 42px 42px;justify-content:start}}
-.fbar .fsv{max-width:150px}
-.fbar .fq{padding:0}
-.fsh-b svg{flex:none}
-.fsh-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);font-family:var(--u-num);font-size:var(--fs-xs);margin-left:2px}
+/* 一覧の上の1列：絞り込み・並び順・検索（同じ大きさのアイコンボタン）＋一括開閉 */
+.fbar{display:flex;align-items:center;gap:6px;margin-top:8px}
+.fbar .fsh-b,.fbar .srt,.fbar .fq,.fbar .gbulk-b{width:42px;flex:none;padding:0;position:relative}
+.fbar .srmgr{flex:none;padding:0 12px}
+.fsh-b svg,.gbulk-b svg{flex:none}
+.fsh-n{position:absolute;top:-6px;right:-6px;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border:1.5px solid var(--k);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);font-family:var(--u-num);font-size:11px;font-weight:900;line-height:1}
 /* 検索欄（虫めがねを押したとき） */
 .ftools .fq-x{flex:none}
 /* 条件のラベル（2つまで＋他○件）・解除・件数。高さは1行のまま */
@@ -1168,13 +1166,9 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 @media (max-width:899px){
   .fsh-sub.in{animation:none}
 }
-/* YouTube：★保存なしの3つ */
-.fbar.nosv{grid-template-columns:minmax(0,1fr) 42px 42px}
-@media (min-width:900px){.fbar.nosv{grid-template-columns:minmax(0,180px) 42px 42px}}
-/* 件数は「すべて開く・閉じる」と同じ行の左端 */
+/* 件数と表示切替の行 */
 .count{font-size:var(--fs-s);color:var(--u-sub);display:flex;align-items:center;gap:10px;margin:8px 0 2px}
 .count .cnt{font-family:var(--u-num);color:var(--u-sub);font-size:var(--fs-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.count .gbulk{flex-basis:auto!important;margin:0 0 0 auto!important;justify-content:flex-end}
 /* 詳細・編集を開いている間はドックを隠す */
 body:has(#layer .sheet) .tbwrap{display:none}
 /* スマホの編集画面：上は帯の下から、下は押して閉じられる余白を残す */
@@ -1204,7 +1198,6 @@ body:has(#layer .sheet) .tbwrap{display:none}
 }
 
 /* ===== シリーズ ===== */
-.fbar:has(.srmgr){grid-template-columns:minmax(0,1fr) auto 42px 42px}
 .srcard:active{transform:scale(.99)}
 .srt1{display:flex;align-items:center;gap:6px;min-width:0}
 .srt1 b{font-family:var(--fd);font-weight:400;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1252,7 +1245,6 @@ button.setrow:hover{background:var(--u-soft)}
 @media (min-width:900px){.srlist{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
 .srcard{display:flex;gap:7px;border:2px solid var(--k);background:var(--u-surface);border-radius:18px;box-shadow:4px 4px 0 var(--ks);flex-direction:column;width:100%;text-align:left;color:var(--u-ink);padding:11px 12px;font:inherit;cursor:pointer;min-width:0;box-sizing:border-box}
 .mic.sr{color:#4fb3d9}.mic.mu{color:#e46fa5}
-@media (min-width:900px){.fbar:has(.srmgr){grid-template-columns:minmax(0,180px) auto 42px 42px;justify-content:start}}
 
 /* --- 2026-11-17 午前の手直し --- */
 /* 見出しの行全体で開け閉め（件数も右端のボタンの中） */
@@ -1260,7 +1252,7 @@ button.setrow:hover{background:var(--u-soft)}
 .gtog .gcnt{margin-left:auto;font-family:var(--u-f);font-size:var(--fs-s);color:var(--u-sub);font-weight:500}
 /* 並び替え：ボタンのすぐ下に小さく開く（画面の下からは出さない） */
 /* 並び替え：札が1行に収まる幅（入りきらないスマホでは折り返す） */
-.fsdrop.fpop.k-sort{left:auto;right:0;width:max-content;max-width:100%;top:calc(100% + 6px);padding:10px 12px 12px}
+.fsdrop.fpop.k-sort{left:0;right:auto;width:max-content;max-width:100%;top:calc(100% + 6px);padding:10px 12px 12px}
 .fpop-scrim:has(+ .k-sort){background:rgba(0,0,0,.12)}
 .fsdrop.fpop.k-sort .fgroup.sstep{display:block!important;grid-template-columns:none;margin-top:10px}
 @media (max-width:899px){.fsdrop.fpop.k-sort{position:absolute;z-index:61;max-height:min(70vh,520px)}}
@@ -1714,8 +1706,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .vtog button{display:grid;place-items:center;width:32px;height:26px;border:0;border-radius:calc(var(--r-m) - 2px);background:transparent;color:var(--u-sub);cursor:pointer;padding:0;position:relative}
 .vtog button svg{width:18px;height:18px}
 .vtog button[aria-pressed="true"]{background:var(--pop);color:var(--onpop);box-shadow:inset 0 0 0 2px var(--k)}
-.count .vtog ~ .gbulk{margin-left:12px!important}
-@media (max-width:899px){.count .vtog ~ .gbulk{flex-basis:auto!important}}
 /* グリッド：列の数は --gc（大きさは「ふつう」「小さめ」の2つ × スマホ／iPad縦／PC。YouTubeは横長なので別）。ポスターは太枠＋影で1枚ずつ少し傾け、左上に斜めのステータスのシール */
 /* 画面の外にあるまとまりは並べる計算・描く処理を後回しにする。シール・傾き・影がはみ出して切れないよう、内側に余白をとって外側を同じだけ戻す（見た目の位置は前と同じ） */
 .pgrid{--gc:2;display:grid;grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:24px 18px;padding:10px 10px 12px;margin:-4px -6px -12px;content-visibility:auto;contain-intrinsic-size:auto 900px}
