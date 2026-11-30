@@ -85,18 +85,18 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   const rows = [];
   const addRow = (lab, val) => rows.push(`<div class="dinfo-row"><span class="dinfo-k">${lab}</span><div class="dinfo-v">${val}</div></div>`);
 
-  /* 1. 放送日時・クール */
+  /* 1. 放送日時・クール（文字サイズは統一・枠なしスッキリ） */
   if (!ns) {
     const tLab = md === "stream" ? "配信日時" : "放送日時";
     const dowS = it.dow >= 0 ? `毎週 ${DOW[it.dow]}曜` : "";
-    const big = it.time ? `<span class="di-time">${dowS ? `<span class="tk-dow">${dowS}</span>` : ""}<b class="tk-time">${esc(it.time)}</b></span>` : "";
+    const big = it.time ? `<span class="di-time">${dowS ? `<span>${dowS}</span>` : ""}<b class="inum">${esc(it.time)}</b></span>` : "";
     const t = big || (nofHas(it, "time") ? `<span class="nosong">なし</span>` : `<span class="tk-chip miss">未設定</span>`);
-    const c = cour ? `<span class="tk-cour">${esc(cour)}</span>` : "";
+    const c = cour ? `<span class="di-cour">${esc(cour)}</span>` : "";
     const m2 = mk("r:時間", TIMEK);
     addRow(tLab, `${t}${c}${m2}`);
   }
 
-  /* 2. 放送期間（シンプルな文字＋状態バッジ：A案） */
+  /* 2. 放送期間（シンプルな文字表示のみ・放送中バッジなし） */
   const perLab = mv ? "公開日" : md === "sp" ? "放送日" : md === "ova" ? "発売日" : md === "stream" ? "配信期間" : "放送期間";
   const dd = x => x.replace(/（.）/, "").trim();
   {
@@ -104,21 +104,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
     if (!per) addRow(perLab, `${tkMiss("未設定", "r:期間0", [])}${pm}`);
     else if (per.includes(" 〜 ")) {
       const [p1, p2] = per.split(" 〜 ");
-      const ms0 = x => (m => (m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN))(/(\d{4})\/(\d{1,2})\/(\d{1,2})/.exec(x || ""));
-      const t1 = ms0(p1),
-        t2 = ms0(p2),
-        today = (j => Date.UTC(...j.day.split("-").map((v, k) => +v - (k === 1 ? 1 : 0))))(jst(NOWMIN()));
-      const tot = eps.filter(e => !e.sp).length,
-        airedN = eps.filter(e => !e.sp && e.t && aired(e)).length;
-      const pre = today < t1,
-        fin = (t2 && today > t2) || (tot && airedN >= tot && !(t2 && today <= t2));
-      const stWord = md === "stream" ? "配信" : "放送";
-      const st = pre
-        ? `<span class="di-st pre">あと${Math.ceil((t1 - today) / 864e5)}日</span>`
-        : fin
-          ? `<span class="di-st end">${stWord}終了</span>`
-          : `<span class="di-st on">${stWord}中${tot ? ` ${airedN}/${tot}話` : ""}</span>`;
-      addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(p1))}</b><span class="di-tilde">〜</span><b class="inum${p2 ? "" : " tk-open"}">${p2 ? esc(dd(p2)) : "未定"}</b></span>${st}${pm}`);
+      addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(p1))}</b><span class="di-tilde">〜</span><b class="inum${p2 ? "" : " tk-open"}">${p2 ? esc(dd(p2)) : "未定"}</b></span>${pm}`);
     } else addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(per))}</b></span>${pm}`);
   }
 
@@ -168,10 +154,10 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   if (ms.some(x => x.k === "配信URL" || x.k === "配信URLのずれ")) missLnk.push(tkMiss(`配信URL ${it.vurl ? "確認" : "未設定"}`, "r:配信URL", ["配信URL", "配信URLのずれ"]));
   if (missLnk.length) addRow("リンク確認", missLnk.join(""));
 
-  /* 見出し行：ジャンルと放送形態のラベル＋右端の編集ボタン（他タブとY座標完全一致） */
+  /* 見出し行：枠なしスッキリ表示（● アニメ · TV、矢印・クリック編集なし）＋右端の編集ボタン */
   const mlab = mediaLabOf(it);
   const kName = KIND_LAB[it.k] || "ドラマ";
-  const cat = `<span class="dcat"><span class="dkind k-${esc(it.k)}">${esc(kName)}</span>${mlab ? `<button type="button" class="dmed mtag m-${md}" data-jump="fMedia" title="放送形態を変える">${esc(mlab[0])}<span aria-hidden="true">▾</span></button>` : ""}</span>`;
+  const cat = `<span class="dcat"><span class="dcat-k k-${esc(it.k)}"><i></i>${esc(kName)}</span>${mlab ? `<span class="dcat-sep" aria-hidden="true">·</span><span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>`;
   const bc = `<div class="icard ibc"><div class="ich">${cat}${edB("onair", "作品情報")}</div><div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
   const sgMax = Math.max(0, ...episodes(it).filter(e => !e.sp).map(e => epNum(e.n)).filter(n => n != null));

@@ -2203,41 +2203,37 @@ html.th-d .dnote{background-color:var(--u-surface)}
 .dnote .ep-ich .hpaste{margin-left:auto;flex:none}
 .dnote .ep-ich .hpaste+.iedit{margin-left:0}
 
-/* 作品情報：スッキリしたカテゴリ表示（● アニメ / TV ▾） */
-.dcat{display:inline-flex;align-items:center;gap:6px;min-height:28px}
-.dkind{display:inline-flex;align-items:center;height:24px;padding:0 9px;border:2px solid var(--k);border-radius:8px;font-size:var(--fs-xs);font-weight:900;line-height:1;color:#fff;white-space:nowrap}
-.dkind.k-a{background:var(--anime)}
-.dkind.k-d{background:var(--drama)}
-.dkind.k-f{background:var(--movie)}
-.dkind.k-r{background:var(--reality)}
-html.th-d .dkind{color:#1a1714}
-.dmed{display:inline-flex;align-items:center;gap:3px;height:24px;margin:0;padding:0 8px;border:2px solid var(--k);border-radius:8px;font-family:var(--u-f);font-size:var(--fs-xs);font-weight:900;line-height:1;white-space:nowrap;cursor:pointer;vertical-align:middle}
-.dmed span{font-size:9px;opacity:.65}
+/* 作品情報：枠なしスッキリカテゴリ表示（● アニメ · TV、押せない純粋表示） */
+.dcat{display:inline-flex;align-items:center;gap:7px;min-height:28px;font-size:var(--fs-m);font-weight:900;line-height:1}
+.dcat-k{display:inline-flex;align-items:center;gap:6px}
+.dcat-k i{width:9px;height:9px;border-radius:50%;background:var(--drama)}
+.dcat-k.k-a{color:var(--anime)}.dcat-k.k-a i{background:var(--anime)}
+.dcat-k.k-d{color:var(--drama)}.dcat-k.k-d i{background:var(--drama)}
+.dcat-k.k-f{color:var(--movie)}.dcat-k.k-f i{background:var(--movie)}
+.dcat-k.k-r{color:var(--reality)}.dcat-k.k-r i{background:var(--reality)}
+.dcat-sep{color:var(--u-strong);font-weight:700}
+.dcat-m{color:var(--u-sub);font-weight:800}
 
-/* 作品情報：縦を使った見やすいリスト表示（ラベル＋値） */
+/* 作品情報：枠なしスッキリ縦リスト（文字サイズは var(--fs-base) で統一） */
 .dinfo-list{display:flex;flex-direction:column}
 .dinfo-row{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--u-soft)}
 .dinfo-row:first-child{border-top:0;padding-top:2px}
-.dinfo-k{font-size:var(--fs-s);font-weight:800;color:var(--u-sub);white-space:nowrap}
-.dinfo-v{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
-.di-time{display:inline-flex;align-items:baseline;gap:6px}
-.di-time .tk-dow{font-size:var(--fs-m)}
-.di-time .tk-time{font-size:20px;line-height:1.1}
+.dinfo-row:last-child{padding-bottom:2px}
+.dinfo-k{font-size:var(--fs-s);font-weight:700;color:var(--u-sub);white-space:nowrap}
+.dinfo-v{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;font-size:var(--fs-base)}
+.di-time{display:inline-flex;align-items:baseline;gap:6px;font-size:var(--fs-base);font-weight:800;color:var(--u-ink)}
+.di-cour{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:var(--pop2);color:var(--u-warn);font-size:var(--fs-xs);font-weight:800;line-height:1.3}
+html.th-d .di-cour{background:rgba(255,210,63,.18);color:var(--pop)}
 .di-per{display:inline-flex;align-items:baseline;gap:4px;font-size:var(--fs-base);font-weight:800;color:var(--u-ink)}
 .di-tilde{color:var(--u-sub);font-weight:700}
-.di-st{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:var(--fs-xs);font-weight:900;line-height:1.3;white-space:nowrap}
-.di-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.di-st.on{background:var(--u-live2);color:var(--u-live)}
-.di-st.end{background:var(--u-chip);color:var(--u-sub)}
-.di-st.pre{background:var(--u-accent2);color:var(--u-acct)}
-.di-stchip{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 10px;border:1.5px solid var(--k2);border-radius:999px;background:var(--u-surface);color:var(--u-ink);font-size:var(--fs-s);font-weight:800;white-space:nowrap}
-.di-slot{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:999px;background:var(--u-chip);color:var(--u-sub);font-size:var(--fs-xs);font-weight:800}
-.dinfo-v .lab.v{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:0 10px;border:1.5px solid var(--k2);border-radius:999px;font-size:var(--fs-xs);font-weight:900;margin:0}
-.dinfo-v .lab.v.vc{background:var(--vc);color:var(--vt);border-color:var(--k)}
+.di-stchip{display:inline-flex;align-items:center;gap:5px;color:var(--u-ink);font-size:var(--fs-base);font-weight:800;white-space:nowrap}
+.di-slot{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--u-chip);color:var(--u-sub);font-size:var(--fs-xs);font-weight:800}
+.dinfo-v .lab.v{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:2px 10px;border:0;border-radius:999px;font-size:var(--fs-xs);font-weight:800;margin:0}
+.dinfo-v .lab.v.vc{background:var(--vc);color:var(--vt)}
 .dinfo-v .lab.v.hl .lgi{width:14px;height:14px;border-radius:3px}
 
 .dnote .dp-info{padding-top:0!important}
-.dnote .links{margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--u-line)}
+.dnote .links{margin-top:10px;padding-top:12px;border-top:1.5px dashed var(--u-line)}
 .dnote .sersub.static{cursor:default}
 
 /* インライン編集（曲・作品情報・シリーズ等）：標準 .sheet.form として画面中央にゆったり重ねる */
@@ -2255,5 +2251,7 @@ html.th-d .dkind{color:#1a1714}
   .sheet.t-sr .dnote-tabs [data-dtab="sr"]{height:34px}
   .dnote{padding:12px 12px 14px}
   .dinfo-row{grid-template-columns:68px minmax(0,1fr);gap:8px;padding:8px 0}
+  .dinfo-row:first-child{padding-top:2px}
+  .dinfo-row:last-child{padding-bottom:2px}
   .dnote .ich .iser-go{padding:0 8px;font-size:var(--fs-xs)}
 }
