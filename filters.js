@@ -145,9 +145,18 @@ function svPanelHtml() {
 function svSubmit() {
   const inp = $("#svName");
   const name = (inp ? inp.value : "").trim();
-  if (!name) return toast("名前を入れてください");
-  if (svEmpty()) return toast("絞り込みか並び順を選んでから保存してください");
-  if (svList().some(f => f.name === name)) return toast(`「${name}」はすでにあります`);
+  if (!name) {
+    shakeEl(inp);
+    return toast("名前を入れてください");
+  }
+  if (svEmpty()) {
+    shakeEl(inp);
+    return toast("絞り込みか並び順を選んでから保存してください");
+  }
+  if (svList().some(f => f.name === name)) {
+    shakeEl(inp);
+    return toast(`「${name}」はすでにあります`);
+  }
   const f = { id: Date.now().toString(36), name, sort: state.sort };
   SVK.forEach(k => (f[k] = [...state[k]]));
   Object.keys(SVS).forEach(k => (f[k] = state[k]));
@@ -407,6 +416,7 @@ function fshShell(o) {
     ? `<div class="fsh-sub${subFirst ? " in" : ""}" role="group" aria-label="${r[1]}"><div class="fsh-subh"><button type="button" class="u-btn icon sm txt fsh-back" ${o.a.sub}="" aria-label="戻る">${FSH_BACK}</button><b>${r[1]}</b><span class="fsh-hint">${r[4] === true || r[0] === "cour" || r[0] === "era" ? "複数選べます" : ""}</span></div><div class="fsh-subb${r[4] === "grid" ? " mpwrap" : r[4] ? " chipsmode" : " dd-list"}" role="${r[4] ? "group" : "listbox"}">${r[3]()}</div></div>`
     : "";
   return `<div class="fsh-scrim" ${o.a.close}></div><div class="fsh${o.sub ? " subopen" : ""}${first ? " in" : ""}" role="dialog" aria-label="絞り込み">
+    <div class="fsh-grip" aria-hidden="true"></div>
     <div class="fsh-h"><b>絞り込み</b>${o.nConds ? `<button type="button" class="u-btn sm txt fsh-reset" ${o.a.reset}>リセット</button>` : ""}<button type="button" class="u-btn icon sm soft fsh-x" ${o.a.close} aria-label="閉じる">${FSH_X}</button></div>
     <div class="fsh-body"><div class="fsh-rows">${rows}</div>${pane ? `<div class="fsh-pane">${pane}</div>` : ""}</div>
     <div class="fsh-f"><button type="button" class="u-btn pri wide fsh-go" ${o.a.close}>${o.n}${o.unit}を表示</button></div>

@@ -79,7 +79,11 @@ function renderSeries() {
     const tot = x.l.length - x.drop;
     const pct = tot ? Math.round((x.done / tot) * 100) : 0;
     const other = x.kinds.filter(k => k !== x.main);
-    return `<button type="button" class="srcard" data-seropen2="${esc(x.name)}"><span class="srt1"><b>${esc(x.name)}</b><span class="kind ${x.main}">${x.main === "a" ? "アニメ" : "ドラマ"}</span>${other.map(k => `<span class="kind ${k}">${k === "a" ? "アニメ" : "実写"}</span>`).join("")}<small>${x.l.length}作品</small></span><span class="srbar" aria-label="見た割合 ${pct}%"><i style="width:${pct}%"></i></span><span class="srmini">${x.done ? `<span class="w">視聴済 ${x.done}</span>` : ""}${x.now ? `<span class="c">視聴中 ${x.now}</span>` : ""}${x.want ? `<span class="n">未視聴 ${x.want}</span>` : ""}${x.drop ? `<span>見ない ${x.drop}</span>` : ""}</span></button>`;
+    const r = 17,
+      circ = +(2 * Math.PI * r).toFixed(1),
+      off = +(circ * (1 - pct / 100)).toFixed(1);
+    const ring = `<span class="sring${pct === 100 ? " done" : ""}" aria-label="見た割合 ${pct}%"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="sring-bg" cx="22" cy="22" r="${r}"/><circle class="sring-fg" cx="22" cy="22" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></span>`;
+    return `<button type="button" class="srcard" data-seropen2="${esc(x.name)}"><span class="srcard-row"><span class="srcard-main"><span class="srt1"><b>${esc(x.name)}</b><span class="kind ${x.main}">${x.main === "a" ? "アニメ" : "ドラマ"}</span>${other.map(k => `<span class="kind ${k}">${k === "a" ? "アニメ" : "実写"}</span>`).join("")}<small>${x.l.length}作品</small></span><span class="srmini">${x.done ? `<span class="w">視聴済 ${x.done}</span>` : ""}${x.now ? `<span class="c">視聴中 ${x.now}</span>` : ""}${x.want ? `<span class="n">未視聴 ${x.want}</span>` : ""}${x.drop ? `<span>見ない ${x.drop}</span>` : ""}</span></span>${ring}</span></button>`;
   };
   const shown = list.slice(0, state.limit);
   const body =
@@ -236,11 +240,22 @@ const LIST_ACTIONS = [
   [
     "[data-mudl]",
     el => {
-      const [id, k] = el.dataset.mudl.split(":");
+      const key = el.dataset.mudl;
+      const [id, k] = key.split(":");
       const it = items.find(x => x.id === id);
       if (!it) return;
       const songs = songsOf(it).map((x, i) => (i === +k ? { ...x, dl: !x.dl } : x));
-      saveTitle(id, { songs }, songs[+k].dl ? "DL済みにしました" : "未DLに戻しました");
+      const turnedOn = songs[+k].dl;
+      saveTitle(id, { songs }, turnedOn ? "DL済みにしました" : "未DLに戻しました");
+      if (turnedOn) {
+        requestAnimationFrame(() => {
+          const btn = document.querySelector(`[data-mudl="${CSS.escape(key)}"]`);
+          if (btn) {
+            btn.classList.add("is-burst");
+            setTimeout(() => btn.classList.remove("is-burst"), 480);
+          }
+        });
+      }
     },
   ],
 ];
