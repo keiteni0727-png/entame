@@ -1,6 +1,7 @@
 /* ===================== 作品の詳細：基本情報のカード・前後の作品への移動・ステータス・保存 =====================
    話数（視聴チェック・話数の編集・〇〇編）は episodes.js、各話リストの貼り付けは epaste.js */
 let dTabBack = ""; // 編集画面から詳細に戻るときに開くタブ（close で控える）
+let muTab = ""; // 詳細画面の主題歌タブ内で選択中の種類（""＝すべて）
 let openId = null, // 開いている作品
   epEdit = null; // 話数の編集中の下書き
 let stMenu = false; // 視聴ステータスの選択肢を開いているか
@@ -142,9 +143,11 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   if (it.k !== "a") {
     const serHtml = it.series
       ? `<button type="button" class="tk-chip tk-go" data-series="${esc(it.series)}">${esc(it.series)} ›</button>`
-      : nofHas(it, "ser") || it.k === "d"
-        ? ""
-        : tkMiss("未設定", "r:シリーズ", []);
+      : nofHas(it, "ser")
+        ? `<span class="di-single">単発</span>`
+        : it.k === "d"
+          ? ""
+          : tkMiss("未設定", "r:シリーズ", []);
     if (serHtml) addRow("シリーズ", serHtml);
   }
 
@@ -162,20 +165,21 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
   const sgMax = Math.max(0, ...episodes(it).filter(e => !e.sp).map(e => epNum(e.n)).filter(n => n != null));
   const sgOver = x => sgMax > 0 && [x.a, x.b, ...exOf(x).flatMap(r => [r.a, r.b])].some(v => v != null && +v > sgMax);
-  /* MUSIC：種類ごとにまとめる。左に傾いた種類の札（押すとその種類をたたむ）、右にその種類の曲。
-     曲は『曲名』（Mochiy）とアーティスト、右端に使われた話（範囲ごとの札。最後に見た話の範囲は塗る） */
+  /* 主題歌：案Cテイスト（種類ミニタブ＋色バッジ＋点線区切りでスッキリ表示） */
   const epT = t => String(t).replace(/話$/, "").replace(/〜/g, "–");
   const types = [...new Set(songRows.map(r => r.k))];
-  const songs = types
-    .map(k => {
-      const l = songRows.filter(r => r.k === k);
-      const cls = SG_CLS[k] || "";
-      if (musFold.has(k))
-        return `<button type="button" class="tk-fold" data-imfold="${esc(k)}" aria-expanded="false"><span class="tk-tp ${cls}">${esc(k)}</span>${l.length}曲<span aria-hidden="true">›</span></button>`;
-      const rows = l
-        .map(r => {
+  const curMu = muTab && types.includes(muTab) ? muTab : "";
+  const muTabs =
+    types.length > 1
+      ? `<div class="sgtabs dmu-tabs" role="tablist" aria-label="主題歌の種類">${[["", "すべて", songRows.length], ...types.map(k => [k, k, songRows.filter(r => r.k === k).length])]
+          .map(([v, lab, n]) => `<button type="button" role="tab" class="sgtab ${v ? SG_CLS[v] || "" : "all"}${curMu === v ? " on" : ""}" data-mutab="${esc(v)}" aria-selected="${curMu === v}">${esc(lab)}<small>${n}</small></button>`)
+          .join("")}</div>`
+      : "";
+  const shownSongs = curMu ? songRows.filter(r => r.k === curMu) : songRows;
+  const songs = shownSongs.length
+    ? `${muTabs}<div class="dmu-list">${shownSongs
+        .map((r, idx) => {
           const { st, ar } = songTA(r.x);
-          /* 曲ごとの要確認：曲名・アーティストのどちらかだけ／使われた話が登録されている話数を超えている */
           const sw = [];
           if (st.trim() && !ar.trim()) sw.push("アーティストが未入力です");
           if (!st.trim() && ar.trim()) sw.push("曲名が未入力です");
@@ -183,12 +187,10 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
           const sk = "s:" + r.i;
           const swHtml = sw.length ? wnNote(sk, `<p>${sw.map(esc).join("<br>")}<button type="button" data-jump="sgList">入力する</button></p>`) : "";
           const eps = r.rng.length ? `<span class="tk-eps">${r.rng.map((t, j) => `<span class="tk-ep${j === r.now ? " now" : ""}">${esc(epT(t))}</span>`).join("")}</span>` : "";
-          return `<div class="tk-song${songRows.nowN == null ? "" : r.now >= 0 ? " isnow" : " notnow"}"><span class="tk-sn"><b>${st.trim() ? esc(st) : un("曲名 未設定")}</b>${ar.trim() ? `<small>${esc(ar)}</small>` : ""}</span>${eps}${sw.length ? wnMark(sk) : ""}</div>${swHtml}`;
+          return `<div class="dmu-row${idx ? " dmu-div" : ""}${songRows.nowN == null ? "" : r.now >= 0 ? " isnow" : " notnow"}"><div class="dmu-top"><span class="sgc-badge ${SG_CLS[r.k] || ""}">${esc(r.k)}</span>${eps}${sw.length ? wnMark(sk) : ""}</div><div class="dmu-main"><b>${st.trim() ? esc(st) : un("曲名 未設定")}</b>${ar.trim() ? `<small>${esc(ar)}</small>` : ""}</div></div>${swHtml}`;
         })
-        .join("");
-      return `<div class="tk-grp"><button type="button" class="tk-tp ${cls}" data-imfold="${esc(k)}" aria-expanded="true" aria-label="${esc(k)}をたたむ">${esc(k)}<small>${l.length}曲</small></button><div class="tk-gs">${rows}</div></div>`;
-    })
-    .join("");
+        .join("")}</div>`
+    : "";
 
   /* 関連作品（旧作・再放送など）：MUSICの中に点線で区切って、タイトルと放送期間の下に曲を並べる */
   const rbRng = x => (x.a == null ? "" : x.b == null || x.b === x.a ? `${x.a}話${x.b == null && x.a !== 1 ? "〜" : ""}` : `${x.a}〜${x.b}話`);
@@ -406,6 +408,7 @@ function openDetail(id, dir, keepNav) {
     if (ids.includes(id) || !(keepNav && navIds.includes(id))) navIds = ids;
   }
   openId = id;
+  muTab = "";
   stMenu = false;
   epEdit = null;
   subPaste = null;
@@ -708,6 +711,13 @@ const DETAIL_ACTIONS = [
     },
   ],
   /* 話数の抜けを「問題なし」に（配信にない総集編など。その作品のその抜けは数えない） */
+  [
+    "[data-mutab]",
+    el => {
+      muTab = el.dataset.mutab || "";
+      refreshSheet();
+    },
+  ],
   [
     "[data-gapnok]",
     (el, it) => {

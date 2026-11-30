@@ -28,48 +28,60 @@ const sgNoneBox = () =>
 /* 開いている曲（同じ種類に2曲以上のときは、最初はすべてたたむ） */
 let sgOpen = new Set();
 let sgAddK = -1;
+/* TVはOP・EDを自動で開いた状態、それ以外は主題歌を開いた状態にする */
+const sgTabOrder = f => (f.media === "tv" ? ["OP", "ED", "挿入歌", "主題歌"] : ["主題歌", "挿入歌", "OP", "ED"]);
+function ensureDefaultSongs(f) {
+  if (!f || (f.noSongs || []).length) return;
+  const want = f.media === "tv" ? ["OP", "ED"] : ["主題歌"];
+  want.forEach(t => {
+    if (!f.songs.some(x => x.type === t)) f.songs.push({ type: t, s: "", st: "", ar: "", a: null, b: null });
+  });
+}
 function songRowsHtml() {
   const f = form;
-  /* OP・ED・主題歌はジャンル・種別に関係なくいつも出す（挿入歌は追加したときだけ） */
-  const types = SONG_TYPES.filter(t => SONG_MAIN.includes(t) || t === "挿入歌" || f.songs.some(x => x.type === t));
-  const main = SONG_MAIN;
-  /* multi＝同じ種類に2曲以上（たたむ行と並び替えの⠿を出す） */
-  const card = (x, k, multi) => {
-    /* 1話だけ：「最後」の欄を隠して、最初の話だけ入れる */
+  const tabs = sgTabOrder(f);
+  const curT = tabs.includes(f.sgTab) ? f.sgTab : tabs[0];
+  const list = f.songs.map((x, k) => [x, k]).filter(([x]) => x.type === curT);
+  const tabBar = `<div class="sgtabs" role="tablist" aria-label="主題歌の種類">${tabs
+    .map(t => {
+      const n = f.songs.filter(x => x.type === t && (songTA(x).st.trim() || songTA(x).ar.trim())).length;
+      const on = t === curT;
+      return `<button type="button" role="tab" class="sgtab ${SG_CLS[t]}${on ? " on" : ""}" data-sgtab="${t}" aria-selected="${on}">${t}${n ? `<small>${n}</small>` : ""}</button>`;
+    })
+    .join("")}</div>`;
+  const row = (x, k, idx) => {
     const one = !!x.one;
     const { st, ar } = songTA(x);
-    const open = sgOpen.has(k);
-    /* 最初・最後が空の欄は、話数リストの最初・最後の話を入れて見せる（保存するときは、話数リストの最初・最後と同じなら空に戻す） */
+    const rOpen = sgOpen.has(k);
     const sp = !one && f.span;
     const va = x.a ?? (sp ? sp[0] : ""),
       vb = x.b ?? (sp ? sp[1] : "");
     const rt = [rangeTxt(sp ? { a: va, b: vb } : x), ...exOf(x).map(exTxt)].filter(Boolean).join("・") || "全話";
-    return `<div class="sg${open ? " open" : ""}${multi ? " multi" : ""}" data-sg="${k}"${multi ? " data-sortrow" : ""}>
-    ${`<div class="sg-hd">${multi ? GRIP("sg") : ""}<button type="button" class="sg-sum" data-sgfold="${k}" aria-expanded="${open}"><span class="sg-sn"><span class="sg-st1">${st.trim() ? `『${esc(st)}』` : "曲名 未設定"}</span>${ar.trim() ? `<span class="sg-sa">${esc(ar)}</span>` : ""}</span><span class="sg-se">${esc(rt)}</span><span class="sg-sv">${FOLD_IC}</span></button></div>`}
-    <div class="sg-body">
-    <div class="sg-f2"><input class="sg-st" value="${esc(songTA(x).st)}" placeholder="曲名" aria-label="曲名" autocomplete="off"><input class="sg-ar" value="${esc(songTA(x).ar)}" placeholder="アーティスト" aria-label="アーティスト" autocomplete="off"></div>
-    <div class="sg-r"><input class="sg-a" type="number" min="0" inputmode="numeric" value="${va}" placeholder="最初" aria-label="使われた最初の話"><span class="sg-bw${one ? " inv" : ""}" ${one ? 'aria-hidden="true"' : ""}><span>〜</span><input class="sg-b" type="number" min="0" inputmode="numeric" value="${vb}" placeholder="最後" aria-label="使われた最後の話"></span><span>話</span>${x.a == null && x.b == null && !one && !f.span ? `<span class="sg-all">全話</span>` : ""}
-      <label class="sg-onew"><input type="checkbox" class="sg-one" data-sgone="${k}" ${one ? "checked" : ""}>1話だけ</label></div>
-    ${(x.ex || [])
-      .map(
-        (r, j) =>
-          `<div class="sg-r sg-x" data-sgx="${j}"><input class="sg-xa" type="number" min="0" inputmode="numeric" value="${r.a ?? ""}" placeholder="最初" aria-label="ほかに使われた最初の話"><span>〜</span><input class="sg-xb" type="number" min="0" inputmode="numeric" value="${r.b ?? ""}" placeholder="最後" aria-label="ほかに使われた最後の話（1話だけなら空）"><span>話</span><span class="sg-sp"></span><button type="button" class="u-btn icon sm txt sg-xdel" data-sgxdel="${k}:${j}" aria-label="このほかの話を消す">×</button></div>`,
-      )
-      .join("")}
-    <div class="sg-ft"><button type="button" class="u-chip add sg-exadd" data-sgex="${k}">＋ 話数を追加</button><select class="sg-t" aria-label="種類を変える" title="種類を変える">${SONG_TYPES.map(t => `<option value="${t}" ${t === x.type ? "selected" : ""}>${t}</option>`).join("")}</select><button type="button" class="u-btn sm txt danger del" data-sgdel="${k}" aria-label="この曲を削除">削除</button></div></div></div>`;
+    return `<div class="sg sgc-item${idx ? " sgc-div" : ""}${rOpen ? " open" : ""}" data-sg="${k}">
+      <div class="sgc-top">
+        <span class="sgc-badge ${SG_CLS[x.type] || ""}">${esc(x.type)}</span>
+        <button type="button" class="sgc-rng" data-sgrtog="${k}" aria-expanded="${rOpen}">${esc(rt)} <span>${rOpen ? "▴" : "▾"}</span></button>
+        <button type="button" class="u-btn sm txt danger del" data-sgdel="${k}" aria-label="この曲を削除">削除</button>
+      </div>
+      <div class="sg-f2"><input class="sg-st" value="${esc(st)}" placeholder="曲名" aria-label="曲名" autocomplete="off"><input class="sg-ar" value="${esc(ar)}" placeholder="アーティスト" aria-label="アーティスト" autocomplete="off"></div>
+      ${
+        rOpen
+          ? `<div class="sgc-ext">
+              <div class="sg-r"><input class="sg-a" type="number" min="0" inputmode="numeric" value="${va}" placeholder="最初" aria-label="使われた最初の話"><span class="sg-bw${one ? " inv" : ""}" ${one ? 'aria-hidden="true"' : ""}><span>〜</span><input class="sg-b" type="number" min="0" inputmode="numeric" value="${vb}" placeholder="最後" aria-label="使われた最後の話"></span><span>話</span>
+                <label class="sg-onew"><input type="checkbox" class="sg-one" data-sgone="${k}" ${one ? "checked" : ""}>1話だけ</label></div>
+              ${(x.ex || [])
+                .map(
+                  (r, j) =>
+                    `<div class="sg-r sg-x" data-sgx="${j}"><input class="sg-xa" type="number" min="0" inputmode="numeric" value="${r.a ?? ""}" placeholder="最初" aria-label="ほかに使われた最初の話"><span>〜</span><input class="sg-xb" type="number" min="0" inputmode="numeric" value="${r.b ?? ""}" placeholder="最後" aria-label="ほかに使われた最後の話（1話だけなら空）"><span>話</span><span class="sg-sp"></span><button type="button" class="u-btn icon sm txt sg-xdel" data-sgxdel="${k}:${j}" aria-label="このほかの話を消す">×</button></div>`,
+                )
+                .join("")}
+              <div class="sg-ft"><button type="button" class="u-chip add sg-exadd" data-sgex="${k}">＋ 別範囲を追加</button><select class="sg-t" aria-label="種類を変える" title="種類を変える">${SONG_TYPES.map(t => `<option value="${t}" ${t === x.type ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+            </div>`
+          : ""
+      }
+    </div>`;
   };
-  const secs = types
-    .map(t => {
-      const l = f.songs.map((x, k) => [x, k]).filter(([x]) => x.type === t);
-      if (!l.length && !main.includes(t)) return "";
-      return `<div class="sgsec ${SG_CLS[t]}">
-        <div class="sgh"><b class="sgn">${t}</b>${l.length ? `<small>${l.length}曲</small>` : ""}<span class="sg-sp"></span>
-          ${l.length > 1 ? `<button type="button" class="u-btn sm txt sgfoldall" data-sgfoldall="${t}">${l.some(([, k]) => sgOpen.has(k)) ? "すべてたたむ" : "すべて開く"}</button>` : ""}
-          ${l.length ? "" : `<button type="button" class="u-chip add sgadd" data-sgadd="${t}">＋ ${t}を追加</button>`}</div>
-        ${l.length ? l.map(([x, k]) => card(x, k, l.length > 1)).join("") + `<button type="button" class="u-chip add sgnext" data-sgadd="${t}">＋ ${t}を追加</button>` : ""}</div>`;
-    })
-    .join("");
-  return secs;
+  return `${tabBar}<div class="sgc-list">${list.map(([x, k], i) => row(x, k, i)).join("")}</div><div class="sgc-foot"><button type="button" class="u-chip add sgc-add" data-sgadd="${curT}">＋ ${curT}をもう1曲追加</button></div>`;
 }
 const dowOfDate = d => {
   if (!d) return -1;
@@ -173,7 +185,7 @@ function formHtml() {
       STATUSES.map(s => [s, stLabel(s)]),
       f.s,
     )}</div></div>`,
-    series: `<div class="field full" id="fSeries"><span>シリーズ</span>${ddBtn("ser")}</div>`,
+    series: `<div class="field full" id="fSeries"><span>シリーズ</span><div class="fser-row"><button type="button" class="u-chip fser-single${(f.noF || []).includes("ser") ? " on" : ""}" data-fsingle="1" aria-pressed="${(f.noF || []).includes("ser")}">単発</button>${ddBtn("ser")}</div></div>`,
     /* 放送形態：ジャンル映画は出さず「公開（映画館／配信）」だけ。バラエティは TV／配信 の2つ。どのジャンルでも映画なら公開を選べる */
     /* 放送形態・放送局・配信サイト：PCでは1行に横並び（スマホは縦）。作品の編集画面では放送形態の下にシリーズ、配信サイトの下に公式サイトを挟むので、前半（mtype）と後半（msite）に分けて持つ */
     mtype: `<div class="frow3 full">${f.k === "f" ? "" : `<div class="field" id="fMedia"><span>放送形態</span>${ddBtn("media")}</div>`}
@@ -207,10 +219,7 @@ function formHtml() {
           <button type="button" class="u-chip ${f.cours.includes(ALLYEAR) ? "on" : "add"} sugbtn" data-courall="1" aria-pressed="${f.cours.includes(ALLYEAR)}">${f.cours.includes(ALLYEAR) ? "✓ 通年" : "＋ 通年"}</button>
           </div>
           <button type="button" class="fdd cour-dd" data-fdd="cour" aria-haspopup="listbox" aria-expanded="${ddOpen === "cour"}" aria-label="ほかのクールを選ぶ">${DD_CHEV}</button></div>${nofBox("cours")}</div>`,
-    songs: `<div class="field full">
-        <div class="sglist" id="sgList">${songRowsHtml()}</div>
-        ${songTypes.includes("挿入歌") && !f.songs.some(x => x.type === "挿入歌") ? `<div class="sgins"><button type="button" class="u-chip add sgadd" data-sgadd="挿入歌">＋ 挿入歌を追加</button></div>` : ""}
-</div>`,
+    songs: `<div class="field full"><div class="sglist" id="sgList">${songRowsHtml()}</div></div>`,
     /* 関連作品（旧作・再放送など）：タイトル・放送開始と終了・主題歌。主題歌の行は作品の主題歌と同じ作り */
     relb: `<label class="fl-field full"><input id="f-rbt" type="text" autocomplete="off" placeholder=" " value="${esc(f.rbT || "")}"><span class="fl-lab">関連作品のタイトル</span></label>
         <div class="field full"><span>放送形態</span><div class="u-seg segc" role="group" aria-label="放送形態">${seg("data-frbm", ["tv", "sp", "movie", "ova", "stream"].map(k => [k, MEDIA_LAB[k]]), f.rbM || "")}</div></div>
@@ -270,7 +279,7 @@ function formHtml() {
           <button type="button" role="tab" data-ftab="info" aria-selected="${ftab === "info"}">作品情報</button>
           <button type="button" role="tab" data-ftab="ep" aria-selected="${ftab === "ep"}">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>
           <button type="button" role="tab" data-ftab="mu" aria-selected="${ftab === "mu"}">主題歌${songCnt ? ` <small>${songCnt}</small>` : ""}${MS.songs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
-          <button type="button" role="tab" data-ftab="sr" aria-selected="${ftab === "sr"}">シリーズ${f.series ? ` <small>✓</small>` : ""}</button>
+          <button type="button" role="tab" data-ftab="sr" aria-selected="${ftab === "sr"}">シリーズ${f.series ? ` <small>✓</small>` : (f.noF || []).includes("ser") ? ` <small>単発</small>` : ""}</button>
         </div>
         <div class="dnote fnote">${fPane}</div>
       </div>`;
@@ -337,35 +346,47 @@ function readForm() {
   }
   if ($("#sgList")) form.noSongs = document.querySelector(".nos:checked") ? [...SONG_MAIN] : [];
   if ($("#sgList"))
-    form.songs = [...document.querySelectorAll("[data-sg]")].map(r => {
-      const one = !!r.querySelector(".sg-one")?.checked;
-      let a = r.querySelector(".sg-a").value,
-        b = one ? a : r.querySelector(".sg-b").value;
-      /* 話数リストの最初・最後と同じ数字は空で持つ（話数が増えても表示が追いつくように） */
-      if (!one && form.span) {
-        if (a !== "" && +a === form.span[0]) a = "";
-        if (b !== "" && +b === form.span[1]) b = "";
+    document.querySelectorAll("#sgList [data-sg]").forEach(r => {
+      const idx = +r.dataset.sg;
+      const old = form.songs[idx];
+      if (!old) return;
+      const st = r.querySelector(".sg-st").value;
+      const ar = r.querySelector(".sg-ar").value;
+      const typeEl = r.querySelector(".sg-t");
+      const aEl = r.querySelector(".sg-a");
+      const bEl = r.querySelector(".sg-b");
+      const oneEl = r.querySelector(".sg-one");
+      const one = oneEl ? !!oneEl.checked : !!old.one;
+      let a = old.a ?? null,
+        b = old.b ?? null;
+      if (aEl) {
+        let av = aEl.value,
+          bv = one ? av : bEl ? bEl.value : "";
+        if (!one && form.span) {
+          if (av !== "" && +av === form.span[0]) av = "";
+          if (bv !== "" && +bv === form.span[1]) bv = "";
+        }
+        a = av === "" ? null : +av;
+        b = bv === "" ? null : +bv;
       }
-      const old = form.songs[+r.dataset.sg];
-      return {
-        /* 主題歌メニューで付けた「DL済み」は、編集しても消さない */
-        ...(old && old.dl ? { dl: true } : {}),
-        type: r.querySelector(".sg-t").value,
-        st: r.querySelector(".sg-st").value,
-        ar: r.querySelector(".sg-ar").value,
-        s: songJoin(r.querySelector(".sg-st").value, r.querySelector(".sg-ar").value),
-        a: a === "" ? null : +a,
-        b: b === "" ? null : +b,
-        /* 飛び飛びの追加の話（「最初」が空の行は捨てない：入力途中でも消えないように残す） */
-        ...(r.querySelector(".sg-x")
-          ? {
-              ex: [...r.querySelectorAll(".sg-x")].map(e => {
-                const xa = e.querySelector(".sg-xa").value,
-                  xb = e.querySelector(".sg-xb").value;
-                return { a: xa === "" ? null : +xa, b: xb === "" ? null : +xb };
-              }),
-            }
-          : {}),
+      const ex = aEl
+        ? r.querySelector(".sg-x")
+          ? [...r.querySelectorAll(".sg-x")].map(e => {
+              const xa = e.querySelector(".sg-xa").value,
+                xb = e.querySelector(".sg-xb").value;
+              return { a: xa === "" ? null : +xa, b: xb === "" ? null : +xb };
+            })
+          : undefined
+        : old.ex;
+      form.songs[idx] = {
+        ...(old.dl ? { dl: true } : {}),
+        type: typeEl ? typeEl.value : old.type,
+        st,
+        ar,
+        s: songJoin(st, ar),
+        a,
+        b,
+        ...(ex && ex.length ? { ex } : {}),
         ...(one ? { one: 1 } : {}),
       };
     });
@@ -453,6 +474,8 @@ function openForm(it, target, el) {
     Object.assign(form, { rbK: k, rbT: r.t || "", rbM: r.md || "", rbF: r.from || "", rbTo: r.to || "", songs: (r.songs || []).map(x => ({ ...x })) });
   }
   sgOpen = new Set();
+  form.sgTab = form.media === "tv" ? "OP" : "主題歌";
+  ensureDefaultSongs(form);
   /* 1話だけの曲（最初＝最後）は「1話だけ」にチェックを入れて開く */
   form.songs.forEach(x => {
     if (x.a != null && x.b === x.a) x.one = 1;
@@ -628,7 +651,12 @@ async function submitForm() {
     if (!Object.keys(patch).length && !epsToSave) {
       if (f.inline) closeInlineForm();
       else {
+        const keepY = U.lockY;
         close();
+        if (keepY !== null) {
+          scrollTo(0, keepY);
+          U.lock(true);
+        }
         openDetail(f.id, 0, f.fromDetail);
       }
       return;
@@ -641,7 +669,12 @@ async function submitForm() {
   }
   if (f.id) {
     const id = f.id;
+    const keepY = U.lockY;
     close();
+    if (keepY !== null) {
+      scrollTo(0, keepY);
+      U.lock(true);
+    }
     if (Object.keys(patch).length) await saveTitle(id, patch, epsToSave ? "" : "保存しました");
     if (epsToSave) {
       const sit = items.find(x => x.id === id);
@@ -655,7 +688,12 @@ async function submitForm() {
   /* AniListから入れたとき：AniListの作品番号も持つ（続編のお知らせで使う）。話数と画像は追加したあとに保存 */
   const al = f.al;
   if (al) patch[al.src === "tm" ? "tm" : "al"] = al.id;
+  const keepY = U.lockY;
   close();
+  if (keepY !== null) {
+    scrollTo(0, keepY);
+    U.lock(true);
+  }
   await saveTitle(id, patch, "追加しました");
   if (epsToSave) {
     const sit = items.find(x => x.id === id);
@@ -758,7 +796,8 @@ const FORM_ACTIONS = [
         /* 同じ種類の最後の曲のすぐ後ろに入れる（種類ごとの並びを保つ） */
         const at = last ? form.songs.lastIndexOf(last) + 1 : form.songs.length;
         form.songs.splice(at, 0, { type: tp, s: "", st: "", ar: "", ...nu });
-        sgOpen = new Set([...[...sgOpen].map(k => (k >= at ? k + 1 : k)), at]);
+        sgOpen = new Set([...sgOpen].map(k => (k >= at ? k + 1 : k)));
+        form.sgTab = tp;
         sgAddK = at;
       },
       () => {
@@ -770,11 +809,40 @@ const FORM_ACTIONS = [
     ),
   ],
   [
+    "[data-fsingle]",
+    formEdit(() => {
+      const on = (form.noF || []).includes("ser");
+      if (on) form.noF = (form.noF || []).filter(x => x !== "ser");
+      else {
+        form.series = "";
+        form.noF = [...new Set([...(form.noF || []), "ser"])];
+      }
+    }),
+  ],
+  [
+    "[data-sgtab]",
+    formEdit(el => {
+      const tp = el.dataset.sgtab;
+      form.sgTab = tp;
+      if (!form.songs.some(x => x.type === tp)) form.songs.push({ type: tp, s: "", st: "", ar: "", a: null, b: null });
+    }),
+  ],
+  [
+    "[data-sgrtog]",
+    formEdit(el => {
+      const k = +el.dataset.sgrtog;
+      if (sgOpen.has(k)) sgOpen.delete(k);
+      else sgOpen.add(k);
+    }),
+  ],
+  [
     "[data-sgdel]",
     formEdit(el => {
       const d = +el.dataset.sgdel;
+      const tp = form.songs[d]?.type || form.sgTab;
       form.songs.splice(d, 1);
       sgOpen = new Set([...sgOpen].filter(k => k !== d).map(k => (k > d ? k - 1 : k)));
+      if (!form.songs.some(x => x.type === tp)) form.songs.push({ type: tp, s: "", st: "", ar: "", a: null, b: null });
     }),
   ],
   /* 1話だけ：チェックで「最後」の欄を出したり隠したり */

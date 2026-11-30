@@ -2469,3 +2469,66 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 @media (prefers-reduced-motion:reduce){
   .u-toast,.fsh-n,.is-shake,.is-burst,.tl.seen .tld,.tl.seen .tld svg path,.skel-bone,.pimg,.thb{animation:none!important}
 }
+
+/* ===== 主題歌タブ（案C：種類タブ集中型・編集＆詳細共通） ===== */
+.sgtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sgtab{
+  display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px;
+  border:2px solid transparent;border-radius:var(--r-full);
+  background:var(--u-chip);color:var(--u-sub);font:inherit;font-size:var(--fs-s);font-weight:900;cursor:pointer;
+  transition:transform .1s,background-color .15s,color .15s,border-color .15s;
+}
+.sgtab small{font-family:var(--u-num);font-size:11px;opacity:.8}
+.sgtab.on{border-color:var(--k);color:#fff;box-shadow:2px 2px 0 var(--ks)}
+.sgtab.on.all{background:var(--kbg)}
+.sgtab.on.t-op{background:var(--sg-op)}
+.sgtab.on.t-ed{background:var(--sg-ed)}
+.sgtab.on.t-th{background:var(--sg-th)}
+.sgtab.on.t-in{background:var(--sg-in)}
+.sgtab:active{transform:translate(1px,1px)}
+
+.sgc-list{display:flex;flex-direction:column}
+.sgc-item{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important}
+.sgc-div{border-top:1.5px dashed var(--u-line)!important;padding-top:12px!important;margin-top:12px!important}
+.sgc-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sgc-badge{
+  display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:22px;padding:0 8px;
+  border-radius:var(--r-full);font-size:11px;font-weight:900;color:#fff;flex:none;
+}
+.sgc-badge.t-op{background:var(--sg-op)}
+.sgc-badge.t-ed{background:var(--sg-ed)}
+.sgc-badge.t-th{background:var(--sg-th)}
+.sgc-badge.t-in{background:var(--sg-in)}
+.sgc-rng{
+  display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;
+  border:1.5px solid var(--u-strong);border-radius:var(--r-full);
+  background:var(--u-bg);color:var(--u-sub);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;
+}
+.sgc-rng[aria-expanded="true"]{border-color:var(--k);color:var(--u-ink);background:var(--pop2)}
+.sgc-top .del{margin-left:auto}
+.sgc-ext{margin-top:8px;padding:10px;border-radius:12px;background:var(--u-bg);border:1.5px solid var(--u-line);display:flex;flex-direction:column;gap:8px}
+.sgc-foot{margin-top:12px}
+.sgc-add{border:1.5px dashed var(--u-strong)!important;color:var(--u-sub)!important}
+
+/* 詳細画面の主題歌リスト（案C統一デザイン） */
+.dmu-tabs{margin:4px 0 12px}
+.dmu-list{display:flex;flex-direction:column}
+.dmu-row{display:flex;flex-direction:column;gap:4px}
+.dmu-div{border-top:1.5px dashed var(--u-line);padding-top:10px;margin-top:10px}
+.dmu-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dmu-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-left:2px}
+.dmu-main b{font-family:var(--fd);font-weight:400;font-size:var(--fs-base);color:var(--u-ink)}
+.dmu-main small{font-size:var(--fs-s);color:var(--u-sub);font-weight:700}
+.dmu-row.notnow{opacity:.65}
+
+/* シリーズ編集の「単発」ボタン＆単発カード */
+.fser-row{display:flex;align-items:center;gap:8px;width:100%}
+.fser-row .fdd{flex:1;min-width:0}
+.fser-single{
+  flex:none;height:36px;padding:0 14px;border:2px solid var(--k)!important;
+  border-radius:var(--r-m)!important;background:var(--u-surface);color:var(--u-ink);
+  font-weight:900;box-shadow:2px 2px 0 var(--ks);
+}
+.fser-single.on{background:var(--pop)!important;color:var(--onpop)!important}
+.di-single{display:inline-flex;align-items:center;padding:2px 10px;border-radius:var(--r-full);background:var(--u-chip);color:var(--u-ink);font-size:var(--fs-s);font-weight:800}
+.srcard-sin .srt1 .pill{margin-left:auto;flex:none;font-size:var(--fs-xs);padding:2px 9px}

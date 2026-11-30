@@ -695,8 +695,13 @@ function render() {
         scrollTo(0, want);
       } else scrollTo(0, ty);
     });
-  } else if (U.lockY === null) scrollTo(0, y);
-  if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
+  } else if (U.lockY === null) {
+    scrollTo(0, y);
+    requestAnimationFrame(() => {
+      if (U.lockY === null) scrollTo(0, y);
+      if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
+    });
+  } else if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
   placeFsh();
   if (typeof markStuck === "function") markStuck();
   saveUI();

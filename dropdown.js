@@ -4,7 +4,7 @@
    スマホは下から出る一覧、PCはボタンのすぐ下（下に場所がなければ上）に小さく出す */
 const DD_NOF = { st: "st", plat: "plat", vods: "vods", ser: "ser", slot: "slot" };
 const DD_TITLE = { cour: "ほかのクール", media: "放送形態", st: "放送局", plat: "配信サイト", vods: "配信サイト", ser: "シリーズ", slot: "放送枠" };
-const DD_NONE = { st: "なし（放送局なし）", plat: "なし（配信なし）", vods: "なし（配信なし）", ser: "なし（シリーズなし）", slot: "なし（放送枠なし）" };
+const DD_NONE = { st: "なし（放送局なし）", plat: "なし（配信なし）", vods: "なし（配信なし）", ser: "単発（シリーズなし）", slot: "なし（放送枠なし）" };
 const DD_CHEV = `<svg class="fdd-cv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 const DD_CHECK = U.IC.check;
 let ddOpen = null; // 開いているプルダウン（media・st・plat・vods・ser）
@@ -16,7 +16,7 @@ const ddChip = (v, vod) => (vod && VOD_COLOR[v] ? `<span class="fdd-c vc"${vcSty
 function ddValue(k) {
   const ph = `<span class="fdd-ph">未選択</span>`;
   if (k === "media") return (MEDIA.find(([m]) => m === form.media) || [])[1] ? esc(MEDIA.find(([m]) => m === form.media)[1]) : ph;
-  if ((form.noF || []).includes(DD_NOF[k])) return "なし";
+  if ((form.noF || []).includes(DD_NOF[k])) return k === "ser" ? "単発" : "なし";
   if (k === "ser") return form.series ? esc(form.series) : ph;
   if (k === "slot") return form.slot ? esc(form.slot) : ph;
   const a = ddArr(k);
