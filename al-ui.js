@@ -235,9 +235,9 @@ function onAlClick(e) {
   if (!$("#alBox") && !e.target.closest("[data-alnote],[data-alcheck],.alsheet,#alLayer")) return false;
   return runActions(AL_FORM_ACTIONS, e) || runActions(AL_NOTE_ACTIONS, e) || runActions(AL_CHK_ACTIONS, e);
 }
-/* SERIES の行・たたむ行（押せる div）：Enter・スペースでも押せる */
+/* SERIES の行・たたむ行・お知らせの作品（押せる div）：Enter・スペースでも押せる */
 document.addEventListener("keydown", e => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('.serit[role="button"],.sersub[role="button"]')) {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('.serit[role="button"],.sersub[role="button"],.alc[role="button"],.alg[role="button"]')) {
     e.preventDefault();
     e.target.click();
   }
@@ -678,20 +678,59 @@ function alStart(x, short) {
 }
 const AL_KIND = { a: "アニメ", d: "ドラマ" };
 const alImg = (m, cls) => `<span class="${cls}">${m.cover ? `<img src="${esc(m.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
-const alAct = (x, cls) => (x.own ? `<span class="al-own">登録済み</span>` : `<button type="button" class="al-add ${cls}" data-alnote="add" aria-label="「${esc(alTitle(x.m))}」を登録">＋</button>`);
-/* 続編のカード：ポスター・左上のシール・タイトル・「〇〇」の続編・種類・ジャンル・放送局／配信・開始日・登録／表示しない */
-function alSeqCard(x) {
+const alOwnTag = x => (x.own ? `<span class="al-own">登録済み</span>` : "");
+/* 種類・形式・ジャンル・放送局／配信の札 */
+function alLabs(x, nG = 2, nN = 2) {
   const m = x.m;
   const nets = x.k === "a" ? m.nets || [] : alFeed.nets[m.id] || [];
-  const labs = [AL_KIND[x.k], m.format && m.format !== "TV" ? AL_FMT[m.format] || m.format : "", ...(m.genres || []).slice(0, 2), ...nets.slice(0, 2)].filter(Boolean);
-  return `<div class="alc" data-alid="${esc(m.id)}" data-alk="${x.k}">${alImg(m, "alc-im")}<span class="alc-tag">${esc(x.seq.tag)}</span>
-    <div class="alc-tx"><b class="jbr">${jbr(alTitle(m))}</b><small>「${esc(x.seq.base.t)}」の${esc(x.seq.why)}</small>
-      <span class="alc-meta">${labs.map(t => `<span class="alc-lab">${esc(t)}</span>`).join("")}<span class="alc-when">${esc(alStart(x))}</span></span></div>
-    <div class="alc-act">${alAct(x, "")}<button type="button" class="alc-hide" data-alnote="hide">表示しない</button></div></div>`;
+  return [AL_KIND[x.k], m.format && m.format !== "TV" ? AL_FMT[m.format] || m.format : "", ...(m.genres || []).slice(0, nG), ...nets.slice(0, nN)].filter(Boolean);
 }
+const alMeta = (x, nG, nN) => `<span class="alc-meta">${alLabs(x, nG, nN).map(t => `<span class="alc-lab">${esc(t)}</span>`).join("")}<span class="alc-when">${esc(alStart(x))}</span></span>`;
+/* 押せる作品（押すと概要の小窓） */
+const alHit = (x, cls) => `class="${cls}" role="button" tabindex="0" data-alnote="info" data-alid="${esc(x.m.id)}" aria-label="「${esc(alTitle(x.m))}」の概要"`;
+/* 続編のカード：ポスター・左上のシール・タイトル・「〇〇」の続編・種類・ジャンル・放送局／配信・開始日（登録済みは札） */
+const alSeqCard = x =>
+  `<div ${alHit(x, "alc")}>${alImg(x.m, "alc-im")}<span class="alc-tag">${esc(x.seq.tag)}</span>
+    <div class="alc-tx"><b class="jbr">${jbr(alTitle(x.m))}</b><small>「${esc(x.seq.base.t)}」の${esc(x.seq.why)}</small>${alMeta(x)}</div>${alOwnTag(x)}</div>`;
 /* そのほかの新作：ポスター・タイトル・開始日と種類 */
 const alNewItem = x =>
-  `<div class="alg" data-alid="${esc(x.m.id)}" data-alk="${x.k}"><div class="alg-p">${alImg(x.m, "alg-im")}${alAct(x, "sm")}</div><b class="alg-t">${esc(alTitle(x.m))}</b><small class="alg-m">${esc(alStart(x, true))} ${AL_KIND[x.k]}</small></div>`;
+  `<div ${alHit(x, "alg")}><div class="alg-p">${alImg(x.m, "alg-im")}${alOwnTag(x)}</div><b class="alg-t">${esc(alTitle(x.m))}</b><small class="alg-m">${esc(alStart(x, true))} ${AL_KIND[x.k]}</small></div>`;
+/* 概要の小窓：大きめのポスター・タイトル・つながり・札・開始日・あらすじ（ドラマだけ。AniList は英語しかないので出さない）・登録する／非表示 */
+let alPop = "";
+const alOv = new Map(); // TMDB の作品番号 → あらすじ／"busy"／"err"
+function alPopHtml(x) {
+  const m = x.m;
+  let ov = "";
+  if (x.k === "d") {
+    const v = alOv.get(m.id);
+    if (v === undefined) alOvLoad(x);
+    ov = !v || v === "busy" ? `<p class="alp-ov sub">あらすじを読み込み中…</p>` : v === "err" ? `<p class="alp-ov sub">あらすじを読み込めませんでした</p>` : `<p class="alp-ov">${esc(v)}</p>`;
+    if (v === "") ov = `<p class="alp-ov sub">あらすじはまだありません</p>`;
+  }
+  return `<div class="alp" data-alid="${esc(m.id)}" data-alk="${x.k}"><div class="alp-scrim" data-alnote="pclose"></div>
+    <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
+      <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${x.seq ? `<span class="alp-tag">${esc(x.seq.tag)}</span>` : ""}<b class="jbr">${jbr(alTitle(m))}</b>${x.seq ? `<small>「${esc(x.seq.base.t)}」の${esc(x.seq.why)}</small>` : ""}${alMeta(x, 3, 3)}</div>
+        <button class="u-btn icon sm soft alp-x" type="button" data-alnote="pclose" aria-label="閉じる">✕</button></div>
+      ${ov}
+      <div class="alp-btns">${x.own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alnote="add">登録する</button>`}<button type="button" class="alp-hide" data-alnote="hide">非表示</button></div>
+    </div></div>`;
+}
+/* ドラマのあらすじ・放送局・配信を TMDB から（あらすじはアプリを開いている間だけ覚える） */
+async function alOvLoad(x) {
+  alOv.set(x.m.id, "busy");
+  try {
+    const d = await TM.detail(x.m.id);
+    alOv.set(x.m.id, d.overview || "");
+    if (!(x.m.id in alFeed.nets)) {
+      alFeed.nets[x.m.id] = [...new Set([...(d.networks || []).map(n => TM_NET[n] || n), ...(d.providers || [])])].slice(0, 3);
+      ls.set(K_AL, alFeed);
+    }
+  } catch (e) {
+    console.warn("TMDB", e);
+    alOv.set(x.m.id, "err");
+  }
+  if ($(".alsheet")) alOpenNotes();
+}
 /* タブ：今月〜半年後の月（今月は作品があるときだけ）と「時期未定」。件数は切り替えを当てたあとの数 */
 function alTabs(l) {
   const r = alRange();
@@ -721,7 +760,10 @@ function alOpenNotes() {
     body += alSec("続編・つながる作品", seq.length, seq.length ? `<div class="aln-cards">${seq.map(alSeqCard).join("")}</div>` : noTm || `<p class="alx-msg">${alTab === "tbd" ? "開始日が未定の続編はありません" : "この月に始まる続編はありません"}</p>`);
     if (tab.near) body += alSec("そのほかの新作", fresh.length, fresh.length ? `<div class="aln-grid">${fresh.map(alNewItem).join("")}</div>` : noTm || `<p class="alx-msg">この月に始まる新作はありません</p>`, "人気順");
   }
+  const pop = alPop ? alNotes().find(x => String(x.m.id) === alPop) : null;
+  if (!pop) alPop = "";
   const old = $(".alsheet");
+  const fc = old && old.querySelector(".alp") && document.activeElement?.closest?.(".alp") ? document.activeElement.classList[0] : "";
   const keep = old && old.dataset.tab === alTab ? $(".aln-body")?.scrollTop || 0 : 0;
   const at = alFeed ? fmtAt(alFeed.at) : "";
   const seg = [["all", "すべて"], ["a", "アニメ"], ["d", "ドラマ"]].map(([v, t]) => `<button type="button" data-alnote="kind" data-alkind="${v}" aria-pressed="${alUI.kind === v}">${t}</button>`).join("");
@@ -730,10 +772,12 @@ function alOpenNotes() {
     <p class="aln-note">${alFeed ? `AniList${tmOn ? "・TMDB" : ""}の情報（${esc(at)}に確認）／今日から半年以内に始まるアニメ${tmOn ? "・日本のドラマ" : "（ドラマは設定の「TMDB APIキー」を入れると出ます）"}` : ""}</p>
     <div class="aln-bar"><div class="aln-tabs" role="tablist" aria-label="開始月">${tabs.map(t => `<button type="button" role="tab" data-alnote="tab" data-altab="${t.v}" aria-selected="${t.v === alTab}">${t.lab}<b>${t.n}</b></button>`).join("")}</div>
     <div class="aln-filt"><span class="aln-seg" role="group" aria-label="種類">${seg}</span><button type="button" class="aln-own" data-alnote="own" aria-pressed="${!!alUI.hideOwn}">登録済みを隠す</button></div></div></div>
-    <div class="aln-body">${body}</div></div>`;
+    <div class="aln-body">${body}</div>${pop ? alPopHtml(pop) : ""}</div>`;
   if (keep) $(".aln-body").scrollTop = keep;
   $('.aln-tabs [aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
   alNetsLoad(seq);
+  /* 小窓を開いたときは最初のボタンに、描き直したときは同じボタンにフォーカス */
+  if (pop) (fc && $(`.alp .${fc}`) || (!(old && old.querySelector(".alp")) && $(".alp-box button:not(.alp-x)")))?.focus();
 }
 /* ドラマの続編だけ、放送局・配信を TMDB に1件ずつ聞く（控えに残す） */
 const alNetBusy = new Set();
@@ -758,7 +802,13 @@ function alNetsLoad(l) {
 const alSaveUI = () => ls.set(K_ALUI, alUI);
 const alRowOf = el => el.closest("[data-alid]");
 const AL_NOTE_ACTIONS = [
-  ['[data-alnote="open"]', () => alOpenNotes()],
+  [
+    '[data-alnote="open"]',
+    () => {
+      alPop = "";
+      alOpenNotes();
+    },
+  ],
   [
     '[data-alnote="tab"]',
     el => {
@@ -783,10 +833,19 @@ const AL_NOTE_ACTIONS = [
     },
   ],
   [
+    '[data-alnote="info"]',
+    el => {
+      alPop = el.dataset.alid;
+      alOpenNotes();
+    },
+  ],
+  ['[data-alnote="pclose"]', () => alPopClose()],
+  [
     '[data-alnote="add"]',
     el => {
       const row = alRowOf(el);
       const x = alNotes().find(n => String(n.m.id) === row.dataset.alid);
+      alPop = "";
       close();
       openForm(null);
       form.k = row.dataset.alk;
@@ -798,19 +857,35 @@ const AL_NOTE_ACTIONS = [
   [
     '[data-alnote="hide"]',
     el => {
+      /* 非表示：設定（master.alHide）に保存して、どの端末でももう出さない */
       const id = alPid(alRowOf(el).dataset.alid);
-      const prev = master.alHide || [];
-      const set = l => {
-        master.alHide = l;
-        saveMaster();
-        if ($(".alsheet")) alOpenNotes();
-        if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
-      };
-      set([...new Set([...prev, id])]);
-      toastUndo("このお知らせを表示しないようにしました", () => set(prev));
+      master.alHide = [...new Set([...(master.alHide || []), id])];
+      saveMaster();
+      alPop = "";
+      alOpenNotes();
+      if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
+      toast("この作品を非表示にしました（もう出しません）");
     },
   ],
 ];
+function alPopClose() {
+  const id = alPop;
+  alPop = "";
+  alOpenNotes();
+  $(`.aln-body [data-alid="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+}
+/* 概要の小窓が開いているときの Esc は、小窓だけ閉じる */
+document.addEventListener(
+  "keydown",
+  e => {
+    if (e.key === "Escape" && $(".alp")) {
+      e.preventDefault();
+      e.stopPropagation();
+      alPopClose();
+    }
+  },
+  true,
+);
 
 /* ---------- 作品詳細：SERIES（アプリのシリーズ＋AniListのつながり） ----------
    開いた作品の AniList のつながり（直接つながっているアニメ）を放送順に並べ、

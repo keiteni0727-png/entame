@@ -146,7 +146,7 @@
     return res.slice(0, 24);
   }
 
-  /* 1作品のくわしい情報：放送局・公式サイト・配信サイト（日本）。「tv:123:2」はシーズン2の開始日・終了日・話数・画像 */
+  /* 1作品のくわしい情報：放送局・公式サイト・配信サイト（日本）・あらすじ。「tv:123:2」はシーズン2の開始日・終了日・話数・画像 */
   async function detail(id) {
     const [type, n, sno] = String(id).split(":");
     const x = await get(`/${type}/${n}`, { append_to_response: type === "movie" ? "watch/providers,release_dates" : "watch/providers" });
@@ -165,6 +165,7 @@
     m.providers = [...new Set([...(pv.flatrate || []), ...(pv.free || []), ...(pv.ads || [])].map(p => p.provider_name))];
     m.networks = (x.networks || []).map(w => w.name);
     m.homepage = x.homepage || "";
+    m.overview = x.overview || "";
     return m;
   }
 
