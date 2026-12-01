@@ -1320,6 +1320,8 @@ const typeOk = i => !state.type.length || state.type.includes(mediaOf(i).media);
 const mediaOf = i => ({ media: i.media || "tv", stations: i.stations || [], plat: i.plat || [], vods: i.vods || [] });
 /* 映画・OVA・TV SP：毎週の放送時間と放送クールを持たない（TV SPは1回だけの放送。放送局はある） */
 const noSched = m => m === "movie" || m === "ova" || m === "sp";
+/* 放送時間を持つ形態：毎週の放送（TV・配信）と、1回だけ放送する TV SP（曜日・クールはなしで時刻だけ） */
+const hasAirT = m => !noSched(m) || m === "sp";
 const hasSt = m => m === "tv" || m === "sp";
 const MEDIA_LAB = { tv: "TV", sp: "TV SP", stream: "配信", movie: "映画", ova: "OVA" };
 /* 映画の公開：rel＝"stream" なら配信で公開（Netflix映画など）。放送形態は映画のまま */
@@ -2079,7 +2081,7 @@ const MISS_CHECKS = [
   { g: "話数", k: "話数の抜け", test: c => c.gd.gap.size > 0 },
   { g: "話数", k: "話数の重複", test: c => c.gd.dup.size > 0 },
   { g: "基本情報", k: ["開始日", "公開日", "発売日", "放送日"], j: "f-from", test: c => !c.i.from && ({ movie: "公開日", ova: "発売日", sp: "放送日" }[c.md] || "開始日") },
-  { g: "基本情報", k: ["放送時間", "配信時間"], j: "f-time", n: "time", test: c => !c.ns && !(c.i.time || "").trim() && (c.md === "stream" ? "配信時間" : "放送時間") },
+  { g: "基本情報", k: ["放送時間", "配信時間"], j: "f-time", n: "time", test: c => hasAirT(c.md) && !(c.i.time || "").trim() && (c.md === "stream" ? "配信時間" : "放送時間") },
   { g: "基本情報", k: "放送局", j: "fMedia", n: "st", test: c => hasSt(c.md) && !c.m.stations.length },
   { g: "基本情報", k: "配信サイト", j: "fMedia", n: "plat", test: c => c.md === "stream" && !c.m.plat.length },
   { g: "基本情報", k: "配信サイト", j: "fMedia", n: "vods", test: c => c.md !== "stream" && !c.m.vods.length },

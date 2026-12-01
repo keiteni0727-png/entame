@@ -281,7 +281,7 @@ function alRowsOf(it, v, S = SRC.al) {
     ["t", "タイトル", it.t, v.t],
     ["media", "放送形態", MEDIA_LAB[cm.media] || "", MEDIA_LAB[v.media] || ""],
     ["from", "開始日", alDay(it.from), alDay(v.from)],
-    ["time", "放送時間", it.time || "", noSched(v.media) ? "" : v.time, "time"],
+    ["time", "放送時間", it.time || "", hasAirT(v.media) ? v.time : "", "time"],
     ["st", "放送局", (it.stations || []).join("・"), noSched(v.media) ? "" : (v.stations || []).join("・"), "st"],
     ["cours", "放送クール", coursOf(it).map(courLabel).join("・"), v.cours.map(courLabel).join("・"), "cours"],
     ["url", "公式サイト", it.url || "", v.url, "url"],
@@ -439,7 +439,7 @@ async function alChkApply() {
       patch.plat = v.media === "stream" ? l : [];
       patch.vods = v.media === "stream" ? [] : l;
     }
-    if (noSched(v.media)) Object.assign(patch, { time: "", cours: [] });
+    if (noSched(v.media)) Object.assign(patch, hasAirT(v.media) ? { cours: [] } : { time: "", cours: [] });
   }
   if (on.has("from")) patch.from = v.from;
   if (on.has("time")) patch.time = v.time;

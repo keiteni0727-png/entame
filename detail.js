@@ -101,12 +101,15 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   const perLab = mv ? "公開日" : md === "sp" ? "放送日" : md === "ova" ? "発売日" : md === "stream" ? "配信期間" : "放送期間";
   const dd = x => x.replace(/（.）/, "").trim();
   {
-    const pm = mk("r:期間", ["開始日", "公開日", "発売日", "放送日"]);
+    const sp = md === "sp";
+    const pm = mk("r:期間", ["開始日", "公開日", "発売日", "放送日", ...(sp ? ["放送時間"] : [])]);
+    /* TV SP：放送日の横に放送時間（1回だけの放送なので曜日はなし） */
+    const spT = !sp ? "" : it.time ? ` <b class="inum">${esc(it.time)}</b>` : nofHas(it, "time") ? "" : ` <span class="tk-chip miss">時間 未設定</span>`;
     if (!per) addRow(perLab, `${tkMiss("未設定", "r:期間0", [])}${pm}`);
     else if (per.includes(" 〜 ")) {
       const [p1, p2] = per.split(" 〜 ");
       addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(p1))}</b><span class="di-tilde">〜</span><b class="inum${p2 ? "" : " tk-open"}">${p2 ? esc(dd(p2)) : "未定"}</b></span>${pm}`);
-    } else addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(per))}</b></span>${pm}`);
+    } else addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(per))}</b>${spT}</span>${pm}`);
   }
 
   /* 3. 放送局（TV / TV SP）・ドラマの放送枠 */

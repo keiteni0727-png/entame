@@ -97,7 +97,7 @@ const courOfDate = d => {
 function schedText() {
   const f = form;
   if (f.media === "movie") return f.from ? `${fmtD(f.from)} 公開` : "公開日を入れてください";
-  if (f.media === "sp") return f.from ? `${fmtD(f.from)} 放送（TV SP）` : "放送日を入れてください";
+  if (f.media === "sp") return f.from ? `${fmtD(f.from)}${(f.time || "").trim() ? " <b>" + esc(f.time.trim()) + "</b>" : ""} 放送（TV SP）` : "放送日を入れてください";
   if (f.media === "ova") return f.from ? `${fmtD(f.from)}から発売` : "発売日を入れてください";
   if (!f.from) return "開始日を入れると、放送曜日が自動で決まります";
   /* 放送時間なし＝毎週の放送ではない（一挙配信・不定期など）：曜日を決めない */
@@ -197,7 +197,7 @@ function formHtml() {
       <div class="field${fm("vod")}"><span>配信サイト</span>${ddBtn(f.media === "stream" ? "plat" : "vods")}</div></div>`,
     from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日（第1話）", sp: "放送日" }[f.media] || "開始日（第1話）"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"><button type="button" class="dtcal" data-dtcal="f-from" aria-label="カレンダーから選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" class="dtpick" tabindex="-1" aria-hidden="true" data-dtfor="f-from"></span></label>`,
     time:
-      noSched(f.media)
+      !hasAirT(f.media)
         ? ""
         : `<div class="field fchk"><label class="field" for="f-time"><span>${f.media === "stream" ? "配信時間" : "放送時間"}</span></label><input id="f-time" placeholder="23:30　深夜は 25:00" inputmode="numeric" autocomplete="off" value="${esc(f.time)}">${nofBox("time", f.media === "stream" ? "配信時間" : "放送時間")}</div>`,
     sched: `<div class="field full"><div class="sched" id="schedHint">${schedText()}</div>
@@ -580,7 +580,7 @@ function buildPatch(f) {
     t,
     s: f.s,
     dow: isMovie || (f.noF || []).includes("time") || !f.from ? -1 : dowOfDate(f.from),
-    time: isMovie ? "" : (normHM(f.time) ?? (f.time || "").trim()),
+    time: !hasAirT(f.media) ? "" : (normHM(f.time) ?? (f.time || "").trim()),
     from: f.from || "",
     media: f.media,
     rel: f.media === "movie" && f.rel === "stream" ? "stream" : "",
@@ -645,7 +645,7 @@ async function submitForm() {
     return;
   }
   /* 放送時間：「1900」なども「19:00」にそろえる。読めない入力は保存しない（「なし」のときはスキップ） */
-  if (!noSched(f.media) && !(f.noF || []).includes("time") && normHM(f.time) === null) {
+  if (hasAirT(f.media) && !(f.noF || []).includes("time") && normHM(f.time) === null) {
     if (!f.only && (f.tab || "info") !== "info") {
       f.tab = "info";
       redrawForm();
