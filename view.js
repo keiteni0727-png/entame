@@ -738,6 +738,9 @@ const go = () => {
   renderSeq++;
   scrollTo(0, 0);
 };
+/* 画面（メニュー・上のタブ）を切り替えるとき：中身をふわっと入れかえる（View Transitions。使えないブラウザ・動きを減らす設定では今までどおり） */
+const REDUCE_MOTION = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const goVT = () => (document.startViewTransition && !REDUCE_MOTION() ? document.startViewTransition(go) : go());
 /* シリーズの作品一覧を開く（アニメ・ドラマ・映画・バラエティをまたいで出す）。g＝番組表・YouTubeから開いたときに使うメニュー */
 function showSeries(name, g) {
   const prevY = U.lockY ?? scrollY,

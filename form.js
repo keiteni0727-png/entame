@@ -221,7 +221,7 @@ function formHtml() {
           <button type="button" class="fdd cour-dd" data-fdd="cour" aria-haspopup="listbox" aria-expanded="${ddOpen === "cour"}" aria-label="ほかのクールを選ぶ">${DD_CHEV}</button></div>${nofBox("cours")}</div>`,
     songs: `<div class="field full"><div class="sglist" id="sgList">${songRowsHtml()}</div></div>`,
     /* 関連作品（旧作・再放送など）：タイトル・放送開始と終了・主題歌。主題歌の行は作品の主題歌と同じ作り */
-    relb: `<label class="fl-field full"><input id="f-rbt" type="text" autocomplete="off" placeholder=" " value="${esc(f.rbT || "")}"><span class="fl-lab">関連作品のタイトル</span></label>
+    relb: `<label class="field full"><span>タイトル</span><input id="f-rbt" type="text" autocomplete="off" placeholder="旧作・再放送・派生作品などのタイトル" value="${esc(f.rbT || "")}"></label>
         <div class="field full"><span>放送形態</span><div class="u-seg segc" role="group" aria-label="放送形態">${seg("data-frbm", ["tv", "sp", "movie", "ova", "stream"].map(k => [k, MEDIA_LAB[k]]), f.rbM || "")}</div></div>
         ${dtField("f-rbf", "放送開始", f.rbF)}${dtField("f-rbto", "放送終了", f.rbTo)}
         <div class="field full"><span>主題歌</span><div class="sglist" id="sgList">${songRowsHtml()}</div></div>`,
@@ -255,7 +255,7 @@ function formHtml() {
     ["r", "バラエティ", "kr"],
   ];
   const ck = KINDS.find(x => x[0] === f.k) || KINDS[0];
-  const head = `<div class="fhead"><label class="fl-field fl-title"><input id="f-t" class="ftitle" autocomplete="off" placeholder=" " aria-label="タイトル" value="${esc(f.t)}"><span class="fl-lab">タイトル</span></label>
+  const head = `<div class="fhead"><input id="f-t" class="ftitle" autocomplete="off" placeholder="タイトル" aria-label="タイトル" value="${esc(f.t)}">
     <div class="fchips"><button type="button" class="u-chip fchip ${ck[2]}" data-fx="kind" aria-expanded="${f.fx === "kind"}" aria-label="ジャンル：${ck[1]}">${ck[1]}${DD_CHEV}</button><button type="button" class="u-chip fchip s-${esc(f.s)}" data-fx="status" aria-expanded="${f.fx === "status"}" aria-label="ステータス：${esc(stLabel(f.s))}">${esc(stLabel(f.s))}${DD_CHEV}</button></div>
     ${f.fx === "kind" ? `<div class="u-seg segc fxopt" role="group" aria-label="ジャンル">${seg("data-fk", KINDS, f.k)}</div>` : ""}${f.fx === "status" ? `<div class="u-seg segc fxopt fxst" role="group" aria-label="ステータス">${seg("data-fs", STATUSES.map(x => [x, stLabel(x), "s-" + x]), f.s)}</div>` : ""}</div>`;
   return `<div class="hdrow"><h3>${f.id ? "作品を編集" : "作品を追加"}</h3><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
@@ -640,7 +640,7 @@ async function submitForm() {
   if (f.only === "relb") return saveRelb(f);
   const t = (f.t || "").trim();
   if (!t) {
-    shakeEl($("#f-t"));
+    $("#f-t").focus();
     toast("タイトルを入れてください");
     return;
   }
@@ -650,7 +650,7 @@ async function submitForm() {
       f.tab = "info";
       redrawForm();
     }
-    shakeEl($("#f-time"));
+    $("#f-time")?.focus();
     toast("時刻は 24:30 のように入力してください");
     return;
   }

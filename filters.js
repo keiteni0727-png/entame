@@ -165,21 +165,20 @@ function svPanelHtml() {
   }
   return `<div class="fgroup">${head}<div class="chips">${l.map(f => `<button type="button" data-svapply="${esc(f.id)}" aria-pressed="${f === cur}">★ ${esc(f.name)}</button>`).join("")}${cur || svEmpty() ? "" : `<button type="button" class="u-chip add svadd" data-svnew="1">＋今の条件を保存</button>`}${l.length ? `<button type="button" class="u-btn sm txt svedit" data-svedit="1">編集</button>` : ""}</div>${!l.length && svEmpty() ? `<p class="svnone">保存したフィルタはまだありません。絞り込みか並び順を選ぶと、今の条件を保存できます</p>` : ""}</div>`;
 }
+/* 絞り込みの件数バッジ：件数が変わったときだけ弾ませる（描き直すたびに弾むと目障りなため） */
+const fshNSeen = {};
+const fshPop = n => {
+  const k = state.mode,
+    pop = k in fshNSeen && fshNSeen[k] !== n;
+  fshNSeen[k] = n;
+  return pop ? " pop" : "";
+};
 function svSubmit() {
   const inp = $("#svName");
   const name = (inp ? inp.value : "").trim();
-  if (!name) {
-    shakeEl(inp);
-    return toast("名前を入れてください");
-  }
-  if (svEmpty()) {
-    shakeEl(inp);
-    return toast("絞り込みか並び順を選んでから保存してください");
-  }
-  if (svList().some(f => f.name === name)) {
-    shakeEl(inp);
-    return toast(`「${name}」はすでにあります`);
-  }
+  if (!name) return toast("名前を入れてください");
+  if (svEmpty()) return toast("絞り込みか並び順を選んでから保存してください");
+  if (svList().some(f => f.name === name)) return toast(`「${name}」はすでにあります`);
   const f = { id: Date.now().toString(36), name, sort: state.sort };
   SVK.forEach(k => (f[k] = [...state[k]]));
   Object.keys(SVS).forEach(k => (f[k] = state[k]));
@@ -411,7 +410,7 @@ const fStBtnHtml = (cur, attr, open) => {
 const fshBar = o =>
   `<div class="fbar">
     ${o.st || ""}
-    <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}" aria-label="絞り込み" title="絞り込み">${FSH_IC}${o.n ? `<b class="fsh-n">${o.n}</b>` : ""}</button>
+    <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}" aria-label="絞り込み" title="絞り込み">${FSH_IC}${o.n ? `<b class="fsh-n${fshPop(o.n)}">${o.n}</b>` : ""}</button>
     <button type="button" class="u-btn fb srt${o.srtOn ? " on" : ""}" ${o.a.sort} aria-expanded="${o.srtOpen}" aria-label="並び順：${esc(o.srtLab)}" title="並び替え">${SORT_IC}</button>
     <button type="button" class="u-btn fb fq" ${o.a.q}="1" aria-label="検索" title="検索">${FQ_IC}</button>
     ${o.right ? `<span class="fbar-r">${o.right}</span>` : ""}
@@ -449,7 +448,6 @@ function fshShell(o) {
     ? `<div class="fsh-sub${subFirst ? " in" : ""}" role="group" aria-label="${r[1]}"><div class="fsh-subh"><button type="button" class="u-btn icon sm txt fsh-back" ${o.a.sub}="" aria-label="戻る">${FSH_BACK}</button><b>${r[1]}</b><span class="fsh-hint">${r[4] === true || r[0] === "cour" || r[0] === "era" ? "複数選べます" : ""}</span></div><div class="fsh-subb${r[4] === "grid" ? " mpwrap" : r[4] ? " chipsmode" : " dd-list"}" role="${r[4] ? "group" : "listbox"}">${r[3]()}</div></div>`
     : "";
   return `<div class="fsh-scrim" ${o.a.close}></div><div class="fsh${o.sub ? " subopen" : ""}${first ? " in" : ""}" role="dialog" aria-label="絞り込み">
-    <div class="fsh-grip" aria-hidden="true"></div>
     <div class="fsh-h"><b>絞り込み</b>${o.nConds ? `<button type="button" class="u-btn sm txt fsh-reset" ${o.a.reset}>リセット</button>` : ""}<button type="button" class="u-btn icon sm soft fsh-x" ${o.a.close} aria-label="閉じる">${FSH_X}</button></div>
     <div class="fsh-body"><div class="fsh-rows">${rows}</div>${pane ? `<div class="fsh-pane">${pane}</div>` : ""}</div>
     <div class="fsh-f"><button type="button" class="u-btn pri wide fsh-go" ${o.a.close}>${o.n}${o.unit}を表示</button></div>

@@ -384,13 +384,3 @@ function scrollInSheet(el, { block = "nearest", behavior = "auto" } = {}) {
   else if (er.bottom > bot) dy = er.bottom - bot;
   if (Math.abs(dy) > 1) sc.scrollTo({ top: Math.max(0, sc.scrollTop + dy), behavior });
 }
-/* 12. 入力エラー時のシェイク演出 */
-function shakeEl(el) {
-  if (!el) return;
-  el.classList.remove("is-shake");
-  void el.offsetWidth;
-  el.classList.add("is-shake");
-  el.focus?.({ preventScroll: false });
-  clearTimeout(el._shkT);
-  el._shkT = setTimeout(() => el.classList.remove("is-shake"), 440);
-}

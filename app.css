@@ -2399,17 +2399,10 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 }
 
 /* ===== マイクロインタラクション（小さな動き） ===== */
-/* 01. ボタンプレス：ステッカーの影がギュッと沈み込む押し心地 */
-.fbar .u-btn,.u-btn.pri,.u-chip.mudl,.ep-empty-btns .u-btn,.fep-add .u-btn,.fsh-go,.fsh-x,.srcard{
-  transition:transform .1s cubic-bezier(.2,.8,.3,1),box-shadow .1s cubic-bezier(.2,.8,.3,1),background-color .15s,color .15s;
-}
-.fbar .u-btn:active,.u-chip.mudl:active,.ep-empty-btns .u-btn:active,.fep-add .u-btn:active,.fsh-x:active{
-  transform:translate(2px,2px);box-shadow:0 0 0 var(--ks);
-}
-.fsh-go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ks)}
-.srcard:active{transform:translate(2px,2px)!important;box-shadow:2px 2px 0 var(--ks)}
-.u-btn:not(.txt):active{transform:scale(.97)}
-.fbar .u-btn:active,.fsh-go:active,.fsh-x:active,.ep-empty-btns .u-btn:active,.fep-add .u-btn:active{transform:translate(2px,2px)}
+/* 01. ボタンを押すと沈む（全部のボタンで同じ動き）：押している間だけ右下に2pxずれる。ずらした影（ステッカーの影）があるボタンは影も消えて、紙が押し込まれたように見せる */
+:where(button:not(:disabled),a.u-btn,[role="button"],summary){transition:translate .08s ease-out,box-shadow .08s ease-out}
+:where(button:not(:disabled):not(.nx-h),a.u-btn,[role="button"],summary):active{translate:2px 2px}
+:is(.u-app .sb-add,.u-app .dk-add,.fpop-h .u-btn,.wtabs button,.fsh-x,.fsh-go,.srcard,.wc-tick,.wt-al,.aln-tabs button,.alc,.alp-add,.dhx .dtb.vod,.sheet:not(.form) .u-btn.sm,.fbar .u-btn,.u-chip.mudl,.setsheet .u-btn,.sheet.form .u-btn.icon.sm.close,.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn,.tk-yb,.ep-empty-btns .u-btn,.fep-add .u-btn,.sgtab.on,.nen-b,.nen-more,.chips button):not(:disabled):active{box-shadow:0 0 0 var(--ks)}
 
 /* 03. いいねアニメ（DL済・★保存の弾け演出） */
 @keyframes likeBurst{
@@ -2440,7 +2433,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .sring b{position:absolute;font-family:var(--fn);font-size:11px;font-weight:900;color:var(--u-ink);letter-spacing:-.02em}
 .sring.done b{color:var(--u-ok)}
 
-/* 05. チェックアニメ（話数チェック・今夜チェックの描画＆弾み） */
+/* 05. チェックアニメ（話数タブのチェック・番組表の「見た」ボタンの描画＆弾み） */
 @keyframes chkPop{
   0%{transform:scale(.72)}
   55%{transform:scale(1.24)}
@@ -2452,9 +2445,10 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 }
 .tl.seen .tld{animation:chkPop .32s cubic-bezier(.2,1.1,.3,1)}
 .tl.seen .tld svg path{stroke-dasharray:18;stroke-dashoffset:0;animation:chkDraw .28s ease-out .04s both}
-.tick.is-chk span{animation:chkPop .32s cubic-bezier(.2,1.1,.3,1);background:var(--u-ok);border-color:var(--u-ok);color:#fff}
+.wc-tick.is-chk{animation:chkPop .32s cubic-bezier(.2,1.1,.3,1);background:var(--seen)}
+.wc-tick.is-chk .ck path{stroke-dasharray:18;animation:chkDraw .28s ease-out .04s both}
 
-/* 08. スケルトンスクリーン（起動時＆画像読み込み中の骨組みシマー） */
+/* 08. スケルトンスクリーン（起動時の骨組み＆画像読み込み中のきらめき。画像のきらめきは3回で止める：読み込めない画像でずっと動かないように） */
 @keyframes skelShimmer{
   0%{background-position:-200% 0}
   100%{background-position:200% 0}
@@ -2472,7 +2466,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 }
 .pimg:has(.pimgi:not([src])),.thb:has(img:not([src])){
   background:linear-gradient(90deg,var(--u-soft) 25%,var(--u-surface) 50%,var(--u-soft) 75%);
-  background-size:200% 100%;animation:skelShimmer 1.4s ease-in-out infinite;
+  background-size:200% 100%;animation:skelShimmer 1.4s ease-in-out 3;
 }
 
 /* 09. トースト通知（下からポヨンと出るバウンス演出） */
@@ -2486,73 +2480,25 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
   animation:toastPop .28s cubic-bezier(.2,1.1,.3,1) both;
 }
 
-/* 12. シェイク（入力エラー時に左右にブルッと揺れる） */
-@keyframes errShake{
-  0%,100%{transform:translateX(0)}
-  20%{transform:translateX(-7px)}
-  40%{transform:translateX(6px)}
-  60%{transform:translateX(-4px)}
-  80%{transform:translateX(3px)}
-}
-.is-shake{
-  animation:errShake .38s ease-in-out;
-  border-color:var(--u-danger)!important;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--u-danger) 22%,transparent)!important;
-}
-
-/* 13. 通知バッジ（件数バッジがポヨンと弾む） */
+/* 13. 通知バッジ（絞り込みの件数が変わったときだけポヨンと弾む） */
 @keyframes badgePop{
   0%{transform:scale(.4)}
   60%{transform:scale(1.22)}
   100%{transform:scale(1)}
 }
-.fsh-n{animation:badgePop .3s cubic-bezier(.2,1.2,.3,1) both}
+.fsh-n.pop{animation:badgePop .3s cubic-bezier(.2,1.2,.3,1) both}
 
-/* 14. プルトゥリフレッシュ（引っ張って更新） */
-#ptr{
-  position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:50%;z-index:55;
-  transform:translate(-50%,-72px);opacity:0;pointer-events:none;
-  display:inline-flex;align-items:center;gap:7px;padding:6px 14px;
-  border:2px solid var(--k);border-radius:var(--r-full);
-  background:var(--u-surface);color:var(--u-ink);box-shadow:2px 2px 0 var(--ks);
-  font-size:var(--fs-s);font-weight:800;white-space:nowrap;
-  transition:transform .22s cubic-bezier(.2,.9,.3,1),opacity .18s,background-color .15s;
-}
-#ptr.ready{background:var(--pop);color:var(--onpop)}
-#ptr.spin .ptr-ic{animation:ptrSpin .7s linear infinite}
-@keyframes ptrSpin{to{transform:rotate(360deg)}}
-.ptr-ic{display:inline-grid;place-items:center;width:16px;height:16px;transition:transform .18s}
-#ptr.ready .ptr-ic{transform:rotate(180deg)}
-
-/* 15. ボトムシート（スマホ絞り込みシートの上部つまみ＆ドラッグ追従） */
-.fsh-grip{display:none}
-@media (max-width:899px){
-  .fsh-grip{display:flex;justify-content:center;padding:8px 0 2px;cursor:grab;touch-action:none}
-  .fsh-grip::before{content:"";width:40px;height:4px;border-radius:999px;background:var(--u-strong)}
-  .fsh.dragging{transition:none!important}
-  .fsh.snap{transition:transform .22s cubic-bezier(.2,.9,.3,1)}
-}
-
-/* 16. フローティングラベル（追加・編集フォームの文字入力欄） */
-.fl-field{position:relative;display:block}
-.fl-field.fl-title{width:100%}
-.fl-field input{width:100%;height:46px!important;padding:16px 12px 4px!important;box-sizing:border-box;border:2px solid var(--k);border-radius:var(--r-m);background:var(--u-surface);color:var(--u-ink);font:inherit;font-size:var(--fs-base)}
-.fl-field.fl-title input.ftitle{height:50px!important;padding:18px 12px 4px!important;border:2px solid var(--k);border-radius:14px;background:var(--u-surface)}
-.fl-field>span.fl-lab{
-  position:absolute;left:12px;top:50%;transform:translateY(-50%);
-  font-size:var(--fs-base);font-weight:700;color:var(--u-sub);
-  pointer-events:none;transition:transform .16s ease,font-size .16s ease,top .16s ease,color .16s ease;
-  transform-origin:left center;line-height:1;
-}
-.fl-field input:focus+span.fl-lab,
-.fl-field input:not(:placeholder-shown)+span.fl-lab{
-  top:8px;transform:translateY(0);font-size:10.5px;color:var(--u-acct);
-}
-.fl-field input:not(:focus):not(:placeholder-shown)+span.fl-lab{color:var(--u-sub)}
-
-/* モーション軽減設定への配慮 */
+/* 画面の切り替え（View Transitions）：前の画面がすっと消えて、新しい画面が少し下からふわっと出る。左のメニュー・下のメニュー・上の帯は動かさない */
+::view-transition-old(root){animation:vtOut .14s ease-in both}
+::view-transition-new(root){animation:vtIn .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
+#sb{view-transition-name:rail}
+#bnav{view-transition-name:dock}
+header{view-transition-name:hdr}
+/* モーション軽減設定（iPhoneの「視差効果を減らす」など）：すべての動きを止める */
 @media (prefers-reduced-motion:reduce){
-  .u-toast,.fsh-n,.is-shake,.is-burst,.tl.seen .tld,.tl.seen .tld svg path,.skel-bone,.pimg,.thb{animation:none!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
 /* ===== 主題歌タブ（案C：種類タブ集中型・編集＆詳細共通） ===== */
@@ -2571,7 +2517,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .sgtab.on.t-th{background:var(--sg-th)}
 .sgtab.on.t-in{background:var(--sg-in)}
 .sgtab:active{transform:translate(1px,1px)}
-.sgtab.on:active{box-shadow:1px 1px 0 var(--ks)}
 
 .sgc-list{display:flex;flex-direction:column}
 .sgc-item{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important}

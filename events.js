@@ -27,7 +27,7 @@ const NAV_ACTIONS = [
       /* 今のメニューをもう一度押したら先頭へ */
       if (!wasX && NAV_OF(state.mode) === g) return scrollTo({ top: 0, behavior: "smooth" });
       setMode(g === "w" ? "w" : navLast[g]);
-      go();
+      goVT();
     },
   ],
   /* ライブラリ・コレクションの上のタブ（アニメ・ドラマ…／シリーズ・主題歌） */
@@ -38,7 +38,7 @@ const NAV_ACTIONS = [
       const wasX = leaveXser();
       if (!wasX && state.mode === m) return scrollTo({ top: 0, behavior: "smooth" });
       setMode(m);
-      go();
+      goVT();
     },
   ],
   /* 見出しの開閉・すべて開く／閉じる */
@@ -97,11 +97,15 @@ const ROW_ACTIONS = [
       const l = episodes(it);
       const i = l.findIndex(x => !done(x) && aired(x));
       if (i < 0) return;
+      /* チェックの弾みを見せてから保存する（保存すると番組表が描き直されて、ボタンが作り直されるため） */
+      if (el.classList.contains("is-chk")) return;
       el.classList.add("is-chk");
-      l[i].w = true;
-      l[i].wt = Date.now();
-      saveWatch(it, l, [i], `${it.t.slice(0, 14)} ${l[i].n}を視聴済みにしました`);
-      askSub(it, i);
+      setTimeout(() => {
+        l[i].w = true;
+        l[i].wt = Date.now();
+        saveWatch(it, l, [i], `${it.t.slice(0, 14)} ${l[i].n}を視聴済みにしました`);
+        askSub(it, i);
+      }, REDUCE_MOTION() ? 0 : 300);
     },
   ],
   [
@@ -533,138 +537,3 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && (e.isComposing || e.keyCode === 229)) return;
   runInputs(KEY_ACTIONS, e);
 });
-
-/* 14. プルトゥリフレッシュ（先頭で下に引っ張って最新化）＆ 15. ボトムシートの下スワイプ閉じ */
-(() => {
-  /* 14. Pull-to-refresh */
-  let ptrY0 = null,
-    ptrPull = 0,
-    ptrBusy = false;
-  const ptrEl = () => $("#ptr");
-  document.addEventListener(
-    "touchstart",
-    e => {
-      if (ptrBusy || e.touches.length !== 1 || scrollY > 2) return;
-      if ($("#layer").innerHTML || document.querySelector(".fsh,.fpop-scrim")) return;
-      ptrY0 = e.touches[0].clientY;
-      ptrPull = 0;
-    },
-    { passive: true },
-  );
-  document.addEventListener(
-    "touchmove",
-    e => {
-      if (ptrY0 == null || ptrBusy) return;
-      const dy = e.touches[0].clientY - ptrY0;
-      if (dy <= 0 || scrollY > 2) {
-        if (ptrPull > 0) {
-          const el = ptrEl();
-          if (el) {
-            el.style.transform = "translate(-50%,-72px)";
-            el.style.opacity = "0";
-            el.classList.remove("ready");
-          }
-          ptrPull = 0;
-        }
-        return;
-      }
-      ptrPull = Math.min(110, dy * 0.52);
-      const el = ptrEl();
-      if (!el || ptrPull < 14) return;
-      el.style.transform = `translate(-50%,${Math.round(ptrPull - 66)}px)`;
-      el.style.opacity = String(Math.min(1, (ptrPull - 12) / 36));
-      const ok = ptrPull >= 62;
-      el.classList.toggle("ready", ok);
-      const tx = el.querySelector(".ptr-tx");
-      if (tx) tx.textContent = ok ? "離して更新" : "引っ張って更新";
-    },
-    { passive: true },
-  );
-  document.addEventListener(
-    "touchend",
-    () => {
-      if (ptrY0 == null) return;
-      const el = ptrEl(),
-        go = ptrPull >= 62 && !ptrBusy;
-      ptrY0 = null;
-      ptrPull = 0;
-      if (!el) return;
-      if (!go) {
-        el.style.transform = "translate(-50%,-72px)";
-        el.style.opacity = "0";
-        el.classList.remove("ready");
-        return;
-      }
-      ptrBusy = true;
-      el.classList.remove("ready");
-      el.classList.add("spin");
-      el.style.transform = "translate(-50%,4px)";
-      el.style.opacity = "1";
-      const ic = el.querySelector(".ptr-ic"),
-        tx = el.querySelector(".ptr-tx");
-      if (ic) ic.textContent = "↻";
-      if (tx) tx.textContent = "更新中…";
-      setTimeout(() => {
-        if (typeof render === "function") render();
-        el.classList.remove("spin");
-        el.style.transform = "translate(-50%,-72px)";
-        el.style.opacity = "0";
-        if (ic) ic.textContent = "↓";
-        if (tx) tx.textContent = "引っ張って更新";
-        ptrBusy = false;
-        toast("最新の状態にしました");
-      }, 360);
-    },
-    { passive: true },
-  );
-
-  /* 15. Bottom sheet swipe-down to close (スマホ絞り込みシート) */
-  let bsY0 = null,
-    bsDy = 0,
-    bsEl = null;
-  document.addEventListener(
-    "touchstart",
-    e => {
-      if (innerWidth >= 900 || e.touches.length !== 1) return;
-      const h = e.target.closest(".fsh-grip,.fsh-h");
-      if (!h || e.target.closest("button")) return;
-      bsEl = h.closest(".fsh");
-      if (!bsEl) return;
-      bsY0 = e.touches[0].clientY;
-      bsDy = 0;
-      bsEl.classList.remove("snap");
-      bsEl.classList.add("dragging");
-    },
-    { passive: true },
-  );
-  document.addEventListener(
-    "touchmove",
-    e => {
-      if (!bsEl || bsY0 == null) return;
-      bsDy = Math.max(0, e.touches[0].clientY - bsY0);
-      bsEl.style.transform = bsDy ? `translateY(${Math.round(bsDy)}px)` : "";
-    },
-    { passive: true },
-  );
-  document.addEventListener(
-    "touchend",
-    () => {
-      if (!bsEl || bsY0 == null) return;
-      const sh = bsEl,
-        dy = bsDy;
-      bsEl = null;
-      bsY0 = null;
-      bsDy = 0;
-      sh.classList.remove("dragging");
-      if (dy >= 90) {
-        sh.classList.add("snap");
-        sh.style.transform = "translateY(100%)";
-        setTimeout(() => sh.querySelector(".fsh-x")?.click(), 180);
-      } else {
-        sh.classList.add("snap");
-        sh.style.transform = "";
-      }
-    },
-    { passive: true },
-  );
-})();
