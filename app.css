@@ -2727,3 +2727,64 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
   .nx-s{grid-column:2;grid-row:1/span 2;justify-content:flex-end;max-width:320px;font-size:var(--fs-s)}
   .nx-s small{font-size:var(--fs-s)}
 }
+/* コレクションの「年表」：上に種類・期間、縦に年とクール（上が古い）、横に列。作品は放送していたクールの分だけ縦に長いブロック */
+.nen-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 12px}
+.nen-span{margin-left:auto}
+.nen-span select{height:44px;max-width:100%;box-sizing:border-box;padding:0 34px 0 14px;border:2px solid var(--k);border-radius:14px;background:var(--u-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;box-shadow:2px 2px 0 var(--ks);color:var(--u-ink);font:700 var(--fs-m)/1 var(--u-f);-webkit-appearance:none;appearance:none;cursor:pointer}
+.nen{--tl-h:64px;--tl-ax:38px;position:relative}
+.nen.pc{--tl-h:86px;--tl-ax:64px}
+.nen-head,.nen-body{display:grid;column-gap:5px}
+.nen.pc .nen-head,.nen.pc .nen-body{column-gap:8px}
+.nen-head{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdh,56px));z-index:3;padding-top:4px;background:var(--u-bg)}
+.nen-ch{overflow:hidden;padding:7px 2px;border-bottom:2px solid var(--k);border-radius:8px 8px 0 0;text-align:center;text-overflow:ellipsis;white-space:nowrap;font:900 var(--fs-xs)/1.2 var(--u-f)}
+.nen.pc .nen-ch{font-size:var(--fs-s);padding:8px 2px}
+.nen-ch.c-movie{background:color-mix(in srgb,var(--movie) 16%,transparent)}
+.nen-ch.c-stream{background:color-mix(in srgb,var(--stream) 16%,transparent)}
+.nen-ch.c-ova{background:var(--u-chip)}
+.nen-body{position:relative;height:calc(var(--rows) * var(--tl-h))}
+.nen-row{position:absolute;left:0;right:0;top:calc(var(--r) * var(--tl-h));height:var(--tl-h);box-sizing:border-box;border-top:1px dashed var(--u-strong)}
+.nen-row.y{border-top:2px solid var(--k)}
+.nen-row.now{background:color-mix(in srgb,var(--u-accent) 10%,transparent)}
+.nen-lab{position:absolute;left:0;top:4px;display:grid;justify-items:start;gap:2px;width:var(--tl-ax);font-size:var(--fs-xs);line-height:1.2;color:var(--u-sub)}
+.nen-lab b{font:900 var(--fs-s)/1.1 var(--fn);color:var(--u-ink)}
+.nen.pc .nen-lab{top:6px;font-size:var(--fs-m)}
+.nen.pc .nen-lab b{font-size:var(--fs-l)}
+.nen-lab i{padding:1px 5px;border-radius:6px;background:var(--u-accent);color:#fff;font:900 var(--fs-xs)/1.3 var(--u-f);font-style:normal}
+.nen-axcol,.nen-col{grid-row:1}
+.nen-col{position:relative;min-width:0}
+.nen-b{--tlc:var(--u-accent2);position:absolute;z-index:1;top:calc(var(--r) * var(--tl-h) + 4px);left:var(--x);width:calc(var(--w) - 3px);height:calc(var(--h) * var(--tl-h) - 8px);box-sizing:border-box;display:flex;align-items:flex-start;gap:6px;overflow:hidden;padding:4px 5px;border:2px solid var(--k);border-radius:10px;background:var(--tlc);color:var(--u-ink);font:inherit;text-align:left;cursor:pointer;container-type:inline-size}
+.nen-b.m-stream{--tlc:color-mix(in srgb,var(--stream) 18%,var(--u-surface))}
+.nen-b.m-movie{--tlc:color-mix(in srgb,var(--movie) 18%,var(--u-surface))}
+.nen-b.m-ova{--tlc:var(--u-chip)}
+.nen-b.m-sp{--tlc:var(--pop2)}
+.nen.pc .nen-b{padding:6px;box-shadow:3px 3px 0 var(--ks)}
+.nen-b.cut-t{border-top-style:dashed;border-top-left-radius:0;border-top-right-radius:0}
+.nen-b.cut-b{border-bottom-style:dashed;border-bottom-left-radius:0;border-bottom-right-radius:0}
+@media (hover:hover){.nen-b:hover,.nen-more:hover{border-color:var(--u-accent)}}
+.nen-im{flex:none;width:30px;aspect-ratio:2/3;overflow:hidden;border:1.5px solid var(--k);border-radius:5px;background:var(--u-chip)}
+.nen-imi{display:block;width:100%;height:100%;object-fit:cover}
+@container (max-width:88px){.nen-im{display:none}}
+.nen-tx{display:grid;gap:2px;min-width:0}
+.nen-tx b{display:-webkit-box;-webkit-line-clamp:var(--cl,2);-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:var(--fs-xs);font-weight:700;line-height:1.25}
+.nen-tx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-xs);line-height:1.25;color:var(--u-sub)}
+.nen.pc .nen-tx b{font-size:var(--fs-s)}
+.nen-more{position:absolute;z-index:2;top:calc(var(--r) * var(--tl-h) + 4px);left:var(--x);width:calc(var(--w) - 3px);height:calc(var(--tl-h) - 8px);box-sizing:border-box;display:grid;place-content:center;justify-items:center;padding:0;border:2px dashed var(--k);border-radius:10px;background:var(--u-surface);color:var(--u-acct);font:900 var(--fs-s)/1.1 var(--fn);cursor:pointer}
+.nen-more small{font:700 var(--fs-xs)/1.1 var(--u-f)}
+.nen-unk{margin:22px 0 8px;border:2px solid var(--k);border-radius:16px;background:var(--u-surface);box-shadow:4px 4px 0 var(--ks)}
+.nen-unk summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;box-sizing:border-box;padding:8px 14px;list-style:none;cursor:pointer}
+.nen-unk summary::-webkit-details-marker{display:none}
+.nen-unk summary::before{content:"▸";color:var(--u-sub);font-size:var(--fs-s)}
+.nen-unk[open] summary::before{content:"▾"}
+.nen-unk summary b{font:400 var(--fs-base)/1.3 var(--fd)}
+.nen-unk summary span{font:900 var(--fs-base)/1 var(--fn);color:var(--u-accent)}
+.nen-unk summary small{flex-basis:100%;padding-left:18px;font-size:var(--fs-xs);color:var(--u-sub)}
+.nen-ul{display:grid;gap:6px;padding:0 10px 12px}
+.nen-li{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:6px 10px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-bg);color:var(--u-ink);font:inherit;text-align:left;cursor:pointer}
+.nen-li b{display:block;font-size:var(--fs-base);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.nen-li small{display:block;font-size:var(--fs-xs);color:var(--u-sub)}
+.nen-lim{flex:none;width:32px;aspect-ratio:2/3;overflow:hidden;border:1.5px solid var(--k);border-radius:5px;background:var(--u-chip)}
+.nen-ltx{min-width:0}
+.nensheet h3 small{margin-left:8px;font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
+.nensheet .nen-ul{padding:8px 0 0}
+@media (min-width:900px){.nen-ul{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.nensheet .nen-ul{grid-template-columns:1fr}}
+

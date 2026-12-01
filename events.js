@@ -167,7 +167,7 @@ uSwipe({
 matchMedia("(max-width:899px)").addEventListener("change", () => {
   renderSidebar();
   /* 番組表はPCとスマホで形が違うので、幅が変わったら描き直す */
-  if (state.mode === "w") render();
+  if (state.mode === "w" || state.mode === "tl") render();
 });
 const CLICK_HANDLERS = [
   e => typeof onAlClick === "function" && onAlClick(e),
@@ -181,6 +181,7 @@ const CLICK_HANDLERS = [
   e => state.mode === "yt" && runActions(YT_ACTIONS, e),
   e => (state.mode === "sr" || state.mode === "mu") && runActions(LIST_ACTIONS, e),
   e => state.mode === "nx" && runActions(NX_ACTIONS, e),
+  e => state.mode === "tl" && runActions(TL_ACTIONS, e),
   e => runActions(ROW_ACTIONS, e),
   e => state.mode !== "yt" && runActions(SAVED_FILTER_ACTIONS, e),
   e => runActions(FILTER_ACTIONS, e),
