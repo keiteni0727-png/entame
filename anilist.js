@@ -32,7 +32,7 @@
   async function detail(id) {
     const d = await gql(
       `query($id:Int){Media(id:$id){${BASE} ${REL}
-        externalLinks{site url type language}
+        externalLinks{site url type language} description(asHtml:false) genres averageScore
         airingSchedule(perPage:50){nodes{episode airingAt}}}}`,
       { id },
     );
@@ -65,6 +65,15 @@
     return [...out.values()];
   }
 
+  /* おすすめ：評価・人気・話題の順に20件ずつ（成人向けは出さない）。o＝{ page, sort, year, genres, formats }
+     同じ点数の作品の並びが毎回変わらないように、2つ目の並びは作品番号 */
+  async function recommend(o) {
+    const q = `query($p:Int,$s:[MediaSort],$y:Int,$g:[String],$f:[MediaFormat]){Page(page:$p,perPage:20){pageInfo{hasNextPage}
+      media(type:ANIME,isAdult:false,sort:$s,seasonYear:$y,genre_in:$g,format_in:$f){id title{native romaji english} synonyms format status episodes seasonYear startDate{year month day} coverImage{large medium} averageScore}}}`;
+    const d = await gql(q, { p: o.page, s: [o.sort, "ID_DESC"], y: o.year || null, g: o.genres.length ? o.genres : null, f: o.formats });
+    return { list: d.Page.media, more: !!d.Page.pageInfo.hasNextPage };
+  }
+
   /* 画像を取り出す（貼り付けと同じ流れで縮小して保存するため） */
   async function image(url) {
     const r = await fetch(url);
@@ -72,5 +81,5 @@
     return r.blob();
   }
 
-  globalThis.AL = { gql, search, detail, rels, upcoming, image };
+  globalThis.AL = { gql, search, detail, rels, upcoming, recommend, image };
 })();
