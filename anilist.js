@@ -69,9 +69,21 @@
      o＝{ page, sort, year, genres, formats, scoreMin, popMin, season, seasonYear }（AniList の「〜より大きい」に合わせて1引く）
      同じ点数の作品の並びが毎回変わらないように、2つ目の並びは作品番号 */
   async function recommend(o) {
-    const q = `query($p:Int,$s:[MediaSort],$y:Int,$g:[String],$f:[MediaFormat],$sc:Int,$po:Int,$se:MediaSeason){Page(page:$p,perPage:20){pageInfo{hasNextPage}
-      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",status_not:NOT_YET_RELEASED,sort:$s,seasonYear:$y,season:$se,genre_in:$g,format_in:$f,averageScore_greater:$sc,popularity_greater:$po){id title{native romaji english} synonyms format status episodes season seasonYear startDate{year month day} coverImage{large medium} averageScore popularity genres}}}`;
-    const d = await gql(q, { p: o.page, s: [o.sort, "ID_DESC"], y: o.seasonYear || o.year || null, se: o.season || null, g: o.genres.length ? o.genres : null, f: o.formats, sc: o.scoreMin ? o.scoreMin - 1 : null, po: o.popMin ? o.popMin - 1 : null });
+    /* 使う条件だけを入れる（空の条件を null で送ると、AniList はエラーにしたり「値がない作品」で絞ったりするため） */
+    const A = [
+      ["s", "[MediaSort]", "sort", [o.sort, "ID_DESC"]],
+      ["f", "[MediaFormat]", "format_in", o.formats],
+      ["y", "Int", "seasonYear", o.seasonYear || o.year],
+      ["se", "MediaSeason", "season", o.season],
+      ["g", "[String]", "genre_in", o.genres.length ? o.genres : null],
+      ["sc", "Int", "averageScore_greater", o.scoreMin ? o.scoreMin - 1 : null],
+      ["po", "Int", "popularity_greater", o.popMin ? o.popMin - 1 : null],
+    ].filter(x => x[3] != null && x[3] !== 0);
+    const q = `query($p:Int${A.map(x => `,$${x[0]}:${x[1]}`).join("")}){Page(page:$p,perPage:20){pageInfo{hasNextPage}
+      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",status_not:NOT_YET_RELEASED${A.map(x => `,${x[2]}:$${x[0]}`).join("")}){id title{native romaji english} synonyms format status episodes season seasonYear startDate{year month day} coverImage{large medium} averageScore popularity genres}}}`;
+    const v = { p: o.page };
+    A.forEach(x => (v[x[0]] = x[3]));
+    const d = await gql(q, v);
     return { list: d.Page.media, more: !!d.Page.pageInfo.hasNextPage };
   }
 
