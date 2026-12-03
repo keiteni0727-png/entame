@@ -82,7 +82,7 @@
       ["po", "Int", "popularity_greater", o.popMin ? o.popMin - 1 : null],
     ].filter(x => x[3] != null && x[3] !== 0);
     const q = `query($p:Int${A.map(x => `,$${x[0]}:${x[1]}`).join("")}){Page(page:$p,perPage:20){pageInfo{hasNextPage}
-      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",status_not:NOT_YET_RELEASED${A.map(x => `,${x[2]}:$${x[0]}`).join("")}){id title{native romaji english} synonyms format status episodes season seasonYear startDate{year month day} coverImage{large medium} averageScore popularity genres}}}`;
+      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",status_not:NOT_YET_RELEASED${A.map(x => `,${x[2]}:$${x[0]}`).join("")}){id title{native romaji english} synonyms format status episodes duration season seasonYear startDate{year month day} endDate{year month day} coverImage{large medium} averageScore popularity genres}}}`;
     const v = { p: o.page };
     A.forEach(x => (v[x[0]] = x[3]));
     const d = await gql(q, v);

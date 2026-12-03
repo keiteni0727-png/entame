@@ -915,13 +915,13 @@ document.addEventListener(
    AniList の日本のアニメを、タブごとの基準で20件ずつ並べる（高評価＝70点以上を点数順、人気＝5万人以上がリストに入れた作品を人数順、
    今期＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。年代（2020年代・2010年代…）で絞り込める。
    登録済みの作品（AniList の番号 → 番号のない作品はタイトル）は出さず、減った分は次のページから足す。
-   行を押すと AniList の情報（あらすじ・話数・放送期間）の小窓。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
+   行を押すと話数・リスト数・放送期間の小窓（AniList のあらすじは英語しかないので出さない）。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
    並び・絞り込みはこの端末に覚える。
    読んだ一覧も条件ごとにこの端末に控え、12時間は AniList に聞き直さずに使い回す（新作・続編と同じ間隔。直近の6つの条件まで） */
 const K_REC = "entame.al.rec.v1";
-const K_RECC = "entame.al.rec.cache.v2";
+const K_RECC = "entame.al.rec.cache.v3";
 try {
-  localStorage.removeItem("entame.al.rec.cache.v1"); // ジャンル・形態の絞り込みがあったころの控え
+  ["entame.al.rec.cache.v1", "entame.al.rec.cache.v2"].forEach(k => localStorage.removeItem(k)); // 前の形の控え（v1＝ジャンル・形態の絞り込みがあったころ、v2＝放送終了日・1話の長さがないころ）
 } catch (e) {}
 const REC_TTL = 12 * 3600e3,
   REC_KEEP = 6;
@@ -960,7 +960,6 @@ const recYearOn = () => recUI.sort !== "season" && !!recUI.era;
 let rec = null; // { key, at, list, buf, page, more, busy, err }
 let recFOpen = ""; // 開いている絞り込み（year＝年代）
 let recPop = 0; // 情報の小窓を開いている作品
-const recInfo = new Map(); // 作品番号 → くわしい情報／"busy"／"err"（アプリを開いている間だけ覚える）
 let recIO = null;
 const recKey = () => JSON.stringify([recUI.sort, recYearOn() ? recUI.era : 0, recUI.sort === "season" ? recCour().lab : ""]);
 const recSave = () => ls.set(K_REC, recUI);
@@ -975,6 +974,9 @@ const recSkip = (m, o) => o.hide.has(String(m.id)) || recIsOwn(m, o);
 /* 続編のカードと同じ形：左上のシールにスコア、2行目に話数、札（アニメ・形式・ジャンル）、右端に放送時期 */
 const recScore = m => (m.averageScore ? `★${m.averageScore}` : "★—");
 const recEps = (m, dur) => (m.format === "MOVIE" ? "映画" : m.episodes ? `全${m.episodes}話${dur && m.duration ? `（1話${m.duration}分）` : ""}` : m.status === "RELEASING" ? "放送中（全話数は未定）" : "話数不明");
+/* リスト数（AniList でリストに入れている人数）：12.3万人／8,500人 */
+const recPopN = m => (!m.popularity ? "" : m.popularity >= 10000 ? `${+(m.popularity / 10000).toFixed(m.popularity >= 1e6 ? 0 : 1)}万人` : `${m.popularity.toLocaleString()}人`);
+const recSmall = (m, dur) => [recEps(m, dur), recPopN(m) && `リスト${recPopN(m)}`].filter(Boolean).join("・");
 const recWhen = m => (m.season && m.seasonYear ? `${m.seasonYear}年${AL_SEASON[m.season]}` : m.seasonYear || m.startDate?.year ? `${m.seasonYear || m.startDate.year}年` : "時期不明");
 const recMeta = (m, nG, when) =>
   `<span class="alc-meta">${["アニメ", m.format && m.format !== "TV" ? AL_FMT[m.format] || m.format : "", ...(m.genres || []).map(g => AL_GENRE[g]).filter(Boolean).slice(0, nG)]
@@ -987,7 +989,7 @@ const recImg = (m, cls, big) => {
 };
 const recRowHtml = (m, o) =>
   `<div class="alc" role="button" tabindex="0" data-alrec="info" data-alid="${m.id}" aria-label="「${esc(alTitle(m))}」の概要">${recImg(m, "alc-im")}<span class="alc-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span>
-    <div class="alc-tx"><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recEps(m))}</small>${recMeta(m, 2, recWhen(m))}</div>${recIsOwn(m, o) ? `<span class="al-own">登録済み</span>` : ""}</div>`;
+    <div class="alc-tx"><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recSmall(m))}</small>${recMeta(m, 2, recWhen(m))}</div>${recIsOwn(m, o) ? `<span class="al-own">登録済み</span>` : ""}</div>`;
 /* 絞り込みの札（年代） */
 const recFBtn = k => {
   const on = recYearOn();
@@ -1037,50 +1039,18 @@ function recSpan(m) {
   if (m.format === "MOVIE" || (b && a === b)) return a;
   return `${a}〜${b || (m.status === "RELEASING" ? "放送中" : "")}`;
 }
-const recPlain = t =>
-  String(t || "")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&quot;/g, '"')
-    .replace(/&#039;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-/* 概要の小窓：新作・続編の小窓と同じ形（シール・タイトル・話数・札・放送期間・あらすじ・登録する／非表示） */
+/* 概要の小窓：新作・続編の小窓と同じ形（シール・タイトル・話数・リスト数・札・放送期間・登録する／非表示）。
+   一覧で取った情報だけで出す（AniList のあらすじは英語しかないので出さない） */
 function recPopHtml() {
-  const m0 = recPop && rec && rec.list.find(x => x.id === recPop);
-  if (!m0) return "";
-  const d = recInfo.get(recPop);
-  if (d === undefined) recInfoLoad(recPop);
-  const m = d && typeof d === "object" ? { ...m0, ...d } : m0;
-  const own = recIsOwn(m0, recOwnSets());
-  const ov =
-    d === "err"
-      ? `<p class="alp-ov sub">あらすじを読み込めませんでした</p>`
-      : !d || d === "busy"
-        ? `<p class="alp-ov sub">あらすじを読み込み中…</p>`
-        : recPlain(m.description)
-          ? `<p class="alp-ov">${esc(recPlain(m.description))}</p>`
-          : `<p class="alp-ov sub">あらすじはまだありません</p>`;
+  const m = recPop && rec && rec.list.find(x => x.id === recPop);
+  if (!m) return "";
+  const own = recIsOwn(m, recOwnSets());
   return `<div class="alp" data-alid="${m.id}"><div class="alp-scrim" data-alrec="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
-      <div class="alp-hd">${recImg(m, "alc-im alp-im", true)}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recEps(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
+      <div class="alp-hd">${recImg(m, "alc-im alp-im", true)}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recSmall(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
         <button class="u-btn icon sm soft alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
-      ${ov}
       <div class="alp-btns">${own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alrec="add">登録する</button>`}<button type="button" class="alp-hide" data-alrec="hide">非表示</button></div>
     </div></div>`;
-}
-async function recInfoLoad(id) {
-  recInfo.set(id, "busy");
-  try {
-    recInfo.set(id, await AL.detail(id));
-  } catch (e) {
-    console.warn("AniList", e);
-    recInfo.set(id, "err");
-  }
-  if (recPop === id) recDrawPop();
 }
 /* 描画：全体（開いたとき・並びや絞り込みを変えたとき）／上の段だけ／続きの行を足す／1行だけ／小窓だけ */
 function recOpen() {
