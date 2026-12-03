@@ -916,8 +916,12 @@ document.addEventListener(
    今期＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。放送年・ジャンル・放送形態で絞り込める。
    登録済みの作品（AniList の番号 → 番号のない作品はタイトル）は出さず、減った分は次のページから足す。
    行を押すと AniList の情報（あらすじ・話数・放送期間）の小窓。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
-   並び・絞り込みはこの端末に覚える */
+   並び・絞り込みはこの端末に覚える。
+   読んだ一覧も条件ごとにこの端末に控え、12時間は AniList に聞き直さずに使い回す（新作・続編と同じ間隔。直近の6つの条件まで） */
 const K_REC = "entame.al.rec.v1";
+const K_RECC = "entame.al.rec.cache.v1";
+const REC_TTL = 12 * 3600e3,
+  REC_KEEP = 6;
 /* タブ：名前・AniList の並び・基準（scoreMin／popMin は AniList で絞る、minScore は取ったあとに外す）・見出し・見出しの横の説明 */
 const REC_TABS = {
   score: { lab: "高評価", sort: "SCORE_DESC", scoreMin: 70, h: "高評価のアニメ", sub: "スコア70点以上・点数の高い順" },
@@ -939,7 +943,7 @@ const recCour = () => {
 };
 /* 今期は放送年の絞り込みを使わない（今のクールで決まるため） */
 const recYearOn = () => recUI.sort !== "season" && !!recUI.year;
-let rec = null; // { key, list, page, more, busy, err }
+let rec = null; // { key, at, list, buf, page, more, busy, err }
 let recFOpen = ""; // 開いている絞り込み（year・genre・fmt）
 let recPop = 0; // 情報の小窓を開いている作品
 const recInfo = new Map(); // 作品番号 → くわしい情報／"busy"／"err"（アプリを開いている間だけ覚える）
@@ -997,12 +1001,13 @@ function recFPop() {
 }
 const recNF = () => (recYearOn() ? 1 : 0) + (recUI.genres.length ? 1 : 0) + (recUI.formats.length ? 1 : 0);
 /* 上の段：新作・続編と同じ形（大きなタブ＝並び順、その下の丸い札＝絞り込み） */
+const recNoteText = () => `AniListの日本のアニメ${rec && rec.at ? `（${esc(fmtAt(rec.at))}に確認）` : ""}／登録済み・非表示の作品は出しません`;
 function recTopHtml() {
   const tabs = Object.entries(REC_TABS)
     .map(([v, t]) => `<button type="button" role="tab" data-alrec="sort" data-alrecs="${v}" aria-selected="${recUI.sort === v}">${t.lab}</button>`)
     .join("");
   return `<div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
-    <p class="aln-note">AniListの日本のアニメ／登録済み・非表示の作品は出しません</p>
+    <p class="aln-note">${recNoteText()}</p>
     <div class="aln-bar"><div class="aln-tabs" role="tablist" aria-label="並び順">${tabs}</div>
     <div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recUI.sort === "season" ? "" : recFBtn("year")}${recFBtn("genre")}${recFBtn("fmt")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}</div>`;
 }
@@ -1079,7 +1084,7 @@ async function recInfoLoad(id) {
 }
 /* 描画：全体（開いたとき・並びや絞り込みを変えたとき）／上の段だけ／続きの行を足す／1行だけ／小窓だけ */
 function recOpen() {
-  if (!rec || rec.key !== recKey()) recReset();
+  if (!rec || rec.key !== recKey() || (rec.at && !recFresh(rec) && !rec.busy)) recReset();
   const old = $(".alsheet.rec");
   const keep = old ? $(".alr-body")?.scrollTop || 0 : 0;
   const o = recOwnSets();
@@ -1128,8 +1133,29 @@ function recWatch() {
   recIO = new IntersectionObserver(es => es.some(x => x.isIntersecting) && rec && !rec.busy && !rec.err && recMore() && recLoad(), { root, rootMargin: "0px 0px 600px 0px" });
   recIO.observe(el);
 }
+/* 控え：{ 条件のキー: { at: 1ページ目を読んだ時刻, list, buf, page, more } } */
+const recCacheAll = () => ls.get(K_RECC) || {};
+const recFresh = c => !!c && Date.now() - c.at < REC_TTL;
+/* 今の一覧を控える（古いもの・多すぎる分は消す） */
+function recStore() {
+  if (!rec || !rec.at) return;
+  const all = recCacheAll();
+  all[rec.key] = { at: rec.at, list: rec.list, buf: rec.buf, page: rec.page, more: rec.more };
+  const keep = Object.entries(all)
+    .filter(([, c]) => recFresh(c))
+    .sort((a, b) => b[1].at - a[1].at)
+    .slice(0, REC_KEEP);
+  ls.set(K_RECC, Object.fromEntries(keep));
+}
+/* 条件が変わった・控えが古くなった：控えがあればそこから、なければ空から（登録済み・非表示にした作品は外す） */
 function recReset() {
-  rec = { key: recKey(), list: [], buf: [], page: 0, more: true, busy: false, err: "" };
+  const key = recKey(),
+    c = recCacheAll()[key];
+  if (recFresh(c)) {
+    const o = recOwnSets(),
+      ok = m => !recSkip(m, o);
+    rec = { key, at: c.at, list: c.list.filter(ok), buf: c.buf.filter(ok), page: c.page, more: c.more, busy: false, err: "" };
+  } else rec = { key, at: 0, list: [], buf: [], page: 0, more: true, busy: false, err: "" };
 }
 /* まだ続きがあるか（読んだページの残り＝buf か、AniList の次のページ） */
 const recMore = () => !!rec && (rec.more || rec.buf.length > 0);
@@ -1155,6 +1181,7 @@ async function recLoad() {
       const t = recTab();
       const d = await AL.recommend({ page: r.page + 1, sort: t.sort, scoreMin: t.scoreMin, popMin: t.popMin, ...(recUI.sort === "season" ? recCour() : { year: recYearOn() ? recUI.year : 0 }), genres: recUI.genres, formats: recUI.formats.length ? recUI.formats : REC_FMT });
       if (rec !== r) return;
+      if (!r.page) r.at = Date.now();
       r.page++;
       r.more = d.more;
       d.list.forEach(m => {
@@ -1173,7 +1200,10 @@ async function recLoad() {
     r.err = AL_ERR;
   }
   r.busy = false;
+  recStore();
   recDrawList();
+  const note = $(".alsheet.rec .aln-note");
+  if (note) note.innerHTML = recNoteText();
 }
 /* 並び・絞り込みを変えた：最初から読み直す */
 function recChanged() {
@@ -1226,6 +1256,7 @@ const AL_REC_ACTIONS = [
         box = $(".alsheet.rec .alr-list");
       if (row) row.remove();
       if (box) box.dataset.n = rec.list.length;
+      recStore();
       recDrawPop();
       recDrawList();
       if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
