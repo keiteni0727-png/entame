@@ -912,21 +912,39 @@ document.addEventListener(
 );
 
 /* ---------- 番組表：おすすめ（新作・続編の画面の「おすすめ」） ----------
-   AniList の作品を「高評価／人気／今話題」の順に20件ずつ並べる。放送年・ジャンル・放送形態で絞り込める。
+   AniList の日本のアニメを、タブごとの基準で20件ずつ並べる（高評価＝70点以上を点数順、人気＝5万人以上がリストに入れた作品を人数順、
+   今期＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。放送年・ジャンル・放送形態で絞り込める。
    登録済みの作品（AniList の番号 → 番号のない作品はタイトル）は出さず、減った分は次のページから足す。
    行を押すと AniList の情報（あらすじ・話数・放送期間）の小窓。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
    並び・絞り込みはこの端末に覚える */
 const K_REC = "entame.al.rec.v1";
-const REC_SORT = [["SCORE_DESC", "高評価"], ["POPULARITY_DESC", "人気"], ["TRENDING_DESC", "今話題"]];
-const REC_FMT = ["TV", "TV_SHORT", "MOVIE", "SPECIAL", "OVA", "ONA"];
+/* タブ：名前・AniList の並び・基準（scoreMin／popMin は AniList で絞る、minScore は取ったあとに外す）・見出し・見出しの横の説明 */
+const REC_TABS = {
+  score: { lab: "高評価", sort: "SCORE_DESC", scoreMin: 70, h: "高評価のアニメ", sub: "スコア70点以上・点数の高い順" },
+  pop: { lab: "人気", sort: "POPULARITY_DESC", popMin: 50000, h: "人気のアニメ", sub: "5万人以上がリストに登録・人数の多い順" },
+  season: { lab: "今期", sort: "SCORE_DESC", popMin: 2000, minScore: 65, h: "今期のアニメ", sub: "2,000人以上がリストに登録・65点以上・点数の高い順" },
+};
+const REC_OLD = { SCORE_DESC: "score", POPULARITY_DESC: "pop", TRENDING_DESC: "season" }; // 前の形で覚えていた並び
+const REC_FMT = ["TV", "MOVIE", "SPECIAL", "OVA", "ONA"];
+const REC_SEASON = { 冬: "WINTER", 春: "SPRING", 夏: "SUMMER", 秋: "FALL" };
 const REC_GENRE = Object.keys(AL_GENRE);
-let recUI = Object.assign({ sort: "SCORE_DESC", year: 0, genres: [], formats: [] }, ls.get(K_REC) || {});
+let recUI = Object.assign({ sort: "score", year: 0, genres: [], formats: [] }, ls.get(K_REC) || {});
+recUI.sort = REC_OLD[recUI.sort] || (REC_TABS[recUI.sort] ? recUI.sort : "score");
+recUI.formats = recUI.formats.filter(f => REC_FMT.includes(f));
+const recTab = () => REC_TABS[recUI.sort];
+/* 今のクール（日本時間）：{ season: "FALL", seasonYear: 2026, lab: "2026年秋" } */
+const recCour = () => {
+  const c = nowCour();
+  return { season: REC_SEASON[c.slice(4)], seasonYear: +c.slice(0, 4), lab: `${c.slice(0, 4)}年${c.slice(4)}` };
+};
+/* 今期は放送年の絞り込みを使わない（今のクールで決まるため） */
+const recYearOn = () => recUI.sort !== "season" && !!recUI.year;
 let rec = null; // { key, list, page, more, busy, err }
 let recFOpen = ""; // 開いている絞り込み（year・genre・fmt）
 let recPop = 0; // 情報の小窓を開いている作品
 const recInfo = new Map(); // 作品番号 → くわしい情報／"busy"／"err"（アプリを開いている間だけ覚える）
 let recIO = null;
-const recKey = () => JSON.stringify([recUI.sort, recUI.year, recUI.genres, recUI.formats]);
+const recKey = () => JSON.stringify([recUI.sort, recYearOn() ? recUI.year : 0, recUI.sort === "season" ? recCour().lab : "", recUI.genres, recUI.formats]);
 const recSave = () => ls.set(K_REC, recUI);
 /* 登録済みか：AniList の番号が同じアニメ → 番号のないアニメはタイトルが同じ */
 function recOwnSets() {
@@ -954,7 +972,7 @@ const recRowHtml = (m, o) =>
     <div class="alc-tx"><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recEps(m))}</small>${recMeta(m, 2, recWhen(m))}</div>${recIsOwn(m, o) ? `<span class="al-own">登録済み</span>` : ""}</div>`;
 /* 絞り込みの札の中身 */
 function recFLab(k) {
-  if (k === "year") return recUI.year ? [`${recUI.year}年`, true] : ["放送年", false];
+  if (k === "year") return recYearOn() ? [`${recUI.year}年`, true] : ["放送年", false];
   const l = k === "genre" ? recUI.genres : recUI.formats;
   const name = k === "genre" ? "ジャンル" : "形態";
   const lab = v => (k === "genre" ? AL_GENRE[v] : AL_FMT[v]) || v;
@@ -977,20 +995,23 @@ function recFPop() {
   else body = chip("data-alrecm", "", "指定なし", !recUI.formats.length) + REC_FMT.map(f => chip("data-alrecm", f, AL_FMT[f], recUI.formats.includes(f))).join("");
   return `<div class="fpop-scrim alr-scrim" data-alrec="fclose"></div><div class="fsdrop fpop alr-pop k-${k}" role="dialog" aria-label="${REC_FT[k]}"><div class="fpop-h"><b>${REC_FT[k]}</b>${k === "year" ? "" : `<small>複数選べます</small>`}<button type="button" class="u-btn sm" data-alrec="fclose">完了</button></div><div class="fgroup"><h5>${REC_FT[k]}</h5><div class="chips">${body}</div></div></div>`;
 }
-const recNF = () => (recUI.year ? 1 : 0) + (recUI.genres.length ? 1 : 0) + (recUI.formats.length ? 1 : 0);
+const recNF = () => (recYearOn() ? 1 : 0) + (recUI.genres.length ? 1 : 0) + (recUI.formats.length ? 1 : 0);
 /* 上の段：新作・続編と同じ形（大きなタブ＝並び順、その下の丸い札＝絞り込み） */
 function recTopHtml() {
-  const tabs = REC_SORT.map(([v, t]) => `<button type="button" role="tab" data-alrec="sort" data-alrecs="${v}" aria-selected="${recUI.sort === v}">${t}</button>`).join("");
+  const tabs = Object.entries(REC_TABS)
+    .map(([v, t]) => `<button type="button" role="tab" data-alrec="sort" data-alrecs="${v}" aria-selected="${recUI.sort === v}">${t.lab}</button>`)
+    .join("");
   return `<div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
-    <p class="aln-note">AniListの情報／登録済み・非表示にした作品は出しません</p>
+    <p class="aln-note">AniListの日本のアニメ／登録済み・非表示の作品は出しません</p>
     <div class="aln-bar"><div class="aln-tabs" role="tablist" aria-label="並び順">${tabs}</div>
-    <div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recFBtn("year")}${recFBtn("genre")}${recFBtn("fmt")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}</div>`;
+    <div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recUI.sort === "season" ? "" : recFBtn("year")}${recFBtn("genre")}${recFBtn("fmt")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}</div>`;
 }
 /* 一覧の見出し：新作・続編の「続編・つながる作品」と同じ形。小さい字に並び順と絞り込みの条件 */
-const REC_H = { SCORE_DESC: ["高評価のアニメ", "スコア順"], POPULARITY_DESC: ["人気のアニメ", "登録者数順"], TRENDING_DESC: ["今話題のアニメ", "最近の注目順"] };
 function recHeadHtml() {
-  const [h, sub] = REC_H[recUI.sort] || REC_H.SCORE_DESC;
-  const cond = [recUI.year ? `${recUI.year}年` : "", ...recUI.genres.map(g => AL_GENRE[g] || g), ...recUI.formats.map(f => AL_FMT[f] || f)].filter(Boolean);
+  const t = recTab();
+  const h = recUI.sort === "season" ? `${recCour().lab}のアニメ` : t.h,
+    sub = t.sub;
+  const cond = [recYearOn() ? `${recUI.year}年` : "", ...recUI.genres.map(g => AL_GENRE[g] || g), ...recUI.formats.map(f => AL_FMT[f] || f)].filter(Boolean);
   return `<div class="aln-h"><h4>${h}</h4><small>${esc([sub, ...cond].join("・"))}</small></div>`;
 }
 /* 下の段：読み込み中・エラー・0件・最後まで（新作・続編と同じ小さなお知らせ） */
@@ -1131,12 +1152,14 @@ async function recLoad() {
   }
   try {
     for (let n = 0; n < 4 && got < 20 && r.more; n++) {
-      const d = await AL.recommend({ page: r.page + 1, sort: recUI.sort, year: recUI.year, genres: recUI.genres, formats: recUI.formats.length ? recUI.formats : REC_FMT });
+      const t = recTab();
+      const d = await AL.recommend({ page: r.page + 1, sort: t.sort, scoreMin: t.scoreMin, popMin: t.popMin, ...(recUI.sort === "season" ? recCour() : { year: recYearOn() ? recUI.year : 0 }), genres: recUI.genres, formats: recUI.formats.length ? recUI.formats : REC_FMT });
       if (rec !== r) return;
       r.page++;
       r.more = d.more;
       d.list.forEach(m => {
-        if (ids.has(m.id) || recSkip(m, o)) return;
+        /* 今期：点数がまだない作品は出す。点数があって基準より低い作品は外す */
+        if (ids.has(m.id) || recSkip(m, o) || (t.minScore && m.averageScore && m.averageScore < t.minScore)) return;
         ids.add(m.id);
         if (got < 20) {
           r.list.push(m);

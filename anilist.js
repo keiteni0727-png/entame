@@ -65,12 +65,13 @@
     return [...out.values()];
   }
 
-  /* おすすめ：評価・人気・話題の順に20件ずつ（成人向けは出さない）。o＝{ page, sort, year, genres, formats }
+  /* おすすめ：20件ずつ。日本の作品だけ・成人向けとこれから放送の作品は出さない。
+     o＝{ page, sort, year, genres, formats, scoreMin, popMin, season, seasonYear }（AniList の「〜より大きい」に合わせて1引く）
      同じ点数の作品の並びが毎回変わらないように、2つ目の並びは作品番号 */
   async function recommend(o) {
-    const q = `query($p:Int,$s:[MediaSort],$y:Int,$g:[String],$f:[MediaFormat]){Page(page:$p,perPage:20){pageInfo{hasNextPage}
-      media(type:ANIME,isAdult:false,sort:$s,seasonYear:$y,genre_in:$g,format_in:$f){id title{native romaji english} synonyms format status episodes season seasonYear startDate{year month day} coverImage{large medium} averageScore genres}}}`;
-    const d = await gql(q, { p: o.page, s: [o.sort, "ID_DESC"], y: o.year || null, g: o.genres.length ? o.genres : null, f: o.formats });
+    const q = `query($p:Int,$s:[MediaSort],$y:Int,$g:[String],$f:[MediaFormat],$sc:Int,$po:Int,$se:MediaSeason){Page(page:$p,perPage:20){pageInfo{hasNextPage}
+      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",status_not:NOT_YET_RELEASED,sort:$s,seasonYear:$y,season:$se,genre_in:$g,format_in:$f,averageScore_greater:$sc,popularity_greater:$po){id title{native romaji english} synonyms format status episodes season seasonYear startDate{year month day} coverImage{large medium} averageScore popularity genres}}}`;
+    const d = await gql(q, { p: o.page, s: [o.sort, "ID_DESC"], y: o.seasonYear || o.year || null, se: o.season || null, g: o.genres.length ? o.genres : null, f: o.formats, sc: o.scoreMin ? o.scoreMin - 1 : null, po: o.popMin ? o.popMin - 1 : null });
     return { list: d.Page.media, more: !!d.Page.pageInfo.hasNextPage };
   }
 
