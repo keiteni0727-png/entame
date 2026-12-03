@@ -666,7 +666,7 @@ function alNotesCalc() {
 function alNoteBtn() {
   if (!alFeed || !alFeed.al) return "";
   const n = alNotes().filter(x => x.seq && !x.own).length;
-  return `<button type="button" class="wt-al" data-alnote="open"><span class="wt-l">新作・続編</span>${n ? `<b>${n}<small>件</small></b>` : ""}<span class="wt-go">見る ›</span></button>`;
+  return `<button type="button" class="wt-al" data-alnote="open"><span class="wt-l">新作・続編/おすすめ</span>${n ? `<b>${n}<small>件</small></b>` : ""}<span class="wt-go">見る ›</span></button>`;
 }
 const AL_DOW = "日月火水木金土";
 /* 開始日：12/5（金）〜／1月中／2027年春／未定。short＝ポスターの下の短い形（12/5・1月） */
@@ -914,7 +914,7 @@ document.addEventListener(
 /* ---------- 番組表：おすすめ（新作・続編の画面の「おすすめ」） ----------
    AniList の作品を「高評価／人気／今話題」の順に20件ずつ並べる。放送年・ジャンル・放送形態で絞り込める。
    登録済みの作品（AniList の番号 → 番号のない作品はタイトル）は出さず、減った分は次のページから足す。
-   行を押すと AniList の情報（あらすじ・話数・放送期間）の小窓、「＋次に見る」でステータス「次に見る」で登録する。
+   行を押すと AniList の情報（あらすじ・話数・放送期間）の小窓。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
    並び・絞り込みはこの端末に覚える */
 const K_REC = "entame.al.rec.v1";
 const REC_SORT = [["SCORE_DESC", "高評価"], ["POPULARITY_DESC", "人気"], ["TRENDING_DESC", "今話題"]];
@@ -925,29 +925,24 @@ let rec = null; // { key, list, page, more, busy, err }
 let recFOpen = ""; // 開いている絞り込み（year・genre・fmt）
 let recPop = 0; // 情報の小窓を開いている作品
 const recInfo = new Map(); // 作品番号 → くわしい情報／"busy"／"err"（アプリを開いている間だけ覚える）
-const recAdding = new Set();
 let recIO = null;
 const recKey = () => JSON.stringify([recUI.sort, recUI.year, recUI.genres, recUI.formats]);
 const recSave = () => ls.set(K_REC, recUI);
 /* 登録済みか：AniList の番号が同じアニメ → 番号のないアニメはタイトルが同じ */
 function recOwnSets() {
   const anime = items.filter(i => i.k === "a");
-  return { ids: new Set(items.map(i => String(i.al || "")).filter(Boolean)), names: new Set(anime.filter(i => !i.al).map(i => alNorm(i.t)).filter(Boolean)) };
+  return { ids: new Set(items.map(i => String(i.al || "")).filter(Boolean)), names: new Set(anime.filter(i => !i.al).map(i => alNorm(i.t)).filter(Boolean)), hide: new Set((master.alHide || []).map(String)) };
 }
 const recIsOwn = (m, o) => o.ids.has(String(m.id)) || alNames(m).some(n => o.names.has(n));
+/* 一覧に出さない：登録済み・非表示にした作品 */
+const recSkip = (m, o) => o.hide.has(String(m.id)) || recIsOwn(m, o);
 /* 年・形式・話数の札と、スコア */
 const recYear = m => m.seasonYear || m.startDate?.year || "";
 const recLabs = m => [recYear(m) ? `${recYear(m)}年` : "", AL_FMT[m.format] || m.format || "", m.episodes && m.format !== "MOVIE" ? `全${m.episodes}話` : ""].filter(Boolean);
 const recScore = m => (m.averageScore ? `<span class="alr-sc" aria-label="平均スコア ${m.averageScore}">★<b>${m.averageScore}</b></span>` : `<span class="alr-sc none" aria-label="平均スコアなし">★<b>—</b></span>`);
-/* 右のボタン：＋次に見る／登録中…／登録済み */
-function recBtn(m, own) {
-  if (own) return `<span class="al-own alr-own">登録済み</span>`;
-  const busy = recAdding.has(m.id);
-  return `<button type="button" class="alr-add" data-alrec="add"${busy ? " disabled" : ""} aria-label="「${esc(alTitle(m))}」を次に見るに追加">${busy ? "追加中…" : "＋次に見る"}</button>`;
-}
 const recRowHtml = (m, o) =>
   `<div class="alr" role="button" tabindex="0" data-alrec="info" data-alid="${m.id}" aria-label="「${esc(alTitle(m))}」の情報"><span class="alr-im">${m.coverImage?.medium ? `<img src="${esc(m.coverImage.medium)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>
-    <span class="alr-tx"><b class="alr-t">${esc(alTitle(m))}</b><span class="alr-m">${recScore(m)}${recLabs(m).map(t => `<span class="alc-lab">${esc(t)}</span>`).join("")}</span></span>${recBtn(m, recIsOwn(m, o))}</div>`;
+    <span class="alr-tx"><b class="alr-t">${esc(alTitle(m))}</b><span class="alr-m">${recScore(m)}${recLabs(m).map(t => `<span class="alc-lab">${esc(t)}</span>`).join("")}</span></span>${recIsOwn(m, o) ? `<span class="al-own">登録済み</span>` : ""}</div>`;
 /* 絞り込みの札の中身 */
 function recFLab(k) {
   if (k === "year") return recUI.year ? [`${recUI.year}年`, true] : ["放送年", false];
@@ -1038,7 +1033,7 @@ function recPopHtml() {
         <button class="u-btn icon sm soft alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
       <dl class="alr-dl">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       <div class="alr-ov"><h5>あらすじ<small>AniListの説明（英語）</small></h5>${ov}</div>
-      <div class="alp-btns">${own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alrec="add"${recAdding.has(m.id) ? " disabled" : ""}>${recAdding.has(m.id) ? "追加中…" : "＋次に見る"}</button>`}<a class="alp-hide alr-link" href="https://anilist.co/anime/${m.id}" target="_blank" rel="noopener">AniListで開く</a></div>
+      <div class="alp-btns">${own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alrec="add">登録する</button>`}<button type="button" class="alp-hide" data-alrec="hide">非表示</button></div>
     </div></div>`;
 }
 async function recInfoLoad(id) {
@@ -1120,7 +1115,7 @@ async function recLoad() {
   /* 前に読んだページの残りから（その後に登録した作品は外す） */
   while (got < 20 && r.buf.length) {
     const m = r.buf.shift();
-    if (recIsOwn(m, o)) continue;
+    if (recSkip(m, o)) continue;
     r.list.push(m);
     got++;
   }
@@ -1131,7 +1126,7 @@ async function recLoad() {
       r.page++;
       r.more = d.more;
       d.list.forEach(m => {
-        if (ids.has(m.id) || recIsOwn(m, o)) return;
+        if (ids.has(m.id) || recSkip(m, o)) return;
         ids.add(m.id);
         if (got < 20) {
           r.list.push(m);
@@ -1168,53 +1163,42 @@ function recPopClose() {
   recDrawPop();
   $(`.alsheet.rec .alr[data-alid="${id}"]`)?.focus({ preventScroll: true });
 }
-/* ＋次に見る：AniList のくわしい情報から、追加画面の「AniListから探す」と同じ値を入れて登録する。話数の分だけ話も作る */
-async function recAdd(id) {
-  const m0 = rec && rec.list.find(x => x.id === id);
-  if (!m0 || recAdding.has(id) || recIsOwn(m0, recOwnSets())) return;
-  /* 最新のデータが届く前は登録しない（話数を古いデータで上書きしないため） */
-  if (syncBlock()) return;
-  recAdding.add(id);
-  recDrawRow(id);
-  if (recPop === id) recDrawPop();
-  try {
-    let m = recInfo.get(id);
-    if (!m || typeof m !== "object") {
-      m = await AL.detail(id);
-      recInfo.set(id, m);
-    }
-    const v = alToForm(m);
-    const sites = v.netflix ? ["Netflix"] : [];
-    const patch = buildPatch({ k: "a", t: v.t || alTitle(m0), s: NEXT, media: v.media, from: v.from, time: v.time, stations: [], plat: v.media === "stream" ? sites : [], vods: v.media === "stream" ? [] : sites, cours: v.cours, songs: [], noSongs: [], noF: [], series: v.series, slot: "", url: v.url, vurl: v.vurl, rel: "" });
-    patch.added = Date.now();
-    patch.al = m.id;
-    const nid = "u" + Date.now().toString(36);
-    await saveTitle(nid, patch, `「${patch.t}」を「次に見る」に追加しました`);
-    const it = items.find(x => x.id === nid);
-    const cnt = v.media === "movie" ? 0 : Math.min(m.episodes || 0, 500);
-    if (it && cnt) {
-      /* 放送日時がわかる話は AniList の日時、ほかは1週間おき */
-      const at = new Map((m.airingSchedule?.nodes || []).filter(x => x.episode && x.airingAt).map(x => [x.episode, Math.floor(x.airingAt / 60)]));
-      const l = [];
-      for (let k = 1; k <= cnt; k++) {
-        const e = { ...nextEp(it, l), n: `${k}話` };
-        if (at.has(k)) Object.assign(e, { t: at.get(k), nt: false });
-        l.push(e);
-      }
-      await saveEps(it, l, "");
-    }
-    if (v.cover) alSaveCover(nid, v.cover);
-  } catch (e) {
-    console.warn("AniList", e);
-    toast("追加できませんでした。少し時間をおいてお試しください");
-  }
-  recAdding.delete(id);
-  recDrawRow(id);
-  if (recPop === id) recDrawPop();
-}
 const recToggle = (l, v) => (v ? (l.includes(v) ? l.filter(x => x !== v) : [...l, v]) : []);
 const AL_REC_ACTIONS = [
-  ['[data-alrec="add"]', el => recAdd(+alRowOf(el).dataset.alid)],
+  [
+    '[data-alrec="add"]',
+    el => {
+      /* 登録する：新作・続編と同じく、AniList の情報を入れた追加画面を開く（ステータスは未視聴） */
+      const id = +alRowOf(el).dataset.alid;
+      recPop = 0;
+      close();
+      openForm(null);
+      form.k = "a";
+      form.s = "未視聴";
+      alReset();
+      redrawForm();
+      alPick(id);
+    },
+  ],
+  [
+    '[data-alrec="hide"]',
+    el => {
+      /* 非表示：新作・続編と同じ設定（master.alHide）。おすすめ・新作・続編・SERIES のどこにももう出さない */
+      const id = +alRowOf(el).dataset.alid;
+      master.alHide = [...new Set([...(master.alHide || []), id])];
+      saveMaster();
+      recPop = 0;
+      if (rec) rec.list = rec.list.filter(m => m.id !== id);
+      const row = $(`.alsheet.rec .alr[data-alid="${id}"]`),
+        box = $(".alsheet.rec .alr-list");
+      if (row) row.remove();
+      if (box) box.dataset.n = rec.list.length;
+      recDrawPop();
+      recDrawList();
+      if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
+      toast("この作品を非表示にしました（もう出しません）");
+    },
+  ],
   [
     '[data-alrec="info"]',
     el => {
