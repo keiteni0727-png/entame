@@ -1926,7 +1926,7 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .alr-pop .fgroup .chips{padding-top:2px}
 .alr-pop .chips button:not(.u-btn):not(.u-chip){position:relative;min-height:38px}
 .alr-pop .chips button:not(.u-btn):not(.u-chip)::after{content:"";position:absolute;inset:-3px}
-.alr-pop.k-year .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+.alr-pop.k-year .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .alr-pop.k-year .chips button:first-child{grid-column:span 2}
 .alc-tag.none,.alp-tag.none{background:var(--u-surface);color:var(--u-sub)}
 .alr-foot{display:grid;justify-items:start;gap:10px;min-height:1px}

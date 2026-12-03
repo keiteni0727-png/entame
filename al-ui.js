@@ -913,13 +913,16 @@ document.addEventListener(
 
 /* ---------- 番組表：おすすめ（新作・続編の画面の「おすすめ」） ----------
    AniList の日本のアニメを、タブごとの基準で20件ずつ並べる（高評価＝70点以上を点数順、人気＝5万人以上がリストに入れた作品を人数順、
-   今期＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。放送年・ジャンル・放送形態で絞り込める。
+   今期＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。年代（2020年代・2010年代…）で絞り込める。
    登録済みの作品（AniList の番号 → 番号のない作品はタイトル）は出さず、減った分は次のページから足す。
    行を押すと AniList の情報（あらすじ・話数・放送期間）の小窓。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
    並び・絞り込みはこの端末に覚える。
    読んだ一覧も条件ごとにこの端末に控え、12時間は AniList に聞き直さずに使い回す（新作・続編と同じ間隔。直近の6つの条件まで） */
 const K_REC = "entame.al.rec.v1";
-const K_RECC = "entame.al.rec.cache.v1";
+const K_RECC = "entame.al.rec.cache.v2";
+try {
+  localStorage.removeItem("entame.al.rec.cache.v1"); // ジャンル・形態の絞り込みがあったころの控え
+} catch (e) {}
 const REC_TTL = 12 * 3600e3,
   REC_KEEP = 6;
 /* タブ：名前・AniList の並び・基準（scoreMin／popMin は AniList で絞る、minScore は取ったあとに外す）・見出し・見出しの横の説明 */
@@ -931,24 +934,35 @@ const REC_TABS = {
 const REC_OLD = { SCORE_DESC: "score", POPULARITY_DESC: "pop", TRENDING_DESC: "season" }; // 前の形で覚えていた並び
 const REC_FMT = ["TV", "MOVIE", "SPECIAL", "OVA", "ONA"];
 const REC_SEASON = { 冬: "WINTER", 春: "SPRING", 夏: "SUMMER", 秋: "FALL" };
-const REC_GENRE = Object.keys(AL_GENRE);
-let recUI = Object.assign({ sort: "score", year: 0, genres: [], formats: [] }, ls.get(K_REC) || {});
+/* 年代：今の年代〜1990年代と「1980年代以前」。era＝年代の最初の年（1980 は1989年以前すべて） */
+const REC_ERA_MIN = 1980;
+const recEras = () => {
+  const l = [];
+  for (let y = Math.floor(new Date().getFullYear() / 10) * 10; y >= REC_ERA_MIN; y -= 10) l.push(y);
+  return l;
+};
+const recEraLab = e => (e <= REC_ERA_MIN ? `${REC_ERA_MIN}年代以前` : `${e}年代`);
+/* 年代 → AniList の開始日の範囲（「〜より後・〜より前」の YYYYMMDD） */
+const recEraRange = e => ({ startA: e > REC_ERA_MIN ? (e - 1) * 10000 + 1231 : 0, startB: (e + 10) * 10000 + 101 });
+const recUI0 = ls.get(K_REC) || {};
+let recUI = { sort: recUI0.sort, era: recUI0.era || 0 };
 recUI.sort = REC_OLD[recUI.sort] || (REC_TABS[recUI.sort] ? recUI.sort : "score");
-recUI.formats = recUI.formats.filter(f => REC_FMT.includes(f));
+/* 前の形（1年ずつ）で覚えていた放送年は、その年代にする */
+if (!recUI.era && recUI0.year) recUI.era = Math.max(REC_ERA_MIN, Math.floor(recUI0.year / 10) * 10);
 const recTab = () => REC_TABS[recUI.sort];
 /* 今のクール（日本時間）：{ season: "FALL", seasonYear: 2026, lab: "2026年秋" } */
 const recCour = () => {
   const c = nowCour();
   return { season: REC_SEASON[c.slice(4)], seasonYear: +c.slice(0, 4), lab: `${c.slice(0, 4)}年${c.slice(4)}` };
 };
-/* 今期は放送年の絞り込みを使わない（今のクールで決まるため） */
-const recYearOn = () => recUI.sort !== "season" && !!recUI.year;
+/* 今期は年代の絞り込みを使わない（今のクールで決まるため） */
+const recYearOn = () => recUI.sort !== "season" && !!recUI.era;
 let rec = null; // { key, at, list, buf, page, more, busy, err }
-let recFOpen = ""; // 開いている絞り込み（year・genre・fmt）
+let recFOpen = ""; // 開いている絞り込み（year＝年代）
 let recPop = 0; // 情報の小窓を開いている作品
 const recInfo = new Map(); // 作品番号 → くわしい情報／"busy"／"err"（アプリを開いている間だけ覚える）
 let recIO = null;
-const recKey = () => JSON.stringify([recUI.sort, recYearOn() ? recUI.year : 0, recUI.sort === "season" ? recCour().lab : "", recUI.genres, recUI.formats]);
+const recKey = () => JSON.stringify([recUI.sort, recYearOn() ? recUI.era : 0, recUI.sort === "season" ? recCour().lab : ""]);
 const recSave = () => ls.set(K_REC, recUI);
 /* 登録済みか：AniList の番号が同じアニメ → 番号のないアニメはタイトルが同じ */
 function recOwnSets() {
@@ -974,32 +988,18 @@ const recImg = (m, cls, big) => {
 const recRowHtml = (m, o) =>
   `<div class="alc" role="button" tabindex="0" data-alrec="info" data-alid="${m.id}" aria-label="「${esc(alTitle(m))}」の概要">${recImg(m, "alc-im")}<span class="alc-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span>
     <div class="alc-tx"><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recEps(m))}</small>${recMeta(m, 2, recWhen(m))}</div>${recIsOwn(m, o) ? `<span class="al-own">登録済み</span>` : ""}</div>`;
-/* 絞り込みの札の中身 */
-function recFLab(k) {
-  if (k === "year") return recYearOn() ? [`${recUI.year}年`, true] : ["放送年", false];
-  const l = k === "genre" ? recUI.genres : recUI.formats;
-  const name = k === "genre" ? "ジャンル" : "形態";
-  const lab = v => (k === "genre" ? AL_GENRE[v] : AL_FMT[v]) || v;
-  return !l.length ? [name, false] : l.length === 1 ? [lab(l[0]), true] : [`${name} ${l.length}`, true];
-}
+/* 絞り込みの札（年代） */
 const recFBtn = k => {
-  const [lab, on] = recFLab(k);
-  return `<button type="button" class="alr-fb${on ? " on" : ""}" data-alrec="fopen" data-alrecf="${k}" aria-haspopup="dialog" aria-expanded="${recFOpen === k}"><span>${esc(lab)}</span>${FST_CHEV}</button>`;
+  const on = recYearOn();
+  return `<button type="button" class="alr-fb${on ? " on" : ""}" data-alrec="fopen" data-alrecf="${k}" aria-haspopup="dialog" aria-expanded="${recFOpen === k}"><span>${esc(on ? recEraLab(recUI.era) : "年代")}</span>${FST_CHEV}</button>`;
 };
-const REC_FT = { year: "放送年", genre: "ジャンル", fmt: "放送形態" };
 function recFPop() {
-  const k = recFOpen;
-  if (!k) return "";
-  const chip = (attr, v, lab, on) => `<button type="button" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(lab)}</button>`;
-  let body = "";
-  if (k === "year") {
-    const y0 = new Date().getFullYear() + 1;
-    body = chip("data-alrecy", 0, "指定なし", !recUI.year) + Array.from({ length: y0 - 1969 }, (_, n) => chip("data-alrecy", y0 - n, String(y0 - n), recUI.year === y0 - n)).join("");
-  } else if (k === "genre") body = chip("data-alrecg", "", "指定なし", !recUI.genres.length) + REC_GENRE.map(g => chip("data-alrecg", g, AL_GENRE[g], recUI.genres.includes(g))).join("");
-  else body = chip("data-alrecm", "", "指定なし", !recUI.formats.length) + REC_FMT.map(f => chip("data-alrecm", f, AL_FMT[f], recUI.formats.includes(f))).join("");
-  return `<div class="fpop-scrim alr-scrim" data-alrec="fclose"></div><div class="fsdrop fpop alr-pop k-${k}" role="dialog" aria-label="${REC_FT[k]}"><div class="fpop-h"><b>${REC_FT[k]}</b>${k === "year" ? "" : `<small>複数選べます</small>`}<button type="button" class="u-btn sm" data-alrec="fclose">完了</button></div><div class="fgroup"><h5>${REC_FT[k]}</h5><div class="chips">${body}</div></div></div>`;
+  if (recFOpen !== "year") return "";
+  const chip = (v, lab, on) => `<button type="button" data-alrecy="${v}" aria-pressed="${on}">${esc(lab)}</button>`;
+  const body = chip(0, "指定なし", !recUI.era) + recEras().map(e => chip(e, recEraLab(e), recUI.era === e)).join("");
+  return `<div class="fpop-scrim alr-scrim" data-alrec="fclose"></div><div class="fsdrop fpop alr-pop k-year" role="dialog" aria-label="年代"><div class="fpop-h"><b>年代</b><button type="button" class="u-btn sm" data-alrec="fclose">完了</button></div><div class="fgroup"><h5>年代</h5><div class="chips">${body}</div></div></div>`;
 }
-const recNF = () => (recYearOn() ? 1 : 0) + (recUI.genres.length ? 1 : 0) + (recUI.formats.length ? 1 : 0);
+const recNF = () => (recYearOn() ? 1 : 0);
 /* 上の段：新作・続編と同じ形（大きなタブ＝並び順、その下の丸い札＝絞り込み） */
 const recNoteText = () => `AniListの日本のアニメ${rec && rec.at ? `（${esc(fmtAt(rec.at))}に確認）` : ""}／登録済み・非表示の作品は出しません`;
 function recTopHtml() {
@@ -1009,14 +1009,14 @@ function recTopHtml() {
   return `<div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
     <p class="aln-note">${recNoteText()}</p>
     <div class="aln-bar"><div class="aln-tabs" role="tablist" aria-label="並び順">${tabs}</div>
-    <div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recUI.sort === "season" ? "" : recFBtn("year")}${recFBtn("genre")}${recFBtn("fmt")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}</div>`;
+    <div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recUI.sort === "season" ? "" : recFBtn("year")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}</div>`;
 }
 /* 一覧の見出し：新作・続編の「続編・つながる作品」と同じ形。小さい字に並び順と絞り込みの条件 */
 function recHeadHtml() {
   const t = recTab();
   const h = recUI.sort === "season" ? `${recCour().lab}のアニメ` : t.h,
     sub = t.sub;
-  const cond = [recYearOn() ? `${recUI.year}年` : "", ...recUI.genres.map(g => AL_GENRE[g] || g), ...recUI.formats.map(f => AL_FMT[f] || f)].filter(Boolean);
+  const cond = recYearOn() ? [recEraLab(recUI.era)] : [];
   return `<div class="aln-h"><h4>${h}</h4><small>${esc([sub, ...cond].join("・"))}</small></div>`;
 }
 /* 下の段：読み込み中・エラー・0件・最後まで（新作・続編と同じ小さなお知らせ） */
@@ -1179,7 +1179,7 @@ async function recLoad() {
   try {
     for (let n = 0; n < 4 && got < 20 && r.more; n++) {
       const t = recTab();
-      const d = await AL.recommend({ page: r.page + 1, sort: t.sort, scoreMin: t.scoreMin, popMin: t.popMin, ...(recUI.sort === "season" ? recCour() : { year: recYearOn() ? recUI.year : 0 }), genres: recUI.genres, formats: recUI.formats.length ? recUI.formats : REC_FMT });
+      const d = await AL.recommend({ page: r.page + 1, sort: t.sort, scoreMin: t.scoreMin, popMin: t.popMin, ...(recUI.sort === "season" ? recCour() : recYearOn() ? recEraRange(recUI.era) : {}), formats: REC_FMT });
       if (rec !== r) return;
       if (!r.page) r.at = Date.now();
       r.page++;
@@ -1226,7 +1226,6 @@ function recPopClose() {
   recDrawPop();
   $(`.alsheet.rec .alc[data-alid="${id}"]`)?.focus({ preventScroll: true });
 }
-const recToggle = (l, v) => (v ? (l.includes(v) ? l.filter(x => x !== v) : [...l, v]) : []);
 const AL_REC_ACTIONS = [
   [
     '[data-alrec="add"]',
@@ -1290,32 +1289,18 @@ const AL_REC_ACTIONS = [
     },
   ],
   ['[data-alrec="fclose"]', () => recFClose()],
-  /* 放送年は1つだけ（選んだら閉じる）。ジャンル・形態は複数（「指定なし」で全部外す） */
+  /* 年代は1つだけ（選んだら閉じる） */
   [
     "[data-alrecy]",
     el => {
-      recUI.year = +el.dataset.alrecy || 0;
+      recUI.era = +el.dataset.alrecy || 0;
       recFClose();
-    },
-  ],
-  [
-    "[data-alrecg]",
-    el => {
-      recUI.genres = recToggle(recUI.genres, el.dataset.alrecg);
-      recDrawTop();
-    },
-  ],
-  [
-    "[data-alrecm]",
-    el => {
-      recUI.formats = recToggle(recUI.formats, el.dataset.alrecm);
-      recDrawTop();
     },
   ],
   [
     '[data-alrec="clear"]',
     () => {
-      Object.assign(recUI, { year: 0, genres: [], formats: [] });
+      recUI.era = 0;
       recFOpen = "";
       recChanged();
     },

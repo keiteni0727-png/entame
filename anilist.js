@@ -66,16 +66,18 @@
   }
 
   /* おすすめ：20件ずつ。日本の作品だけ・成人向けとこれから放送の作品は出さない。
-     o＝{ page, sort, year, genres, formats, scoreMin, popMin, season, seasonYear }（AniList の「〜より大きい」に合わせて1引く）
+     o＝{ page, sort, formats, scoreMin, popMin, season, seasonYear, startA, startB }（点数・人数は AniList の「〜より大きい」に合わせて1引く。
+     startA・startB は開始日の範囲：YYYYMMDD の「より後・より前」）
      同じ点数の作品の並びが毎回変わらないように、2つ目の並びは作品番号 */
   async function recommend(o) {
     /* 使う条件だけを入れる（空の条件を null で送ると、AniList はエラーにしたり「値がない作品」で絞ったりするため） */
     const A = [
       ["s", "[MediaSort]", "sort", [o.sort, "ID_DESC"]],
       ["f", "[MediaFormat]", "format_in", o.formats],
-      ["y", "Int", "seasonYear", o.seasonYear || o.year],
+      ["y", "Int", "seasonYear", o.seasonYear],
       ["se", "MediaSeason", "season", o.season],
-      ["g", "[String]", "genre_in", o.genres.length ? o.genres : null],
+      ["da", "FuzzyDateInt", "startDate_greater", o.startA],
+      ["db", "FuzzyDateInt", "startDate_lesser", o.startB],
       ["sc", "Int", "averageScore_greater", o.scoreMin ? o.scoreMin - 1 : null],
       ["po", "Int", "popularity_greater", o.popMin ? o.popMin - 1 : null],
     ].filter(x => x[3] != null && x[3] !== 0);
