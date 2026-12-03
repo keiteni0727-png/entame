@@ -237,7 +237,7 @@ function onAlClick(e) {
 }
 /* SERIES の行・たたむ行・お知らせの作品（押せる div）：Enter・スペースでも押せる */
 document.addEventListener("keydown", e => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('.serit[role="button"],.sersub[role="button"],.alc[role="button"],.alg[role="button"],.alr[role="button"]')) {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('.serit[role="button"],.sersub[role="button"],.alc[role="button"],.alg[role="button"]')) {
     e.preventDefault();
     e.target.click();
   }
@@ -936,13 +936,22 @@ function recOwnSets() {
 const recIsOwn = (m, o) => o.ids.has(String(m.id)) || alNames(m).some(n => o.names.has(n));
 /* 一覧に出さない：登録済み・非表示にした作品 */
 const recSkip = (m, o) => o.hide.has(String(m.id)) || recIsOwn(m, o);
-/* 年・形式・話数の札と、スコア */
-const recYear = m => m.seasonYear || m.startDate?.year || "";
-const recLabs = m => [recYear(m) ? `${recYear(m)}年` : "", AL_FMT[m.format] || m.format || "", m.episodes && m.format !== "MOVIE" ? `全${m.episodes}話` : ""].filter(Boolean);
-const recScore = m => (m.averageScore ? `<span class="alr-sc" aria-label="平均スコア ${m.averageScore}">★<b>${m.averageScore}</b></span>` : `<span class="alr-sc none" aria-label="平均スコアなし">★<b>—</b></span>`);
+/* 続編のカードと同じ形：左上のシールにスコア、2行目に話数、札（アニメ・形式・ジャンル）、右端に放送時期 */
+const recScore = m => (m.averageScore ? `★${m.averageScore}` : "★—");
+const recEps = (m, dur) => (m.format === "MOVIE" ? "映画" : m.episodes ? `全${m.episodes}話${dur && m.duration ? `（1話${m.duration}分）` : ""}` : m.status === "RELEASING" ? "放送中（全話数は未定）" : "話数不明");
+const recWhen = m => (m.season && m.seasonYear ? `${m.seasonYear}年${AL_SEASON[m.season]}` : m.seasonYear || m.startDate?.year ? `${m.seasonYear || m.startDate.year}年` : "時期不明");
+const recMeta = (m, nG, when) =>
+  `<span class="alc-meta">${["アニメ", m.format && m.format !== "TV" ? AL_FMT[m.format] || m.format : "", ...(m.genres || []).map(g => AL_GENRE[g]).filter(Boolean).slice(0, nG)]
+    .filter(Boolean)
+    .map(t => `<span class="alc-lab">${esc(t)}</span>`)
+    .join("")}<span class="alc-when">${esc(when)}</span></span>`;
+const recImg = (m, cls, big) => {
+  const u = big ? m.coverImage?.large || m.coverImage?.medium : m.coverImage?.medium || m.coverImage?.large;
+  return `<span class="${cls}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+};
 const recRowHtml = (m, o) =>
-  `<div class="alr" role="button" tabindex="0" data-alrec="info" data-alid="${m.id}" aria-label="「${esc(alTitle(m))}」の情報"><span class="alr-im">${m.coverImage?.medium ? `<img src="${esc(m.coverImage.medium)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>
-    <span class="alr-tx"><b class="alr-t">${esc(alTitle(m))}</b><span class="alr-m">${recScore(m)}${recLabs(m).map(t => `<span class="alc-lab">${esc(t)}</span>`).join("")}</span></span>${recIsOwn(m, o) ? `<span class="al-own">登録済み</span>` : ""}</div>`;
+  `<div class="alc" role="button" tabindex="0" data-alrec="info" data-alid="${m.id}" aria-label="「${esc(alTitle(m))}」の概要">${recImg(m, "alc-im")}<span class="alc-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span>
+    <div class="alc-tx"><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recEps(m))}</small>${recMeta(m, 2, recWhen(m))}</div>${recIsOwn(m, o) ? `<span class="al-own">登録済み</span>` : ""}</div>`;
 /* 絞り込みの札の中身 */
 function recFLab(k) {
   if (k === "year") return recUI.year ? [`${recUI.year}年`, true] : ["放送年", false];
@@ -969,22 +978,29 @@ function recFPop() {
   return `<div class="fpop-scrim alr-scrim" data-alrec="fclose"></div><div class="fsdrop fpop alr-pop k-${k}" role="dialog" aria-label="${REC_FT[k]}"><div class="fpop-h"><b>${REC_FT[k]}</b>${k === "year" ? "" : `<small>複数選べます</small>`}<button type="button" class="u-btn sm" data-alrec="fclose">完了</button></div><div class="fgroup"><h5>${REC_FT[k]}</h5><div class="chips">${body}</div></div></div>`;
 }
 const recNF = () => (recUI.year ? 1 : 0) + (recUI.genres.length ? 1 : 0) + (recUI.formats.length ? 1 : 0);
+/* 上の段：新作・続編と同じ形（大きなタブ＝並び順、その下の丸い札＝絞り込み） */
 function recTopHtml() {
-  const sort = REC_SORT.map(([v, t]) => `<button type="button" data-alrec="sort" data-alrecs="${v}" aria-pressed="${recUI.sort === v}">${t}</button>`).join("");
+  const tabs = REC_SORT.map(([v, t]) => `<button type="button" role="tab" data-alrec="sort" data-alrecs="${v}" aria-selected="${recUI.sort === v}">${t}</button>`).join("");
   return `<div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
-    <p class="aln-note">AniListの評価・人気の順／登録済みの作品は出しません</p>
-    <div class="alr-bar"><span class="aln-seg" role="group" aria-label="並び順">${sort}</span><div class="alr-filt" role="group" aria-label="絞り込み">${recFBtn("year")}${recFBtn("genre")}${recFBtn("fmt")}${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}</div>`;
+    <p class="aln-note">AniListの情報／登録済み・非表示にした作品は出しません</p>
+    <div class="aln-bar"><div class="aln-tabs" role="tablist" aria-label="並び順">${tabs}</div>
+    <div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recFBtn("year")}${recFBtn("genre")}${recFBtn("fmt")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}</div>`;
 }
-/* 下の段：読み込み中・エラー・0件・最後まで */
+/* 一覧の見出し：新作・続編の「続編・つながる作品」と同じ形。小さい字に並び順と絞り込みの条件 */
+const REC_H = { SCORE_DESC: ["高評価のアニメ", "スコア順"], POPULARITY_DESC: ["人気のアニメ", "登録者数順"], TRENDING_DESC: ["今話題のアニメ", "最近の注目順"] };
+function recHeadHtml() {
+  const [h, sub] = REC_H[recUI.sort] || REC_H.SCORE_DESC;
+  const cond = [recUI.year ? `${recUI.year}年` : "", ...recUI.genres.map(g => AL_GENRE[g] || g), ...recUI.formats.map(f => AL_FMT[f] || f)].filter(Boolean);
+  return `<div class="aln-h"><h4>${h}</h4><small>${esc([sub, ...cond].join("・"))}</small></div>`;
+}
+/* 下の段：読み込み中・エラー・0件・最後まで（新作・続編と同じ小さなお知らせ） */
 function recFootHtml() {
   if (!rec) return "";
-  if (rec.err)
-    return `<div class="alr-state err"><p>${esc(rec.err)}</p><button type="button" class="u-btn sm alr-retry" data-alrec="retry">もう一度</button></div>`;
-  if (rec.busy) return `<div class="alr-state busy" role="status"><span class="alr-spin" aria-hidden="true"></span><p>${rec.list.length ? "続きを読み込み中…" : "AniListから読み込み中…"}</p></div>`;
-  if (!rec.list.length)
-    return `<div class="alr-state"><p>${recNF() ? "条件に合う作品がありません" : "表示できる作品がありません"}</p>${recNF() ? `<button type="button" class="u-btn sm alr-retry" data-alrec="clear">絞り込みを解除</button>` : ""}</div>`;
-  if (!recMore()) return `<div class="alr-state end"><p>これで全部です（${rec.list.length}件）</p></div>`;
-  return `<div class="alr-state more"></div>`;
+  if (rec.err) return `<p class="alx-msg err">${esc(rec.err)}</p><button type="button" class="u-btn sm alr-retry" data-alrec="retry">もう一度</button>`;
+  if (rec.busy) return `<p class="alx-msg" role="status">${rec.list.length ? "続きを読み込み中…" : "AniListから読み込み中…"}</p>`;
+  if (!rec.list.length) return `<p class="alx-msg">${recNF() ? "条件に合う作品はありません" : "表示できる作品はありません"}</p>`;
+  if (!recMore()) return `<p class="alx-msg">これで全部です（${rec.list.length}件）</p>`;
+  return "";
 }
 /* 情報の小窓 */
 const recYmd = d => (d && d.year ? `${d.year}/${d.month || "?"}${d.month && d.day ? `/${d.day}` : ""}` : "");
@@ -1006,6 +1022,7 @@ const recPlain = t =>
     .replace(/&amp;/g, "&")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+/* 概要の小窓：新作・続編の小窓と同じ形（シール・タイトル・話数・札・放送期間・あらすじ・登録する／非表示） */
 function recPopHtml() {
   const m0 = recPop && rec && rec.list.find(x => x.id === recPop);
   if (!m0) return "";
@@ -1013,26 +1030,19 @@ function recPopHtml() {
   if (d === undefined) recInfoLoad(recPop);
   const m = d && typeof d === "object" ? { ...m0, ...d } : m0;
   const own = recIsOwn(m0, recOwnSets());
-  const genres = (m.genres || []).map(g => AL_GENRE[g]).filter(Boolean);
-  const rows = [
-    ["話数", m.format === "MOVIE" ? "映画" : m.episodes ? `全${m.episodes}話${m.duration ? `（1話${m.duration}分）` : ""}` : m.status === "RELEASING" ? "放送中（全話数は未定）" : "不明"],
-    ["放送期間", recSpan(m)],
-    ["スコア", m.averageScore ? `★ ${m.averageScore}` : "まだありません"],
-  ];
   const ov =
     d === "err"
-      ? `<p class="alp-ov sub">AniListから読み込めませんでした</p>`
+      ? `<p class="alp-ov sub">あらすじを読み込めませんでした</p>`
       : !d || d === "busy"
         ? `<p class="alp-ov sub">あらすじを読み込み中…</p>`
         : recPlain(m.description)
           ? `<p class="alp-ov">${esc(recPlain(m.description))}</p>`
           : `<p class="alp-ov sub">あらすじはまだありません</p>`;
   return `<div class="alp" data-alid="${m.id}"><div class="alp-scrim" data-alrec="pclose"></div>
-    <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の情報">
-      <div class="alp-hd"><span class="alc-im alp-im">${m.coverImage?.large || m.coverImage?.medium ? `<img src="${esc(m.coverImage.large || m.coverImage.medium)}" alt="" onerror="this.remove()">` : ""}</span><div class="alc-tx"><b class="jbr">${jbr(alTitle(m))}</b>${m.title?.romaji && m.title.romaji !== alTitle(m) ? `<small>${esc(m.title.romaji)}</small>` : ""}<span class="alc-meta">${[AL_FMT[m.format] || m.format, ...genres.slice(0, 4)].filter(Boolean).map(t => `<span class="alc-lab">${esc(t)}</span>`).join("")}</span></div>
+    <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
+      <div class="alp-hd">${recImg(m, "alc-im alp-im", true)}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recEps(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
         <button class="u-btn icon sm soft alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
-      <dl class="alr-dl">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      <div class="alr-ov"><h5>あらすじ<small>AniListの説明（英語）</small></h5>${ov}</div>
+      ${ov}
       <div class="alp-btns">${own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alrec="add">登録する</button>`}<button type="button" class="alp-hide" data-alrec="hide">非表示</button></div>
     </div></div>`;
 }
@@ -1054,7 +1064,7 @@ function recOpen() {
   const o = recOwnSets();
   $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="sheet alsheet rec" role="dialog" aria-modal="true" aria-label="おすすめ">
     <div class="aln-top">${recTopHtml()}</div>
-    <div class="aln-body alr-body"><div class="alr-list" data-n="${rec.list.length}">${rec.list.map(m => recRowHtml(m, o)).join("")}</div><div class="alr-foot">${recFootHtml()}</div></div><div class="alr-popwrap">${recPopHtml()}</div></div>`;
+    <div class="aln-body alr-body"><section class="aln-sec">${recHeadHtml()}<div class="aln-cards alr-list" data-n="${rec.list.length}">${rec.list.map(m => recRowHtml(m, o)).join("")}</div><div class="alr-foot">${recFootHtml()}</div></section></div><div class="alr-popwrap">${recPopHtml()}</div></div>`;
   if (keep) $(".alr-body").scrollTop = keep;
   recWatch();
   if (!rec.list.length && !rec.busy && !rec.err && recMore()) recLoad();
@@ -1072,14 +1082,14 @@ function recDrawList() {
   recWatch();
 }
 function recDrawRow(id) {
-  const r = $(`.alsheet.rec .alr[data-alid="${id}"]`),
+  const r = $(`.alsheet.rec .alc[data-alid="${id}"]`),
     m = rec && rec.list.find(x => x.id === id);
   if (!r || !m) return;
   const t = document.createElement("template");
   t.innerHTML = recRowHtml(m, recOwnSets());
   const f = document.activeElement && r.contains(document.activeElement);
   r.replaceWith(t.content.firstElementChild);
-  if (f) $(`.alsheet.rec .alr[data-alid="${id}"]`)?.focus({ preventScroll: true });
+  if (f) $(`.alsheet.rec .alc[data-alid="${id}"]`)?.focus({ preventScroll: true });
 }
 function recDrawPop() {
   const w = $(".alsheet.rec .alr-popwrap");
@@ -1161,7 +1171,7 @@ function recPopClose() {
   const id = recPop;
   recPop = 0;
   recDrawPop();
-  $(`.alsheet.rec .alr[data-alid="${id}"]`)?.focus({ preventScroll: true });
+  $(`.alsheet.rec .alc[data-alid="${id}"]`)?.focus({ preventScroll: true });
 }
 const recToggle = (l, v) => (v ? (l.includes(v) ? l.filter(x => x !== v) : [...l, v]) : []);
 const AL_REC_ACTIONS = [
@@ -1189,7 +1199,7 @@ const AL_REC_ACTIONS = [
       saveMaster();
       recPop = 0;
       if (rec) rec.list = rec.list.filter(m => m.id !== id);
-      const row = $(`.alsheet.rec .alr[data-alid="${id}"]`),
+      const row = $(`.alsheet.rec .alc[data-alid="${id}"]`),
         box = $(".alsheet.rec .alr-list");
       if (row) row.remove();
       if (box) box.dataset.n = rec.list.length;

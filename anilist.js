@@ -69,7 +69,7 @@
      同じ点数の作品の並びが毎回変わらないように、2つ目の並びは作品番号 */
   async function recommend(o) {
     const q = `query($p:Int,$s:[MediaSort],$y:Int,$g:[String],$f:[MediaFormat]){Page(page:$p,perPage:20){pageInfo{hasNextPage}
-      media(type:ANIME,isAdult:false,sort:$s,seasonYear:$y,genre_in:$g,format_in:$f){id title{native romaji english} synonyms format status episodes seasonYear startDate{year month day} coverImage{large medium} averageScore}}}`;
+      media(type:ANIME,isAdult:false,sort:$s,seasonYear:$y,genre_in:$g,format_in:$f){id title{native romaji english} synonyms format status episodes season seasonYear startDate{year month day} coverImage{large medium} averageScore genres}}}`;
     const d = await gql(q, { p: o.page, s: [o.sort, "ID_DESC"], y: o.year || null, g: o.genres.length ? o.genres : null, f: o.formats });
     return { list: d.Page.media, more: !!d.Page.pageInfo.hasNextPage };
   }

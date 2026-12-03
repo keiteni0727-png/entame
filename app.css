@@ -1830,7 +1830,7 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .aln-mode button{height:38px;padding:0 14px;border:0;border-radius:11px;background:none;color:var(--u-ink);font:400 15px/1 var(--fd);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .aln-mode [aria-selected="true"]{background:var(--kbg);color:var(--pop)}
 .aln-note{margin:0;font-size:var(--fs-xs);line-height:1.5;color:var(--u-sub)}
-.aln-bar{display:grid;gap:10px;min-width:0}
+.aln-bar{position:relative;display:grid;gap:10px;min-width:0}
 .aln-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
 .aln-tabs::-webkit-scrollbar{display:none}
 .aln-tabs button{flex:none;display:inline-flex;align-items:center;gap:5px;height:40px;box-sizing:border-box;padding:0 14px;border:2px solid var(--k);border-radius:14px;background:var(--u-surface);color:var(--u-ink);font:400 15px/1 var(--fd);white-space:nowrap;cursor:pointer}
@@ -1911,17 +1911,14 @@ html[data-gsz="s"] .pgrid{--gc:3}
   .aln-seg button,.nx-seg button{height:34px;padding:0 14px;font-size:var(--fs-m)}
   .aln-own{margin-left:4px;font-size:var(--fs-m)}
 }
-/* おすすめ：並び替え・絞り込みの札・一覧の行・下の段（読み込み中・0件・エラー）・情報の小窓 */
-.alr-bar{position:relative;display:grid;gap:10px;min-width:0}
-.alr-filt{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.alr-fb,.alr-clr{position:relative;display:inline-flex;align-items:center;gap:4px;height:32px;box-sizing:border-box;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.alr-fb{max-width:100%;padding:0 9px 0 12px;border:2px solid var(--k);border-radius:999px;background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-s)/1 var(--u-f)}
+/* おすすめ：新作・続編と同じ部品（.aln-tabs・.aln-seg・.alc・.alp）を使う。ここは絞り込みの札の ▾・解除・絞り込みの小窓・下の段だけ */
+.aln-seg .alr-fb{display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:0 8px 0 12px}
 .alr-fb span{min-width:0;max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .alr-fb .fst-cv{flex:none;opacity:.7}
-.alr-fb.on{background:var(--kbg);color:var(--pop)}
+.aln-seg .alr-fb.on{background:var(--pop);color:var(--onpop)}
 .alr-fb[aria-expanded="true"] .fst-cv{rotate:180deg}
-.alr-clr{padding:0 6px;border:0;background:none;color:var(--u-sub);font:700 var(--fs-s)/1 var(--u-f);text-decoration:underline;text-underline-offset:3px}
-.alr-fb::after,.alr-clr::after{content:"";position:absolute;inset:-7px -3px}
+.alr-clr{position:relative;height:32px;padding:0 6px;border:0;background:none;color:var(--u-sub);font:700 var(--fs-s)/1 var(--u-f);white-space:nowrap;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.alr-clr::after{content:"";position:absolute;inset:-7px -3px}
 .fsdrop.fpop.alr-pop{max-height:min(52vh,440px)}
 .alr-pop .fpop-h .u-btn{position:relative}
 .alr-pop .fpop-h .u-btn::after{content:"";position:absolute;inset:-8px -6px}
@@ -1931,43 +1928,10 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .alr-pop .chips button:not(.u-btn):not(.u-chip)::after{content:"";position:absolute;inset:-3px}
 .alr-pop.k-year .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
 .alr-pop.k-year .chips button:first-child{grid-column:span 2}
-.alr-list{display:grid;gap:14px;min-width:0}
-.alr{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:2px solid var(--k);border-radius:18px;background:var(--u-surface);box-shadow:4px 4px 0 var(--ks);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.alr-im{flex:none;width:46px;aspect-ratio:2/3;border:2px solid var(--k);border-radius:8px;overflow:hidden;background:var(--u-chip);transform:rotate(-2deg)}
-.alr:nth-child(even) .alr-im{transform:rotate(1.5deg)}
-.alr-im img{display:block;width:100%;height:100%;object-fit:cover}
-.alr-tx{flex:1;min-width:0;display:grid;gap:6px}
-.alr-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-base);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
-.alr-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.alr-sc{display:inline-flex;align-items:baseline;gap:2px;margin-right:2px;font:900 var(--fs-xs)/1.4 var(--fn);color:var(--u-accent);white-space:nowrap}
-.alr-sc b{font-size:var(--fs-base)}
-.alr-sc.none{color:var(--u-sub)}
-@media (hover:hover){.alr:hover{border-color:var(--u-accent)}}
-.alr:active{translate:2px 2px}
-.alr-state{display:grid;justify-items:center;gap:12px;padding:24px 8px 8px;text-align:center;font-size:var(--fs-m);font-weight:700;color:var(--u-sub)}
-.alr-state p{margin:0;max-width:30em;text-wrap:balance}
-.alr-list:empty+.alr-foot .alr-state{padding-top:48px}
-.alr-state.err p{color:var(--u-danger)}
-.alr-state.more{height:1px;padding:0}
+.alc-tag.none,.alp-tag.none{background:var(--u-surface);color:var(--u-sub)}
+.alr-foot{display:grid;justify-items:start;gap:10px;min-height:1px}
+.alr-list:empty{display:none}
 .sheet:not(.form) .alr-retry.u-btn.sm{height:44px;padding:0 18px;font-size:var(--fs-m)}
-.alr-spin{width:22px;height:22px;box-sizing:border-box;border:3px solid var(--u-line);border-top-color:var(--u-accent);border-radius:50%;animation:alrspin .8s linear infinite}
-@keyframes alrspin{to{rotate:360deg}}
-@media (prefers-reduced-motion:reduce){.alr-spin{animation-duration:2.4s}}
-.alr-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;padding:12px 14px;border:2px solid var(--k);border-radius:14px;background:var(--u-bg);font-size:var(--fs-m)}
-.alr-dl div{display:contents}
-.alr-dl dt{font-weight:700;color:var(--u-sub)}
-.alr-dl dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-.alr-ov{display:grid;gap:6px}
-.alr-ov h5{display:flex;align-items:baseline;gap:8px;margin:0;font:400 var(--fs-base)/1.3 var(--fd)}
-.alr-ov h5 small{font:700 var(--fs-xs)/1.3 var(--u-f);color:var(--u-sub)}
-@media (min-width:700px){
-  .alr-im{width:52px}
-  .alr{gap:14px;padding:10px 14px 10px 12px}
-}
-@media (min-width:1000px){
-  .alr-bar{display:flex;align-items:center;gap:18px}
-  .alr-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
-}
 /* AniListで確認：今の値と AniList の値を並べる */
 .alchk h3 small{display:block;font-size:var(--fs-s);color:var(--u-sub);font-weight:600}
 .alchk .alx-row{margin-bottom:8px}
