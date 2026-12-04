@@ -89,6 +89,16 @@
     return { list: d.Page.media, more: !!d.Page.pageInfo.hasNextPage };
   }
 
+  /* 登録済みの作品の点数・リスト数：作品番号をまとめて50件ずつ聞く → { 番号: [点数, リスト数] } */
+  async function stats(ids) {
+    const out = {};
+    for (let n = 0; n < ids.length; n += 50) {
+      const d = await gql(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id averageScore popularity}}}`, { ids: ids.slice(n, n + 50) });
+      d.Page.media.forEach(m => (out[m.id] = [m.averageScore || 0, m.popularity || 0]));
+    }
+    return out;
+  }
+
   /* 画像を取り出す（貼り付けと同じ流れで縮小して保存するため） */
   async function image(url) {
     const r = await fetch(url);
@@ -96,5 +106,5 @@
     return r.blob();
   }
 
-  globalThis.AL = { gql, search, detail, rels, upcoming, recommend, image };
+  globalThis.AL = { gql, search, detail, rels, upcoming, recommend, stats, image };
 })();

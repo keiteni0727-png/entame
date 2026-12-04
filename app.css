@@ -2757,3 +2757,10 @@ header{view-transition-name:hdr}
 .nensheet .nen-ul{padding:8px 0 0}
 @media (min-width:900px){.nen-ul{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.nensheet .nen-ul{grid-template-columns:1fr}}
 
+/* 登録済みのアニメの AniList の点数・リスト数（グリッド＝ポスターの右下、リスト＝タイトルの下、詳細＝タイトルとボタンの下） */
+.ast-g{position:absolute;right:6px;bottom:6px;z-index:1;padding:1px 6px;border:1.5px solid var(--k2);border-radius:var(--r-s);box-shadow:1px 1px 0 var(--ks);background:var(--pop);color:var(--onpop);font:900 var(--fs-xs)/1.5 var(--u-f);pointer-events:none}
+.ast-l{display:inline-flex;gap:4px;align-items:center;margin-right:2px;font:800 var(--fs-xs)/1.5 var(--u-f);color:var(--u-text);white-space:nowrap}
+.ast-l b{padding:0 6px;border:1.5px solid var(--k2);border-radius:var(--r-s);background:var(--pop);color:var(--onpop)}
+.ast-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 var(--fs-s)/1.4 var(--u-f)}
+.ast-d b{padding:1px 8px;border:2px solid var(--k);border-radius:6px;background:var(--pop);color:var(--onpop);transform:rotate(-4deg)}
+.ast-d small{width:100%;font-weight:700;color:var(--u-sub);font-size:var(--fs-xs)}

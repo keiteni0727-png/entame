@@ -140,7 +140,7 @@ function contCours(i) {
 function slotRow(i) {
   return `<div class="row${i.s === "視聴済み" ? " done" : ""} lst thr ls-${esc(i.s || "none")}"><button class="slot" type="button" data-id="${i.id}">
     <span class="time">${i.from ? `${+i.from.slice(5, 7)}/${+i.from.slice(8, 10)}` : "—"}${mediaTag(i)}${curKind() === "all" || (state.xser && state.series.length) ? kindTag(i) : ""}</span>${thumbHtml(i)}
-    <span class="ttl"><strong class="jbr">${jbr(i.t)}</strong><span class="meta"><span class="pmob">${stPill(i)}</span>${libLabels(i)}${missBadge(i)}</span></span>
+    <span class="ttl"><strong class="jbr">${jbr(i.t)}</strong><span class="meta">${typeof alStList === "function" ? alStList(i) : ""}<span class="pmob">${stPill(i)}</span>${libLabels(i)}${missBadge(i)}</span></span>
     <span class="pwide">${stPill(i)}</span></button></div>`;
 }
 /* 放送の長さ（分）：アニメ30分・ドラマ60分。ON AIR の表示と、番組表で翌週へ移すときに使う */
@@ -331,7 +331,7 @@ function weekCard(i, dayKey, isNext, onAir) {
   </div>`;
 }
 function renderWeek() {
-  /* 新作・続編のお知らせ：1日1回だけ AniList に確認（終わったら上の札を描き直す） */
+  /* 新作・続編のお知らせ：12時間に1回だけ AniList に確認（終わったら上の札を描き直す） */
   if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
   const g = weekGroups();
   const nowMs = Date.now();
@@ -654,6 +654,8 @@ function render() {
   renderBnav();
   document.documentElement.classList.toggle("fshopen", state.mode === "yt" ? yst.fp === "all" : state.mode === "sr" || state.mode === "mu" ? lui.fp === "all" : state.fOpen === "all");
   if (!loaded) return;
+  /* 登録済みのアニメの AniList の点数・リスト数（1週間に1回。新しく登録した作品の分はすぐ） */
+  if (typeof alStatsRefresh === "function" && isSynced()) setTimeout(() => alStatsRefresh(), 0);
   const y = U.lockY ?? scrollY;
   const mainEl = $("#main");
   const prevH = mainEl ? mainEl.offsetHeight : 0;

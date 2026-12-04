@@ -389,7 +389,7 @@ const gridTag = (it, attr) => {
   return l ? `<span class="ptag mtag m-${l[1]}">${l[0]}</span>` : "";
 };
 const gridCell = (it, attr = "data-id", ik = it) =>
-  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}</span><span class="pttl jbr">${jbr(it.t || "（タイトルなし）")}</span>${gridProg(it, attr)}</button>`;
+  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${attr === "data-id" && typeof alStGrid === "function" ? alStGrid(it) : ""}</span><span class="pttl jbr">${jbr(it.t || "（タイトルなし）")}</span>${gridProg(it, attr)}</button>`;
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-lview],[data-yview]");
   if (!b) return;

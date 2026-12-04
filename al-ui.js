@@ -918,13 +918,13 @@ document.addEventListener(
    続編・外伝（AniList のつながりに前の作品・本編がある作品）は、前の作品を登録済みのときだけ出す（見ていない作品の2期を勧めないため）。
    行を押すと話数・リスト数・放送期間の小窓（AniList のあらすじは英語しかないので出さない）。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
    並び・絞り込みはこの端末に覚える。
-   読んだ一覧も条件ごとにこの端末に控え、12時間は AniList に聞き直さずに使い回す（新作・続編と同じ間隔。直近の6つの条件まで） */
+   読んだ一覧も条件ごとにこの端末に控え、1週間は AniList に聞き直さずに使い回す（直近の6つの条件まで） */
 const K_REC = "entame.al.rec.v1";
 const K_RECC = "entame.al.rec.cache.v4";
 try {
   ["entame.al.rec.cache.v1", "entame.al.rec.cache.v2", "entame.al.rec.cache.v3"].forEach(k => localStorage.removeItem(k)); // 前の形の控え（v1＝ジャンル・形態の絞り込みがあったころ、v2＝放送終了日・1話の長さがないころ、v3＝前の作品がないころ）
 } catch (e) {}
-const REC_TTL = 12 * 3600e3,
+const REC_TTL = 7 * 86400e3,
   REC_KEEP = 6;
 /* タブ：名前・AniList の並び・基準（scoreMin／popMin は AniList で絞る、minScore は取ったあとに外す）・見出し・見出しの横の説明 */
 const REC_TABS = {
@@ -991,7 +991,8 @@ const recSlimM = m => {
 const recScore = m => (m.averageScore ? `★${m.averageScore}` : "★—");
 const recEps = (m, dur) => (m.format === "MOVIE" ? "映画" : m.episodes ? `全${m.episodes}話${dur && m.duration ? `（1話${m.duration}分）` : ""}` : m.status === "RELEASING" ? "放送中（全話数は未定）" : "話数不明");
 /* リスト数（AniList でリストに入れている人数）：12.3万人／8,500人 */
-const recPopN = m => (!m.popularity ? "" : m.popularity >= 10000 ? `${+(m.popularity / 10000).toFixed(m.popularity >= 1e6 ? 0 : 1)}万人` : `${m.popularity.toLocaleString()}人`);
+const alPopFmt = n => (!n ? "" : n >= 10000 ? `${+(n / 10000).toFixed(n >= 1e6 ? 0 : 1)}万人` : `${n.toLocaleString()}人`);
+const recPopN = m => alPopFmt(m.popularity);
 const recSmall = (m, dur) => {
   const b = recBase(m);
   return [b ? `「${b.t}」の続き` : "", recEps(m, dur), recPopN(m) && `リスト${recPopN(m)}`].filter(Boolean).join("・");
@@ -1302,6 +1303,58 @@ const AL_REC_ACTIONS = [
     },
   ],
 ];
+
+/* ---------- 登録済みのアニメ：AniList の点数・リスト数 ----------
+   AniList の番号がある作品の点数・リスト数を、1週間に1回まとめて取ってこの端末に控える（新しく登録した作品の分は、そのときに足す）。
+   ライブラリのグリッド（ポスターの右下に星）・リスト（タイトルの下に星と人数）・作品の詳細（タイトルとボタンの下）に出す */
+const K_ALST = "entame.al.stats.v1";
+const ALST_TTL = 7 * 86400e3;
+let alSt = ls.get(K_ALST) || { at: 0, m: {} },
+  alStBusy = false,
+  alStFail = 0;
+const alStIds = () => [...new Set(items.filter(i => i.k === "a" && /^\d+$/.test(String(i.al || ""))).map(i => String(i.al)))];
+async function alStatsRefresh() {
+  if (alStBusy || typeof AL === "undefined" || Date.now() - alStFail < 10 * 60e3) return;
+  const ids = alStIds();
+  const old = Date.now() - alSt.at >= ALST_TTL;
+  const need = old ? ids : ids.filter(id => !(id in alSt.m));
+  if (!need.length) return;
+  alStBusy = true;
+  try {
+    const got = await AL.stats(need.map(Number));
+    /* 取れなかった番号（AniList から消えた作品など）も、空で覚えて聞き直さない */
+    const m = old ? {} : { ...alSt.m };
+    need.forEach(id => (m[id] = got[id] || [0, 0]));
+    alSt = { at: old ? Date.now() : alSt.at || Date.now(), m };
+    ls.set(K_ALST, alSt);
+    renderSoon({ sheet: 1 });
+  } catch (e) {
+    console.warn("AniList", e);
+    alStFail = Date.now();
+  }
+  alStBusy = false;
+}
+/* その作品の [点数, リスト数]（ないときは null） */
+const alStOf = i => {
+  if (!i || i.k !== "a" || !i.al) return null;
+  const v = alSt.m[String(i.al)];
+  return v && (v[0] || v[1]) ? v : null;
+};
+/* グリッド：ポスターの右下に星だけ */
+const alStGrid = i => {
+  const v = alStOf(i);
+  return v && v[0] ? `<span class="ast-g" aria-label="AniListのスコア${v[0]}">★${v[0]}</span>` : "";
+};
+/* リスト：タイトルの下に星と人数 */
+const alStList = i => {
+  const v = alStOf(i);
+  return v ? `<span class="ast-l">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>${alPopFmt(v[1])}</span>` : ""}</span>` : "";
+};
+/* 詳細：タイトル（と配信・公式サイトのボタン）の下 */
+const alStDetail = i => {
+  const v = alStOf(i);
+  return v ? `<div class="ast-d">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>リスト ${alPopFmt(v[1])}</span>` : ""}<small>AniList（${esc(fmtAt(alSt.at))}に確認）</small></div>` : "";
+};
 
 /* ---------- 作品詳細：SERIES（アプリのシリーズ＋AniListのつながり） ----------
    開いた作品の AniList のつながり（直接つながっているアニメ）を放送順に並べ、
