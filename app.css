@@ -22,7 +22,7 @@
   .u-app .sb-logo{width:40px;height:40px;flex:none;display:block;margin-bottom:8px}
   .u-app .sb-add{flex:none;display:grid;place-items:center;width:56px;height:56px;margin-bottom:14px;padding:0;border:2px solid #000;border-radius:18px;background:var(--u-accent);color:#fff;box-shadow:3px 3px 0 var(--pop);cursor:pointer}
   .u-app .sb-add svg{width:26px;height:26px}
-  .u-app .sb-it{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:9px 0 8px;border:0;border-radius:16px;background:none;color:rgba(255,255,255,.72);font:inherit;font-size:var(--fs-xs);font-weight:900;line-height:1.2;cursor:pointer}
+  .u-app .sb-it{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:9px 0 8px;border:0;border-radius:16px;background:none;color:rgba(255,255,255,.72);font:inherit;font-size:11px;font-weight:900;line-height:1.2;cursor:pointer;white-space:nowrap}
   .u-app .sb-it svg{width:24px;height:24px}
   .u-app .sb-it[aria-current="page"]{background:var(--pop);color:var(--onpop)}
   .u-app .sb-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
