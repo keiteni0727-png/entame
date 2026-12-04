@@ -152,7 +152,8 @@ function formHtml() {
   const dyn = f.cours.filter(c => c !== ALLYEAR);
   const songTypes = f.k === "a" ? ["OP", "ED", "主題歌", "挿入歌"] : ["主題歌", "挿入歌"];
   const sug = courOfDate(f.from);
-  /* 要確認の項目は項目名を⚠付きの色にする。入力中の内容で判定し、入れたら消える（「なし」にチェックを入れても消える）
+  /* 新しく追加するときは要確認（⚠・主題歌タブの「!」）を出さない（form の fnew。まだ何も入れていないのに並ぶため。保存したあと編集で出る）
+     要確認の項目は項目名を⚠付きの色にする。入力中の内容で判定し、入れたら消える（「なし」にチェックを入れても消える）
      文字の欄（開始日・放送時間・公式サイト・配信URL）は空かどうかを画面側（CSS の fchk）で見る。選ぶ項目・曲・ずれはここで判定（fmiss） */
   const nf = k => (f.noF || []).includes(k);
   const sites = f.media === "stream" ? f.plat : f.vods;
@@ -260,7 +261,7 @@ function formHtml() {
     ${f.fx === "kind" ? `<div class="u-seg segc fxopt" role="group" aria-label="ジャンル">${seg("data-fk", KINDS, f.k)}</div>` : ""}${f.fx === "status" ? `<div class="u-seg segc fxopt fxst" role="group" aria-label="ステータス">${seg("data-fs", STATUSES.map(x => [x, stLabel(x), "s-" + x]), f.s)}</div>` : ""}</div>`;
   return `<div class="hdrow"><h3>${f.id ? "作品を編集" : "作品を追加"}</h3><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
     ${typeof alBoxHtml === "function" ? alBoxHtml() : ""}
-    <form id="titleF"${upcoming(f) ? ' class="fup"' : ""} novalidate>
+    <form id="titleF"${(c => (c.length ? ` class="${c.join(" ")}"` : ""))([upcoming(f) && "fup", !f.id && "fnew"].filter(Boolean))} novalidate>
     ${head}
     ${(() => {
       const ftab = f.tab || "info";
@@ -278,7 +279,7 @@ function formHtml() {
         <div class="dtabs dnote-tabs fnote-tabs" role="tablist">
           <button type="button" role="tab" data-ftab="info" aria-selected="${ftab === "info"}">作品情報</button>
           <button type="button" role="tab" data-ftab="ep" aria-selected="${ftab === "ep"}">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>
-          <button type="button" role="tab" data-ftab="mu" aria-selected="${ftab === "mu"}">主題歌${songCnt ? ` <small>${songCnt}</small>` : ""}${MS.songs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
+          <button type="button" role="tab" data-ftab="mu" aria-selected="${ftab === "mu"}">主題歌${songCnt ? ` <small>${songCnt}</small>` : ""}${MS.songs && f.id ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
           <button type="button" role="tab" data-ftab="sr" aria-selected="${ftab === "sr"}">シリーズ${f.series ? ` <small>✓</small>` : (f.noF || []).includes("ser") ? ` <small>単発</small>` : ""}</button>
         </div>
         <div class="dnote fnote">${fPane}</div>
