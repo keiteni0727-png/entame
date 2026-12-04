@@ -101,9 +101,12 @@ const ROW_ACTIONS = [
       if (el.classList.contains("is-chk")) return;
       el.classList.add("is-chk");
       setTimeout(() => {
+        const old = [[i, l[i].w, l[i].wt]],
+          prevS = it.s;
         l[i].w = true;
         l[i].wt = Date.now();
-        saveWatch(it, l, [i], `${it.t.slice(0, 14)} ${l[i].n}を視聴済みにしました`);
+        /* 押し間違えても戻せるように、通知に「元に戻す」を付ける */
+        saveWatch(it, l, [i], `${it.t.slice(0, 14)} ${l[i].n}を視聴済みにしました`, false, () => undoWatch(it.id, old, prevS));
         askSub(it, i);
       }, REDUCE_MOTION() ? 0 : 300);
     },
@@ -112,7 +115,11 @@ const ROW_ACTIONS = [
     "[data-spdone]",
     el => {
       const it = items.find(x => x.id === el.dataset.spdone);
-      if (it) setStatus(it, "視聴済み");
+      if (!it) return;
+      /* 話数のないTV SP：ステータスだけ変えるので、通知の「元に戻す」でステータスを戻す */
+      const prevS = it.s;
+      saveTitle(it.id, { s: "視聴済み" }, "");
+      toastUndo(`${it.t.slice(0, 14)}を「視聴済み」にしました`, () => undoWatch(it.id, [], prevS));
     },
   ],
   ["[data-id]", el => openDetail(el.dataset.id)],

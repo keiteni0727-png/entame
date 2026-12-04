@@ -237,13 +237,14 @@ function epEditorHtml(it) {
     <div class="edaddb"><span class="edt-in"><input id="erAddN" type="number" min="1" max="200" value="1" inputmode="numeric" aria-label="追加する話数"><span>話</span></span><button type="button" class="u-btn edaddbtn" id="erAddGo">話を追加</button></div>
     <div class="ffoot"><button type="button" class="u-btn" id="erCancel">キャンセル</button><button type="button" class="u-btn pri primary" id="erSave">話数を保存</button></div>`;
 }
-function epsChanged(it, msg) {
+/* undo＝通知に「元に戻す」を付けるときの戻し方 */
+function epsChanged(it, msg, undo) {
   render();
   if (openId === it.id && !epEdit) refreshSheet();
-  if (msg) toast(msg);
+  if (msg) undo ? toastUndo(msg, undo) : toast(msg);
 }
 /* 話数リストをまるごと保存（話数・サブタイトルの編集など） */
-async function saveEps(it, list, msg) {
+async function saveEps(it, list, msg, undo) {
   /* リストをまとめて保存するので、最新のデータが届くまでは保存しない（古い話数で上書きしないため） */
   if (syncBlock()) {
     if (openId === it.id && !epEdit) refreshSheet();
@@ -253,7 +254,7 @@ async function saveEps(it, list, msg) {
   msg = applyAutoStatus(it, list, msg);
   const p = progDoc(list);
   prog[it.id] = p;
-  epsChanged(it, msg);
+  epsChanged(it, msg, undo);
   try {
     await saveDoc("progress", it.id, p);
   } catch (e) {
@@ -261,10 +262,10 @@ async function saveEps(it, list, msg) {
   }
 }
 /* 「見た」の印だけを話ごとに保存（idxs＝変えた話の番号）。ほかの端末で同時にチェックしても消し合わない */
-async function saveWatch(it, list, idxs, msg, noAuto) {
+async function saveWatch(it, list, idxs, msg, noAuto, undo) {
   const p = prog[it.id];
   /* 前の形のままの作品は、まとめて保存して今の形にする */
-  if (!hasWMap(p) || !db) return saveEps(it, list, msg);
+  if (!hasWMap(p) || !db) return saveEps(it, list, msg, undo);
   const ks = epKeys(list),
     patch = {};
   idxs.forEach(i => (patch[ks[i]] = list[i].w ? list[i].wt || 1 : null));
@@ -273,7 +274,7 @@ async function saveWatch(it, list, idxs, msg, noAuto) {
   const at = Date.now();
   prog[it.id] = { ...p, w: { ...p.w, ...patch }, _at: at };
   lastAt = at;
-  epsChanged(it, msg);
+  epsChanged(it, msg, undo);
   try {
     await db.doc(`progress/${it.id}`).update({ w: patch, _at: at });
   } catch (e) {
@@ -288,6 +289,30 @@ function toggleEp(it, idx, val) {
   const lab = epVal(l[idx].n) ? `${epVal(l[idx].n)}話` : l[idx].n;
   saveWatch(it, l, [idx], `${lab}を${val ? "視聴済み" : "未視聴"}にしました`);
   if (val) askSub(it, idx);
+}
+/* 番組表の「見た」を取り消す：話のチェック（old＝[番号, w, wt]）と、自動で変わったステータス（prevS）を元に戻す */
+function undoWatch(id, old, prevS) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  if (subAsk && subAsk.id === id) closeSub();
+  const l = episodes(it),
+    idx = [];
+  old.forEach(([i, w, wt]) => {
+    if (!l[i]) return;
+    l[i].w = w;
+    l[i].wt = wt;
+    idx.push(i);
+  });
+  if (prevS !== undefined && it.s !== prevS) {
+    over[id] = { ...(over[id] || {}), s: prevS };
+    rebuild();
+    mergeDoc("titles", id, { s: prevS }).catch(fail);
+  }
+  if (idx.length) saveWatch(items.find(x => x.id === id), l, idx, "", true);
+  else {
+    render();
+    if (openId === id && !epEdit) refreshSheet();
+  }
 }
 /* サブタイトルが空の話を視聴済みにしたら、その場で入力できる小さな画面を出す（アニメのみ） */
 let subAsk = null;
