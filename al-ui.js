@@ -912,26 +912,26 @@ document.addEventListener(
 );
 
 /* ---------- 番組表：おすすめ（新作・続編の画面の「おすすめ」） ----------
-   AniList の日本のアニメを、タブごとの基準で20件ずつ並べる（高評価＝70点以上を点数順、人気＝5万人以上がリストに入れた作品を人数順、
-   今期＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。年代（2020年代・2010年代…）で絞り込める。
+   AniList の日本のアニメを、タブごとの基準で20件ずつ並べる（名作＝75点以上・3万人以上がリストに入れた作品を点数順、
+   今期＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。名作は年代（2020年代・2010年代…）で絞り込める。
    登録済みの作品（AniList の番号 → 番号のない作品はタイトル）は出さず、減った分は次のページから足す。
+   続編・外伝（AniList のつながりに前の作品・本編がある作品）は、前の作品を登録済みのときだけ出す（見ていない作品の2期を勧めないため）。
    行を押すと話数・リスト数・放送期間の小窓（AniList のあらすじは英語しかないので出さない）。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
    並び・絞り込みはこの端末に覚える。
    読んだ一覧も条件ごとにこの端末に控え、12時間は AniList に聞き直さずに使い回す（新作・続編と同じ間隔。直近の6つの条件まで） */
 const K_REC = "entame.al.rec.v1";
-const K_RECC = "entame.al.rec.cache.v3";
+const K_RECC = "entame.al.rec.cache.v4";
 try {
-  ["entame.al.rec.cache.v1", "entame.al.rec.cache.v2"].forEach(k => localStorage.removeItem(k)); // 前の形の控え（v1＝ジャンル・形態の絞り込みがあったころ、v2＝放送終了日・1話の長さがないころ）
+  ["entame.al.rec.cache.v1", "entame.al.rec.cache.v2", "entame.al.rec.cache.v3"].forEach(k => localStorage.removeItem(k)); // 前の形の控え（v1＝ジャンル・形態の絞り込みがあったころ、v2＝放送終了日・1話の長さがないころ、v3＝前の作品がないころ）
 } catch (e) {}
 const REC_TTL = 12 * 3600e3,
   REC_KEEP = 6;
 /* タブ：名前・AniList の並び・基準（scoreMin／popMin は AniList で絞る、minScore は取ったあとに外す）・見出し・見出しの横の説明 */
 const REC_TABS = {
-  score: { lab: "高評価", sort: "SCORE_DESC", scoreMin: 70, h: "高評価のアニメ", sub: "スコア70点以上・点数の高い順" },
-  pop: { lab: "人気", sort: "POPULARITY_DESC", popMin: 50000, h: "人気のアニメ", sub: "5万人以上がリストに登録・人数の多い順" },
+  best: { lab: "名作", sort: "SCORE_DESC", scoreMin: 75, popMin: 30000, h: "名作アニメ", sub: "スコア75点以上・3万人以上がリストに登録・点数の高い順" },
   season: { lab: "今期", sort: "SCORE_DESC", popMin: 2000, minScore: 65, h: "今期のアニメ", sub: "2,000人以上がリストに登録・65点以上・点数の高い順" },
 };
-const REC_OLD = { SCORE_DESC: "score", POPULARITY_DESC: "pop", TRENDING_DESC: "season" }; // 前の形で覚えていた並び
+const REC_OLD = { SCORE_DESC: "best", POPULARITY_DESC: "best", TRENDING_DESC: "season", score: "best", pop: "best" }; // 前の形で覚えていた並び（高評価・人気は名作にまとめた）
 const REC_FMT = ["TV", "MOVIE", "SPECIAL", "OVA", "ONA"];
 const REC_SEASON = { 冬: "WINTER", 春: "SPRING", 夏: "SUMMER", 秋: "FALL" };
 /* 年代：今の年代〜1990年代と「1980年代以前」。era＝年代の最初の年（1980 は1989年以前すべて） */
@@ -946,7 +946,7 @@ const recEraLab = e => (e <= REC_ERA_MIN ? `${REC_ERA_MIN}年代以前` : `${e}�
 const recEraRange = e => ({ startA: e > REC_ERA_MIN ? (e - 1) * 10000 + 1231 : 0, startB: (e + 10) * 10000 + 101 });
 const recUI0 = ls.get(K_REC) || {};
 let recUI = { sort: recUI0.sort, era: recUI0.era || 0 };
-recUI.sort = REC_OLD[recUI.sort] || (REC_TABS[recUI.sort] ? recUI.sort : "score");
+recUI.sort = REC_OLD[recUI.sort] || (REC_TABS[recUI.sort] ? recUI.sort : "best");
 /* 前の形（1年ずつ）で覚えていた放送年は、その年代にする */
 if (!recUI.era && recUI0.year) recUI.era = Math.max(REC_ERA_MIN, Math.floor(recUI0.year / 10) * 10);
 const recTab = () => REC_TABS[recUI.sort];
@@ -970,13 +970,32 @@ function recOwnSets() {
 }
 const recIsOwn = (m, o) => o.ids.has(String(m.id)) || alNames(m).some(n => o.names.has(n));
 /* 一覧に出さない：登録済み・非表示にした作品 */
-const recSkip = (m, o) => o.hide.has(String(m.id)) || recIsOwn(m, o);
+/* 続編・外伝の前の作品のうち、登録済みのもの（なければ null） */
+const recBase = m => {
+  for (const p of m.pre || []) {
+    const ns = alNames(p);
+    const i = items.find(i => i.k === "a" && (String(i.al || "") === String(p.id) || (!i.al && ns.includes(alNorm(i.t)))));
+    if (i) return i;
+  }
+  return null;
+};
+/* 一覧に出さない：登録済み・非表示にした作品と、前の作品を登録していない続編・外伝 */
+const recSkip = (m, o) => o.hide.has(String(m.id)) || recIsOwn(m, o) || (!!(m.pre && m.pre.length) && !recBase(m));
+/* 取った作品を控える形に：つながりは前の作品・本編だけ残す */
+const recSlimM = m => {
+  const { relations, ...x } = m;
+  x.pre = (relations?.edges || []).filter(e => e.node.type === "ANIME" && (e.relationType === "PREQUEL" || e.relationType === "PARENT")).map(e => ({ id: e.node.id, title: e.node.title, synonyms: (e.node.synonyms || []).slice(0, 6) }));
+  return x;
+};
 /* 続編のカードと同じ形：左上のシールにスコア、2行目に話数、札（アニメ・形式・ジャンル）、右端に放送時期 */
 const recScore = m => (m.averageScore ? `★${m.averageScore}` : "★—");
 const recEps = (m, dur) => (m.format === "MOVIE" ? "映画" : m.episodes ? `全${m.episodes}話${dur && m.duration ? `（1話${m.duration}分）` : ""}` : m.status === "RELEASING" ? "放送中（全話数は未定）" : "話数不明");
 /* リスト数（AniList でリストに入れている人数）：12.3万人／8,500人 */
 const recPopN = m => (!m.popularity ? "" : m.popularity >= 10000 ? `${+(m.popularity / 10000).toFixed(m.popularity >= 1e6 ? 0 : 1)}万人` : `${m.popularity.toLocaleString()}人`);
-const recSmall = (m, dur) => [recEps(m, dur), recPopN(m) && `リスト${recPopN(m)}`].filter(Boolean).join("・");
+const recSmall = (m, dur) => {
+  const b = recBase(m);
+  return [b ? `「${b.t}」の続き` : "", recEps(m, dur), recPopN(m) && `リスト${recPopN(m)}`].filter(Boolean).join("・");
+};
 const recWhen = m => (m.season && m.seasonYear ? `${m.seasonYear}年${AL_SEASON[m.season]}` : m.seasonYear || m.startDate?.year ? `${m.seasonYear || m.startDate.year}年` : "時期不明");
 const recMeta = (m, nG, when) =>
   `<span class="alc-meta">${["アニメ", m.format && m.format !== "TV" ? AL_FMT[m.format] || m.format : "", ...(m.genres || []).map(g => AL_GENRE[g]).filter(Boolean).slice(0, nG)]
@@ -1129,7 +1148,7 @@ function recReset() {
 }
 /* まだ続きがあるか（読んだページの残り＝buf か、AniList の次のページ） */
 const recMore = () => !!rec && (rec.more || rec.buf.length > 0);
-/* 20件そろうまで次のページを読む（登録済みを外した分を足す。あふれた分は次に回す）。AniList の回数制限があるので1回で4ページまで */
+/* 20件そろうまで次のページ（50件ずつ）を読む（登録済み・前を見ていない続編を外した分を足す。あふれた分は次に回す）。AniList の回数制限があるので1回で4ページまで */
 async function recLoad() {
   if (!rec || rec.busy || !recMore() || typeof AL === "undefined") return;
   const r = rec;
@@ -1154,7 +1173,7 @@ async function recLoad() {
       if (!r.page) r.at = Date.now();
       r.page++;
       r.more = d.more;
-      d.list.forEach(m => {
+      d.list.map(recSlimM).forEach(m => {
         /* 今期：点数がまだない作品は出す。点数があって基準より低い作品は外す */
         if (ids.has(m.id) || recSkip(m, o) || (t.minScore && m.averageScore && m.averageScore < t.minScore)) return;
         ids.add(m.id);

@@ -65,7 +65,7 @@
     return [...out.values()];
   }
 
-  /* おすすめ：20件ずつ。日本の作品だけ・成人向けとこれから放送の作品は出さない。
+  /* おすすめ：50件ずつ（続編などを外すと減るので多めに）。前の作品とのつながりも一緒に取る。日本の作品だけ・成人向けとこれから放送の作品は出さない。
      o＝{ page, sort, formats, scoreMin, popMin, season, seasonYear, startA, startB }（点数・人数は AniList の「〜より大きい」に合わせて1引く。
      startA・startB は開始日の範囲：YYYYMMDD の「より後・より前」）
      同じ点数の作品の並びが毎回変わらないように、2つ目の並びは作品番号 */
@@ -81,8 +81,8 @@
       ["sc", "Int", "averageScore_greater", o.scoreMin ? o.scoreMin - 1 : null],
       ["po", "Int", "popularity_greater", o.popMin ? o.popMin - 1 : null],
     ].filter(x => x[3] != null && x[3] !== 0);
-    const q = `query($p:Int${A.map(x => `,$${x[0]}:${x[1]}`).join("")}){Page(page:$p,perPage:20){pageInfo{hasNextPage}
-      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",status_not:NOT_YET_RELEASED${A.map(x => `,${x[2]}:$${x[0]}`).join("")}){id title{native romaji english} synonyms format status episodes duration season seasonYear startDate{year month day} endDate{year month day} coverImage{large medium} averageScore popularity genres}}}`;
+    const q = `query($p:Int${A.map(x => `,$${x[0]}:${x[1]}`).join("")}){Page(page:$p,perPage:50){pageInfo{hasNextPage}
+      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",status_not:NOT_YET_RELEASED${A.map(x => `,${x[2]}:$${x[0]}`).join("")}){id title{native romaji english} synonyms format status episodes duration season seasonYear startDate{year month day} endDate{year month day} coverImage{large medium} averageScore popularity genres relations{edges{relationType node{id type title{native romaji english} synonyms}}}}}}`;
     const v = { p: o.page };
     A.forEach(x => (v[x[0]] = x[3]));
     const d = await gql(q, v);
