@@ -1708,6 +1708,15 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* 「✓ ○話を見た」：ほかの小さいボタンと同じ高さ */
 .wcard.v-tl .wc-tick.u-btn{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 11px 0 9px;font-size:var(--fs-s);border:2px solid var(--k);background:var(--pop);color:var(--onpop);font-weight:800;border-radius:var(--r-full);box-shadow:2px 2px 0 var(--ks)}
 .wc-tick .ck{width:14px;height:14px;flex:none}
+/* 指で押す端末（スマホ・iPad）：「見た」は押しやすい高さ44px。スマホはカードの下に幅いっぱい（配信サイトはその上の1行） */
+@media (max-width:899px),(pointer:coarse){
+  .wcard.v-tl .wc-tick.u-btn{justify-content:center;gap:6px;height:44px;padding:0 16px;font-size:15px;border-radius:14px}
+  .wc-tick .ck{width:18px;height:18px}
+}
+@media (max-width:600px){
+  .wc-foot2{flex-direction:column;align-items:stretch;gap:8px}
+  .wcard.v-tl .wc-tick.u-btn{margin-left:0}
+}
 .wline .v-tl:first-of-type .wc-line::before{top:14px}
 .wline{display:flex;flex-direction:column;margin-top:4px}
 @media (min-width:900px){
@@ -2040,8 +2049,7 @@ html[data-gsz="s"] .pgrid{--gc:3}
   .dmeta .kind{padding-left:6px;padding-right:6px}
   .dmeta .dmt{padding-left:5px;padding-right:6px}
   .dmeta .pill.dst{padding-left:7px;padding-right:6px;gap:2px}
-  .dhead .hdrow>.hdrow .u-btn.icon.sm{width:30px}
-  .dhead .hdrow>.hdrow #editItem{padding:0 9px}
+  .dhead .hdrow>.hdrow #editItem{padding:0 12px}
 }
 
 /* 入力欄の統一（両モード共通）：標準の入力欄（.u-input）と同じ見た目にそろえる。背景と同色にならないよう一段違う背景と濃い枠にし、高さ・文字も標準に合わせる（フォーカス中は今まで通り）。チップ型の小入力は対象外 */
@@ -2105,6 +2113,12 @@ html[data-gsz="s"] .pgrid{--gc:3}
 /* 上の段の視聴ステータス：横のボタンと高さ・位置をそろえる。要確認の「!」は札の右上に小さく重ねる（画像に被らないように） */
 .dhead .dtop{position:relative;margin:0}
 .dhead .dtop .pill.dst{height:28px}
+/* 指で押す端末（スマホ・iPad）：上の段（視聴ステータス・前後・編集・✕）は押しやすい高さ44px */
+@media (max-width:899px),(pointer:coarse){
+  .dhead .dtop .pill.dst{height:44px;padding:0 14px;font-size:15px}
+  .dhead .hdrow>.hdrow .u-btn.sm{height:44px;font-size:var(--fs-base)}
+  .dhead .hdrow>.hdrow .u-btn.icon.sm{width:44px}
+}
 .dhead .dtop .wnm{position:absolute;top:-7px;right:-7px;margin:0;z-index:2;box-shadow:0 0 0 2px var(--u-bg)}
 /* 上の段：前後・編集・✕だけ（右寄せ） */
 .dnavrow{justify-content:flex-end}
