@@ -1306,7 +1306,8 @@ const AL_REC_ACTIONS = [
 
 /* ---------- 登録済みのアニメ：AniList の点数・リスト数 ----------
    AniList の番号がある作品の点数・リスト数を、1週間に1回まとめて取ってこの端末に控える（新しく登録した作品の分は、そのときに足す）。
-   ライブラリのグリッド（ポスターの右下に星）・リスト（タイトルの下に星と人数）・作品の詳細（タイトルとボタンの下）に出す */
+   ライブラリのグリッド（ポスターの右下に星）・リスト（タイトルの下に星と人数）・作品の詳細（タイトルとボタンの下）に出す。
+   いつ確認したかは設定の「連携」に出す */
 const K_ALST = "entame.al.stats.v1";
 const ALST_TTL = 7 * 86400e3;
 let alSt = ls.get(K_ALST) || { at: 0, m: {} },
@@ -1353,8 +1354,11 @@ const alStList = i => {
 /* 詳細：タイトル（と配信・公式サイトのボタン）の下 */
 const alStDetail = i => {
   const v = alStOf(i);
-  return v ? `<div class="ast-d">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>リスト ${alPopFmt(v[1])}</span>` : ""}<small>AniList（${esc(fmtAt(alSt.at))}に確認）</small></div>` : "";
+  return v ? `<div class="ast-d">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>リスト ${alPopFmt(v[1])}</span>` : ""}</div>` : "";
 };
+/* 設定の「連携」：最後に確認した時刻 */
+const alStSetRow = () =>
+  `<div class="setrow static">${setIc("star")}<span class="setl">AniList<small class="setsm">点数・リスト数（週1回）：${alSt.at ? `${esc(fmtAt(alSt.at))}に確認` : "未確認"}</small></span></div>`;
 
 /* ---------- 作品詳細：SERIES（アプリのシリーズ＋AniListのつながり） ----------
    開いた作品の AniList のつながり（直接つながっているアニメ）を放送順に並べ、

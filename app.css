@@ -2763,4 +2763,3 @@ header{view-transition-name:hdr}
 .ast-l b{padding:0 6px;border:1.5px solid var(--k2);border-radius:var(--r-s);background:var(--pop);color:var(--onpop)}
 .ast-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 var(--fs-s)/1.4 var(--u-f)}
 .ast-d b{padding:1px 8px;border:2px solid var(--k);border-radius:6px;background:var(--pop);color:var(--onpop);transform:rotate(-4deg)}
-.ast-d small{width:100%;font-weight:700;color:var(--u-sub);font-size:var(--fs-xs)}
