@@ -527,7 +527,8 @@ try {
   localStorage.removeItem("entame.al.feed.v1"); // 前の形の控え（クールごとに取っていたころ）
 } catch (e) {}
 let alFeed = ls.get(K_AL) || null,
-  alFeedBusy = false;
+  alFeedBusy = false,
+  alFeedFail = 0; // AniList につながらなかった時刻（10分は聞き直さない。番組表を描くたび・30秒ごとに問い合わせないように）
 let alUI = Object.assign({ kind: "all", hideOwn: false }, ls.get(K_ALUI) || {}),
   alTab = "";
 /* 名前を比べる形にそろえる（「第2期」なども残す。完全一致・前方一致で見る） */
@@ -565,7 +566,7 @@ const alRange = () => {
 };
 const alNum = s => +s.replace(/-/g, "");
 async function alRefresh(force) {
-  if (alFeedBusy || typeof AL === "undefined") return;
+  if (alFeedBusy || typeof AL === "undefined" || (!force && Date.now() - alFeedFail < 10 * 60e3)) return;
   const tmOn = typeof TM !== "undefined" && TM.hasKey();
   if (!force && alFeed && alFeed.tmOn === tmOn && Date.now() - alFeed.at < 12 * 3600e3) return;
   alFeedBusy = true;
@@ -578,6 +579,7 @@ async function alRefresh(force) {
     al = (await AL.upcoming(alNum(y), alNum(r.t6) + 1)).filter(m => m.format !== "MUSIC").map(alSlim);
   } catch (e) {
     console.warn("AniList", e);
+    alFeedFail = Date.now();
   }
   if (tmOn)
     try {

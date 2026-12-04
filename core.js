@@ -592,14 +592,16 @@ U.applyTheme();
           const q = await F.getDocs(F.collection(fs, `${root}/${name}`));
           return { docs: q.docs.map(snap), fromCache: q.metadata.fromCache };
         },
-        /* サーバーの時刻 since（ミリ秒）より後に書かれた文書だけを見張る。届くのは変わった文書（changes）だけ */
+        /* サーバーの時刻 since（ミリ秒）より後に書かれた文書だけを見張る。届くのは変わった文書（changes）だけ。
+           「外れた（removed）」は捨てる：この端末で保存した直後は _u がまだサーバーで決まっておらず、条件から外れた扱いになるため
+           （削除と区別できない。作品の削除は deleted の印で届き、この端末で消した分は removeDoc → dsDrop で控えから消す） */
         watch: (since, cb, err) =>
           listen(
             (ok, ng) =>
               F.onSnapshot(
                 F.query(F.collection(fs, `${root}/${name}`), F.where("_u", ">", F.Timestamp.fromMillis(since))),
                 { includeMetadataChanges: true },
-                q => ok({ changes: q.docChanges().map(c => ({ id: c.doc.id, data: c.type === "removed" ? null : c.doc.data() })), fromCache: q.metadata.fromCache }),
+                q => ok({ changes: q.docChanges().filter(c => c.type !== "removed").map(c => ({ id: c.doc.id, data: c.doc.data() })), fromCache: q.metadata.fromCache }),
                 ng,
               ),
             cb,
@@ -1694,7 +1696,7 @@ function sameData(a, b) {
    ・控えがない（初めての端末・控えが消えた）ときだけ、1回全部読む。電波がなく全部読めなかったときは、少し待って読み直す
    ・_u は保存のたびに自動で付く（u-core の stamp）。付いていない昔の文書は、全部読んだときの控えに入っている
    ・完全に消した文書（ゴミ箱の30日後など）はほかの端末には届かないが、その前に「削除した」印が届いているので表示には出ない。
-     ほかの端末でも同じ片付けが走ったときに控えからも消える（removeDoc → dsDrop）
+     ほかの端末でも同じ片付けが走ったときに控えからも消える（removeDoc → dsDrop）。残ったものも1週間に1回の読み直しで消える
    ・時刻は念のため2分さかのぼって聞く（同じ文書をもう一度読むだけで、困ることはない）
    ・念のため1週間に1回は全部読み直す（古い版のアプリが残った端末からの保存は _u が付かず届かないため。控えはすぐ出して、裏で読み直す） */
 const DS_CACHE = "data-entame-v1"; // sw.js が消す「entame-」で始まる名前にしない

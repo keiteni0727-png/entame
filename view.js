@@ -243,8 +243,10 @@ function weekGroups() {
   if (free.length) g.push({ k: "free", day: null, list: free.sort((a, b) => a.t.localeCompare(b.t, "ja")) });
   return g;
 }
+/* 番組表の「今日」は朝5時で切りかえる（0〜5時は前の日のまま。木曜25:30の深夜アニメが、金曜0時を過ぎても「今日」に出るように。話数の日付と同じ区切り） */
+const DAY_CUT_H = 5;
 const t0Today = () => {
-  const n = new Date();
+  const n = new Date(Date.now() - DAY_CUT_H * 3600e3);
   return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
 };
 const dayName = g => {
@@ -265,7 +267,8 @@ function weekDayTabs(g) {
 }
 /* 番組表の札：新作・続編のお知らせ */
 const weekTopHtml = () => (typeof alNoteBtn === "function" ? alNoteBtn() : "");
-const hmNow = () => (d => `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`)(new Date());
+/* NOW の時刻：0〜5時は番組の時刻と同じく「24:30」の書き方 */
+const hmNow = () => (d => `${d.getHours() + (d.getHours() < DAY_CUT_H ? 24 : 0)}:${String(d.getMinutes()).padStart(2, "0")}`)(new Date());
 /* カード1枚：時間（左の列）、ラベル（状態・ジャンル・配信サイト・放送局）、タイトル、その日の話、進み具合、視聴ボタン
    v＝"row"：スマホのタイムライン・PCの曜日の列の1件 ／ "hero"：放送中・次の放送を大きく（上に1枚） */
 function weekEp(i, dayKey) {
