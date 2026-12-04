@@ -545,13 +545,16 @@ U.applyTheme();
 
     const root = U.app.root ? U.app.root(user.uid) : `users/${user.uid}`;
     const snap = d => ({ id: d.id, exists: d.exists(), data: () => d.data() });
+    /* 変わった分だけ読むための印：titles・progress・yt に書くときは、サーバーの時刻（_u）を必ず付ける（端末の時計がずれていても順番が狂わない） */
+    const DELTA = /^(titles|progress|yt)\//;
+    const stamp = (path, data) => (DELTA.test(path) ? { ...data, _u: F.serverTimestamp() } : data);
     const doc = path => {
       const full = `${root}/${path}`;
       const ref = F.doc(fs, full);
       return {
         id: ref.id,
         get: async () => snap(await F.getDoc(ref)),
-        set: (data, opt) => track(full, !(opt && opt.merge), () => (opt ? F.setDoc(ref, data, opt) : F.setDoc(ref, data))),
+        set: (data, opt) => track(full, !(opt && opt.merge), () => (opt ? F.setDoc(ref, stamp(path, data), opt) : F.setDoc(ref, stamp(path, data)))),
         /* 渡した項目だけ書きかえる。{items:{id:中身}} なら items の中の id ごとに丸ごと入れ替え（null は削除の印として残す） */
         update: data => {
           const args = [];
@@ -561,9 +564,10 @@ U.applyTheme();
             else args.push(new F.FieldPath(k), v);
           });
           if (!args.length) return Promise.resolve();
+          if (DELTA.test(path)) args.push(new F.FieldPath("_u"), F.serverTimestamp());
           return track(full, false, () =>
             F.updateDoc(ref, ...args).catch(e => {
-              if (e && e.code === "not-found") return F.setDoc(ref, data, { merge: true });
+              if (e && e.code === "not-found") return F.setDoc(ref, stamp(path, data), { merge: true });
               throw e;
             }),
           );
@@ -578,11 +582,29 @@ U.applyTheme();
       setMany: list =>
         track(`batch-${wid()}`, false, () => {
           const b = F.writeBatch(fs);
-          list.forEach(([path, data]) => b.set(F.doc(fs, `${root}/${path}`), data));
+          list.forEach(([path, data]) => b.set(F.doc(fs, `${root}/${path}`), stamp(path, data)));
           return b.commit();
         }),
       collection: name => ({
         doc: id => doc(`${name}/${id}`),
+        /* 1回だけ全部読む（端末に控えがないとき）。fromCache＝電波がなく端末の古いデータしか読めなかった */
+        getAll: async () => {
+          const q = await F.getDocs(F.collection(fs, `${root}/${name}`));
+          return { docs: q.docs.map(snap), fromCache: q.metadata.fromCache };
+        },
+        /* サーバーの時刻 since（ミリ秒）より後に書かれた文書だけを見張る。届くのは変わった文書（changes）だけ */
+        watch: (since, cb, err) =>
+          listen(
+            (ok, ng) =>
+              F.onSnapshot(
+                F.query(F.collection(fs, `${root}/${name}`), F.where("_u", ">", F.Timestamp.fromMillis(since))),
+                { includeMetadataChanges: true },
+                q => ok({ changes: q.docChanges().map(c => ({ id: c.doc.id, data: c.type === "removed" ? null : c.doc.data() })), fromCache: q.metadata.fromCache }),
+                ng,
+              ),
+            cb,
+            err,
+          ),
         /* opt.meta＝true なら「端末に残っていた古いデータか（fromCache）」が変わったときも呼ぶ */
         onSnapshot: (cb, err, opt) =>
           listen(
@@ -1479,6 +1501,7 @@ function updateSaveNote() {
 }
 function removeDoc(col, id) {
   lastAt = Date.now();
+  dsDrop(col, id);
   return db.doc(`${col}/${id}`).delete();
 }
 function saveDoc(col, id, data) {
@@ -1665,6 +1688,108 @@ function sameData(a, b) {
   if (ka.length !== kb.length) return false;
   return ka.every(k => Object.prototype.hasOwnProperty.call(b, k) && sameData(a[k], b[k]));
 }
+/* ---------- 変わった分だけ読む ----------
+   Firebase は「前に開いてから30分以上たってからつなぐと、全部の文書を読み直した扱い」になるので、作品が増えると1日に読める回数（無料は5万回）が足りなくなる。
+   そこで titles・progress・yt は、読んだ中身をこの端末（Cache Storage）に控えておき、次からは控えにある一番新しいサーバーの時刻（_u）より後に書かれた文書だけを聞く。
+   ・控えがない（初めての端末・控えが消えた）ときだけ、1回全部読む。電波がなく全部読めなかったときは、少し待って読み直す
+   ・_u は保存のたびに自動で付く（u-core の stamp）。付いていない昔の文書は、全部読んだときの控えに入っている
+   ・完全に消した文書（ゴミ箱の30日後など）はほかの端末には届かないが、その前に「削除した」印が届いているので表示には出ない。
+     ほかの端末でも同じ片付けが走ったときに控えからも消える（removeDoc → dsDrop）
+   ・時刻は念のため2分さかのぼって聞く（同じ文書をもう一度読むだけで、困ることはない）
+   ・念のため1週間に1回は全部読み直す（古い版のアプリが残った端末からの保存は _u が付かず届かないため。控えはすぐ出して、裏で読み直す） */
+const DS_CACHE = "data-entame-v1"; // sw.js が消す「entame-」で始まる名前にしない
+const DS_BACK = 120e3;
+const DS_FULL = 7 * 864e5;
+const dsCols = {}; // 名前 → { raw: { 文書ID: 中身 }, at: 一番新しい _u（ミリ秒）, full: 全部読んだ時刻, ok: 全部そろっている }
+let dsUid = "";
+const dsUrl = uid => new URL(`__data/${encodeURIComponent(uid)}`, location.href).href;
+async function dsLoad(uid) {
+  try {
+    const c = await caches.open(DS_CACHE);
+    const r = await c.match(dsUrl(uid));
+    const j = r && (await r.json());
+    return j && j.v === 1 ? j.cols || {} : {};
+  } catch (e) {
+    return {};
+  }
+}
+let dsT = 0;
+function dsSaveSoon() {
+  clearTimeout(dsT);
+  dsT = setTimeout(dsSave, 2000);
+}
+async function dsSave() {
+  clearTimeout(dsT);
+  dsT = 0;
+  if (!dsUid) return;
+  const cols = {};
+  Object.entries(dsCols).forEach(([k, c]) => c.ok && (cols[k] = { raw: c.raw, at: c.at, full: c.full }));
+  try {
+    const c = await caches.open(DS_CACHE);
+    await c.put(dsUrl(dsUid), new Response(JSON.stringify({ v: 1, cols }), { headers: { "Content-Type": "application/json" } }));
+  } catch (e) {}
+}
+/* 裏に回るときは待たずに控える（アプリを閉じても控えが古くならないように） */
+document.addEventListener("visibilitychange", () => document.hidden && dsT && dsSave());
+function dsDrop(col, id) {
+  const c = dsCols[col];
+  if (c && id in c.raw) {
+    delete c.raw[id];
+    dsSaveSoon();
+  }
+}
+/* 1つの集まりを読む。cb({ map: 今の中身（コピー）, fromCache }) を、控えを出すとき・変わったものが届くたびに呼ぶ */
+function dsSync(name, snapC, onErr, cb) {
+  const saved = snapC[name];
+  const c = (dsCols[name] = { raw: saved ? saved.raw : {}, at: saved ? saved.at : 0, full: saved ? saved.full || 0 : 0, ok: !!saved });
+  const put = (id, data) => {
+    if (!data) return void delete c.raw[id];
+    const { _u, ...x } = data;
+    c.raw[id] = x;
+    const t = _u && _u.toMillis ? _u.toMillis() : 0;
+    if (t > c.at) c.at = t;
+  };
+  const emit = fromCache => cb({ map: { ...c.raw }, fromCache });
+  const watch = () =>
+    db.collection(name).watch(
+      Math.max(0, c.at - DS_BACK),
+      s => {
+        s.changes.forEach(x => put(x.id, x.data));
+        if (s.changes.length) dsSaveSoon();
+        emit(s.fromCache);
+      },
+      onErr,
+    );
+  if (saved) {
+    emit(true);
+    if (Date.now() - c.full < DS_FULL) return void watch();
+  }
+  const full = async () => {
+    let r = null;
+    try {
+      r = await db.collection(name).getAll();
+    } catch (e) {
+      console.warn(name, e);
+    }
+    if (!r || r.fromCache) {
+      /* 電波がない：読めた分（Firebase の端末の控え）だけ出して、あとで全部読み直す（控えがあるときはそのまま） */
+      if (r && !c.ok) {
+        r.docs.forEach(d => put(d.id, d.data()));
+        emit(true);
+      }
+      onErr();
+      setTimeout(full, 15000);
+      return;
+    }
+    c.raw = {};
+    r.docs.forEach(d => put(d.id, d.data()));
+    c.ok = true;
+    c.full = Date.now();
+    dsSave();
+    watch();
+  };
+  full();
+}
 async function initStore() {
   const conn = await U.store();
   if (!conn.db) {
@@ -1693,11 +1818,6 @@ async function initStore() {
       updateSaveNote();
     }
   };
-  const docsOf = s => {
-    const m = {};
-    s.docs.forEach(d => (m[d.id] = d.data()));
-    return m;
-  };
   /* fromCache＝端末に残っていた古いデータ。最新（fromCache=false）が届いたら同期完了 */
   const syncMark = (k, s) => {
     const ok = s.fromCache === false;
@@ -1709,36 +1829,30 @@ async function initStore() {
       updateSaveNote();
     }
   };
-  db.collection("titles").onSnapshot(
-    s => {
-      syncMark("titles", s);
-      const nx = docsOf(s);
-      /* 同じ中身（自分の保存が返ってきた・保存済みの印が変わっただけ）なら、組み立て直し・描き直しはしない */
-      const same = got.titles && sameData(over, nx);
-      if (!same) over = nx;
-      if (s.fromCache === false) {
-        purgeTrash("titles");
-        cleanWideImages();
-      }
-      got.titles = true;
-      if (!same) done();
-    },
-    onErr("titles"),
-    { meta: true },
-  );
-  db.collection("progress").onSnapshot(
-    s => {
-      syncMark("progress", s);
-      const nx = docsOf(s);
-      const same = got.progress && sameData(prog, nx);
-      if (!same) prog = nx;
-      got.progress = true;
-      if (!same) done();
-      if (s.fromCache === false) migrateProg();
-    },
-    onErr("progress"),
-    { meta: true },
-  );
+  const snapC = await dsLoad(conn.uid);
+  dsUid = conn.uid;
+  dsSync("titles", snapC, onErr("titles"), s => {
+    syncMark("titles", s);
+    const nx = s.map;
+    /* 同じ中身（自分の保存が返ってきた・保存済みの印が変わっただけ）なら、組み立て直し・描き直しはしない */
+    const same = got.titles && sameData(over, nx);
+    if (!same) over = nx;
+    if (s.fromCache === false) {
+      purgeTrash("titles");
+      cleanWideImages();
+    }
+    got.titles = true;
+    if (!same) done();
+  });
+  dsSync("progress", snapC, onErr("progress"), s => {
+    syncMark("progress", s);
+    const nx = s.map;
+    const same = got.progress && sameData(prog, nx);
+    if (!same) prog = nx;
+    got.progress = true;
+    if (!same) done();
+    if (s.fromCache === false) migrateProg();
+  });
   db.collection("master").onSnapshot(s => {
     const d = s.docs.find(x => x.id === "all");
     const nx = d ? d.data() : {};
@@ -1750,13 +1864,13 @@ async function initStore() {
       renderSoon({ set: 1 });
     }
   }, onErr());
-  db.collection("yt").onSnapshot(s => {
-    ytOver = docsOf(s);
+  dsSync("yt", snapC, onErr(), s => {
+    ytOver = s.map;
     if (s.fromCache === false) purgeTrash("yt");
     calcLastAt();
     ytRebuild();
     renderSoon({ yt: 1 });
-  }, onErr());
+  });
 }
 /* ---------- 話数（放送日時は「分」で持つ。日本時間の深夜25時台は前日扱い） ---------- */
 const NOWMIN = () => Math.floor(Date.now() / 60000);

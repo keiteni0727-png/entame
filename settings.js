@@ -192,10 +192,10 @@ function usageRows() {
         if (el) el.textContent = fmtB(e.usage || 0);
       })
       .catch(() => {});
-  /* Firebase の無料枠の目安：1回開くと読む件数（ゴミ箱の作品・話数のない作品も1件ずつ読む）と、保存量（文字データ＋画像） */
+  /* Firebase の無料枠の目安：全部読むときの件数（ゴミ箱の作品も1件ずつ。ふだんは変わった分だけ読む。core.js の dsSync）と、保存量（文字データ＋画像） */
   const reads = Object.keys(over).length + Object.keys(prog).length + Object.keys(ytOver).length + 1;
   fbUsageLoad(bytes, imgN);
-  return `<div class="setrow static">${setIc("size")}<span class="setl">データ</span><span class="setv">作品${ti.length + yt.length}・${epN}話・画像${imgN}枚／${fmtB(bytes)}</span></div><div class="setrow static">${setIc("speed")}<span class="setl">読み込み<small class="setsm">開くたび・無料枠で1日約${Math.floor(50000 / reads).toLocaleString()}回開ける</small></span><span class="setv">約${reads.toLocaleString()}回</span></div><div class="setrow static">${setIc("size")}<span class="setl">保存量<small class="setsm">無料枠は1GB（画像は推定）</small></span><span class="setv" id="setFb">—</span></div><div class="setrow static">${setIc("dev")}<span class="setl">端末の保存容量</span><span class="setv" id="setDev">—</span></div><div class="setrow static">${setIc("speed")}<span class="setl">起動</span><span class="setv">表示 ${sec(bootT.show)}・最新 ${sec(bootT.sync)}</span></div>`;
+  return `<div class="setrow static">${setIc("size")}<span class="setl">データ</span><span class="setv">作品${ti.length + yt.length}・${epN}話・画像${imgN}枚／${fmtB(bytes)}</span></div><div class="setrow static">${setIc("speed")}<span class="setl">読み込み<small class="setsm">新しい端末の初回だけ約${reads.toLocaleString()}回</small></span><span class="setv">変わった分だけ</span></div><div class="setrow static">${setIc("size")}<span class="setl">保存量<small class="setsm">無料枠は1GB（画像は推定）</small></span><span class="setv" id="setFb">—</span></div><div class="setrow static">${setIc("dev")}<span class="setl">端末の保存容量</span><span class="setv" id="setDev">—</span></div><div class="setrow static">${setIc("speed")}<span class="setl">起動</span><span class="setv">表示 ${sec(bootT.show)}・最新 ${sec(bootT.sync)}</span></div>`;
 }
 /* Firebase に保存している量の目安：画像は端末に控えた分（一覧用 s・詳細用 l）の大きさの平均で見積もる（控えがなければ s 30KB・l 70KB）。
    Firebase には画像を文字（base64）にして入れているので、4/3倍 */
