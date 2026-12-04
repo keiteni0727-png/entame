@@ -514,10 +514,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .sv.ok{color:var(--u-ok)}
 .sv.err{color:var(--u-danger)}
 .svat{color:var(--u-sub);font-family:var(--u-num);font-size:var(--fs-s)}
-@media (max-width:600px){
-  .hbar{gap:6px;padding-block:8px}
-        header .wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
-}
 /* フィルタ：1画面に収まるよう、項目名を左・候補を右に並べて詰める */
 .fsdrop .fgroup{margin-top:8px;display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start;row-gap:4px}
 .fsdrop .fgroup h5{margin:5px 0 0;font-size:var(--fs-s);line-height:1.3}
@@ -866,9 +862,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 /* ===== 上の帯：高さを固定（メニューで変わらない）。PCは右上に表示の切り替え（スマホは設定の中） ===== */
 header .hbar{box-sizing:border-box;height:48px;padding-block:0}
 @media (max-width:899px){
-  .wtabs{margin-top:10px}
-  .wtabs button{padding:6px 2px}
+  .wtabs{margin-top:8px}
+  .wtabs button{padding:5px 2px}
   .wtabs button b{font-size:var(--fs-base)}
+  .wdayhd{margin:10px 0 0}
+  .wdayhd h2{font-size:18px}
 }
 /* 作品詳細の上段：番組名は枠の右端まで使って折り返す（行の長さをそろえる balance をやめる） */
 .sheet:not(.form) .dhead h3{text-wrap:wrap}
@@ -1104,7 +1102,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 /* YouTube詳細：上段のジャンル（押すと編集）。作品の種別ラベルと同じ形 */
 .dmeta .dmt.lab{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-weight:700}
 
-@media (max-width:899px){header .hthm{display:none}}
 /* ===================== 上の帯・ドック・絞り込みシート・プルダウン ===================== */
 /* 上の帯：スマホは小さなロゴと今の画面の名前だけ（追加・設定は下のドック）。PCは右上に表示の切り替え */
 .hthm{margin-left:auto}
@@ -1214,14 +1211,10 @@ body:has(#layer .sheet) .tbwrap{display:none}
   .row.lst .lab.s.pconly{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
   .row.lst .meta{min-width:0}
 }
-/* 帯（スマホ）：左にアプリアイコンと「エンタメ管理」だけ（今の画面はドックの選択中と、ライブラリの大きなタブでわかる） */
-.hlogo{display:none}
+/* 上の帯はスマホ・iPad縦では出さない（メニューは下のドック、今の画面はドックの選択中と見出しでわかる。表示の切り替えは設定の中）。
+   中身がすぐ見えるように。帯の高さ --hdh は 0 になる（view.js） */
 @media (max-width:899px){
-  header .hbar{height:46px;position:relative}
-  .hlogo{display:flex;align-items:center;gap:7px;flex:none;min-width:0}
-  .hlogo svg{width:26px;height:26px;flex:none}
-  .hlogo b{font-size:var(--fs-base);font-weight:700;white-space:nowrap}
-  header .hcur{display:none}
+  header{display:none}
 }
 
 /* ===== シリーズ ===== */
@@ -2129,7 +2122,7 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .wcard.v-tl::before{content:"";grid-column:3/5;grid-row:1;margin:-8px;border-radius:18px;pointer-events:none;background:var(--u-surface);border:2px solid var(--k);box-shadow:4px 4px 0 var(--ks)}
 .v-tl .wc-img,.v-tl .wc-body{position:relative;z-index:1}
 /* --- ライブラリ・コレクションの上：大きな文字のタブ（選んでいるタブだけ大きく、件数はアクセント色の数字） --- */
-.gtabs{position:relative;display:flex;align-items:baseline;gap:4px 18px;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:0 16px 2px}
+.gtabs{position:relative;display:flex;align-items:baseline;gap:4px 18px;overflow-x:auto;scrollbar-width:none;margin:6px -16px 0;padding:0 16px 2px}
 .gtabs::-webkit-scrollbar{display:none}
 .gtabs button{flex:none;display:flex;align-items:baseline;gap:4px;border:0;background:none;padding:0;font:inherit;font-size:15px;font-weight:900;line-height:1.2;color:var(--u-sub);white-space:nowrap;cursor:pointer}
 .gtabs button b{font-family:var(--fn);font-weight:800;font-size:var(--fs-m);color:var(--u-accent)}
@@ -2140,25 +2133,26 @@ html[data-gsz="s"] .pgrid{--gc:3}
   .gtabs [aria-selected="true"]{font-size:var(--fs-3xl)}
   .gtabs [aria-selected="true"] b{font-size:22px}
 }
-/* --- 番組表：上の見出し（小さな TONIGHT ＋大きな「今夜の番組表」） --- */
-.whd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding-top:18px}
+/* --- 番組表：上の見出し。スマホは「今夜の番組表」1行だけ（中身をすぐ見せる）。PCは小さな TONIGHT ＋大きな見出し --- */
+.whd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-top:6px}
 .whd-t{flex:1 0 auto;min-width:0}
 .whd-al{flex:none;margin:0 0 2px auto}
-.whd small{display:block;font-family:var(--fn);font-weight:900;font-size:var(--fs-s);letter-spacing:.24em;color:var(--u-accent)}
-.whd h1{margin:2px 0 0;font-family:var(--fd);font-weight:400;font-size:var(--fs-2xl);line-height:1.25;white-space:nowrap}
+.whd small{display:none;font-family:var(--fn);font-weight:900;font-size:var(--fs-s);letter-spacing:.24em;color:var(--u-accent)}
+.whd h1{margin:0;font-family:var(--fd);font-weight:400;font-size:24px;line-height:1.2;white-space:nowrap}
 /* カードの右上に斜めに貼ったシール（ON AIR・NEXT・見た） */
 .wc-seal{position:absolute;z-index:2;top:-11px;right:-4px;transform:rotate(6deg);padding:2px 9px;border:2px solid var(--k);border-radius:8px;box-shadow:2px 2px 0 var(--ks);font-family:var(--fn);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:1.35;white-space:nowrap;pointer-events:none}
 .wc-seal.live{background:var(--u-live);color:#fff}
 .wc-seal.nx{background:var(--pop);color:var(--onpop)}
 .wc-seal.seen{background:var(--seen);color:var(--onpop)}
 /* 今の時刻の位置：「NOW 22:41」の札と横線 */
-.wnow{display:flex;align-items:center;gap:8px;margin:0 0 18px}
+.wnow{display:flex;align-items:center;gap:8px;margin:6px 0}
 .wnow b{flex:none;padding:2px 9px;border:2px solid var(--k);border-radius:8px;background:var(--u-accent);color:#fff;font-family:var(--fn);font-weight:900;font-size:var(--fs-s);letter-spacing:.06em}
 .wnow::after{content:"";flex:1;height:2px;border-radius:1px;background:var(--u-accent)}
 @media (min-width:900px){
-  .whd small{font-size:var(--fs-m)}
-  .whd h1{font-size:var(--fs-3xl)}
-  .wnow{margin-bottom:24px}
+  .whd{align-items:flex-end;padding-top:18px}
+  .whd small{display:block;font-size:var(--fs-m)}
+  .whd h1{margin-top:2px;font-size:var(--fs-3xl);line-height:1.25}
+  .wnow{margin:0 0 24px}
 }
 /* --- YouTubeの詳細の見出し：上に少し傾けた横長の画像（太枠＋影）、その下にラベル・タイトル・YouTubeで見る／まとめ動画 --- */
 .yhx .yimg{display:block;width:calc(100% - 8px);aspect-ratio:16/9;margin:6px 0 16px 4px;padding:0;border:2px solid var(--k);border-radius:16px;box-shadow:5px 5px 0 var(--ks);overflow:hidden;background:var(--u-soft);transform:rotate(-1.5deg);cursor:zoom-in}

@@ -712,7 +712,8 @@ function render() {
   if (typeof markStuck === "function") markStuck();
   saveUI();
   const hd = document.querySelector("header");
-  if (hd && hd.offsetHeight) document.documentElement.style.setProperty("--hdh", hd.offsetHeight + "px");
+  /* 上の帯の高さ（スマホは帯を出さないので 0） */
+  if (hd) document.documentElement.style.setProperty("--hdh", hd.offsetHeight + "px");
 }
 /* 画面の切り替え：左メニュー（番組表・アニメ…）を選ぶ。絞り込みとシリーズは外す */
 /* 絞り込みはメニューごとに別々に覚える（アニメの条件はアニメだけ。メニューを移っても引き継がない） */
