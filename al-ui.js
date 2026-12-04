@@ -9,6 +9,8 @@ const AL_MEDIA = { TV: "tv", TV_SHORT: "tv", MOVIE: "movie", SPECIAL: "sp", OVA:
 const AL_SEASON = { WINTER: "冬", SPRING: "春", SUMMER: "夏", FALL: "秋" };
 const alTitle = m => (m.title && (m.title.native || m.title.romaji || m.title.english)) || "";
 const alYmd = d => (d && d.year ? `${d.year}-${String(d.month || 1).padStart(2, "0")}-${String(d.day || 1).padStart(2, "0")}` : "");
+/* 作品に入れる日付：年月日がそろっているときだけ（「1月中」「2027年春」に1日・1月1日を入れて、違う曜日にしないため） */
+const alYmdFull = d => (d && d.year && d.month && d.day ? alYmd(d) : "");
 /* いつから：放送中／2027年1月〜／2027年〜／未定 */
 function alWhen(m) {
   if (m.status === "RELEASING") return "放送中";
@@ -48,11 +50,11 @@ function alToForm(m) {
   const sch = (m.airingSchedule?.nodes || []).filter(x => x.episode && x.airingAt).sort((a, b) => a.episode - b.episode);
   const first = sch[0] && jst(Math.floor(sch[0].airingAt / 60));
   /* 放送予定が1話からそろっていないとき（最初の数話がまとめて放送された・長い作品は最近の分だけ）は、開始日は AniList の開始日 */
-  const from = first && sch[0].episode === 1 ? first.day : alYmd(m.startDate) || (first ? first.day : "");
+  const from = first && sch[0].episode === 1 ? first.day : alYmdFull(m.startDate) || (first ? first.day : "");
   const weekly = media === "tv" || media === "stream";
   const time = weekly && first ? first.hm : "";
   const lastS = sch[sch.length - 1] && jst(Math.floor(sch[sch.length - 1].airingAt / 60));
-  const to = m.status === "FINISHED" || (m.episodes && sch.length >= m.episodes) ? (lastS ? lastS.day : alYmd(m.endDate)) : "";
+  const to = m.status === "FINISHED" || (m.episodes && sch.length >= m.episodes) ? (lastS ? lastS.day : alYmdFull(m.endDate)) : "";
   const links = m.externalLinks || [];
   const off = links.find(l => l.site === "Official Site" && (l.language === "Japanese" || !l.language)) || links.find(l => l.site === "Official Site");
   const nf = links.find(l => l.site === "Netflix");
@@ -67,7 +69,8 @@ function alToForm(m) {
     netflix: !!nf,
     vurl: nf ? nf.url : "",
     series: alGuessSeries(m),
-    cover: m.coverImage?.large || m.coverImage?.medium || "",
+    /* 保存する画像は一番大きいもの（詳細の大きなポスターでぼやけないように） */
+    cover: m.coverImage?.extraLarge || m.coverImage?.large || m.coverImage?.medium || "",
   };
 }
 /* 画像を AniList から取って保存（貼り付けと同じ流れで縮小） */
@@ -715,6 +718,22 @@ function alPopHtml(x) {
       <div class="alp-btns">${x.own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alnote="add">登録する</button>`}<button type="button" class="alp-hide" data-alnote="hide">非表示</button></div>
     </div></div>`;
 }
+/* 小窓の作品（開いていない・もうない作品なら null） */
+function alPopItem() {
+  const pop = alPop ? alNotes().find(x => String(x.m.id) === alPop) : null;
+  if (!pop) alPop = "";
+  return pop;
+}
+/* 小窓だけ描き直す（開く・閉じるたびに一覧ぜんぶを作り直すと、ポスターの画像が一瞬消えるため） */
+function alDrawPop() {
+  const w = $(".alsheet:not(.rec) .aln-popwrap");
+  if (!w) return alOpenNotes();
+  const had = !!w.firstElementChild;
+  const fc = had && document.activeElement?.closest?.(".alp") ? document.activeElement.classList[0] : "";
+  const pop = alPopItem();
+  w.innerHTML = pop ? alPopHtml(pop) : "";
+  if (pop) (fc && w.querySelector(`.${fc}`) || (!had && w.querySelector(".alp-box button:not(.alp-x)")))?.focus();
+}
 /* ドラマのあらすじ・放送局・配信を TMDB から（あらすじはアプリを開いている間だけ覚える） */
 async function alOvLoad(x) {
   alOv.set(x.m.id, "busy");
@@ -729,7 +748,7 @@ async function alOvLoad(x) {
     console.warn("TMDB", e);
     alOv.set(x.m.id, "err");
   }
-  alNotesRedraw();
+  if ($(".alsheet:not(.rec)")) alDrawPop();
 }
 /* タブ：今月〜半年後の月（今月は作品があるときだけ）と「時期未定」。件数は切り替えを当てたあとの数 */
 function alTabs(l) {
@@ -766,8 +785,7 @@ function alOpenNotes() {
     body += alSec("続編・つながる作品", seq.length, seq.length ? `<div class="aln-cards">${seq.map(alSeqCard).join("")}</div>` : noTm || `<p class="alx-msg">${alTab === "tbd" ? "開始日が未定の続編はありません" : "この月に始まる続編はありません"}</p>`);
     if (tab.near) body += alSec("そのほかの新作", fresh.length, fresh.length ? `<div class="aln-grid">${fresh.map(alNewItem).join("")}</div>` : noTm || `<p class="alx-msg">この月に始まる新作はありません</p>`, "人気順");
   }
-  const pop = alPop ? alNotes().find(x => String(x.m.id) === alPop) : null;
-  if (!pop) alPop = "";
+  const pop = alPopItem();
   const old = $(".alsheet");
   const fc = old && old.querySelector(".alp") && document.activeElement?.closest?.(".alp") ? document.activeElement.classList[0] : "";
   const keep = old && old.dataset.tab === alTab ? $(".aln-body")?.scrollTop || 0 : 0;
@@ -778,7 +796,7 @@ function alOpenNotes() {
     <p class="aln-note">${alFeed ? `AniList${tmOn ? "・TMDB" : ""}の情報（${esc(at)}に確認）／今日から半年以内に始まるアニメ${tmOn ? "・日本のドラマ" : "（ドラマは設定の「TMDB APIキー」を入れると出ます）"}` : ""}</p>
     <div class="aln-bar"><div class="aln-tabs" role="tablist" aria-label="開始月">${tabs.map(t => `<button type="button" role="tab" data-alnote="tab" data-altab="${t.v}" aria-selected="${t.v === alTab}">${t.lab}<b>${t.n}</b></button>`).join("")}</div>
     <div class="aln-filt"><span class="aln-seg" role="group" aria-label="種類">${seg}</span><button type="button" class="aln-own" data-alnote="own" aria-pressed="${!!alUI.hideOwn}">登録済みを隠す</button></div></div></div>
-    <div class="aln-body">${body}</div>${pop ? alPopHtml(pop) : ""}</div>`;
+    <div class="aln-body">${body}</div><div class="aln-popwrap">${pop ? alPopHtml(pop) : ""}</div></div>`;
   if (keep) $(".aln-body").scrollTop = keep;
   $('.aln-tabs [aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
   alNetsLoad(seq);
@@ -789,9 +807,11 @@ function alOpenNotes() {
 const alNetBusy = new Set();
 function alNetsLoad(l) {
   if (!alFeed || typeof TM === "undefined" || !TM.hasKey()) return;
-  l.filter(x => x.k === "d" && !(x.m.id in alFeed.nets) && !alNetBusy.has(x.m.id))
-    .slice(0, 12)
-    .forEach(async x => {
+  const need = l.filter(x => x.k === "d" && !(x.m.id in alFeed.nets) && !alNetBusy.has(x.m.id)).slice(0, 12);
+  if (!need.length) return;
+  /* 全部そろってから1回だけ描き直す（1件ごとに描き直すと、そのたびに画像が一瞬消えるため） */
+  Promise.all(
+    need.map(async x => {
       alNetBusy.add(x.m.id);
       let v = [];
       try {
@@ -801,9 +821,11 @@ function alNetsLoad(l) {
         console.warn("TMDB", e);
       }
       alFeed.nets[x.m.id] = v;
-      ls.set(K_AL, alFeed);
-      alNotesRedraw();
-    });
+    }),
+  ).then(() => {
+    ls.set(K_AL, alFeed);
+    alNotesRedraw();
+  });
 }
 const alSaveUI = () => ls.set(K_ALUI, alUI);
 const alRowOf = el => el.closest("[data-alid]");
@@ -842,7 +864,7 @@ const AL_NOTE_ACTIONS = [
     '[data-alnote="info"]',
     el => {
       alPop = el.dataset.alid;
-      alOpenNotes();
+      alDrawPop();
     },
   ],
   [
@@ -890,7 +912,7 @@ function alPopClose() {
   if (alUI.view === "rec") return recPopClose();
   const id = alPop;
   alPop = "";
-  alOpenNotes();
+  alDrawPop();
   $(`.aln-body [data-alid="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
 }
 /* 概要の小窓が開いているときの Esc は、小窓だけ閉じる */
@@ -1003,8 +1025,8 @@ const recMeta = (m, nG, when) =>
     .filter(Boolean)
     .map(t => `<span class="alc-lab">${esc(t)}</span>`)
     .join("")}<span class="alc-when">${esc(when)}</span></span>`;
-const recImg = (m, cls, big) => {
-  const u = big ? m.coverImage?.large || m.coverImage?.medium : m.coverImage?.medium || m.coverImage?.large;
+const recImg = (m, cls) => {
+  const u = m.coverImage?.large || m.coverImage?.medium;
   return `<span class="${cls}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
 };
 const recRowHtml = (m, o) =>
@@ -1067,7 +1089,7 @@ function recPopHtml() {
   const own = recIsOwn(m, recOwnSets());
   return `<div class="alp" data-alid="${m.id}"><div class="alp-scrim" data-alrec="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
-      <div class="alp-hd">${recImg(m, "alc-im alp-im", true)}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recSmall(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
+      <div class="alp-hd">${recImg(m, "alc-im alp-im")}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recSmall(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
         <button class="u-btn icon sm soft alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
       <div class="alp-btns">${own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alrec="add">登録する</button>`}<button type="button" class="alp-hide" data-alrec="hide">非表示</button></div>
     </div></div>`;
@@ -1222,6 +1244,8 @@ const AL_REC_ACTIONS = [
     el => {
       /* 登録する：新作・続編と同じく、AniList の情報を入れた追加画面を開く（ステータスは未視聴） */
       const id = +alRowOf(el).dataset.alid;
+      const m = rec && rec.list.find(x => x.id === id),
+        base = m && recBase(m);
       recPop = 0;
       close();
       openForm(null);
@@ -1229,7 +1253,7 @@ const AL_REC_ACTIONS = [
       form.s = "未視聴";
       alReset();
       redrawForm();
-      alPick(id);
+      alPick(id, { series: base && base.series });
     },
   ],
   [

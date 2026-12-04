@@ -2200,7 +2200,9 @@ html[data-gsz="s"] .pgrid{--gc:3}
 .ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn{border:2px solid var(--k);font-weight:900;box-shadow:2px 2px 0 var(--ks)}
 .ffoot .u-btn:not(.pri),.alx-swap .u-btn{background:var(--u-surface);color:var(--u-ink)}
 /* グリッドの画像の左下の札（放送形態・YouTubeの投稿者） */
-.ptag{position:absolute;left:6px;bottom:6px;z-index:1;margin:0;max-width:calc(100% - 12px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1.5px solid var(--k2);box-shadow:1px 1px 0 var(--ks);pointer-events:none}
+/* ポスターの下の段：左に放送形態、右に AniList の星。並ばないときは星を上の段に */
+.pbot{position:absolute;left:6px;right:6px;bottom:6px;z-index:1;display:flex;flex-wrap:wrap-reverse;align-items:flex-end;gap:4px;pointer-events:none}
+.ptag{margin:0;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1.5px solid var(--k2);box-shadow:1px 1px 0 var(--ks);pointer-events:none}
 /* --- 詳細の ON AIR・MUSIC・SERIES（チケットの形）：項目名は出さず、大きな数字と札で見せる。未入力は点線の札＋「!」 --- */
 .tk-when{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
 .tk-dow{font-family:var(--fd);font-size:15px}
@@ -2758,8 +2760,8 @@ header{view-transition-name:hdr}
 @media (min-width:900px){.nen-ul{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.nensheet .nen-ul{grid-template-columns:1fr}}
 
 /* 登録済みのアニメの AniList の点数・リスト数（グリッド＝ポスターの右下、リスト＝タイトルの下、詳細＝タイトルとボタンの下） */
-.ast-g{position:absolute;right:6px;bottom:6px;z-index:1;padding:1px 6px;border:1.5px solid var(--k2);border-radius:var(--r-s);box-shadow:1px 1px 0 var(--ks);background:var(--pop);color:var(--onpop);font:900 var(--fs-xs)/1.5 var(--u-f);pointer-events:none}
-.ast-l{display:inline-flex;gap:4px;align-items:center;margin-right:2px;font:800 var(--fs-xs)/1.5 var(--u-f);color:var(--u-text);white-space:nowrap}
+.ast-g{margin-left:auto;padding:1px 6px;border:1.5px solid var(--k2);border-radius:var(--r-s);box-shadow:1px 1px 0 var(--ks);background:var(--pop);color:var(--onpop);font:900 var(--fs-xs)/1.5 var(--u-f);pointer-events:none}
+.ast-l{display:inline-flex;gap:4px;align-items:center;margin-right:2px;font:800 var(--fs-xs)/1.5 var(--u-f);color:var(--u-ink);white-space:nowrap}
 .ast-l b{padding:0 6px;border:1.5px solid var(--k2);border-radius:var(--r-s);background:var(--pop);color:var(--onpop)}
 .ast-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 var(--fs-s)/1.4 var(--u-f)}
 .ast-d b{padding:1px 8px;border:2px solid var(--k);border-radius:6px;background:var(--pop);color:var(--onpop);transform:rotate(-4deg)}

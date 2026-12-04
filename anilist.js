@@ -16,7 +16,7 @@
   }
 
   const BASE = `id title{native romaji english} synonyms format status episodes duration season seasonYear
-    startDate{year month day} endDate{year month day} coverImage{large medium} countryOfOrigin isAdult`;
+    startDate{year month day} endDate{year month day} coverImage{extraLarge large medium} countryOfOrigin isAdult`;
   const REL = `relations{edges{relationType node{id type format title{native romaji english} synonyms}}}`;
 
   /* タイトルで探す（日本語・ローマ字どちらでも）。成人向けは出さない */

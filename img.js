@@ -253,8 +253,11 @@ async function setImage(id, file) {
     imgRemember(imgKey("s", doc, v), URL.createObjectURL(sb));
     imgRemember(imgKey("l", doc, v), URL.createObjectURL(lb));
     imgDiskDel(doc).then(() => (imgDiskPut("s", doc, v, sb), imgDiskPut("l", doc, v, lb)));
-    await Promise.all([db.doc(`imgs/${doc}`).set({ d: small, v }), db.doc(`imgl/${doc}`).set({ d: large, v })]);
+    /* 画像の印は送信の完了を待たずに付ける（電波が弱いと、送り終わるまで画像が出なかったため）。
+       Firestore は書いた順に送るので、ほかの端末に印だけ先に届くことはない */
+    const sent = Promise.all([db.doc(`imgs/${doc}`).set({ d: small, v }), db.doc(`imgl/${doc}`).set({ d: large, v })]);
     await imgSave(id, v, "画像を保存しました");
+    await sent;
   } catch (e) {
     fail(e);
   } finally {
@@ -389,7 +392,7 @@ const gridTag = (it, attr) => {
   return l ? `<span class="ptag mtag m-${l[1]}">${l[0]}</span>` : "";
 };
 const gridCell = (it, attr = "data-id", ik = it) =>
-  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${attr === "data-id" && typeof alStGrid === "function" ? alStGrid(it) : ""}</span><span class="pttl jbr">${jbr(it.t || "（タイトルなし）")}</span>${gridProg(it, attr)}</button>`;
+  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${(b => (b ? `<span class="pbot">${b}</span>` : ""))(gridTag(it, attr) + (attr === "data-id" && typeof alStGrid === "function" ? alStGrid(it) : ""))}</span><span class="pttl jbr">${jbr(it.t || "（タイトルなし）")}</span>${gridProg(it, attr)}</button>`;
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-lview],[data-yview]");
   if (!b) return;
