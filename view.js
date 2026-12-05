@@ -94,8 +94,7 @@ function periodOf(it) {
 setInterval(() => {
   const c = $("#clock");
   if (c) c.innerHTML = weekTopHtml();
-  const nt = $("#wnowT");
-  if (nt) nt.textContent = hmNow();
+  document.querySelectorAll(".wnowT").forEach(nt => (nt.textContent = hmNow()));
   /* 放送が終わった番組を翌週へ移すため、並びが変わるときだけ描き直す */
   if (c && state.mode === "w" && !$("#layer").innerHTML) {
     const old = weekSig;
@@ -333,6 +332,53 @@ function weekCard(i, dayKey, isNext, onAir) {
     </div>
   </div>`;
 }
+/* PC（幅1280px以上）の番組表：今日から7日分を7列の表に（1週間を一目で）。スマホ・iPad・狭いPCは1日ずつ（曜日タブ）。
+   どちらも描いておき、どちらを出すかは画面の幅で CSS が決める（窓の幅を変えても描き直さずに切りかわる） */
+function weekCell(x, i, isNext, onAir, past) {
+  const eps = episodes(i);
+  const { back } = nextInfo(i);
+  const w = watchable(eps).filter(e => e.w).length,
+    wn = watchable(eps).length;
+  const dayKey = x.day ? dkey(x.day) : null;
+  const e = weekEp(i, dayKey);
+  const m = mediaOf(i);
+  const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
+  const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : e && e.w ? `<span class="wc-seal seen">見た</span>` : "";
+  const epN = back[0] ? esc(epVal(back[0].n) ? epVal(back[0].n) + "話" : back[0].n) : "";
+  const tick = back[0]
+    ? `<button type="button" class="u-btn pri wc-tick k7tick" data-tick="${i.id}" aria-label="${esc(i.t)} ${epN}を視聴済にする">${epN}を見た</button>`
+    : spUnseen(i)
+      ? `<button type="button" class="u-btn pri wc-tick k7tick" data-spdone="${i.id}" aria-label="${esc(i.t)}を視聴済にする">見た</button>`
+      : "";
+  const sub = [eps.length ? `${w}/${wn}話` : "", e && !e.w && !aired(e) ? `次回 ${esc(e.n)}` : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("");
+  const img = posterTag(i, "s", "k7imgi") || `<span class="wc-noimg">${IMG_ICON}</span>`;
+  return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}">${seal}
+    <button type="button" class="k7main" data-id="${i.id}"><span class="k7t">${time}</span><span class="k7r"><span class="k7i">${img}</span><span class="k7x"><b class="jbr">${jbr(i.t)}</b>${sub ? `<small>${sub}</small>` : ""}</span></span></button>${tick}</div>`;
+}
+function weekTable(g, liveIds, nxId, nowMs) {
+  const t0 = t0Today();
+  const days = g.filter(x => x.day && x.day.getTime() < t0 + 7 * 86400e3);
+  const rest = g.filter(x => !days.includes(x) && x.list.length);
+  const cell = x => i => {
+    const key = i.id + "@" + x.k;
+    const st = x.day && mins(i.time) < 9999 ? x.day.getTime() + mins(i.time) * 60000 : null;
+    return weekCell(x, i, key === nxId, liveIds.has(key), st != null && x.k === String(t0) && st + airLen(i) * 60000 <= nowMs && !liveIds.has(key));
+  };
+  const now = `<p class="wnow k7now"><b>NOW <span class="wnowT">${hmNow()}</span></b></p>`;
+  const cols = days
+    .map(x => {
+      const today = x.k === String(t0);
+      const cards = x.list.map(cell(x));
+      if (today) {
+        const k = x.list.findIndex(i => mins(i.time) < 9999 && x.day.getTime() + mins(i.time) * 60000 > nowMs);
+        cards.splice(k < 0 ? cards.length : k, 0, now);
+      }
+      return `<section class="k7col${today ? " today" : ""}" aria-label="${dayName(x)}"><h2 class="k7h"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>${x.list.length || today ? cards.join("") : ""}${x.list.length ? "" : `<p class="k7e">放送なし</p>`}</section>`;
+    })
+    .join("");
+  const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
+  return `<div class="wk7"><div class="k7g">${cols}</div>${more}</div>`;
+}
 function renderWeek() {
   /* 新作・続編のお知らせ：12時間に1回だけ AniList に確認（終わったら上の札を描き直す） */
   if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
@@ -371,11 +417,11 @@ function renderWeek() {
   const tabs = `<div class="wtabs" role="tablist" aria-label="曜日">${weekDayTabs(g)
     .map(([v, on, html]) => `<button type="button" role="tab" data-tb="${esc(v)}" aria-selected="${on}">${html}</button>`)
     .join("")}</div>`;
-  const now = `<p class="wnow"><b>NOW <span id="wnowT">${hmNow()}</span></b></p>`;
+  const now = `<p class="wnow"><b>NOW <span class="wnowT">${hmNow()}</span></b></p>`;
   const rows = cur.list.map(i => card(cur, i));
   if (nowAt >= 0) rows.splice(nowAt, 0, now);
   return wrap(
-    `${tabs}<section class="wday"><div class="wdayhd"><h2>${dayName(cur)}</h2>${cur.day ? `<span>${cur.day.getMonth() + 1}/${cur.day.getDate()}（${DOW[(cur.day.getDay() + 6) % 7]}）</span>` : `<span>曜日が決まっていない作品</span>`}<small>${cur.list.length}本</small></div>${cur.list.length ? `<div class="wline">${rows.join("")}</div>` : `<p class="empty">この日の放送はありません</p>`}</section>`,
+    `${tabs}${weekTable(g, liveIds, nxId, nowMs)}<section class="wday"><div class="wdayhd"><h2>${dayName(cur)}</h2>${cur.day ? `<span>${cur.day.getMonth() + 1}/${cur.day.getDate()}（${DOW[(cur.day.getDay() + 6) % 7]}）</span>` : `<span>曜日が決まっていない作品</span>`}<small>${cur.list.length}本</small></div>${cur.list.length ? `<div class="wline">${rows.join("")}</div>` : `<p class="empty">この日の放送はありません</p>`}</section>`,
   );
 }
 function filtered() {
