@@ -2165,7 +2165,7 @@ html[data-gsz="s"] .pgrid{--gc:3}
   .gtabs [aria-selected="true"]{font-size:var(--fs-3xl)}
   .gtabs [aria-selected="true"] b{font-size:22px}
 }
-/* --- 番組表：上の見出し。スマホは「今夜の番組表」1行だけ（中身をすぐ見せる）。新作・続編の札は同じ行の右端。PCは小さな TONIGHT ＋大きな見出し --- */
+/* --- 番組表：上の見出し。スマホは「今夜の番組表」1行だけ（中身をすぐ見せる）。新作チェックの札は同じ行の右端。PCは小さな TONIGHT ＋大きな見出し --- */
 .whd{display:flex;align-items:center;gap:10px;padding-top:6px}
 .whd-t{flex:1 1 auto;min-width:0}
 .whd-al{flex:none;margin:0 0 2px auto}

@@ -678,7 +678,7 @@ function alNotesCalc() {
 function alNoteBtn() {
   if (!alFeed || !alFeed.al) return "";
   const n = alNotes().filter(x => x.seq && !x.own).length;
-  return `<button type="button" class="wt-al" data-alnote="open" aria-label="新作・続編・おすすめ${n ? `（未登録の続編 ${n}件）` : ""}"><span class="wt-l">新作・続編</span>${n ? `<b>${n}</b>` : ""}<span class="wt-go">›</span></button>`;
+  return `<button type="button" class="wt-al" data-alnote="open" aria-label="新作チェック（続編・これから・おすすめ）${n ? `：未登録の続編 ${n}件` : ""}"><span class="wt-l">新作チェック</span>${n ? `<b>${n}</b>` : ""}<span class="wt-go">›</span></button>`;
 }
 const AL_DOW = "日月火水木金土";
 /* 開始日：12/5（金）〜／1月中／2027年春／未定。short＝ポスターの下の短い形（12/5・1月） */
