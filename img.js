@@ -362,11 +362,8 @@ const GSZ = ["m", "s"],
 const gsz = () => (GSZ.includes(ls.get(K_GSZ)) ? ls.get(K_GSZ) : "m");
 const gszApply = () => (document.documentElement.dataset.gsz = gsz());
 gszApply();
-const viewTog = (cur, attr) => {
-  const next = cur === "grid" ? "list" : "grid";
-  const lab = next === "grid" ? "グリッド表示に切替" : "リスト表示に切替";
-  return `<button type="button" class="u-btn fb vtog-b" ${attr}="${next}" aria-label="${lab}" title="${lab}">${VIEW_IC[next]}</button>`;
-};
+/* グリッド／リストの切り替え：ツールバー右端の「表示」メニューの中に入れる（view.js の vmenuHtml が印から作る） */
+const viewTog = (cur, attr) => `<span class="vtog" data-attr="${attr}" data-cur="${cur === "grid" ? "grid" : "list"}"></span>`;
 /* グリッドの1マス：太枠と影の縦長の画像（1枚ずつ少し傾ける）とタイトル。左上に斜めのステータスのシール、左下に放送形態（YouTubeは投稿者）、下に進み具合 */
 const gridSeal = (it, attr) => (s => (s ? `<span class="pseal s-${esc(s)}">${esc(stLabel(s))}</span>` : ""))(attr === "data-yt" ? ytSt(it) || UNSEEN : attr === "data-id" ? it.s : "");
 const gridProg = (it, attr) => {
@@ -397,11 +394,12 @@ document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-lview],[data-yview]");
   if (!b) return;
   const v = b.dataset.lview || b.dataset.yview;
-  /* グリッド表示中にグリッドを押したら、大きさを 小→中→大→小 */
-  if (v === "grid" && b.getAttribute("aria-pressed") === "true") {
-    ls.set(K_GSZ, GSZ[(GSZ.indexOf(gsz()) + 1) % GSZ.length]);
+  /* グリッドの大きさ（表示メニューの「グリッド ふつう／小さめ」） */
+  if (b.dataset.gsz && GSZ.includes(b.dataset.gsz)) {
+    ls.set(K_GSZ, b.dataset.gsz);
     gszApply();
-  } else if (b.dataset.lview) {
+  }
+  if (b.dataset.lview) {
     state.view = v;
     if (typeof saveUI === "function") saveUI();
   } else if (typeof ytSetView === "function") {

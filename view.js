@@ -504,8 +504,59 @@ const GALL_CLOSE_IC =
 const bulkBtns = keys => {
   if (keys.length <= 1) return "";
   const allClosed = keys.every(k => collapsed.has(k));
-  return `<span class="gbulk"><button type="button" class="u-btn fb gbulk-b" data-gall="${allClosed ? "open" : "close"}" data-keys="${esc(JSON.stringify(keys))}" aria-label="${allClosed ? "すべて開く" : "すべて閉じる"}" title="${allClosed ? "すべて開く" : "すべて閉じる"}">${allClosed ? GALL_OPEN_IC : GALL_CLOSE_IC}</button></span>`;
+  return `<span class="gbulk" data-keys="${esc(JSON.stringify(keys))}" data-all="${allClosed ? "closed" : keys.every(k => !collapsed.has(k)) ? "open" : ""}"></span>`;
 };
+/* ツールバー右端の「表示」メニュー（今の表示のアイコン＋▾）。中にグリッド（ふつう・小さめ）／リストと、見出しのすべて開く／閉じる。
+   描いた中身の印（viewTog の .vtog、bulkBtns の .gbulk）から作り、.fbar-r（なければ .fbar の末尾）に置く。選ぶと描き直して閉じる */
+const VM_CHECK = '<svg class="vm-ck" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function vmenuPlace(body) {
+  const vt = /<span class="vtog" data-attr="([^"]+)" data-cur="([^"]+)"><\/span>/.exec(body);
+  const gb = /<span class="gbulk" data-keys="([^"]*)" data-all="([^"]*)"><\/span>/.exec(body);
+  if (vt) body = body.replace(vt[0], "");
+  if (gb) body = body.replace(gb[0], "");
+  if (!vt && !gb) return body;
+  const row = (attrs, lab, on) => `<button type="button" class="vm-row${on ? " on" : ""}" role="menuitemradio" aria-checked="${!!on}" ${attrs}><span>${lab}</span>${on ? VM_CHECK : ""}</button>`;
+  let menu = "";
+  if (vt) {
+    const [, a, cur] = vt;
+    menu += `<p class="vm-h">表示</p>${row(`${a}="grid" data-gsz="m"`, "グリッド（ふつう）", cur === "grid" && gsz() === "m")}${row(`${a}="grid" data-gsz="s"`, "グリッド（小さめ）", cur === "grid" && gsz() === "s")}${row(`${a}="list"`, "リスト", cur === "list")}`;
+  }
+  if (gb) {
+    const [, keys, all] = gb;
+    menu += `<p class="vm-h">見出し</p>${row(`data-gall="open" data-keys="${keys}"`, "すべて開く", all === "open")}${row(`data-gall="close" data-keys="${keys}"`, "すべて閉じる", all === "closed")}`;
+  }
+  const ic = vt ? VIEW_IC[vt[2] === "grid" ? "grid" : "list"] : GALL_CLOSE_IC;
+  const html = `<span class="vmenu-w"><button type="button" class="u-btn fb vm-b" data-vmenu="1" aria-haspopup="menu" aria-expanded="false" aria-label="表示" title="表示">${ic}<span class="vm-cv" aria-hidden="true">▾</span></button><span class="vmenu" role="menu" aria-label="表示" hidden>${menu}</span></span>`;
+  const fr = body.indexOf('<span class="fbar-r">');
+  if (fr >= 0) {
+    const pos = fr + '<span class="fbar-r">'.length;
+    return body.slice(0, pos) + html + body.slice(pos);
+  }
+  const fi = body.indexOf('<div class="fbar');
+  const fe = fi >= 0 ? body.indexOf("</div>", fi) : -1;
+  return fe >= 0 ? body.slice(0, fe) + `<span class="fbar-r">${html}</span>` + body.slice(fe) : body;
+}
+/* 「表示」メニューを開く・閉じる（外を押したら閉じる。Escでも閉じる） */
+const vmenuClose = () =>
+  document.querySelectorAll(".vmenu:not([hidden])").forEach(m => {
+    m.hidden = true;
+    m.previousElementSibling?.setAttribute("aria-expanded", "false");
+  });
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-vmenu]");
+  if (!b) {
+    if (!(e.target.closest && e.target.closest(".vmenu"))) vmenuClose();
+    return;
+  }
+  const m = b.nextElementSibling;
+  const open = m.hidden;
+  vmenuClose();
+  m.hidden = !open;
+  b.setAttribute("aria-expanded", String(open));
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") vmenuClose();
+});
 function groupedHtml(list) {
   const g = new Map();
   list.forEach(i =>
@@ -710,22 +761,7 @@ function render() {
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
   let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "nx" ? renderNext() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : state.mode === "tl" ? renderTimeline() : renderList();
-  /* 「すべて開く／閉じる」はツールバー右端（.fbar-r の先頭、なければ .fbar 末尾）に置く */
-  const gb = /<span class="gbulk">[\s\S]*?<\/span>/.exec(body);
-  if (gb) {
-    body = body.slice(0, gb.index) + body.slice(gb.index + gb[0].length);
-    const fr = body.indexOf('<span class="fbar-r">');
-    if (fr >= 0) {
-      const pos = fr + '<span class="fbar-r">'.length;
-      body = body.slice(0, pos) + gb[0] + body.slice(pos);
-    } else {
-      const fi = body.indexOf('<div class="fbar');
-      if (fi >= 0) {
-        const fe = body.indexOf("</div>", fi);
-        if (fe >= 0) body = body.slice(0, fe) + gb[0] + body.slice(fe);
-      }
-    }
-  }
+  body = vmenuPlace(body);
   setMain(navTabsHtml() + body);
   navResync();
   /* 上の大きな文字のタブ：選んでいるタブが画面の外なら横にずらして見せる（YouTube を選ぶと大きな文字が右にはみ出すため） */

@@ -406,12 +406,15 @@ const fStBtnHtml = (cur, attr, open) => {
   const cls = cur ? ` on s-${esc(cur)}` : "";
   return `<button type="button" class="u-btn fb fst-b${cls}" ${attr} aria-expanded="${open}" aria-label="視聴ステータス：${esc(lab)}" title="視聴ステータス"><i class="fst-dot${cur ? ` s-${esc(cur)}` : ""}"></i><span class="v">${esc(lab)}</span>${FST_CHEV}</button>`;
 };
+/* 並び順のボタンに出す短い名前（長い名前はスマホで入りきらないため。ボタンの説明・選ぶ一覧は元の名前） */
+const SRT_SHORT = { "曜日・時間順": "時間順", 作品数の多い順: "作品数順", 新しい作品がある順: "新しい順", 未視聴が多い順: "未視聴順" };
+const srtShort = l => SRT_SHORT[l] || l;
 /* 共通の部品 */
 const fshBar = o =>
   `<div class="fbar">
     ${o.st || ""}
-    <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}" aria-label="絞り込み" title="絞り込み">${FSH_IC}${o.n ? `<b class="fsh-n${fshPop(o.n)}">${o.n}</b>` : ""}</button>
-    <button type="button" class="u-btn fb srt${o.srtOn ? " on" : ""}" ${o.a.sort} aria-expanded="${o.srtOpen}" aria-label="並び順：${esc(o.srtLab)}" title="並び替え">${SORT_IC}</button>
+    <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}" aria-label="絞り込み" title="絞り込み">${FSH_IC}<span class="fbl">絞り込み</span>${o.n ? `<b class="fsh-n${fshPop(o.n)}">${o.n}</b>` : ""}</button>
+    <button type="button" class="u-btn fb srt${o.srtOn ? " on" : ""}" ${o.a.sort} aria-expanded="${o.srtOpen}" aria-label="並び順：${esc(o.srtLab)}" title="並び替え">${SORT_IC}<span class="fbl">${esc(srtShort(o.srtShort || o.srtLab))}</span></button>
     <button type="button" class="u-btn fb fq" ${o.a.q}="1" aria-label="検索" title="検索">${FQ_IC}</button>
     ${o.right ? `<span class="fbar-r">${o.right}</span>` : ""}
   </div>`;

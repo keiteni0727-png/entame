@@ -91,8 +91,8 @@ function renderSeries() {
     ["prog", "見た作品", PL[f.prog], () => lOpts("sr.prog", f.prog, ["all", "left", "done"].map(v => [v, PL[v], cnt(x => (v === "all" ? true : v === "left" ? x.want + x.now > 0 : x.want + x.now === 0 && x.done > 0), gOk)]))],
   ];
   const bar = `<div class="fbar">
-    <button type="button" class="u-btn fb fsh-b${conds.length ? " on" : ""}" ${LA.sheet} aria-haspopup="dialog" aria-expanded="${lui.fp === "all"}" aria-label="絞り込み" title="絞り込み">${FSH_IC}${conds.length ? `<b class="fsh-n${fshPop(conds.length)}">${conds.length}</b>` : ""}</button>
-    <button type="button" class="u-btn fb srt${f.sort !== "count" || f.grp !== "none" ? " on" : ""}" ${LA.sort} aria-expanded="${lui.fp === "sort"}" aria-label="並び替え" title="並び替え">${SORT_IC}</button>
+    <button type="button" class="u-btn fb fsh-b${conds.length ? " on" : ""}" ${LA.sheet} aria-haspopup="dialog" aria-expanded="${lui.fp === "all"}" aria-label="絞り込み" title="絞り込み">${FSH_IC}<span class="fbl">絞り込み</span>${conds.length ? `<b class="fsh-n${fshPop(conds.length)}">${conds.length}</b>` : ""}</button>
+    <button type="button" class="u-btn fb srt${f.sort !== "count" || f.grp !== "none" ? " on" : ""}" ${LA.sort} aria-expanded="${lui.fp === "sort"}" aria-label="並び替え" title="並び替え">${SORT_IC}<span class="fbl">${esc(srtShort((SR_SORTS.find(x => x[0] === f.sort) || SR_SORTS[0])[1]))}</span></button>
     <button type="button" class="u-btn fb fq" data-lqtog="1" aria-label="検索" title="検索">${FQ_IC}</button>
     <button type="button" class="u-btn fb srmgr" data-gear="series"><span class="v">管理</span></button></div>`;
   const card = x => {

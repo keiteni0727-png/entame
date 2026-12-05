@@ -1122,10 +1122,24 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 }
 
 
-/* 一覧の上の1列：視聴ステータス・絞り込み・並び順・検索 ＋ 右端に一括開閉・表示切替 */
+/* 一覧の上の1列：視聴ステータス・絞り込み・並び順（どちらも文字付き。並び順は今の並び）・検索 ＋ 右端に「表示」メニュー（グリッド／リスト・見出しの開閉） */
 .fbar{display:flex;align-items:center;gap:6px;margin-top:8px}
 .fbar-r{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex:none}
-.fbar .fsh-b,.fbar .srt,.fbar .fq,.fbar .gbulk-b,.fbar .vtog-b{width:40px;flex:none;padding:0;position:relative}
+.fbar .fq{width:40px;flex:none;padding:0;position:relative}
+.fbar .fsh-b,.fbar .srt,.fbar .vm-b{flex:none;gap:4px;padding:0 10px;position:relative;font-size:var(--fs-s);white-space:nowrap}
+.fbar .srt{flex:0 1 auto;min-width:0}
+.fbar .fbl{overflow:hidden;text-overflow:ellipsis}
+.fbar .vm-b{padding:0 8px 0 10px}
+.vm-cv{font-size:10px;line-height:1}
+/* 「表示」メニュー：ボタンのすぐ下・右寄せ */
+.vmenu-w{position:relative;display:inline-flex}
+.vmenu{position:absolute;top:calc(100% + 8px);right:0;z-index:40;display:flex;flex-direction:column;width:220px;padding:6px;border:2px solid var(--k);border-radius:14px;background:var(--u-surface);box-shadow:4px 4px 0 var(--ks)}
+.vmenu[hidden]{display:none}
+.vm-h{margin:0;padding:8px 10px 4px;color:var(--u-sub);font-size:var(--fs-xs);font-weight:700}
+.vm-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--u-ink);font:inherit;font-size:var(--fs-base);font-weight:700;text-align:left;cursor:pointer}
+.vm-row:hover{background:var(--u-soft)}
+.vm-row.on{background:var(--pop2)}
+.vm-ck{margin-left:auto;color:var(--u-accent)}
 .fbar .fst-b{flex:0 1 auto;min-width:0;padding:0 11px;gap:6px;font-size:var(--fs-m)}
 .fbar .fst-b .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbar .fst-b.on.s-未視聴{background:var(--st-want);color:#fff}
@@ -1144,11 +1158,15 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .fst-cv{flex:none;opacity:.75}
 .dd-l .fst-dot{margin-right:8px;vertical-align:0}
 .fbar .srmgr{flex:none;padding:0 12px}
-.fsh-b svg,.gbulk-b svg,.vtog-b svg{flex:none;width:18px;height:18px}
+.fsh-b svg,.srt svg,.vm-b svg{flex:none;width:16px;height:16px}
 .fsh-n{position:absolute;top:-6px;right:-6px;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border:1.5px solid var(--k);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);font-family:var(--u-num);font-size:11px;font-weight:900;line-height:1}
 @media (max-width:420px){
-  .fbar,.fbar-r{gap:5px}
+  .fbar,.fbar-r{gap:4px}
   .fbar .fst-b{padding:0 8px;gap:4px;font-size:var(--fs-s)}
+  .fbar .fst-b{flex:none}
+  .fbar .fsh-b,.fbar .srt{padding:0 8px;gap:3px}
+  .fbar :is(.fsh-b,.srt) svg{display:none}
+  .fbar .vm-b{padding:0 6px 0 8px;gap:2px}
 }
 /* 検索欄（虫めがねを押したとき） */
 .ftools .fq-x{flex:none}
