@@ -35,7 +35,7 @@ function renderBnav() {
 const inMode = (m, i) =>
   m === "a" ? i.k === "a" : m === "d" ? i.k === "d" : m === "m" ? mediaOf(i).media === "movie" : m === "s" ? i.k === "r" : false;
 const modeCount = m => (m === "yt" ? ytItems.length : m === "nx" ? items.filter(i => i.s === NEXT).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : m === "mu" ? songRows().length : m === "tl" ? items.filter(i => (i.k === "a" || i.k === "d" || i.k === "f") && tlSpans(i).length).length : items.filter(i => inMode(m, i)).length);
-/* ライブラリのタブのアイコン（スマホ・iPad縦は丸いアイコンを並べ、選んでいるタブだけ名前と件数を出す） */
+/* ライブラリのタブのアイコン（丸いアイコンを並べ、選んでいるタブだけ名前と件数を出す） */
 const LIB_IC = {
   nx: '<path d="M7 4h10v16l-5-3.5L7 20z"/>',
   a: '<path d="M12 3l2.2 5.6L20 9.5l-4.4 3.9L17 19l-5-3-5 3 1.4-5.6L4 9.5l5.8-.9z"/>',
@@ -44,7 +44,7 @@ const LIB_IC = {
   s: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4"/>',
   yt: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/>',
 };
-/* ライブラリ・コレクションの上：大きな文字のタブ（選んでいるタブだけ大きく、件数はアクセント色の数字）。ライブラリはスマホ・iPad縦でアイコンの丸 */
+/* ライブラリ・コレクションの上：大きな文字のタブ（選んでいるタブだけ大きく、件数はアクセント色の数字）。ライブラリはアイコンの丸 */
 function navTabsHtml() {
   const g = NAV_OF(state.mode);
   if (g === "w" || state.xser) return "";
