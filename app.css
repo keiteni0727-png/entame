@@ -1220,9 +1220,9 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .count .cnt{font-family:var(--u-num);color:var(--u-sub);font-size:var(--fs-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* 詳細・編集を開いている間はドックを隠す */
 body:has(#layer .sheet) .tbwrap{display:none}
-/* スマホの編集画面：上は帯の下から、下は押して閉じられる余白を残す */
+/* スマホの編集画面・設定：上は iPhone が上端をぼかす所をよけて少し下から、下は押して閉じられる余白を残す */
 @media (max-width:899px){
-  .sheet.form{top:calc(var(--hdh,56px) + 10px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - var(--hdh,56px) - 84px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  .sheet.form{top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 108px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
   html:has(.fpop-scrim),html:has(.fpop-scrim) body{overflow:hidden}
 }
 .fsh-subb.chipsmode .fgroup:only-child>h5{display:none}
@@ -1240,6 +1240,8 @@ body:has(#layer .sheet) .tbwrap{display:none}
    中身がすぐ見えるように。帯の高さ --hdh は 0 になる（view.js） */
 @media (max-width:899px){
   header{display:none}
+  /* iPhone は画面の上端（時計の下まで）をぼかすので、どの画面も一番上の見出しがそこにかからないように余白を広めに */
+  #main{padding-top:24px}
 }
 
 /* ===== シリーズ ===== */
@@ -2163,9 +2165,8 @@ html[data-gsz="s"] .pgrid{--gc:3}
   .gtabs [aria-selected="true"]{font-size:var(--fs-3xl)}
   .gtabs [aria-selected="true"] b{font-size:22px}
 }
-/* --- 番組表：上の見出し。スマホは「今夜の番組表」1行だけ（中身をすぐ見せる）。新作・続編の札は同じ行の右端。
-   上の余白は、iPhone の Safari が画面の上端（時計の下まで）をぼかすので、見出しがそこにかからないように広め。PCは小さな TONIGHT ＋大きな見出し --- */
-.whd{display:flex;align-items:center;gap:10px;padding-top:16px}
+/* --- 番組表：上の見出し。スマホは「今夜の番組表」1行だけ（中身をすぐ見せる）。新作・続編の札は同じ行の右端。PCは小さな TONIGHT ＋大きな見出し --- */
+.whd{display:flex;align-items:center;gap:10px;padding-top:6px}
 .whd-t{flex:1 1 auto;min-width:0}
 .whd-al{flex:none;margin:0 0 2px auto}
 .whd small{display:none;font-family:var(--fn);font-weight:900;font-size:var(--fs-s);letter-spacing:.24em;color:var(--u-accent)}
@@ -2430,7 +2431,7 @@ html.th-d .di-cour{background:rgba(255,210,63,.18);color:var(--pop)}
 .ep-empty-btns .u-btn:not(.pri){background:var(--u-surface);color:var(--u-ink)}
 
 /* 作品追加・編集画面の色分け付箋タブ＋ノート（上端固定でタブ切替時の上下移動を防止） */
-.sheet.form:has(.fnote-wrap){top:calc(20px + env(safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%);--fh-max:calc(100dvh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:min(560px,var(--fh-max));max-height:var(--fh-max)}
+.sheet.form:has(.fnote-wrap){top:calc(34px + env(safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%);--fh-max:calc(100dvh - 54px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:min(560px,var(--fh-max));max-height:var(--fh-max)}
 .sheet.form:has(.fnote-wrap) .wrap{display:flex;flex-direction:column;min-height:100%}
 .sheet.form:has(.fnote-wrap) #titleF{display:flex;flex-direction:column;flex:1}
 .sheet.form:has(.fnote-wrap) .ffoot{margin-top:auto;margin-inline:-16px;padding-inline:16px}
