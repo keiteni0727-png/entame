@@ -374,7 +374,13 @@ const gridProg = (it, attr) => {
   }
   if (attr !== "data-id") return "";
   const l = watchable(episodes(it));
-  /* 話数のない作品（映画・1話だけの作品など）は、視聴済みなら 1/1、それ以外は 0/1 */
+  /* 映画は進み具合の代わりに公開日（見たら「見た」） */
+  if (!l.length && mediaOf(it).media === "movie") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(it.from || ""));
+    const t = it.s === "視聴済み" ? "✓ 見た" : m ? `${m[1]}/${+m[2]}/${+m[3]} 公開` : "公開日未定";
+    return `<span class="pprog pdate"><b class="inum">${t}</b></span>`;
+  }
+  /* 話数のない作品（1話だけの作品など）は、視聴済みなら 1/1、それ以外は 0/1 */
   if (!l.length) {
     const d = it.s === "視聴済み" ? 1 : 0;
     return `<span class="pprog"><span class="pbar"><i style="width:${d * 100}%"></i></span><b class="inum">${d}/1</b></span>`;

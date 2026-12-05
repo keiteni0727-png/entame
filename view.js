@@ -444,7 +444,7 @@ function filtered() {
   return list.sort(S[state.sort] || S.new);
 }
 /* ライブラリはクールごとに見出しを付けて並べる。2クール作品は両方のクールに出す。
-   クール未設定の作品（過去作・映画など）は放送年ごと、日付もなければ「時期不明」 */
+   クール未設定の作品（過去作・映画など）は放送年ごと（見出しは「2027年」だけ。クールがないのは要確認で分かる）、日付もなければ「時期不明」 */
 const SI = { 冬: 0, 春: 1, 夏: 2, 秋: 3 };
 function groupKeysOf(i) {
   const g = state.grp;
@@ -485,9 +485,7 @@ const groupTitle = k =>
     : k === "?"
       ? "時期不明"
       : k[0] === "Y"
-        ? state.mode === "m" || state.mode === "s"
-          ? `${k.slice(1)}年`
-          : `${k.slice(1)}年<small>クール未設定</small>`
+        ? `${k.slice(1)}年`
         : `${k.slice(0, 4)}年 <span class="sea ${SEASON_CLS[k.slice(4)] || ""}">${k.slice(4)}</span><small>${["1〜3月", "4〜6月", "7〜9月", "10〜12月"][SI[k.slice(4)]]}</small>`;
 /* 見出しを押すと折りたたむ。開閉は端末に覚えておく */
 const collapsed = new Set(ls.get("adb.v3.col") || []);
