@@ -401,6 +401,11 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .delsm{margin-left:auto;text-underline-offset:3px}
 .epadd{margin-left:auto}
 .epadd+.delsm{margin-left:10px}
+/* 作品の削除：編集画面のいちばん下に、ほかと離して置く（赤い枠の点線の中。押すと「もう一度押すと削除」） */
+.fdel{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:24px 0 8px;padding:14px;border:2px dashed var(--u-danger);border-radius:14px}
+.fdel small{flex:1 1 160px;color:var(--u-sub);font-size:var(--fs-s)}
+.sheet.form .fdel-b{flex:none;border:2px solid var(--u-danger);background:var(--u-surface);color:var(--u-danger);font-weight:900;box-shadow:none}
+.sheet.form .fdel-b.armed{background:var(--u-danger);color:#fff}
 #ytIn .links,#sheetIn .links{display:flex;justify-content:flex-end;margin-top:20px}
 .fsdrop{margin-top:8px;border:1px solid var(--u-line);background:var(--u-surface);padding:4px 12px 10px}
 .fsdrop .fgroup:first-child{margin-top:8px}

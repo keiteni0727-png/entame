@@ -82,7 +82,6 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   };
   const tkMiss = (t, key, ks) => `<span class="tk-chip miss">${t}</span>${mk(key, ks)}`;
   const TIMEK = ["放送時間", "配信時間", "放送クール", "クールのずれ"];
-  const edB = (jump, lab) => `<button type="button" class="u-btn sm iedit" data-jump="${jump}" aria-label="${lab}を編集">編集</button>`;
   const rows = [];
   const addRow = (lab, val) => rows.push(`<div class="dinfo-row"><span class="dinfo-k">${lab}</span><div class="dinfo-v">${val}</div></div>`);
 
@@ -164,7 +163,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   const mlab = mediaLabOf(it);
   const kName = KIND_LAB[it.k] || "ドラマ";
   const cat = `<span class="dcat"><span class="dcat-k k-${esc(it.k)}"><i></i>${esc(kName)}</span>${mlab ? `<span class="dcat-sep" aria-hidden="true">·</span><span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>`;
-  const bc = `<div class="icard ibc"><div class="ich">${cat}${edB("onair", "作品情報")}</div><div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
+  const bc = `<div class="icard ibc"><div class="ich">${cat}</div><div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
   const sgMax = Math.max(0, ...episodes(it).filter(e => !e.sp).map(e => epNum(e.n)).filter(n => n != null));
   const sgOver = x => sgMax > 0 && [x.a, x.b, ...exOf(x).flatMap(r => [r.a, r.b])].some(v => v != null && +v > sgMax);
@@ -229,7 +228,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   /* 曲が1曲もなくてもカードは出す（「編集」ボタンから登録できるように） */
   const noSm = ms.find(x => x.k === "OP・ED・主題歌");
   const noS = !songs && ((it.noSongs || []).length ? nn("OP・ED・主題歌 なし") : `${un("未登録")}${noSm ? wnMark("r:曲") : ""}`);
-  const mu = `<div class="icard imusic"><div class="ich">${songRows.nowN != null ? `<span class="inow">${songRows.nowN}話で流れた曲</span>` : `<span class="ich-sub">${songRows.length ? `全${songRows.length}曲` : "主題歌"}</span>`}${edB("sgList", "主題歌")}</div>${songs || `<p class="inos">${noS}</p>${noSm ? wnNote("r:曲", wnText(it, noSm)) : ""}`}${relbBox}</div>`;
+  const mu = `<div class="icard imusic"><div class="ich">${songRows.nowN != null ? `<span class="inow">${songRows.nowN}話で流れた曲</span>` : `<span class="ich-sub">${songRows.length ? `全${songRows.length}曲` : "主題歌"}</span>`}</div>${songs || `<p class="inos">${noS}</p>${noSm ? wnNote("r:曲", wnText(it, noSm)) : ""}`}${relbBox}</div>`;
   const sr = it.k === "a" && typeof seriesCardHtml === "function" ? seriesCardHtml(it) : "";
   return { bc, mu, sr };
 }
@@ -342,7 +341,7 @@ function renderDetail(it) {
         </div>
         <div class="dnote">
           <div class="dpane dp-info">${cards.bc}
-          <div class="links">${typeof alChkOpen === "function" ? `<button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認</button>` : ""}${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}<button type="button" class="u-btn sm txt danger delsm" id="delItem">削除</button></div></div>
+          <div class="links">${typeof alChkOpen === "function" ? `<button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認</button>` : ""}${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div></div>
           <div class="dpane dp-ep">${eps.length && !epEdit ? `<div class="ich ep-ich"><span class="progrow"><span class="progn"><b>${w}</b> / ${watchable(eps).length}話</span><span class="prog"><i style="width:${Math.round((w / (watchable(eps).length || 1)) * 100)}%"></i></span></span>${it.k === "a" && !arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm hpaste" id="spOpen" aria-label="貼り付け" title="貼り付け">${PASTE_IC}</button>` : ""}${!arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm iedit" id="epEditBtn">編集</button>` : ""}</div>` : ""}
           <div id="epArea">${subPaste ? subPasteHtml(it) : arcEdit ? arcEditHtml() : slotEdit ? slotEditHtml(it) : epEdit ? epEditorHtml(it) : epListHtml(it, eps)}</div></div>
           <div class="dpane dp-mu">${cards.mu}</div>
@@ -858,26 +857,6 @@ const DETAIL_ACTIONS = [
     },
   ],
   [null, (el, it, e) => !!epEdit && runActions(EPEDIT_ACTIONS, e, it)],
-  /* 削除：もう一度押すとゴミ箱へ（30日間は設定のゴミ箱から戻せる） */
-  [
-    "#delItem",
-    (el, it) => {
-      if (!el.dataset.c) {
-        el.dataset.c = "1";
-        el.textContent = "もう一度押すと削除";
-        el.classList.add("armed");
-        return;
-      }
-      const id = it.id,
-        at = Date.now();
-      over[id] = { ...(over[id] || {}), deleted: at };
-      rebuild();
-      close();
-      render();
-      mergeDoc("titles", id, { deleted: at }).catch(fail);
-      toastUndo(`「${it.t.length > 18 ? it.t.slice(0, 18) + "…" : it.t}」をゴミ箱に移しました`, () => trashRestore("titles", id, true));
-    },
-  ],
 ];
 /* 横スライドが終わったらクラスを外す（その後に項目をその場で編集したときなどに、またスライドしないように） */
 document.addEventListener("animationend", e => {

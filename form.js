@@ -285,6 +285,7 @@ function formHtml() {
         <div class="dnote fnote">${fPane}</div>
       </div>`;
     })()}
+    ${f.id ? `<div class="fdel"><button type="button" class="u-btn fdel-b" id="delItem">この作品を削除</button><small>削除しても30日間は設定のゴミ箱から戻せます</small></div>` : ""}
     <div class="ffoot"><button type="button" class="u-btn" data-close>キャンセル</button><button class="u-btn pri primary" type="submit">${f.id ? "保存する" : "追加する"}</button></div>
     </form>`;
 }
@@ -747,6 +748,28 @@ const formEdit = (fn, after) => el => {
   if (after) after();
 };
 const FORM_ACTIONS = [
+  /* 作品の削除（編集画面のいちばん下）：もう一度押すとゴミ箱へ（30日間は設定のゴミ箱から戻せる） */
+  [
+    "#delItem",
+    el => {
+      const it = form && form.id && items.find(x => x.id === form.id);
+      if (!it) return;
+      if (!el.dataset.c) {
+        el.dataset.c = "1";
+        el.textContent = "もう一度押すと削除";
+        el.classList.add("armed");
+        return;
+      }
+      const id = it.id,
+        at = Date.now();
+      over[id] = { ...(over[id] || {}), deleted: at };
+      rebuild();
+      close();
+      render();
+      mergeDoc("titles", id, { deleted: at }).catch(fail);
+      toastUndo(`「${it.t.length > 18 ? it.t.slice(0, 18) + "…" : it.t}」をゴミ箱に移しました`, () => trashRestore("titles", id, true));
+    },
+  ],
   /* 関連作品を追加：編集中の内容を保存して詳細に戻り、関連作品の入力欄を開く（タイトル未入力などで保存できなければ編集画面のまま） */
   [
     "[data-relbadd]",
