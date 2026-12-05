@@ -1347,6 +1347,8 @@ const noSched = m => m === "movie" || m === "ova" || m === "sp";
 /* 放送時間を持つ形態：毎週の放送（TV・配信）と、1回だけ放送する TV SP（曜日・クールはなしで時刻だけ） */
 const hasAirT = m => !noSched(m) || m === "sp";
 const hasSt = m => m === "tv" || m === "sp";
+/* 放送クールを持つのは TV だけ（TV SP・映画・OVA・配信は入力も確認もしない） */
+const hasCour = m => (m || "tv") === "tv";
 const MEDIA_LAB = { tv: "TV", sp: "TV SP", stream: "配信", movie: "映画", ova: "OVA" };
 /* 映画の公開：rel＝"stream" なら配信で公開（Netflix映画など）。放送形態は映画のまま */
 const relStream = i => mediaOf(i).media === "movie" && i.rel === "stream";
@@ -2201,9 +2203,9 @@ const MISS_CHECKS = [
   { g: "基本情報", k: "放送局", j: "fMedia", n: "st", test: c => hasSt(c.md) && !c.m.stations.length },
   { g: "基本情報", k: "配信サイト", j: "fMedia", n: "plat", test: c => c.md === "stream" && !c.m.plat.length },
   { g: "基本情報", k: "配信サイト", j: "fMedia", n: "vods", test: c => c.md !== "stream" && !c.m.vods.length },
-  { g: "基本情報", k: "放送クール", j: "coursBox", n: "cours", test: c => !c.ns && !coursOf(c.i).length },
+  { g: "基本情報", k: "放送クール", j: "coursBox", n: "cours", test: c => hasCour(c.i.media) && !coursOf(c.i).length },
   /* クールと開始日が合わない（最初のクールが開始日の季節と違う。9月末スタートの秋アニメなどは2週間までずれてよい） */
-  { g: "ずれ", k: "クールのずれ", j: "coursBox", test: c => !c.ns && c.i.from && courMismatch(c.i) },
+  { g: "ずれ", k: "クールのずれ", j: "coursBox", test: c => hasCour(c.i.media) && c.i.from && courMismatch(c.i) },
   /* 曲が1曲もなく「なし」にもしていないときだけ（OP・ED・主題歌まとめて1項目） */
   { g: "曲", k: "OP・ED・主題歌", j: "sgList", ns: 1, test: c => !c.sl.some(x => (x.s || "").trim()) && !(c.i.noSongs || []).length },
   /* 曲名・アーティストのどちらかだけ入っている曲（編集画面の2つの入力欄と同じ中身で判定） */
