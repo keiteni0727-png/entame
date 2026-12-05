@@ -285,7 +285,7 @@ function formHtml() {
         <div class="dnote fnote">${fPane}</div>
       </div>`;
     })()}
-    ${f.id ? `<div class="fdel"><button type="button" class="u-btn fdel-b" id="delItem">この作品を削除</button><small>削除しても30日間は設定のゴミ箱から戻せます</small></div>` : ""}
+    ${f.id ? `<div class="fdel"><button type="button" class="fdel-b" id="delItem">この作品を削除</button><small>30日間はゴミ箱から戻せます</small></div>` : ""}
     <div class="ffoot"><button type="button" class="u-btn" data-close>キャンセル</button><button class="u-btn pri primary" type="submit">${f.id ? "保存する" : "追加する"}</button></div>
     </form>`;
 }
