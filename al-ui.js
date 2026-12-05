@@ -512,11 +512,12 @@ document.addEventListener("change", e => {
 
 /* ---------- 番組表：新作・続編のお知らせ ----------
    アニメは AniList、日本のドラマは TMDB（APIキーがあるときだけ）から、今日から半年以内に始まる作品と、開始日が未定のアニメを取る。
-   開始月ごとのタブに分け、登録済みの作品につながるもの（続編・外伝・劇場版など）を「続編・つながる作品」に、
-   ほかは3か月以内に始まるものだけ「そのほかの新作」（人気順）に出す。開始日が未定の続編は「時期未定」タブ。
+   上の切り替えは3つ：「続編・新シーズン」＝登録済みの作品につながるもの（続編・外伝・劇場版など。始まるのが近い順に月の見出しで区切った1つの一覧）、
+   「これから」＝それ以外の新作（放送中〔おすすめの仕組みで今のクールを読む〕・開始月・時期未定のタブ。人気順）、「おすすめ」＝放送が終わった名作。
+   カード・小窓は3つとも同じ形（左上のシール・タイトル・つながり／話数／リスト数・札・時期）。
    つながりは、アニメは AniList のつながり、ドラマ（TMDB にはつながりがない）は登録済みのドラマのタイトルとの一致で見る。
    取りに行くのは12時間に1回で、この端末に控える。「表示しない」は設定（master.alHide）に保存して、どの端末でも出さない */
-const K_AL = "entame.al.feed.v2";
+const K_AL = "entame.al.feed.v3";
 const K_ALUI = "entame.al.ui.v1";
 /* 新作から見た登録済みの作品とのつながり → [左上のシール, 説明（「〇〇」の続編）] */
 const AL_REL = { PREQUEL: ["続編", "続編"], PARENT: ["外伝", "派生作品"], SIDE_STORY: ["関連", "関連作品"], ALTERNATIVE: ["リメイク", "別バージョン"] };
@@ -524,18 +525,20 @@ const AL_GENRE = { Action: "アクション", Adventure: "冒険", Comedy: "コ�
 /* AniList の配信サイトのリンク → 日本で見られる配信サイトの名前 */
 const AL_SITE = { Netflix: "Netflix", "Amazon Prime Video": "Prime Video", "Disney Plus": "Disney+", Hulu: "Hulu", "U-NEXT": "U-NEXT", ABEMA: "ABEMA", "d Anime Store": "dアニメストア", "Bandai Channel": "バンダイチャンネル", Niconico: "ニコニコ", Lemino: "Lemino", FOD: "FOD", TVer: "TVer" };
 try {
-  localStorage.removeItem("entame.al.feed.v1"); // 前の形の控え（クールごとに取っていたころ）
+  ["entame.al.feed.v1", "entame.al.feed.v2"].forEach(k => localStorage.removeItem(k)); // 前の形の控え（v1＝クールごとに取っていたころ、v2＝点数・話数・リスト数がないころ）
 } catch (e) {}
 let alFeed = ls.get(K_AL) || null,
   alFeedBusy = false,
   alFeedFail = 0; // AniList につながらなかった時刻（10分は聞き直さない。番組表を描くたび・30秒ごとに問い合わせないように）
 let alUI = Object.assign({ kind: "all", hideOwn: false }, ls.get(K_ALUI) || {}),
-  alTab = "";
+  alTab = "now"; // 「これから」のタブ（now＝放送中／YYYY-MM／tbd）
 /* 名前を比べる形にそろえる（「第2期」なども残す。完全一致・前方一致で見る） */
 /* 括弧・記号も外して比べる（【推しの子】と「推しの子」を同じに） */
 const alNorm = t => norm(t).replace(/[【】「」『』()（）\[\]＜＞〈〉《》<>:：/／.,，．'"’”]/g, "");
 const alNames = m => [m.title?.native, m.title?.romaji, m.title?.english, ...(m.synonyms || [])].filter(Boolean).map(alNorm).filter(Boolean);
 const alSame = (a, b) => !!a && !!b && (a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))));
+/* 配信サイトのリンク → 日本の配信サイトの名前（3つまで） */
+const alNets = m => [...new Set((m.externalLinks || []).filter(l => l.type === "STREAMING" && AL_SITE[l.site]).map(l => AL_SITE[l.site]))].slice(0, 3);
 /* 控えに残す分だけにする（端末の容量を使いすぎないように） */
 const alSlim = m => ({
   k: "a",
@@ -543,12 +546,18 @@ const alSlim = m => ({
   title: m.title,
   synonyms: (m.synonyms || []).slice(0, 6),
   format: m.format,
+  status: m.status,
+  episodes: m.episodes,
+  duration: m.duration,
   season: m.season,
   seasonYear: m.seasonYear,
   startDate: m.startDate,
+  endDate: m.endDate,
+  score: m.averageScore || 0,
+  popularity: m.popularity || 0,
   cover: m.coverImage?.large || m.coverImage?.medium || "",
   genres: (m.genres || []).map(g => AL_GENRE[g]).filter(Boolean).slice(0, 3),
-  nets: [...new Set((m.externalLinks || []).filter(l => l.type === "STREAMING" && AL_SITE[l.site]).map(l => AL_SITE[l.site]))].slice(0, 3),
+  nets: alNets(m),
   relations: { edges: (m.relations?.edges || []).filter(e => e.node.type === "ANIME" && AL_REL[e.relationType]).map(e => ({ relationType: e.relationType, node: { id: e.node.id, type: e.node.type, title: e.node.title, synonyms: (e.node.synonyms || []).slice(0, 6) } })) },
 });
 const tmSlim = m => ({ k: "d", id: m.id, title: m.title, synonyms: (m.synonyms || []).slice(0, 3), format: "TV", startDate: m.startDate, cover: m.coverImage?.large || m.coverImage?.medium || "", genres: (m.genres || []).slice(0, 3) });
@@ -630,8 +639,6 @@ function alNotesCalc() {
     const sl = alSlot(m, r);
     if (!sl) return;
     const seq = seqOf();
-    /* つながりのない新作は、3か月以内に始まるものだけ */
-    if (!seq && (sl.tab === "tbd" || !sl.near)) return;
     out.push({ m, k: m.k, ...sl, seq, own: isOwn, r: rank });
   };
   const al = alFeed.al;
@@ -671,7 +678,7 @@ function alNotesCalc() {
 function alNoteBtn() {
   if (!alFeed || !alFeed.al) return "";
   const n = alNotes().filter(x => x.seq && !x.own).length;
-  return `<button type="button" class="wt-al" data-alnote="open"><span class="wt-l">新作・続編/おすすめ</span>${n ? `<b>${n}<small>件</small></b>` : ""}<span class="wt-go">見る ›</span></button>`;
+  return `<button type="button" class="wt-al" data-alnote="open" aria-label="新作・続編・おすすめ${n ? `（未登録の続編 ${n}件）` : ""}"><span class="wt-l">新作・続編</span>${n ? `<b>${n}</b>` : ""}<span class="wt-go">›</span></button>`;
 }
 const AL_DOW = "日月火水木金土";
 /* 開始日：12/5（金）〜／1月中／2027年春／未定。short＝ポスターの下の短い形（12/5・1月） */
@@ -693,14 +700,22 @@ function alLabs(x, nG = 2, nN = 2) {
 const alMeta = (x, nG, nN) => `<span class="alc-meta">${alLabs(x, nG, nN).map(t => `<span class="alc-lab">${esc(t)}</span>`).join("")}<span class="alc-when">${esc(alStart(x))}</span></span>`;
 /* 押せる作品（押すと概要の小窓） */
 const alHit = (x, cls) => `class="${cls}" role="button" tabindex="0" data-alnote="info" data-alid="${esc(x.m.id)}" aria-label="「${esc(alTitle(x.m))}」の概要"`;
-/* 続編のカード：ポスター・左上のシール・タイトル・「〇〇」の続編・種類・ジャンル・放送局／配信・開始日（登録済みは札） */
-const alSeqCard = x =>
-  `<div ${alHit(x, "alc")}>${alImg(x.m, "alc-im")}<span class="alc-tag">${esc(x.seq.tag)}</span>
-    <div class="alc-tx"><b class="jbr">${jbr(alTitle(x.m))}</b><small>「${esc(x.seq.base.t)}」の${esc(x.seq.why)}</small>${alMeta(x)}</div>${alOwnTag(x)}</div>`;
-/* そのほかの新作：ポスター・タイトル・開始日と種類 */
-const alNewItem = x =>
-  `<div ${alHit(x, "alg")}><div class="alg-p">${alImg(x.m, "alg-im")}${alOwnTag(x)}</div><b class="alg-t">${esc(alTitle(x.m))}</b><small class="alg-m">${esc(alStart(x, true))} ${AL_KIND[x.k]}</small></div>`;
-/* 概要の小窓：大きめのポスター・タイトル・つながり・札・開始日・あらすじ（ドラマだけ。AniList は英語しかないので出さない）・登録する／非表示 */
+/* 左上のシール：続編はつながり（続編・劇場版…）、それ以外は点数（まだないアニメ・ドラマは「新作」） */
+const alTagOf = x => (x.seq ? { t: x.seq.tag } : x.m.score ? { t: `★${x.m.score}` } : { t: "新作", none: true });
+const alTagHtml = (x, cls) => {
+  const g = alTagOf(x);
+  return `<span class="${cls}${g.none ? " none" : ""}">${esc(g.t)}</span>`;
+};
+/* 2行目：「〇〇」の続編・全12話・リスト1.2万人（おすすめと同じ形。dur＝1話の長さも） */
+const alSmall = (x, dur) => {
+  const m = x.m;
+  const t = [x.seq ? `「${x.seq.base.t}」の${x.seq.why}` : "", x.k === "a" && !(x.seq && x.seq.why === "映画") ? recEps(m, dur) : "", m.popularity ? `リスト${alPopFmt(m.popularity)}` : ""].filter(Boolean).join("・");
+  return t ? `<small>${esc(t)}</small>` : "";
+};
+/* カード（3つの一覧で同じ形）：ポスター・左上のシール・タイトル・2行目・札・開始日（登録済みは札） */
+const alCard = x => `<div ${alHit(x, "alc")}>${alImg(x.m, "alc-im")}${alTagHtml(x, "alc-tag")}
+    <div class="alc-tx"><b class="jbr">${jbr(alTitle(x.m))}</b>${alSmall(x)}${alMeta(x)}</div>${alOwnTag(x)}</div>`;
+/* 概要の小窓：大きめのポスター・シール・タイトル・2行目・札・開始日・あらすじ（ドラマだけ。AniList は英語しかないので出さない）・登録する／非表示 */
 let alPop = "";
 const alOv = new Map(); // TMDB の作品番号 → あらすじ／"busy"／"err"
 function alPopHtml(x) {
@@ -714,7 +729,7 @@ function alPopHtml(x) {
   }
   return `<div class="alp" data-alid="${esc(m.id)}" data-alk="${x.k}"><div class="alp-scrim" data-alnote="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
-      <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${x.seq ? `<span class="alp-tag">${esc(x.seq.tag)}</span>` : ""}<b class="jbr">${jbr(alTitle(m))}</b>${x.seq ? `<small>「${esc(x.seq.base.t)}」の${esc(x.seq.why)}</small>` : ""}${alMeta(x, 3, 3)}</div>
+      <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${alTagHtml(x, "alp-tag")}<b class="jbr">${jbr(alTitle(m))}</b>${alSmall(x, true)}${alMeta(x, 3, 3)}</div>
         <button class="u-btn icon sm soft alp-x" type="button" data-alnote="pclose" aria-label="閉じる">✕</button></div>
       ${ov}
       <div class="alp-btns">${x.own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alnote="add">登録する</button>`}<button type="button" class="alp-hide" data-alnote="hide">非表示</button></div>
@@ -752,56 +767,81 @@ async function alOvLoad(x) {
   }
   if ($(".alsheet:not(.rec)")) alDrawPop();
 }
-/* タブ：今月〜半年後の月（今月は作品があるときだけ）と「時期未定」。件数は切り替えを当てたあとの数 */
+/* 「これから」のタブ：放送中・今月〜半年後の月（今月は作品があるときだけ）・「時期未定」。件数は切り替えを当てたあとの数（放送中は数えない） */
 function alTabs(l) {
   const r = alRange();
   const tabs = [];
   for (let n = 0; n <= 6; n++) {
     const ym = alAddM(r.t.slice(0, 8) + "01", n).slice(0, 7);
     if (ym > r.t6.slice(0, 7)) break;
-    tabs.push({ v: ym, lab: `${+ym.slice(5)}月`, near: ym <= r.t3.slice(0, 7) });
+    tabs.push({ v: ym, lab: `${+ym.slice(5)}月` });
   }
-  tabs.push({ v: "tbd", lab: "時期未定", near: false });
+  tabs.push({ v: "tbd", lab: "時期未定" });
   tabs.forEach(t => (t.n = l.filter(x => x.tab === t.v).length));
-  return tabs.filter((t, i) => i > 0 || t.n);
+  return [{ v: "now", lab: "放送中" }, ...tabs.filter((t, i) => i > 0 || t.n)];
 }
-/* お知らせのデータが届いたとき：新作・続編を開いているときだけ描き直す（おすすめを開いているときはそのまま） */
-const alNotesRedraw = () => $(".alsheet") && alUI.view !== "rec" && alOpenNotes();
-/* 上の切り替え「新作・続編｜おすすめ」（見出しのかわり） */
+/* 上の切り替え（見出しのかわり）。前の形で覚えていた「新作・続編」は続編にする */
+const AL_VIEWS = [
+  ["seq", "続編"],
+  ["up", "これから"],
+  ["rec", "おすすめ"],
+];
+const alView = () => (AL_VIEWS.some(v => v[0] === alUI.view) ? alUI.view : "seq");
+/* おすすめの仕組みで出す一覧か（おすすめ・これからの放送中） */
+const alRecOn = () => alView() === "rec" || (alView() === "up" && alTab === "now");
+/* お知らせのデータが届いたとき：控えから出す一覧を開いているときだけ描き直す */
+const alNotesRedraw = () => $(".alsheet") && !alRecOn() && alOpenNotes();
 const alModeSeg = () =>
-  `<div class="aln-mode" role="tablist" aria-label="表示する一覧">${[["new", "新作・続編"], ["rec", "おすすめ"]].map(([v, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${v}" aria-selected="${(alUI.view === "rec" ? "rec" : "new") === v}">${t}</button>`).join("")}</div>`;
-const alSec = (h, n, body, sub) => `<section class="aln-sec"><div class="aln-h"><h4>${h}</h4><b>${n}</b>${sub ? `<small>${sub}</small>` : ""}</div>${body}</section>`;
+  `<div class="aln-mode" role="tablist" aria-label="表示する一覧">${AL_VIEWS.map(([v, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${v}" aria-selected="${alView() === v}">${t}</button>`).join("")}</div>`;
+const alSec = (h, n, body, sub) => `<section class="aln-sec"><div class="aln-h"><h4>${h}</h4>${n == null ? "" : `<b>${n}</b>`}${sub ? `<small>${sub}</small>` : ""}</div>${body}</section>`;
+/* 種類・登録済みの切り替えを当てた一覧 */
+const alShown = () => alNotes().filter(x => (alUI.kind === "all" || x.k === alUI.kind) && !(alUI.hideOwn && x.own));
+/* 「これから」のタブの列（おすすめの仕組みで描く放送中のタブでも使う） */
+const alUpTabs = () => {
+  const tabs = alTabs(alShown().filter(x => !x.seq));
+  return `<div class="aln-tabs" role="tablist" aria-label="開始月">${tabs.map(t => `<button type="button" role="tab" data-alnote="tab" data-altab="${t.v}" aria-selected="${t.v === alTab}">${t.lab}${t.n == null ? "" : `<b>${t.n}</b>`}</button>`).join("")}</div>`;
+};
+const alTopRow = () => `<div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>`;
+/* 続編：始まるのが近い順（時期未定は最後）に、月の小さい見出しで区切る */
+function alSeqHtml(l) {
+  const g = [];
+  l.forEach(x => (g.length && g[g.length - 1].tab === x.tab ? g[g.length - 1].l.push(x) : g.push({ tab: x.tab, l: [x] })));
+  return g.map(o => `<h5 class="aln-mh">${o.tab === "tbd" ? "時期未定" : `${+o.tab.slice(5)}月`}<b>${o.l.length}</b></h5><div class="aln-cards">${o.l.map(alCard).join("")}</div>`).join("");
+}
 function alOpenNotes() {
-  if (alUI.view === "rec") return recOpen();
-  const all = alNotes().filter(x => (alUI.kind === "all" || x.k === alUI.kind) && !(alUI.hideOwn && x.own));
-  const tabs = alTabs(all);
-  if (!tabs.some(t => t.v === alTab)) alTab = (tabs.find(t => t.n) || tabs[0]).v;
-  const tab = tabs.find(t => t.v === alTab);
-  const l = all.filter(x => x.tab === alTab);
-  const seq = l.filter(x => x.seq);
-  const fresh = l.filter(x => !x.seq).sort((a, b) => a.r - b.r);
+  if (alRecOn()) return recOpen();
+  const v = alView();
+  const all = alShown();
   const tmOn = !!alFeed?.tmOn;
   const noTm = !tmOn && alUI.kind === "d" ? `<p class="alx-msg">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>` : "";
-  let body = alFeed ? "" : `<p class="alx-msg">AniListから読み込み中…</p>`;
-  if (alFeed) {
-    body += alSec("続編・つながる作品", seq.length, seq.length ? `<div class="aln-cards">${seq.map(alSeqCard).join("")}</div>` : noTm || `<p class="alx-msg">${alTab === "tbd" ? "開始日が未定の続編はありません" : "この月に始まる続編はありません"}</p>`);
-    if (tab.near) body += alSec("そのほかの新作", fresh.length, fresh.length ? `<div class="aln-grid">${fresh.map(alNewItem).join("")}</div>` : noTm || `<p class="alx-msg">この月に始まる新作はありません</p>`, "人気順");
+  let body = alFeed ? "" : `<p class="alx-msg">AniListから読み込み中…</p>`,
+    l = [],
+    bar = "";
+  if (v === "seq") {
+    l = all.filter(x => x.seq).sort((a, b) => (a.tab === "tbd") - (b.tab === "tbd") || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.r - b.r));
+    if (alFeed) body = alSec("続編・新シーズン", l.length, l.length ? alSeqHtml(l) : noTm || `<p class="alx-msg">登録済みの作品につながる、これから始まる作品はありません</p>`, "始まるのが近い順");
+  } else {
+    l = all.filter(x => !x.seq && x.tab === alTab).sort((a, b) => a.r - b.r);
+    const lab = alTab === "tbd" ? "時期未定の新作" : `${+alTab.slice(5)}月に始まる新作`;
+    if (alFeed) body = alSec(lab, l.length, l.length ? `<div class="aln-cards">${l.map(alCard).join("")}</div>` : noTm || `<p class="alx-msg">${alTab === "tbd" ? "開始日が未定の新作はありません" : "この月に始まる新作はありません"}</p>`, "人気順");
+    bar = alUpTabs();
   }
   const pop = alPopItem();
   const old = $(".alsheet");
   const fc = old && old.querySelector(".alp") && document.activeElement?.closest?.(".alp") ? document.activeElement.classList[0] : "";
-  const keep = old && old.dataset.tab === alTab ? $(".aln-body")?.scrollTop || 0 : 0;
+  const tabKey = `${v}:${v === "up" ? alTab : ""}`;
+  const keep = old && old.dataset.tab === tabKey ? $(".aln-body")?.scrollTop || 0 : 0;
   const at = alFeed ? fmtAt(alFeed.at) : "";
-  const seg = [["all", "すべて"], ["a", "アニメ"], ["d", "ドラマ"]].map(([v, t]) => `<button type="button" data-alnote="kind" data-alkind="${v}" aria-pressed="${alUI.kind === v}">${t}</button>`).join("");
-  $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="sheet alsheet" role="dialog" aria-modal="true" aria-label="新作・続編のお知らせ" data-tab="${alTab}">
-    <div class="aln-top"><div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
-    <p class="aln-note">${alFeed ? `AniList${tmOn ? "・TMDB" : ""}の情報（${esc(at)}に確認）／今日から半年以内に始まるアニメ${tmOn ? "・日本のドラマ" : "（ドラマは設定の「TMDB APIキー」を入れると出ます）"}` : ""}</p>
-    <div class="aln-bar"><div class="aln-tabs" role="tablist" aria-label="開始月">${tabs.map(t => `<button type="button" role="tab" data-alnote="tab" data-altab="${t.v}" aria-selected="${t.v === alTab}">${t.lab}<b>${t.n}</b></button>`).join("")}</div>
-    <div class="aln-filt"><span class="aln-seg" role="group" aria-label="種類">${seg}</span><button type="button" class="aln-own" data-alnote="own" aria-pressed="${!!alUI.hideOwn}">登録済みを隠す</button></div></div></div>
+  const what = v === "seq" ? "登録済みの作品につながる、今日から半年以内・時期未定の" : "今日から半年以内・時期未定の";
+  const seg = [["all", "すべて"], ["a", "アニメ"], ["d", "ドラマ"]].map(([k, t]) => `<button type="button" data-alnote="kind" data-alkind="${k}" aria-pressed="${alUI.kind === k}">${t}</button>`).join("");
+  $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="sheet alsheet" role="dialog" aria-modal="true" aria-label="新作・続編" data-tab="${tabKey}">
+    <div class="aln-top">${alTopRow()}
+    <p class="aln-note">${alFeed ? `AniList${tmOn ? "・TMDB" : ""}の情報（${esc(at)}に確認）／${what}アニメ${tmOn ? "・日本のドラマ" : "（ドラマは設定の「TMDB APIキー」を入れると出ます）"}` : ""}</p>
+    <div class="aln-bar">${bar}<div class="aln-filt"><span class="aln-seg" role="group" aria-label="種類">${seg}</span><button type="button" class="aln-own" data-alnote="own" aria-pressed="${!!alUI.hideOwn}">登録済みを隠す</button></div></div></div>
     <div class="aln-body">${body}</div><div class="aln-popwrap">${pop ? alPopHtml(pop) : ""}</div></div>`;
   if (keep) $(".aln-body").scrollTop = keep;
   $('.aln-tabs [aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
-  alNetsLoad(seq);
+  alNetsLoad(l);
   /* 小窓を開いたときは最初のボタンに、描き直したときは同じボタンにフォーカス */
   if (pop) (fc && $(`.alp .${fc}`) || (!(old && old.querySelector(".alp")) && $(".alp-box button:not(.alp-x)")))?.focus();
 }
@@ -843,6 +883,9 @@ const AL_NOTE_ACTIONS = [
     '[data-alnote="tab"]',
     el => {
       alTab = el.dataset.altab;
+      alPop = "";
+      recPop = 0;
+      recFOpen = "";
       alOpenNotes();
     },
   ],
@@ -872,7 +915,7 @@ const AL_NOTE_ACTIONS = [
   [
     '[data-alnote="view"]',
     el => {
-      if (alUI.view === el.dataset.alview) return;
+      if (alView() === el.dataset.alview) return;
       alUI.view = el.dataset.alview;
       alSaveUI();
       alPop = "";
@@ -911,7 +954,7 @@ const AL_NOTE_ACTIONS = [
   ],
 ];
 function alPopClose() {
-  if (alUI.view === "rec") return recPopClose();
+  if (alRecOn()) return recPopClose();
   const id = alPop;
   alPop = "";
   alDrawPop();
@@ -935,27 +978,26 @@ document.addEventListener(
   true,
 );
 
-/* ---------- 番組表：おすすめ（新作・続編の画面の「おすすめ」） ----------
-   AniList の日本のアニメを、タブごとの基準で20件ずつ並べる（名作＝75点以上・3万人以上がリストに入れた作品を点数順、
-   今期＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。名作は年代（2020年代・2010年代…）で絞り込める。
+/* ---------- 番組表：おすすめ（新作・続編の画面の「おすすめ」と「これから」の放送中） ----------
+   AniList の日本のアニメを、基準ごとに20件ずつ並べる（おすすめ＝名作：75点以上・3万人以上がリストに入れた作品を点数順。年代で絞り込める。
+   これからの放送中＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。
    登録済みの作品（AniList の番号 → 番号のない作品はタイトル）は出さず、減った分は次のページから足す。
    続編・外伝（AniList のつながりに前の作品・本編がある作品）は、前の作品を登録済みのときだけ出す（見ていない作品の2期を勧めないため）。
    行を押すと話数・リスト数・放送期間の小窓（AniList のあらすじは英語しかないので出さない）。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
    並び・絞り込みはこの端末に覚える。
    読んだ一覧も条件ごとにこの端末に控え、1週間は AniList に聞き直さずに使い回す（直近の6つの条件まで） */
 const K_REC = "entame.al.rec.v1";
-const K_RECC = "entame.al.rec.cache.v4";
+const K_RECC = "entame.al.rec.cache.v5";
 try {
-  ["entame.al.rec.cache.v1", "entame.al.rec.cache.v2", "entame.al.rec.cache.v3"].forEach(k => localStorage.removeItem(k)); // 前の形の控え（v1＝ジャンル・形態の絞り込みがあったころ、v2＝放送終了日・1話の長さがないころ、v3＝前の作品がないころ）
+  ["entame.al.rec.cache.v1", "entame.al.rec.cache.v2", "entame.al.rec.cache.v3", "entame.al.rec.cache.v4"].forEach(k => localStorage.removeItem(k)); // 前の形の控え（v1＝ジャンル・形態の絞り込みがあったころ、v2＝放送終了日・1話の長さがないころ、v3＝前の作品がないころ、v4＝配信サイトがないころ）
 } catch (e) {}
 const REC_TTL = 7 * 86400e3,
   REC_KEEP = 6;
-/* タブ：名前・AniList の並び・基準（scoreMin／popMin は AniList で絞る、minScore は取ったあとに外す）・見出し・見出しの横の説明 */
+/* 一覧：AniList の並び・基準（scoreMin／popMin は AniList で絞る、minScore は取ったあとに外す）・見出し・見出しの横の説明 */
 const REC_TABS = {
-  best: { lab: "名作", sort: "SCORE_DESC", scoreMin: 75, popMin: 30000, h: "名作アニメ", sub: "スコア75点以上・3万人以上がリストに登録・点数の高い順" },
-  season: { lab: "今期", sort: "SCORE_DESC", popMin: 2000, minScore: 65, h: "今期のアニメ", sub: "2,000人以上がリストに登録・65点以上・点数の高い順" },
+  best: { sort: "SCORE_DESC", scoreMin: 75, popMin: 30000, h: "名作アニメ", sub: "スコア75点以上・3万人以上がリストに登録・点数の高い順" },
+  season: { sort: "SCORE_DESC", popMin: 2000, minScore: 65, h: "放送中のアニメ", sub: "2,000人以上がリストに登録・65点以上・点数の高い順" },
 };
-const REC_OLD = { SCORE_DESC: "best", POPULARITY_DESC: "best", TRENDING_DESC: "season", score: "best", pop: "best" }; // 前の形で覚えていた並び（高評価・人気は名作にまとめた）
 const REC_FMT = ["TV", "MOVIE", "SPECIAL", "OVA", "ONA"];
 const REC_SEASON = { 冬: "WINTER", 春: "SPRING", 夏: "SUMMER", 秋: "FALL" };
 /* 年代：今の年代〜1990年代と「1980年代以前」。era＝年代の最初の年（1980 は1989年以前すべて） */
@@ -969,23 +1011,24 @@ const recEraLab = e => (e <= REC_ERA_MIN ? `${REC_ERA_MIN}年代以前` : `${e}�
 /* 年代 → AniList の開始日の範囲（「〜より後・〜より前」の YYYYMMDD） */
 const recEraRange = e => ({ startA: e > REC_ERA_MIN ? (e - 1) * 10000 + 1231 : 0, startB: (e + 10) * 10000 + 101 });
 const recUI0 = ls.get(K_REC) || {};
-let recUI = { sort: recUI0.sort, era: recUI0.era || 0 };
-recUI.sort = REC_OLD[recUI.sort] || (REC_TABS[recUI.sort] ? recUI.sort : "best");
+let recUI = { era: recUI0.era || 0 };
 /* 前の形（1年ずつ）で覚えていた放送年は、その年代にする */
 if (!recUI.era && recUI0.year) recUI.era = Math.max(REC_ERA_MIN, Math.floor(recUI0.year / 10) * 10);
-const recTab = () => REC_TABS[recUI.sort];
+/* おすすめ＝名作、これから（の放送中）＝今期 */
+const recSort = () => (alView() === "up" ? "season" : "best");
+const recTab = () => REC_TABS[recSort()];
 /* 今のクール（日本時間）：{ season: "FALL", seasonYear: 2026, lab: "2026年秋" } */
 const recCour = () => {
   const c = nowCour();
   return { season: REC_SEASON[c.slice(4)], seasonYear: +c.slice(0, 4), lab: `${c.slice(0, 4)}年${c.slice(4)}` };
 };
 /* 今期は年代の絞り込みを使わない（今のクールで決まるため） */
-const recYearOn = () => recUI.sort !== "season" && !!recUI.era;
+const recYearOn = () => recSort() !== "season" && !!recUI.era;
 let rec = null; // { key, at, list, buf, page, more, busy, err }
 let recFOpen = ""; // 開いている絞り込み（year＝年代）
 let recPop = 0; // 情報の小窓を開いている作品
 let recIO = null;
-const recKey = () => JSON.stringify([recUI.sort, recYearOn() ? recUI.era : 0, recUI.sort === "season" ? recCour().lab : ""]);
+const recKey = () => JSON.stringify([recSort(), recYearOn() ? recUI.era : 0, recSort() === "season" ? recCour().lab : ""]);
 const recSave = () => ls.set(K_REC, recUI);
 /* 登録済みか：AniList の番号が同じアニメ → 番号のないアニメはタイトルが同じ */
 function recOwnSets() {
@@ -1008,12 +1051,14 @@ const recSkip = (m, o) => o.hide.has(String(m.id)) || recIsOwn(m, o) || (!!(m.pr
 /* 取った作品を控える形に：つながりは前の作品・本編だけ残す */
 const recSlimM = m => {
   const { relations, ...x } = m;
+  x.nets = alNets(m);
+  delete x.externalLinks;
   x.pre = (relations?.edges || []).filter(e => e.node.type === "ANIME" && (e.relationType === "PREQUEL" || e.relationType === "PARENT")).map(e => ({ id: e.node.id, title: e.node.title, synonyms: (e.node.synonyms || []).slice(0, 6) }));
   return x;
 };
-/* 続編のカードと同じ形：左上のシールにスコア、2行目に話数、札（アニメ・形式・ジャンル）、右端に放送時期 */
+/* 続編のカードと同じ形：左上のシールにスコア、2行目に話数、札（アニメ・形式・ジャンル・配信）、右端に放送時期 */
 const recScore = m => (m.averageScore ? `★${m.averageScore}` : "★—");
-const recEps = (m, dur) => (m.format === "MOVIE" ? "映画" : m.episodes ? `全${m.episodes}話${dur && m.duration ? `（1話${m.duration}分）` : ""}` : m.status === "RELEASING" ? "放送中（全話数は未定）" : "話数不明");
+const recEps = (m, dur) => (m.format === "MOVIE" ? "映画" : m.episodes ? `全${m.episodes}話${dur && m.duration ? `（1話${m.duration}分）` : ""}` : m.status === "RELEASING" ? "放送中（全話数は未定）" : m.status === "NOT_YET_RELEASED" ? "" : "話数不明");
 /* リスト数（AniList でリストに入れている人数）：12.3万人／8,500人 */
 const alPopFmt = n => (!n ? "" : n >= 10000 ? `${+(n / 10000).toFixed(n >= 1e6 ? 0 : 1)}万人` : `${n.toLocaleString()}人`);
 const recPopN = m => alPopFmt(m.popularity);
@@ -1023,7 +1068,7 @@ const recSmall = (m, dur) => {
 };
 const recWhen = m => (m.season && m.seasonYear ? `${m.seasonYear}年${AL_SEASON[m.season]}` : m.seasonYear || m.startDate?.year ? `${m.seasonYear || m.startDate.year}年` : "時期不明");
 const recMeta = (m, nG, when) =>
-  `<span class="alc-meta">${["アニメ", m.format && m.format !== "TV" ? AL_FMT[m.format] || m.format : "", ...(m.genres || []).map(g => AL_GENRE[g]).filter(Boolean).slice(0, nG)]
+  `<span class="alc-meta">${["アニメ", m.format && m.format !== "TV" ? AL_FMT[m.format] || m.format : "", ...(m.genres || []).map(g => AL_GENRE[g]).filter(Boolean).slice(0, nG), ...(m.nets || []).slice(0, nG)]
     .filter(Boolean)
     .map(t => `<span class="alc-lab">${esc(t)}</span>`)
     .join("")}<span class="alc-when">${esc(when)}</span></span>`;
@@ -1046,21 +1091,16 @@ function recFPop() {
   return `<div class="fpop-scrim alr-scrim" data-alrec="fclose"></div><div class="fsdrop fpop alr-pop k-year" role="dialog" aria-label="年代"><div class="fpop-h"><b>年代</b><button type="button" class="u-btn sm" data-alrec="fclose">完了</button></div><div class="fgroup"><h5>年代</h5><div class="chips">${body}</div></div></div>`;
 }
 const recNF = () => (recYearOn() ? 1 : 0);
-/* 上の段：新作・続編と同じ形（大きなタブ＝並び順、その下の丸い札＝絞り込み） */
+/* 上の段：新作・続編と同じ形。放送中は「これから」のタブの列、おすすめは年代の絞り込み */
 const recNoteText = () => `AniListの日本のアニメ${rec && rec.at ? `（${esc(fmtAt(rec.at))}に確認）` : ""}／登録済み・非表示の作品は出しません`;
 function recTopHtml() {
-  const tabs = Object.entries(REC_TABS)
-    .map(([v, t]) => `<button type="button" role="tab" data-alrec="sort" data-alrecs="${v}" aria-selected="${recUI.sort === v}">${t.lab}</button>`)
-    .join("");
-  return `<div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
-    <p class="aln-note">${recNoteText()}</p>
-    <div class="aln-bar"><div class="aln-tabs" role="tablist" aria-label="並び順">${tabs}</div>
-    <div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recUI.sort === "season" ? "" : recFBtn("year")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}</div>`;
+  const bar = recSort() === "season" ? alUpTabs() : `<div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recFBtn("year")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}`;
+  return `${alTopRow()}<p class="aln-note">${recNoteText()}</p><div class="aln-bar">${bar}</div>`;
 }
 /* 一覧の見出し：新作・続編の「続編・つながる作品」と同じ形。小さい字に並び順と絞り込みの条件 */
 function recHeadHtml() {
   const t = recTab();
-  const h = recUI.sort === "season" ? `${recCour().lab}のアニメ` : t.h,
+  const h = recSort() === "season" ? `${recCour().lab}に放送中のアニメ` : t.h,
     sub = t.sub;
   const cond = recYearOn() ? [recEraLab(recUI.era)] : [];
   return `<div class="aln-h"><h4>${h}</h4><small>${esc([sub, ...cond].join("・"))}</small></div>`;
@@ -1193,7 +1233,7 @@ async function recLoad() {
   try {
     for (let n = 0; n < 4 && got < 20 && r.more; n++) {
       const t = recTab();
-      const d = await AL.recommend({ page: r.page + 1, sort: t.sort, scoreMin: t.scoreMin, popMin: t.popMin, ...(recUI.sort === "season" ? recCour() : recYearOn() ? recEraRange(recUI.era) : {}), formats: REC_FMT });
+      const d = await AL.recommend({ page: r.page + 1, sort: t.sort, scoreMin: t.scoreMin, popMin: t.popMin, ...(recSort() === "season" ? recCour() : recYearOn() ? recEraRange(recUI.era) : {}), formats: REC_FMT });
       if (rec !== r) return;
       if (!r.page) r.at = Date.now();
       r.page++;
@@ -1286,14 +1326,6 @@ const AL_REC_ACTIONS = [
     },
   ],
   ['[data-alrec="pclose"]', () => recPopClose()],
-  [
-    '[data-alrec="sort"]',
-    el => {
-      if (recUI.sort === el.dataset.alrecs) return;
-      recUI.sort = el.dataset.alrecs;
-      recChanged();
-    },
-  ],
   [
     '[data-alrec="fopen"]',
     el => {
