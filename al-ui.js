@@ -532,7 +532,8 @@ let alFeed = ls.get(K_AL) || null,
   alFeedBusy = false,
   alFeedFail = 0; // AniList につながらなかった時刻（10分は聞き直さない。番組表を描くたび・30秒ごとに問い合わせないように）
 let alUI = Object.assign({ kind: "all", hideOwn: false }, ls.get(K_ALUI) || {}),
-  alTab = "now"; // 「これから」のタブ（now＝放送中／YYYY-MM／tbd）
+  alTab = "now", // 「これから」の切り替え（now＝放送中／soon＝これから始まる）
+  alFold = new Map(); // 月の見出しを開いているか（"seq:2026-12" → true。アプリを開いている間だけ覚える）
 /* 名前を比べる形にそろえる（「第2期」なども残す。完全一致・前方一致で見る） */
 /* 括弧・記号も外して比べる（【推しの子】と「推しの子」を同じに） */
 const alNorm = t => norm(t).replace(/[【】「」『』()（）\[\]＜＞〈〉《》<>:：/／.,，．'"’”]/g, "");
@@ -768,19 +769,6 @@ async function alOvLoad(x) {
   }
   if ($(".alsheet:not(.rec)")) alDrawPop();
 }
-/* 「これから」のタブ：放送中・今月〜半年後の月（今月は作品があるときだけ）・「時期未定」。件数は切り替えを当てたあとの数（放送中は数えない） */
-function alTabs(l) {
-  const r = alRange();
-  const tabs = [];
-  for (let n = 0; n <= 6; n++) {
-    const ym = alAddM(r.t.slice(0, 8) + "01", n).slice(0, 7);
-    if (ym > r.t6.slice(0, 7)) break;
-    tabs.push({ v: ym, lab: `${+ym.slice(5)}月` });
-  }
-  tabs.push({ v: "tbd", lab: "時期未定" });
-  tabs.forEach(t => (t.n = l.filter(x => x.tab === t.v).length));
-  return [{ v: "now", lab: "放送中" }, ...tabs.filter((t, i) => i > 0 || t.n)];
-}
 /* 上の切り替え（見出しのかわり）。前の形で覚えていた「新作・続編」は続編にする */
 const AL_VIEWS = [
   ["seq", "続編"],
@@ -797,18 +785,28 @@ const alModeSeg = () =>
 const alSec = (h, n, body, sub) => `<section class="aln-sec"><div class="aln-h"><h4>${h}</h4>${n == null ? "" : `<b>${n}</b>`}${sub ? `<small>${sub}</small>` : ""}</div>${body}</section>`;
 /* 種類・登録済みの切り替えを当てた一覧 */
 const alShown = () => alNotes().filter(x => (alUI.kind === "all" || x.k === alUI.kind) && !(alUI.hideOwn && x.own));
-/* 「これから」のタブの列（おすすめの仕組みで描く放送中のタブでも使う） */
+/* 「これから」の切り替え：放送中（おすすめの仕組みで描く）／これから始まる（件数は切り替えを当てたあとの数） */
 const alUpTabs = () => {
-  const tabs = alTabs(alShown().filter(x => !x.seq));
-  return `<div class="aln-tabs" role="tablist" aria-label="開始月">${tabs.map(t => `<button type="button" role="tab" data-alnote="tab" data-altab="${t.v}" aria-selected="${t.v === alTab}">${t.lab}${t.n == null ? "" : `<b>${t.n}</b>`}</button>`).join("")}</div>`;
+  const n = alShown().filter(x => !x.seq).length;
+  return `<div class="aln-tabs" role="tablist" aria-label="これから">${[["now", "放送中", null], ["soon", "これから始まる", n]].map(([v, t, c]) => `<button type="button" role="tab" data-alnote="tab" data-altab="${v}" aria-selected="${(alTab === "now" ? "now" : "soon") === v}">${t}${c == null ? "" : `<b>${c}</b>`}</button>`).join("")}</div>`;
 };
 const alTopRow = () => `<div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>`;
-/* 続編：始まるのが近い順（時期未定は最後）に、月の小さい見出しで区切る */
-function alSeqHtml(l) {
+/* 月ごとの一覧（続編・これから始まる）：始まるのが近い月から（時期未定は最後）。見出しを押すと折りたたむ。
+   最初は、続編はすべて開き、これから始まるは一番近い月だけ開く（数が多いため。たたんだ月のカードは描かない） */
+const alMonLab = t => (t === "tbd" ? "時期未定" : `${+t.slice(5)}月`);
+function alMonHtml(l, v) {
   const g = [];
   l.forEach(x => (g.length && g[g.length - 1].tab === x.tab ? g[g.length - 1].l.push(x) : g.push({ tab: x.tab, l: [x] })));
-  return g.map(o => `<h5 class="aln-mh">${o.tab === "tbd" ? "時期未定" : `${+o.tab.slice(5)}月`}<b>${o.l.length}</b></h5><div class="aln-cards">${o.l.map(alCard).join("")}</div>`).join("");
+  return g
+    .map((o, k) => {
+      const key = `${v}:${o.tab}`,
+        open = alFold.has(key) ? alFold.get(key) : v === "seq" || k === 0;
+      return `<button type="button" class="aln-mh" data-alnote="fold" data-alfold="${key}" aria-expanded="${open}"><span class="aln-mhar">${FOLD_IC}</span>${alMonLab(o.tab)}<b>${o.l.length}</b></button>${open ? `<div class="aln-cards">${o.l.map(alCard).join("")}</div>` : ""}`;
+    })
+    .join("");
 }
+/* 月の順（時期未定は最後）→ 続編は開始日の順、これから始まるは人気順 */
+const alMonSort = by => (a, b) => (a.tab === "tbd") - (b.tab === "tbd") || (a.tab === "tbd" ? 0 : a.tab < b.tab ? -1 : a.tab > b.tab ? 1 : 0) || by(a, b);
 function alOpenNotes() {
   if (alRecOn()) return recOpen();
   const v = alView();
@@ -819,12 +817,11 @@ function alOpenNotes() {
     l = [],
     bar = "";
   if (v === "seq") {
-    l = all.filter(x => x.seq).sort((a, b) => (a.tab === "tbd") - (b.tab === "tbd") || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.r - b.r));
-    if (alFeed) body = alSec("続編・新シーズン", l.length, l.length ? alSeqHtml(l) : noTm || `<p class="alx-msg">登録済みの作品につながる、これから始まる作品はありません</p>`, "始まるのが近い順");
+    l = all.filter(x => x.seq).sort(alMonSort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.r - b.r)));
+    if (alFeed) body = alSec("続編・新シーズン", l.length, l.length ? alMonHtml(l, "seq") : noTm || `<p class="alx-msg">登録済みの作品につながる、これから始まる作品はありません</p>`, "始まるのが近い順");
   } else {
-    l = all.filter(x => !x.seq && x.tab === alTab).sort((a, b) => a.r - b.r);
-    const lab = alTab === "tbd" ? "時期未定の新作" : `${+alTab.slice(5)}月に始まる新作`;
-    if (alFeed) body = alSec(lab, l.length, l.length ? `<div class="aln-cards">${l.map(alCard).join("")}</div>` : noTm || `<p class="alx-msg">${alTab === "tbd" ? "開始日が未定の新作はありません" : "この月に始まる新作はありません"}</p>`, "人気順");
+    l = all.filter(x => !x.seq).sort(alMonSort((a, b) => a.r - b.r));
+    if (alFeed) body = alSec("これから始まる新作", l.length, l.length ? alMonHtml(l, "up") : noTm || `<p class="alx-msg">これから始まる新作はありません</p>`, "月ごと・人気順");
     bar = alUpTabs();
   }
   const pop = alPopItem();
@@ -842,7 +839,7 @@ function alOpenNotes() {
     <div class="aln-body">${body}</div><div class="aln-popwrap">${pop ? alPopHtml(pop) : ""}</div></div>`;
   if (keep) $(".aln-body").scrollTop = keep;
   $('.aln-tabs [aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
-  alNetsLoad(l);
+  alNetsLoad(l.filter(x => alFold.get(`${v}:${x.tab}`) !== false));
   /* 小窓を開いたときは最初のボタンに、描き直したときは同じボタンにフォーカス */
   if (pop) (fc && $(`.alp .${fc}`) || (!(old && old.querySelector(".alp")) && $(".alp-box button:not(.alp-x)")))?.focus();
 }
@@ -926,6 +923,14 @@ const AL_NOTE_ACTIONS = [
     },
   ],
   ['[data-alnote="pclose"]', () => alPopClose()],
+  [
+    '[data-alnote="fold"]',
+    el => {
+      alFold.set(el.dataset.alfold, el.getAttribute("aria-expanded") !== "true");
+      alOpenNotes();
+      $(`.aln-mh[data-alfold="${CSS.escape(el.dataset.alfold)}"]`)?.focus({ preventScroll: true });
+    },
+  ],
   [
     '[data-alnote="add"]',
     el => {
