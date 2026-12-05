@@ -2019,6 +2019,12 @@ const subMiss = e => !(e.sub || "").trim() && !e.na && aired(e);
 /* 見ない話（配信にない総集編など）：視聴チェックの対象にしない。done＝見た話か見ない話 */
 const done = e => e.w || e.x;
 const watchable = l => l.filter(e => !e.x);
+/* 「〇/〇話」の数：数字の話数があれば数字の話だけ（番外編・特別編などの名前の話は数えない。次回の話数とずれないように）、なければ全部 */
+const countable = l => {
+  const w = watchable(l),
+    n = w.filter(e => epVal(e.n));
+  return n.length ? n : w;
+};
 /* 話数の抜け・重複の場所。gap＝その話の直前に抜けている話数（[最初, 最後]）、dup＝同じ話数がほかにもある話。
    ok＝「問題なし」にした抜け（"41-41" の形）。数字の話数だけ見る */
 function epGapDup(eps, ok) {

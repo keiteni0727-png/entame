@@ -310,7 +310,7 @@ function renderDetail(it) {
     mv = md === "movie",
     ns = noSched(md);
   const eps = episodes(it);
-  const w = watchable(eps).filter(e => e.w).length;
+  const w = countable(eps).filter(e => e.w).length;
   /* 映画・OVA・TV SPで話数が1話以下のときは話数タブを出さず、番組情報の下に目立たない「＋ 話数を追加」だけ置く */
   const noEp = ns && eps.length < 2 && !epEdit;
   /* 視聴ステータスはラベル1つ。押すと4つの選択肢が開く */
@@ -335,14 +335,14 @@ function renderDetail(it) {
       return `<div class="dnote-wrap">
         <div class="dtabs dnote-tabs" role="tablist">
           <button type="button" role="tab" data-dtab="info">作品情報</button>
-          ${noEp ? "" : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${watchable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
+          ${noEp ? "" : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
           <button type="button" role="tab" data-dtab="mu">主題歌${sl.length ? ` <small>${sl.length}</small>` : ""}${muMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
           ${hasSr ? `<button type="button" role="tab" data-dtab="sr">シリーズ</button>` : ""}
         </div>
         <div class="dnote">
           <div class="dpane dp-info">${cards.bc}
           <div class="links">${typeof alChkOpen === "function" ? `<button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認</button>` : ""}${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div></div>
-          <div class="dpane dp-ep">${eps.length && !epEdit ? `<div class="ich ep-ich"><span class="progrow"><span class="progn"><b>${w}</b> / ${watchable(eps).length}話</span><span class="prog"><i style="width:${Math.round((w / (watchable(eps).length || 1)) * 100)}%"></i></span></span>${it.k === "a" && !arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm hpaste" id="spOpen" aria-label="貼り付け" title="貼り付け">${PASTE_IC}</button>` : ""}${!arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm iedit" id="epEditBtn">編集</button>` : ""}</div>` : ""}
+          <div class="dpane dp-ep">${eps.length && !epEdit ? `<div class="ich ep-ich"><span class="progrow"><span class="progn"><b>${w}</b> / ${countable(eps).length}話</span><span class="prog"><i style="width:${Math.round((w / (countable(eps).length || 1)) * 100)}%"></i></span></span>${it.k === "a" && !arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm hpaste" id="spOpen" aria-label="貼り付け" title="貼り付け">${PASTE_IC}</button>` : ""}${!arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm iedit" id="epEditBtn">編集</button>` : ""}</div>` : ""}
           <div id="epArea">${subPaste ? subPasteHtml(it) : arcEdit ? arcEditHtml() : slotEdit ? slotEditHtml(it) : epEdit ? epEditorHtml(it) : epListHtml(it, eps)}</div></div>
           <div class="dpane dp-mu">${cards.mu}</div>
           ${hasSr ? `<div class="dpane dp-sr">${cards.sr}</div>` : ""}

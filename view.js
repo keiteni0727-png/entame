@@ -297,9 +297,9 @@ function weekEpLine(i, e, onAir) {
 function weekCard(i, dayKey, isNext, onAir) {
   const eps = episodes(i);
   const { back } = nextInfo(i);
-  /* 進み具合は見ない話（配信にない総集編など）を除いて数える */
-  const w = watchable(eps).filter(e => e.w).length,
-    wn = watchable(eps).length;
+  /* 進み具合は見ない話（配信にない総集編など）と名前の話（番外編など）を除いて数える */
+  const w = countable(eps).filter(e => e.w).length,
+    wn = countable(eps).length;
   const e = weekEp(i, dayKey);
   const m = mediaOf(i);
   const fin = dayKey && isFinOn(i, dayKey);
@@ -337,8 +337,8 @@ function weekCard(i, dayKey, isNext, onAir) {
 function weekCell(x, i, isNext, onAir, past) {
   const eps = episodes(i);
   const { back } = nextInfo(i);
-  const w = watchable(eps).filter(e => e.w).length,
-    wn = watchable(eps).length;
+  const w = countable(eps).filter(e => e.w).length,
+    wn = countable(eps).length;
   const dayKey = x.day ? dkey(x.day) : null;
   const e = weekEp(i, dayKey);
   const m = mediaOf(i);

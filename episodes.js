@@ -109,7 +109,7 @@ function epListHtml(it, eps) {
     });
     const stat = arcs.map((r, k) => {
       const l = eps.filter(e => arcIdx(e) === k);
-      return { w: watchable(l).filter(e => e.w).length, n: watchable(l).length };
+      return { w: countable(l).filter(e => e.w).length, n: countable(l).length, all: watchable(l).every(e => e.w) };
     });
     const curK = nx >= 0 ? arcIdx(eps[nx]) : -1;
     rowsHtml = groups
@@ -117,7 +117,7 @@ function epListHtml(it, eps) {
         if (g.k < 0) return g.l.map(([e, i]) => epRow(e, i)).join("");
         const r = arcs[g.k],
           st = stat[g.k],
-          done = st.n > 0 && st.w === st.n,
+          done = st.n > 0 && st.w === st.n && st.all,
           key = arcKey(r);
         /* 開いた直後はすべての編をたたむ（見出しを押すと開く。開いた状態はこの作品を開いている間だけ覚える） */
         const open = arcFold.has(key) ? arcFold.get(key) : false;
@@ -224,9 +224,9 @@ function epEditorHtml(it) {
         const r = arcs[g.k],
           key = arcKey(r),
           gl = g.idx.map(i => l[i]),
-          wn = watchable(gl).length,
-          ww = watchable(gl).filter(e => e.w).length,
-          done = wn > 0 && ww === wn,
+          wn = countable(gl).length,
+          ww = countable(gl).filter(e => e.w).length,
+          done = wn > 0 && ww === wn && watchable(gl).every(e => e.w),
           folded = erArcFold.has(key) ? erArcFold.get(key) : done;
         const hd = `<button type="button" class="archd${done ? " done" : ""}" data-erarc="${esc(key)}" data-erfold="${folded ? 1 : 0}" aria-expanded="${!folded}"><span class="arcar">${FOLD_IC}</span><span class="arcnm">${esc(r.name)}</span><span class="arcrg">${arcRange(r)}</span><span class="arcct">${done ? "✓ " : ""}${ww}/${wn}</span></button>`;
         return hd + (folded ? "" : grp);

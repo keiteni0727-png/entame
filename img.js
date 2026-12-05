@@ -373,7 +373,7 @@ const gridProg = (it, attr) => {
     return n ? `<span class="pprog"><span class="pbar"><i style="width:${Math.round((w / n) * 100)}%"></i></span><b class="inum">${w}/${n}本</b></span>` : "";
   }
   if (attr !== "data-id") return "";
-  const l = watchable(episodes(it));
+  const l = countable(episodes(it));
   /* 映画は進み具合の代わりに公開日（見たら「見た」） */
   if (!l.length && mediaOf(it).media === "movie") {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(it.from || ""));
