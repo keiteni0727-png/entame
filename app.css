@@ -1117,7 +1117,11 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .ich .ich-tags{margin-left:10px;gap:4px}
 
 @media (max-width:899px){
-  body{padding-bottom:calc(var(--u-navb) + var(--tbh) + 24px);--u-toast-b:calc(var(--tbh) + 22px)}
+  /* 下のドックの分だけ空ける（ドック＋影＋すき間16px）。main と最後のカードの下には余白を足さない：画面に収まる中身でもスクロールできてしまうので */
+  body{padding-bottom:calc(var(--u-navb) + var(--tbh) + 16px);--u-toast-b:calc(var(--tbh) + 22px)}
+  main{padding-bottom:0}
+  /* 番組表の最後のカード：下の余白は白い枠（::before の -8px）と影（4px）がはみ出る分だけ */
+  .wline .wcard.v-tl:last-of-type{padding-bottom:12px}
   .u-app .totop{bottom:calc(var(--u-navb) + var(--tbh) + 12px)}
 }
 
