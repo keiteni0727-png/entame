@@ -41,24 +41,38 @@ function qcTog(c) {
 }
 const qcDesc = c => (c.kind === "st" ? `ステータス：${stLabel(c.id)}` : c.kind === "cour" ? `放送クール：${courLabel(qNowCour())}` : c.kind === "miss" ? "要確認のある作品" : svDesc(c.f) || "条件なし");
 const baseOk = i => ofKind(i) && vodOk(i) && slotOk(i) && typeOk(i) && courOk(i) && seriesOk(i) && eraOk(i) && missOk(i);
+/* 札：「表示するステータス」（どれかに当てはまる作品を出す）と「さらにしぼる」（当てはまる作品だけに減らす）、★保存した条件 を分けて並べる。
+   選んでいる札は ✓、選んでいない札は ＋（押すと加わる） */
+const QC_CK = '<svg class="qck" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const QC_PL = '<svg class="qck" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
 function qchipsHtml() {
   const kind = items.filter(baseOk);
   const cnt = st => kind.filter(i => i.s === st).length;
-  const chips = qcList()
-    .filter(c => c.show)
-    .map(c => {
-      const on = qcOn(c);
-      const n = c.kind === "st" ? `<b class="qn">${cnt(c.id)}</b>` : "";
-      return `<button type="button" class="qchip${on ? " on" : ""}" data-qchip="${esc(c.id)}" aria-pressed="${on}">${c.kind === "custom" ? "★ " : ""}${esc(c.kind === "custom" ? c.name : stLabel(c.id))}${n}</button>`;
-    })
-    .join("");
-  return `<div class="qchips">${chips}<button type="button" class="qchip edit" data-qedit="1" aria-label="札を編集" title="札を編集"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`;
+  const chip = c => {
+    const on = qcOn(c);
+    const name = c.kind === "custom" ? c.name : stLabel(c.id);
+    const n = c.kind === "st" ? `<b class="qn">${cnt(c.id)}</b>` : "";
+    const dot = c.kind === "custom" ? '<i class="qstar">★</i>' : "";
+    const how = c.kind === "st" ? (on ? `「${name}」の作品を表示中。押すとかくす` : `押すと「${name}」の作品も表示`) : c.kind === "custom" ? (on ? "この条件で表示中。押すと解除" : "押すとこの条件で表示") : on ? `「${name}」だけにしぼり中。押すと解除` : `押すと「${name}」だけにしぼる`;
+    return `<button type="button" class="qchip k-${c.kind}${on ? " on" : ""}" data-qchip="${esc(c.id)}" aria-pressed="${on}" title="${esc(how)}">${on ? QC_CK : QC_PL}${dot}<span class="qnm">${esc(name)}</span>${n}</button>`;
+  };
+  const shown = qcList().filter(c => c.show);
+  const grp = (lab, l) => (l.length ? `<span class="qgrp"><span class="qlab">${lab}</span>${l.map(chip).join("")}</span>` : "");
+  return `<div class="qchips" role="group" aria-label="よく使う絞り込み">${grp("表示する", shown.filter(c => c.kind === "st"))}${grp("しぼる", shown.filter(c => c.kind === "cour" || c.kind === "miss"))}${grp("保存", shown.filter(c => c.kind === "custom"))}<button type="button" class="qchip edit" data-qedit="1" aria-label="札を編集" title="札を編集"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`;
 }
+/* 件数の行：「476件」＋小さく「シリーズは1つにまとめています（全1155作品）」、右に「視聴済み 270作品はかくしています 表示」 */
 function hiddenNoteHtml() {
-  if (!state.sf.length || state.sf.includes("視聴済み") || state.q) return "";
+  if (state.q || !state.sf.length) return "";
+  const doneChip = qcList().find(c => c.id === "視聴済み");
+  if (state.sf.includes("視聴済み")) return doneChip && doneChip.show ? "" : `<span class="hid2">視聴済みも表示中<button type="button" data-hidedone="1">かくす</button></span>`;
   const n = items.filter(i => baseOk(i) && i.s === "視聴済み").length;
   if (!n) return "";
-  return `<div class="hidnote"><span>視聴済み <b>${n.toLocaleString()}</b>件はかくしています</span><button type="button" data-showdone="1">表示する</button></div>`;
+  return `<span class="hid2">視聴済み ${n.toLocaleString()}作品はかくしています<button type="button" data-showdone="1">表示する</button></span>`;
+}
+function countHtml(n, rows) {
+  const main = `${state.q ? `「${esc(state.q)}」` : ""}<span class="cn"><b>${rows.toLocaleString()}</b>件</span>`;
+  const sub = rows < n ? `<small class="csub">シリーズは1件にまとめて表示・全${n.toLocaleString()}作品</small>` : "";
+  return `<div class="count cline"><span class="cnt">${main}${sub}</span>${hiddenNoteHtml()}</div>`;
 }
 /* シリーズの全作品（ステータスに関係なく、今のジャンルの中） */
 const serAll = name => items.filter(i => ofKind(i) && i.series === name).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
@@ -107,8 +121,8 @@ groupedHtml = function (list) {
   const asc = state.sort === "old";
   const keys = [...g.keys()].sort((a, b) => {
     if (state.grp === "series") return a === "S" ? 1 : b === "S" ? -1 : a.localeCompare(b, "ja");
-    const x = groupRank(a),
-      y = groupRank(b);
+    const x = gRank(a),
+      y = gRank(b);
     if (a === "?" || b === "?") return a === "?" ? 1 : -1;
     if (a === ALLYEAR || b === ALLYEAR) return a === ALLYEAR ? -1 : 1;
     return asc ? x - y : y - x;
@@ -158,7 +172,7 @@ groupedHtml = function (list) {
     if (!us.length) continue;
     const key = "tv:" + k;
     if (collapsed.has(key)) {
-      out += `<section class="cgroup">${gHead(key, groupTitle(k), us.length + "件")}</section>`;
+      out += `<section class="cgroup">${gHead(key, gTitle(k), us.length + "件")}</section>`;
       continue;
     }
     if (budget <= 0) {
@@ -168,7 +182,7 @@ groupedHtml = function (list) {
     const shown = us.slice(0, budget);
     budget -= shown.length;
     rest += us.length - shown.length;
-    out += `<section class="cgroup">${gHead(key, groupTitle(k), us.length + "件")}${box(shown)}</section>`;
+    out += `<section class="cgroup">${gHead(key, gTitle(k), us.length + "件")}${box(shown)}</section>`;
   }
   state._rows = rows;
   return bulkBtns(ck) + out + (rest ? `<button type="button" class="u-btn wide more" id="more">さらに表示（残り${rest}件）</button>` : "");
@@ -182,20 +196,19 @@ renderList = function () {
   const panel = { st: () => `<div class="dd-list">${fSubBody("st")}</div>`, sort: () => sortHtml }[state.fOpen];
   const searching = state.qOpen || !!state.q;
   const body = list.length ? groupedHtml(list) : "";
-  const rows = state._rows || list.length;
+  const rows = list.length ? state._rows || list.length : 0;
   return `${searching ? fSearchHtml() : ""}
     <div class="fwrap">${searching ? "" : fBarHtml()}${fPopHtml(panel ? panel() : "")}</div>
     ${(sf => ((state.sf = []), (h => ((state.sf = sf), h))(fSumHtml())))(state.sf)}
     ${searching ? "" : qchipsHtml()}
-    ${hiddenNoteHtml()}
-    <p class="count"><span class="cnt">${state.q ? `「${esc(state.q)}」` : ""}${list.length}作品${rows < list.length ? ` → <b>${rows}</b>件（シリーズでまとめ）` : ""}</span></p>
+    ${countHtml(list.length, rows)}
     <div id="fshBox">${fSheetHtml()}</div>
     ${list.length ? body : `<p class="empty">${state.q ? `「${esc(state.q)}」に一致する作品はありません。` : "条件に合う作品はありません。"}</p>`}`;
 };
 document.addEventListener(
   "click",
   e => {
-    const t = e.target.closest && e.target.closest("[data-qchip],[data-showdone],[data-sertog]");
+    const t = e.target.closest && e.target.closest("[data-qchip],[data-showdone],[data-hidedone],[data-sertog]");
     if (!t) return;
     e.stopPropagation();
     e.preventDefault();
@@ -203,6 +216,7 @@ document.addEventListener(
       const n = t.dataset.sertog;
       serOpen.has(n) ? serOpen.delete(n) : serOpen.add(n);
     } else if (t.dataset.showdone) state.sf = [...state.sf, "視聴済み"];
+    else if (t.dataset.hidedone) state.sf = state.sf.filter(x => x !== "視聴済み");
     else {
       const c = qcList().find(x => x.id === t.dataset.qchip);
       if (c) qcTog(c);
@@ -301,4 +315,114 @@ document.addEventListener("keydown", e => {
     qe = null;
     qeRender();
   }
+});
+
+/* ===== ⑥ グループに「年代別」（5年ごと：2016〜2020年、2021〜2025年…） ===== */
+GROUPS.splice(GROUPS.findIndex(g => g[0] === "month") + 1, 0, ["era5", "年代別"]);
+if ((ls.get(K_UI) || {}).grp === "era5") state.grp = "era5";
+const era5Of = y => Math.floor((y - 1) / 5) * 5 + 1;
+const _gk = groupKeysOf;
+groupKeysOf = function (i) {
+  if (state.grp !== "era5") return _gk(i);
+  const y = yearOf(i);
+  return [y ? `E${era5Of(y)}` : "?"];
+};
+const gRank = k => (k[0] === "E" ? +k.slice(1) * 4 : groupRank(k));
+const gTitle = k => (k[0] === "E" ? `${k.slice(1)}〜${+k.slice(1) + 4}年` : groupTitle(k));
+
+/* ===== ① ジャンルの大きなボタンをやめる：ジャンルはメニューの「ライブラリ」から選ぶ。
+   画面の左上に今のジャンル名の見出し（押しても選べる）、同じ行に「絞り込み」「新しい順」など ===== */
+const _navTabs = navTabsHtml;
+navTabsHtml = function () {
+  return NAV_OF(state.mode) === "lib" ? "" : _navTabs();
+};
+const GP_CV = '<svg class="lhcv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const libHead = () =>
+  `<button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="${!!gpk}" aria-label="ジャンル：${MODE_NAME[state.mode]}（押すと切り替え）" title="ジャンルを切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${LIB_IC[state.mode]}</svg><span class="lhn">${MODE_NAME[state.mode]}</span>${GP_CV}</button>`;
+const _vmp = vmenuPlace;
+vmenuPlace = function (body) {
+  body = _vmp(body);
+  if (NAV_OF(state.mode) !== "lib" || state.xser) return body;
+  if (body.includes('<div class="fbar">')) return body.replace('<div class="fbar">', `<div class="fbar lhrow${MODE_NAME[state.mode].length > 5 ? " lhlong" : ""}">${libHead()}<span class="lhsp"></span>`);
+  if (body.includes('<div class="nx-bar">')) return body.replace('<div class="nx-bar">', `<div class="nx-bar lhrow">${libHead()}`);
+  /* 検索中は見出しを出さない（検索欄を作り直さないため） */
+  if (/^\s*<div class="ftools">/.test(body)) return body;
+  return `<div class="lhrow solo">${libHead()}</div>` + body;
+};
+/* ジャンルを選ぶメニュー（PC：レールの横／見出しの下。スマホ：ドックの上／見出しの下） */
+let gpk = null; // 開いている：{ from: "nav" | "head" }
+const GP_CK = '<svg class="gpck" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function gpRender() {
+  let box = document.getElementById("gpBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "gpBox";
+    document.body.appendChild(box);
+  }
+  document.querySelectorAll("[data-gpick]").forEach(b => b.setAttribute("aria-expanded", String(!!gpk)));
+  if (!gpk) return (box.innerHTML = "");
+  const row = m =>
+    `<button type="button" class="gprow${state.mode === m ? " on" : ""}" role="menuitemradio" aria-checked="${state.mode === m}" data-gpm="${m}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${LIB_IC[m]}</svg><span class="gpn">${MODE_NAME[m]}</span><b class="gpc">${modeCount(m).toLocaleString()}</b>${state.mode === m ? GP_CK : '<i class="gpck"></i>'}</button>`;
+  box.innerHTML = `<div class="gp-bg" data-gpclose="1"></div><div class="gp" role="menu" aria-label="ジャンルを選ぶ"><p class="gp-h">ライブラリ</p>${LIB_MODES.filter(m => m !== "nx").map(row).join("")}<div class="gp-sep"></div>${row("nx")}</div>`;
+  const gp = box.querySelector(".gp");
+  const anc = gpk.from === "head" ? document.querySelector("#main .lhd") : document.querySelector(IS_PC() ? '#sb [data-nav="lib"]' : '#bnav [data-nav="lib"]');
+  if (!anc) return;
+  const r = anc.getBoundingClientRect();
+  gp.classList.toggle("up", gpk.from === "nav" && !IS_PC());
+  if (gpk.from === "nav" && IS_PC()) {
+    gp.style.left = r.right + 10 + "px";
+    gp.style.top = Math.max(8, Math.min(r.top - 8, innerHeight - gp.offsetHeight - 8)) + "px";
+  } else if (gpk.from === "nav") {
+    const nav = document.querySelector(".tbwrap").getBoundingClientRect();
+    gp.style.left = Math.max(12, Math.min(r.left + r.width / 2 - gp.offsetWidth / 2, innerWidth - gp.offsetWidth - 12)) + "px";
+    gp.style.top = nav.top - gp.offsetHeight - 26 + "px";
+  } else {
+    gp.style.left = Math.max(12, Math.min(r.left, innerWidth - gp.offsetWidth - 12)) + "px";
+    gp.style.top = r.bottom + 6 + "px";
+  }
+  (gp.querySelector(".gprow.on") || gp.querySelector(".gprow")).focus({ preventScroll: true });
+}
+const gpOpen = from => {
+  gpk = { from };
+  gpRender();
+};
+const gpClose = () => {
+  if (!gpk) return;
+  gpk = null;
+  gpRender();
+};
+addEventListener("resize", () => gpk && gpRender());
+addEventListener("scroll", () => gpk && gpk.from === "head" && gpClose(), { passive: true });
+document.addEventListener(
+  "click",
+  e => {
+    const t = e.target.closest && e.target.closest('[data-nav="lib"],[data-gpick],[data-gpm],[data-gpclose]');
+    if (!t) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const d = t.dataset;
+    if (d.gpclose) return gpClose();
+    if (d.gpm) {
+      gpClose();
+      const wasX = leaveXser();
+      if (!wasX && state.mode === d.gpm) return scrollTo({ top: 0, behavior: "smooth" });
+      setMode(d.gpm);
+      return goVT();
+    }
+    if (d.gpick) return gpk ? gpClose() : gpOpen("head");
+    /* メニューの「ライブラリ」：ほかの画面からなら前に見ていたジャンルを開き、ジャンルを選ぶメニューも出す */
+    if (gpk) return gpClose();
+    if ($("#layer").innerHTML) close();
+    closeDD();
+    const wasX = leaveXser();
+    if (wasX || NAV_OF(state.mode) !== "lib") {
+      setMode(navLast.lib);
+      goVT();
+      setTimeout(() => gpOpen("nav"), 60);
+    } else gpOpen("nav");
+  },
+  true,
+);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && gpk) gpClose();
 });

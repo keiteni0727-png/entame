@@ -1,17 +1,31 @@
 /* ===== ライブラリ改善（テスト） ===== */
-/* 札 */
-.qchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -4px 0;padding:2px 4px 6px}
+/* 札：「表示する」（ステータス）「しぼる」「保存」の小さな見出しを付けて並べる。選んでいる札は ✓・選んでいない札は ＋ */
+.qchips{display:flex;align-items:center;gap:14px;overflow-x:auto;scrollbar-width:none;margin:10px -4px 0;padding:2px 4px 6px}
 .qchips::-webkit-scrollbar{display:none}
-.qchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:2px solid var(--k2);border-radius:999px;box-shadow:2px 2px 0 var(--ks);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-m)/1 var(--u-f);cursor:pointer;white-space:nowrap}
+.qgrp{flex:none;display:flex;align-items:center;gap:6px}
+.qgrp+.qgrp{padding-left:14px;border-left:2px dotted var(--u-strong)}
+.qlab{flex:none;font:700 var(--fs-xs)/1.2 var(--u-f);color:var(--u-sub);writing-mode:horizontal-tb;margin-right:2px}
+.qchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 11px;border:2px solid var(--k2);border-radius:999px;background:var(--u-surface);color:var(--u-sub);font:700 var(--fs-m)/1 var(--u-f);cursor:pointer;white-space:nowrap}
+.qchip .qck{flex:none;opacity:.7}
 .qchip .qn{font:800 var(--fs-s)/1 var(--fn);color:var(--u-sub)}
-.qchip.on{background:var(--pop);color:var(--onpop);border-color:var(--k)}
+.qchip .fst-dot{width:9px;height:9px}
+.qchip .qstar{font-style:normal;color:var(--u-accent)}
+.qchip:not(.on){border-style:dashed;border-color:var(--u-strong)}
+.qchip.on{background:var(--pop);color:var(--onpop);border-color:var(--k);box-shadow:2px 2px 0 var(--ks)}
+.qchip.on .qck{opacity:1}
 .qchip.on .qn{color:var(--onpop)}
-.qchip.edit{width:44px;padding:0;justify-content:center;color:var(--u-sub);box-shadow:none;border-style:dashed}
-/* かくしている件数 */
-.hidnote{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 0;padding:6px 6px 6px 14px;border:2px dashed var(--u-strong);border-radius:14px;font-size:var(--fs-s);color:var(--u-sub)}
-.hidnote b{font:800 var(--fs-m) var(--fn);color:var(--u-ink)}
-.hidnote button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--u-acct);font:700 var(--fs-s) var(--u-f);cursor:pointer}
-.count b{font-family:var(--fn);font-weight:800;color:var(--u-ink)}
+.qchip.on .qstar{color:var(--onpop)}
+.qchip.edit{width:44px;padding:0;justify-content:center;color:var(--u-sub);border-style:dashed;border-color:var(--u-strong)}
+@media (hover:hover){.qchip:not(.on):hover{border-color:var(--k2);color:var(--u-ink)}}
+/* 件数の行（件数＋小さな説明、右に「視聴済み ◯作品はかくしています 表示する」） */
+.u-app .cline{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;min-height:32px}
+.u-app .cline .cnt{display:flex;align-items:baseline;gap:8px;font-family:var(--u-f);font-size:var(--fs-m);color:var(--u-sub);white-space:normal;overflow:visible}
+.u-app .cline .cnt b{font:800 var(--fs-l) var(--fn);color:var(--u-ink);margin-right:1px}
+.u-app .cline .csub{font-size:var(--fs-s);color:var(--u-sub)}
+.hid2{display:inline-flex;align-items:center;gap:2px;margin-left:auto;font-size:var(--fs-s);color:var(--u-sub)}
+.hid2 button{position:relative;padding:0 4px;border:0;background:none;color:var(--u-acct);font:700 var(--fs-s)/1.6 var(--u-f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hid2 button::after{content:"";position:absolute;inset:-12px -8px}
+@media (max-width:600px){.hid2{margin-left:0}}
 /* シリーズの行（リスト） */
 .srow{flex-direction:column}
 .sbtn{display:grid;grid-template-columns:40px minmax(0,1fr) auto 20px;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px 10px 12px;border:0;background:transparent;color:var(--u-ink);font:inherit;text-align:left;cursor:pointer}
@@ -113,3 +127,39 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
   .smeta{min-width:0}
   .sbar{flex:1 1 32px;max-width:60px}
 }
+/* ===== ① ジャンルの見出し（今のジャンル名。押すとジャンルを選ぶメニュー）＋絞り込み・並び替えを1行に ===== */
+.u-app .lhrow{margin-top:10px}
+.u-app .lhrow.solo{display:flex;align-items:center}
+.u-app .nx-bar.lhrow{gap:12px;flex-wrap:wrap}
+.lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:12px;background:none;color:var(--u-ink);font:400 26px/1 var(--fd);cursor:pointer;white-space:nowrap}
+.lhd .lhn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lhd .lhic{flex:none;width:24px;height:24px;fill:none;stroke:var(--u-accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.lhd .lhcv{flex:none;color:var(--u-sub);transition:transform .15s}
+.lhd[aria-expanded="true"] .lhcv{transform:rotate(180deg)}
+@media (hover:hover){.lhd:hover{background:var(--u-soft)}}
+.lhsp{flex:none;width:4px}
+@media (max-width:899px){.lhd{font-size:21px;gap:5px}.lhd .lhic{width:20px;height:20px}}
+@media (max-width:420px){
+  .lhd{flex:none;font-size:19px;gap:2px;padding:0 4px;margin-left:-4px}.lhd .lhic{display:none}.lhsp{display:none}
+  /* YouTube は名前が長いので、1行に収めるため並び替えはアイコンだけ（選んだ順は押すと出る一覧で分かる） */
+  .u-app .lhrow.lhlong .srt{width:40px;padding:0;justify-content:center}
+  .u-app .lhrow.lhlong .srt svg{display:block}
+  .u-app .lhrow.lhlong .srt .fbl{display:none}
+}
+/* ジャンルを選ぶメニュー */
+.gp-bg{position:fixed;inset:0;z-index:88}
+@media (max-width:899px){.gp-bg{background:var(--u-scrim)}}
+.gp{position:fixed;z-index:89;width:250px;padding:8px;background:var(--u-surface);color:var(--u-ink);border:2px solid var(--k);border-radius:18px;box-shadow:5px 5px 0 var(--ks);font-family:var(--u-f);animation:gpIn .14s ease-out}
+.gp.up{width:min(320px,calc(100vw - 24px))}
+@keyframes gpIn{from{opacity:0;transform:translateY(4px)}}
+.gp-h{margin:4px 10px 6px;font:700 var(--fs-xs)/1.4 var(--u-f);color:var(--u-sub)}
+.gprow{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 10px 0 12px;border:0;border-radius:12px;background:none;color:var(--u-ink);font:700 var(--fs-l)/1 var(--u-f);text-align:left;cursor:pointer}
+.gprow .gpic{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;color:var(--u-sub)}
+.gprow .gpn{flex:1;min-width:0}
+.gprow .gpc{font:800 var(--fs-m) var(--fn);color:var(--u-sub)}
+.gprow .gpck{flex:none;width:18px;height:18px}
+.gprow.on{background:var(--pop);color:var(--onpop)}
+.gprow.on .gpic,.gprow.on .gpc{color:var(--onpop)}
+@media (hover:hover){.gprow:not(.on):hover{background:var(--u-soft)}}
+.gprow:focus-visible{outline:3px solid var(--u-accent);outline-offset:-3px}
+.gp-sep{height:2px;margin:6px 8px;background:var(--u-line)}
