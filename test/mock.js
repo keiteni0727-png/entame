@@ -67,18 +67,87 @@
 /* データの読み込み先（順番に試す）
    1. URL に ?mock … 仮データ
    2. test/local-data.json … バックアップのファイル（Claude の作業環境だけ。リポジトリには入れない）
-   3. この端末に残っている本番の控え（本番を開いたときに端末へ保存されるデータ。読むだけで書きかえない）
-   4. どれもなければ仮データ */
+   3. 本番の保存先（Firebase）を「読むだけ」で読む。Googleでログイン（本番と同じアカウント）。書く処理はどこにもない
+   4. ログインしない・読めないときは、端末に残っている本番の控え → なければ仮データ */
 let TEST_SRC = "mock";
+let testRead = null; // 本番の保存先から1件読む（読むだけ）
+const testBox = html => {
+  let el = document.getElementById("testLogin");
+  if (!html) return el && el.remove();
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "testLogin";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = html;
+};
+async function testFirebase() {
+  const base = `https://www.gstatic.com/firebasejs/${U.FB_VER}/`;
+  const [A, Au, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+  const app = A.initializeApp(U.app.fb);
+  const auth = Au.getAuth(app);
+  await Au.setPersistence(auth, Au.browserLocalPersistence).catch(() => {});
+  await Au.getRedirectResult(auth).catch(() => {});
+  let user = await new Promise(res => {
+    const off = Au.onAuthStateChanged(auth, u => {
+      off();
+      res(u);
+    });
+  });
+  if (!user) {
+    user = await new Promise(res => {
+      testBox(`<div class="tl-card"><b>テスト環境</b><p>本番のデータを<strong>読むだけ</strong>で表示します（テスト環境から本番に書き込むことはありません）。</p><button type="button" class="tl-btn pri" data-tlgo="1">本番データで見る（Googleでログイン）</button><button type="button" class="tl-btn" data-tlmock="1">仮データで見る</button><p class="tl-err" id="tlErr"></p></div>`);
+      document.getElementById("testLogin").addEventListener("click", async e => {
+        if (e.target.closest("[data-tlmock]")) return res(null);
+        if (!e.target.closest("[data-tlgo]")) return;
+        const pv = new Au.GoogleAuthProvider();
+        try {
+          res((await Au.signInWithPopup(auth, pv)).user);
+        } catch (err) {
+          if (err && /popup-blocked|operation-not-supported/.test(err.code || "")) return Au.signInWithRedirect(auth, pv);
+          document.getElementById("tlErr").textContent = `ログインできませんでした（${(err && err.code) || "error"}）`;
+        }
+      });
+    });
+    testBox("");
+    if (!user) return null;
+  }
+  testBox(`<div class="tl-card"><b>本番データを読み込み中…</b></div>`);
+  const fs = F.initializeFirestore(app, { ignoreUndefinedProperties: true }); // 端末に控えを作らない（メモリだけ）
+  const root = U.app.root ? U.app.root(user.uid) : `users/${user.uid}`;
+  const all = async name => {
+    const q = await F.getDocs(F.collection(fs, `${root}/${name}`));
+    const o = {};
+    q.docs.forEach(d => {
+      const { _u, ...x } = d.data();
+      o[d.id] = x;
+    });
+    return o;
+  };
+  const [titles, progress, yt, m] = await Promise.all([all("titles"), all("progress"), all("yt"), all("master")]);
+  testRead = async path => {
+    const d = await F.getDoc(F.doc(fs, `${root}/${path}`));
+    return { id: d.id, exists: d.exists(), data: () => d.data() };
+  };
+  testBox("");
+  return { titles, progress, yt, master: m.all || {} };
+}
 async function testLoadReal() {
   if (/[?&]mock\b/.test(location.search)) return null;
   try {
     const r = await fetch("test/local-data.json", { cache: "no-store" });
     if (r.ok) {
       const j = await r.json();
-      if (j && j.data && j.data.titles) return { titles: j.data.titles, progress: j.data.progress || {}, yt: j.data.yt || {}, master: (j.data.master && j.data.master.all) || {}, at: j.at };
+      if (j && j.data && j.data.titles) return { titles: j.data.titles, progress: j.data.progress || {}, yt: j.data.yt || {}, master: (j.data.master && j.data.master.all) || {} };
     }
   } catch (_) {}
+  try {
+    const f = await testFirebase();
+    if (f) return f;
+  } catch (e) {
+    testBox("");
+    toast(`本番データを読めませんでした（${(e && (e.code || e.message)) || "error"}）。端末の控えか仮データで表示します`);
+  }
   try {
     const c = await caches.open(DS_CACHE);
     const ks = (await c.keys()).filter(k => k.url.includes("/__data/"));
@@ -86,18 +155,18 @@ async function testLoadReal() {
       const j = await (await c.match(k)).json();
       const cols = j && j.v === 1 && j.cols;
       if (cols && cols.titles && Object.keys(cols.titles.raw || {}).length)
-        return { titles: cols.titles.raw, progress: (cols.progress && cols.progress.raw) || {}, yt: (cols.yt && cols.yt.raw) || {}, master: {}, at: cols.titles.at };
+        return { titles: cols.titles.raw, progress: (cols.progress && cols.progress.raw) || {}, yt: (cols.yt && cols.yt.raw) || {}, master: {} };
     }
   } catch (_) {}
   return null;
 }
-/* 保存先の代わり：読むときは「ない」、書くときは何もしない（本番のデータには絶対に書かない） */
+/* 保存先の代わり：書くときは何もしない（本番のデータには絶対に書かない）。読むのは画像（imgs・imgl）だけ本番から */
 const TEST_DB = (() => {
   const none = async () => ({ id: "", exists: false, data: () => undefined });
   const ok = () => Promise.resolve();
   const off = () => () => {};
-  const doc = () => ({ id: "", get: none, set: ok, update: ok, delete: ok, onSnapshot: off });
-  return { doc, setMany: ok, collection: () => ({ doc, getAll: async () => ({ docs: [], fromCache: true }), watch: off, onSnapshot: off }) };
+  const doc = path => ({ id: "", get: () => (testRead && /^img[sl]\//.test(path || "") ? testRead(path).catch(none) : none()), set: ok, update: ok, delete: ok, onSnapshot: off });
+  return { doc, setMany: ok, collection: name => ({ doc: id => doc(`${name}/${id}`), getAll: async () => ({ docs: [], fromCache: true }), watch: off, onSnapshot: off }) };
 })();
 initStore = async function () {
   const real = await testLoadReal();

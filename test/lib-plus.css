@@ -98,3 +98,11 @@ html[data-td] #bnav [data-gear]{position:relative}
 html[data-td] #bnav [data-gear]::after{position:absolute;top:-4px;right:0;padding:0 4px;border-radius:5px;background:var(--pop);color:var(--onpop);font:700 9px/1.4 var(--u-f);pointer-events:none}
 html[data-td="real"] #bnav [data-gear]::after{content:"TEST本番"}
 html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
+/* テスト環境のログイン */
+#testLogin{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:var(--u-bg)}
+.tl-card{display:flex;flex-direction:column;gap:12px;width:min(420px,100%);padding:24px;border:2px solid var(--k);border-radius:20px;box-shadow:5px 5px 0 var(--ks);background:var(--u-surface);color:var(--u-ink);font-family:var(--u-f)}
+.tl-card b{font:400 var(--fs-xl) var(--fd)}
+.tl-card p{margin:0;font-size:var(--fs-m);line-height:1.7;color:var(--u-sub)}
+.tl-btn{min-height:48px;padding:8px 14px;line-height:1.4;border:2px solid var(--k);border-radius:14px;box-shadow:2px 2px 0 var(--ks);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-base) var(--u-f);cursor:pointer}
+.tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
+.tl-err{color:var(--u-danger)!important}
