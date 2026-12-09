@@ -64,17 +64,66 @@
   window.MOCK_OVER = o;
 })();
 
-initStore = async function () {
-  over = window.MOCK_OVER;
-  prog = {};
+/* データの読み込み先（順番に試す）
+   1. URL に ?mock … 仮データ
+   2. test/local-data.json … バックアップのファイル（Claude の作業環境だけ。リポジトリには入れない）
+   3. この端末に残っている本番の控え（本番を開いたときに端末へ保存されるデータ。読むだけで書きかえない）
+   4. どれもなければ仮データ */
+let TEST_SRC = "mock";
+async function testLoadReal() {
+  if (/[?&]mock\b/.test(location.search)) return null;
   try {
-    master = JSON.parse(localStorage.getItem("test:master") || "{}");
-  } catch (_) {
-    master = {};
+    const r = await fetch("test/local-data.json", { cache: "no-store" });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.data && j.data.titles) return { titles: j.data.titles, progress: j.data.progress || {}, yt: j.data.yt || {}, master: (j.data.master && j.data.master.all) || {}, at: j.at };
+    }
+  } catch (_) {}
+  try {
+    const c = await caches.open(DS_CACHE);
+    const ks = (await c.keys()).filter(k => k.url.includes("/__data/"));
+    for (const k of ks) {
+      const j = await (await c.match(k)).json();
+      const cols = j && j.v === 1 && j.cols;
+      if (cols && cols.titles && Object.keys(cols.titles.raw || {}).length)
+        return { titles: cols.titles.raw, progress: (cols.progress && cols.progress.raw) || {}, yt: (cols.yt && cols.yt.raw) || {}, master: {}, at: cols.titles.at };
+    }
+  } catch (_) {}
+  return null;
+}
+/* 保存先の代わり：読むときは「ない」、書くときは何もしない（本番のデータには絶対に書かない） */
+const TEST_DB = (() => {
+  const none = async () => ({ id: "", exists: false, data: () => undefined });
+  const ok = () => Promise.resolve();
+  const off = () => () => {};
+  const doc = () => ({ id: "", get: none, set: ok, update: ok, delete: ok, onSnapshot: off });
+  return { doc, setMany: ok, collection: () => ({ doc, getAll: async () => ({ docs: [], fromCache: true }), watch: off, onSnapshot: off }) };
+})();
+initStore = async function () {
+  const real = await testLoadReal();
+  let local = {};
+  try {
+    local = JSON.parse(localStorage.getItem("test:master") || "{}");
+  } catch (_) {}
+  if (real) {
+    TEST_SRC = "real";
+    over = real.titles;
+    prog = real.progress;
+    ytOver = real.yt;
+    master = { ...real.master, ...local };
+    db = TEST_DB; // 画像は端末の控えから読む（控えにない画像は出ない）
+  } else {
+    over = window.MOCK_OVER;
+    prog = {};
+    master = local;
+    imgTag = mockImgTag;
+    missBadge = () => "";
   }
+  document.documentElement.dataset.td = TEST_SRC;
   syncOk.titles = syncOk.progress = true;
   loaded = true;
   rebuild();
+  if (typeof ytRebuild === "function") ytRebuild();
   state.mode = "a";
   Object.assign(state, FEMPTY);
   render();
@@ -88,11 +137,9 @@ const mockPoster = id => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 284"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},70%,62%)"/><stop offset="1" stop-color="hsl(${h2},60%,32%)"/></linearGradient></defs><rect width="200" height="284" fill="url(#g)"/><circle cx="${60 + (h % 80)}" cy="${80 + (h % 60)}" r="${40 + (h % 30)}" fill="hsla(${(h + 180) % 360},80%,85%,.55)"/><path d="M0 ${200 + (h % 40)} Q100 ${150 + (h % 50)} 200 ${210 - (h % 30)} V284 H0Z" fill="hsla(${h2},50%,18%,.6)"/></svg>`;
   return "data:image/svg+xml," + encodeURIComponent(svg);
 };
-imgTag = function (it, sz, cls) {
+const mockImgTag = function (it, sz, cls) {
   return `<img class="${cls}" alt="" data-ok="1" src="${mockPoster(it.id)}">`;
 };
-/* 仮データなので「要確認」の印は出さない */
-missBadge = () => "";
 /* 保存はこの端末の中だけ（テスト環境） */
 saveMaster = async function () {
   try {

@@ -1,0 +1,64 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><script>/* テスト環境：本番と同じサイトなので、端末に覚える設定は「entame-test:」を付けて本番と分ける */(function(){var P="entame-test:",S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem,k=S.key;S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return st.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};})();</script><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f7f1e8;color:#1a1714}html.th-d body{background:#17151b;color:#f5efe6}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>エンタメ管理（テスト）</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="エンタメ管理">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f1e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17151b" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex,nofollow">
+<script>try{var t=localStorage.getItem("u-theme:entame");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.dataset.orig=m.content;m.content=t==="dark"?"#17151b":"#f7f1e8"})}var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.add(d?"th-d":"th-l")}catch(e){}</script>
+<!-- 起動を速く：書体・Firebase のサーバーへの接続を先に始め、Firebase の部品はアプリのファイルと並行して読み込む（版は core.js の U.FB_VER と同じにする） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=IBM+Plex+Mono:wght@500;600&family=Mochiy+Pop+One&family=Rubik:wght@800;900&display=swap">
+<!-- 読み込むファイルの ?v= は更新のたびに変える（ブラウザに古いファイルが残らないように） -->
+<link rel="stylesheet" href="test/lib-plus.css">
+<link rel="stylesheet" href="app.css?v=20261207a">
+
+<div class="u-app">
+
+<aside id="sb" class="sb" aria-label="メニュー"></aside>
+<header>
+  <div class="wrap">
+    <div class="hbar">
+      <div class="hcur" id="hcur"></div>
+      <button type="button" class="u-btn icon soft hthm" id="hTheme" aria-label="表示の切り替え"></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap"><div id="banner"></div></div>
+<main class="wrap" id="main"><div class="skel-wrap" aria-label="作品データを読み込み中"><div class="skel-head"><div class="skel-bone" style="width:92px;height:28px"></div><div class="skel-bone" style="width:58px;height:18px"></div><div class="skel-bone" style="width:52px;height:18px"></div></div><div class="skel-bar"><div class="skel-bone" style="width:96px;height:40px"></div><div class="skel-bone" style="width:40px;height:40px"></div><div class="skel-bone" style="width:40px;height:40px"></div><div class="skel-bone" style="width:40px;height:40px"></div></div><div class="skel-card"><div class="skel-bone" style="width:48px;height:66px;flex:none"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skel-bone" style="width:68%;height:16px"></div><div class="skel-bone" style="width:42%;height:12px"></div></div></div><div class="skel-card"><div class="skel-bone" style="width:48px;height:66px;flex:none"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skel-bone" style="width:55%;height:16px"></div><div class="skel-bone" style="width:36%;height:12px"></div></div></div><div class="skel-card"><div class="skel-bone" style="width:48px;height:66px;flex:none"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div class="skel-bone" style="width:74%;height:16px"></div><div class="skel-bone" style="width:48%;height:12px"></div></div></div></div></main>
+<div class="tbwrap"><nav class="tabbar" id="bnav" aria-label="メニュー"></nav></div>
+<div id="layer"></div>
+<button type="button" id="toTop" class="totop" aria-label="ページの先頭に戻る" hidden><span aria-hidden="true">↑</span>トップへ</button>
+</div>
+
+<script>window.U_APP={id:"entame",fb:{"apiKey": "AIzaSyCTyub7aHKuwtjqahlCxU5Tji4D0ydz570", "authDomain": "apps-78dd3.firebaseapp.com", "projectId": "apps-78dd3", "storageBucket": "apps-78dd3.firebasestorage.app", "messagingSenderId": "593145768210", "appId": "1:593145768210:web:1269b3e88b34d825746bcb"},root:u=>"users/"+u+"/apps/entame"}</script>
+<script src="core.js?v=20261201d"></script>
+<script src="view.js?v=20261201c"></script>
+<script src="filters.js?v=20261201c"></script>
+<script src="paste.js"></script>
+<script src="detail.js?v=20261201d"></script>
+<script src="img.js?v=20261123a"></script>
+<script src="episodes.js?v=20261122i"></script>
+<script src="epaste.js?v=20261120p"></script>
+<script src="dropdown.js"></script>
+<script src="form.js?v=20261201d"></script>
+<script src="settings.js?v=20261123a"></script>
+<script src="yt.js?v=20261118k"></script>
+<script src="yt-detail.js"></script>
+<script src="lists.js?v=20261201c"></script>
+<script src="anilist.js?v=20261130a"></script>
+<script src="tmdb.js?v=20261130b"></script>
+<script src="al-ui.js?v=20261201d"></script>
+<script src="next.js?v=20261201a"></script>
+<script src="timeline.js?v=20261201b"></script>
+<script src="events.js?v=20261201c"></script>
+<script src="helpers.js?v=20261201c"></script>
+<script src="test/lib-plus.js"></script>
+<script src="test/mock.js"></script>
+<script src="boot.js"></script>

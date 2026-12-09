@@ -2,17 +2,26 @@
 
 本番のアプリを触らずに、改修案を実際の画面で確認するための場所です。
 
-- 開く：https://keiteni0727-png.github.io/entame/test/
+- 開く：https://keiteni0727-png.github.io/entame/test.html （入口はリポジトリ直下の test.html。本番と同じ場所に置くことで、端末に残っている本番データの控えを読める）
 - 本番のコード（リポジトリ直下の *.js・app.css）をそのまま読み込み、その上に下の3つを重ねて動かします。
-- 本番データ・Firebase にはつながりません。仮データ（アニメ約1700件）で起動します。
+- 本番の Firebase にはつながりません（保存の代わりに何もしない部品を使うので、本番データに書くことはない）。
+- データは次の順に探して使います：
+  1. URL に `?mock` → 仮データ（アニメ約1700件）
+  2. `test/local-data.json`（設定→バックアップで書き出したファイル。Claude の作業環境でだけ置く。.gitignore 済みで、リポジトリには絶対に入れない）
+  3. その端末に残っている本番の控え（本番を開くと端末に保存されるデータ。読むだけ）。画像も端末の控えにある分だけ出る
+  4. どれもなければ仮データ
+- iPhone は「ホーム画面のアプリ」と「Safari」で端末の控えが別。テスト環境を本番データで見るには、Safari で本番を一度開いてから、Safari でテスト環境を開く。
+- 本番マスタ（シリーズの並びなど）は控えに入っていないので、test では空（バックアップのファイルを使ったときは入る）。
+- 印：PCは左のレールの下、スマホはドックの「設定」の右上に「TEST本番／TEST仮」（画面の上下の幅に影響しない場所）。
 - 端末に覚える設定（表示・絞り込み・札など）は「entame-test:」を付けて保存するので、本番の設定とは混ざりません。
 
 ## ファイル
 
 | ファイル | 役割 |
 |---|---|
-| `index.html` | 入口。本番の index.html とほぼ同じ。`<base href="../">` で本番のファイルを読み込み、最後に lib-plus.js → mock.js → boot.js の順に読む |
-| `mock.js` | 仮データ・仮のポスター画像。Firebase の代わりにこれで起動する。保存はこの端末の中だけ |
+| `../test.html` | 入口。本番の index.html とほぼ同じで、最後に lib-plus.js → mock.js → boot.js の順に読む。端末に覚える設定には「entame-test:」を付ける |
+| `index.html` | 古いURL（test/）から test.html へ移すだけ |
+| `mock.js` | データの読み込み（上の順番）・仮データ・仮のポスター画像。保存はこの端末の中だけ |
 | `lib-plus.js` / `lib-plus.css` | 検証中の改修。本番の関数を上書きして試す |
 
 ## いま入っている改修（2026-12-10）
@@ -24,5 +33,5 @@
 ## 進め方（Claude向け）
 
 - 改修案は、まず lib-plus.* に書いてここで確認 → スクリーンショットで見せる → Keisuke が触って確認 → OKなら本番のコードに書き換えて移し、lib-plus.* からは消す。
-- スクリーンショット：リポジトリの親フォルダで `python3 -m http.server` → `http://localhost:ポート/entame/test/` を Playwright（/usr/bin/google-chrome）で撮る。端末は iPhone 17e（390幅）・iPad mini 縦横・MacBook 1440×900・モニター 1920×1080、ライト／ダーク。
+- スクリーンショット：リポジトリの親フォルダで `python3 -m http.server` → `http://localhost:ポート/entame/test.html` を Playwright（/usr/bin/google-chrome）で撮る。端末は iPhone 17e（390幅）・iPad mini 縦横・MacBook 1440×900・モニター 1920×1080、ライト／ダーク。
 - 本番の関数名が変わると、上書きしている lib-plus.js が効かなくなることがある。そのときは lib-plus.js を合わせて直す。
