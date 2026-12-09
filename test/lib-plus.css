@@ -106,3 +106,10 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn{min-height:48px;padding:8px 14px;line-height:1.4;border:2px solid var(--k);border-radius:14px;box-shadow:2px 2px 0 var(--ks);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-base) var(--u-f);cursor:pointer}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
+/* スマホ：シリーズの行は「今の作品名」を出さず、名前と件数が切れないように */
+@media (max-width:600px){
+  .sbtn{grid-template-columns:36px minmax(0,1fr) auto 18px;gap:10px;padding:10px 10px 10px 10px}
+  .snow small{display:none}
+  .smeta{min-width:0}
+  .sbar{flex:1 1 32px;max-width:60px}
+}
