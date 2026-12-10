@@ -1,0 +1,159 @@
+/* 番組表・おすすめ・次に見る（season.js の見た目）。browse.css・app.css より前に読む（あとの app.css に負けないところは指定を強めてある） */
+/* ========== ① 来クールの番組表 ========== */
+.nc-sw{display:inline-flex;gap:2px;padding:3px;border:2px solid var(--k);border-radius:14px;background:var(--u-surface);box-shadow:2px 2px 0 var(--ks)}
+.nc-sw button{height:30px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--u-ink);font:400 var(--fs-m)/1 var(--fd);white-space:nowrap;cursor:pointer}
+.nc-sw [aria-pressed="true"]{background:var(--kbg);color:var(--pop)}
+.nc-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
+.nc-seg button{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 14px;font-size:var(--fs-m)}
+.nc-seg button b{font:900 var(--fs-m)/1 var(--fn);color:var(--u-accent)}
+.nc-seg [aria-pressed="true"] b{color:var(--onpop)}
+.nc-hidt{margin-left:0}
+.nc-note{margin:10px 0 0;font-size:var(--fs-xs);line-height:1.6;color:var(--u-sub)}
+.nc-c{position:relative;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:8px;border:2px solid var(--k);border-radius:14px;background:var(--u-surface);box-shadow:3px 3px 0 var(--ks)}
+.nc-c.hid{opacity:.55;box-shadow:none;border-style:dashed}
+.nc-c.own{border-color:var(--u-ok)}
+.nc-t{display:flex;align-items:baseline;gap:6px;font-family:var(--fn);font-weight:900;font-size:16px;line-height:1;color:var(--u-accent)}
+.nc-t.net{font-family:var(--u-f);font-size:var(--fs-m)}
+.nc-t small{font:700 var(--fs-xs)/1 var(--u-f);color:var(--u-sub)}
+.nc-r{display:flex;gap:8px;min-width:0}
+.nc-i{position:relative;flex:none;width:44px;height:62px;border:2px solid var(--k);border-radius:7px;overflow:hidden;background:var(--u-soft)}
+.nc-i img{display:block;width:100%;height:100%;object-fit:cover}
+.nc-x{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.nc-x b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--fd);font-weight:400;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.nc-x small{display:flex;flex-wrap:wrap;gap:0 8px;color:var(--u-sub);font-size:var(--fs-xs);line-height:1.4}
+.nc-x small span{white-space:nowrap}
+.nc-x small span:first-child{white-space:normal}
+.nc-tag{padding:0 6px;border:1.5px solid var(--k);border-radius:6px;background:var(--pop);color:var(--onpop);font:900 10px/1.6 var(--u-f);white-space:nowrap}
+.nc-tag.seq{background:var(--u-accent);color:var(--u-on)}
+.nc-tag.none{background:var(--u-surface);color:var(--u-ink)}
+.nc-bs{display:flex;gap:6px}
+.nc-b{flex:1;height:34px;padding:0 6px;border:2px solid var(--k);border-radius:10px;background:var(--u-surface);color:var(--u-ink);font:800 var(--fs-s)/1 var(--u-f);white-space:nowrap;cursor:pointer}
+.nc-yes{background:var(--pop);color:var(--onpop);box-shadow:2px 2px 0 var(--ks)}
+.nc-no{color:var(--u-sub);border-color:var(--u-strong)}
+.nc-own{display:flex;align-items:center;justify-content:center;width:100%;height:34px;border-radius:10px;background:var(--u-ok2);color:var(--u-ok);font:800 var(--fs-s)/1 var(--u-f)}
+.nc-pc{display:none}
+.nc-tabs button small{font-family:var(--u-f);font-weight:700}
+.nc-day{margin-top:14px}
+.nc-list{display:grid;gap:12px;margin-top:8px}
+.nc-list .nc-c{margin:0;padding:10px;gap:10px}
+.nc-list .nc-i{width:56px;height:80px}
+.nc-list .nc-x b{font-size:15px}
+.nc-list .nc-bs{gap:8px}
+.nc-list .nc-b,.nc-list .nc-own{height:40px;font-size:var(--fs-m)}
+@media (min-width:600px){.nc-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media (min-width:1280px){
+  .nc-pc{display:block;margin-top:16px}
+  .nc-ph{display:none}
+  .nc-col .k7h{margin-bottom:12px}
+  .nc-more .k7mg .nc-c{margin:0}
+}
+
+/* ========== ② コレクションの「おすすめ」 ========== */
+.rc-page{display:grid;gap:14px;margin-top:12px}
+.rc-mode{justify-self:start;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.rc-mode::-webkit-scrollbar{display:none}
+.rc-host{display:grid;gap:14px;min-width:0}
+.rc-host .aln-top{padding:0;border:0;gap:10px}
+.rc-host .aln-body{overflow:visible;padding:0 0 12px}
+.rc-host .alp{position:fixed;z-index:60}
+@media (max-width:599px){.rc-mode button{padding:0 11px;font-size:14px}}
+@media (min-width:1280px){.rc-host .aln-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ========== ③ 次に見る ========== */
+.nx-bar{flex-wrap:wrap;gap:10px 14px}
+.nx-wkf{margin-left:0}
+.nx-stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.nx-st{display:grid;gap:2px;padding:10px 14px;border:2px solid var(--k);border-radius:16px;background:var(--u-surface);box-shadow:3px 3px 0 var(--ks)}
+.nx-st small{font-size:var(--fs-xs);font-weight:700;color:var(--u-sub)}
+.nx-st b{font:900 26px/1.1 var(--fn);color:var(--u-accent)}
+.nx-st b i{margin-left:3px;font:700 var(--fs-s) var(--u-f);font-style:normal;color:var(--u-ink)}
+.nx-st span{font-size:var(--fs-s);font-weight:700}
+.nx-st.wk{background:var(--pop2)}
+html.th-d .nx-st.wk{background:var(--u-soft)}
+.nx-left{font-size:var(--fs-xs);font-weight:800;color:var(--u-accent)}
+.nx-wk{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:34px;margin-left:8px;padding:0 10px;border:2px solid var(--u-strong);border-radius:999px;background:var(--u-surface);color:var(--u-sub);font:800 var(--fs-s)/1 var(--u-f);white-space:nowrap;cursor:pointer}
+.nx-wk svg{width:14px;height:14px}
+.nx-wk[aria-pressed="true"]{border-color:var(--k);background:var(--pop);color:var(--onpop);box-shadow:2px 2px 0 var(--ks)}
+.nxr.wk{background:linear-gradient(90deg,var(--pop2),var(--u-surface) 40%)}
+html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-surface) 40%)}
+.nx-cand{margin:22px 0 8px}
+.nx-ch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}
+.nx-ch h3{margin:0;font:400 var(--fs-l)/1.3 var(--fd)}
+.nx-ch small{font-size:var(--fs-xs);color:var(--u-sub)}
+.nx-cl{display:grid;gap:10px}
+.nx-cc{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px dashed var(--u-strong);border-radius:16px;background:var(--u-surface)}
+.nx-ccm{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nx-ccm .nx-im{width:40px;transform:none}
+.nx-ccm .nx-tx small{font-size:var(--fs-xs);color:var(--u-sub)}
+.nx-add{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border:2px solid var(--k);border-radius:10px;background:var(--pop);color:var(--onpop);box-shadow:2px 2px 0 var(--ks);font:800 var(--fs-s)/1 var(--u-f);white-space:nowrap;cursor:pointer}
+.nx-add svg{width:14px;height:14px}
+@media (max-width:599px){
+  .nx-add{padding:0 9px}
+  .nx-wk{padding:0 8px;margin-left:4px}
+}
+@media (min-width:900px){.nx-cl{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-stat{max-width:640px}}
+@media (min-width:900px){.nx-tx .nx-left{grid-column:1}}
+@media (max-width:599px){
+  .nx-cc{flex-wrap:wrap;row-gap:8px}
+  .nx-ccm{flex-basis:100%}
+  .nx-add{margin-left:auto}
+}
+/* 修正：本番の app.css のあとでも効くように */
+.nx-bar .nx-wkf,.nc-bar .nc-hidt{margin-left:0}
+.nc-tr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nc-pop{font:800 var(--fs-xs)/1.4 var(--u-f);color:var(--u-accent)}
+.rc-host .aln-top:empty{display:none}
+/* 小窓：原作・制作会社・PV */
+.nc-c[data-nc="info"]{cursor:pointer}
+@media (hover:hover){.nc-c[data-nc="info"]:hover{border-color:var(--u-accent)}}
+.nc-popwrap .alp{position:fixed;z-index:60}
+.alm{display:grid;gap:10px;padding:12px 0 0;border-top:1px solid var(--u-line)}
+.alm-l{display:grid;gap:6px;margin:0}
+.alm-r{display:flex;gap:10px;font-size:var(--fs-m);line-height:1.5}
+.alm-r dt{flex:none;width:5.5em;color:var(--u-sub);font-weight:700}
+.alm-r dd{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.alm-no{color:var(--u-sub);font-weight:400}
+.alm-msg{margin:0;font-size:var(--fs-s);color:var(--u-sub)}
+.alm-pv{display:flex;align-items:center;gap:12px;padding:6px;border:2px solid var(--k);border-radius:14px;background:var(--u-surface);color:var(--u-ink);font:800 var(--fs-m)/1 var(--u-f);text-decoration:none;box-shadow:2px 2px 0 var(--ks)}
+.alm-th{position:relative;flex:none;display:grid;place-items:center;width:112px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#111}
+.alm-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.alm-th i{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(229,34,26,.92);color:#fff;font-style:normal;font-size:14px;padding-left:2px;box-sizing:border-box}
+@media (hover:hover){.alm-pv:hover{border-color:var(--u-accent)}}
+.alm dl.alm-l{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
+.alm .alm-r dt{flex:none;width:5.5em}
+.alm .alm-r dd{flex:1;margin:0}
+
+/* ========== スマホの今週の番組表（来クールと同じ形：時刻はカードの中、左の時刻と線の列はなくす、ポスターは小さめ） ========== */
+@media (max-width:899px){
+  html .wline .wcard.v-tl{grid-template-columns:60px minmax(0,1fr);grid-template-areas:"time time" "img body";column-gap:12px;row-gap:8px;margin:0 0 14px;padding:10px 10px 12px;border:2px solid var(--k);border-radius:16px;background:var(--u-surface);box-shadow:3px 3px 0 var(--ks)}
+  html .wline .wcard.v-tl:last-of-type{padding-bottom:12px;margin-bottom:4px}
+  html .wcard.v-tl::before,html .v-tl .wc-line{display:none}
+  html .wline .v-tl:not(.live) .wc-time{color:var(--u-accent)}
+  html .wline .v-tl .wc-time{font-size:18px;padding:0}
+  html .wline .v-tl.live .wc-time{color:var(--u-live)}
+  html .wline .v-tl .wc-img{width:60px;border-radius:9px}
+  html .wline .v-tl .wc-img .wc-kind{left:3px;bottom:3px}
+  html .wline .v-tl .wc-img .wc-kind .lab{font-size:9px;padding:0 4px}
+  html .wline .v-tl .wc-body{min-height:0}
+  html .wline .wcard.v-tl.nx{border-color:var(--k)}
+  html .wline .wcard.v-tl.live{border-color:var(--u-live)}
+  html .wline .wnow{margin:0 0 14px}
+}
+/* 修正：ポスターの下が空かないように、配信サイトと「見た」ボタンはカードの幅いっぱい（来クールのボタンと同じ） */
+@media (max-width:899px){
+  html .wline .wcard.v-tl{grid-template-areas:"time time" "img main" "foot foot";align-items:start}
+  html .wline .v-tl .wc-body{display:contents}
+  html .wline .v-tl .wc-main{grid-area:main;align-self:center}
+  html .wline .v-tl .wc-foot2{grid-area:foot;min-height:0}
+  html .wline .v-tl .wc-foot2:not(:has(*:not(:empty))){display:none}
+}
+/* スマホの「見た」ボタン：小さく、配信サイトの右に（来クールのボタンと同じくらい） */
+@media (max-width:899px){
+  html .wline .v-tl .wc-foot2{flex-direction:row;align-items:center;gap:10px}
+  html .wline .wcard.v-tl .wc-tick.u-btn{margin-left:auto;height:36px;padding:0 14px 0 11px;font-size:var(--fs-m);border-radius:12px;gap:5px}
+  html .wline .wcard.v-tl .wc-tick .ck{width:15px;height:15px}
+}
+
+/* 詳細の「〇〇で見る」ボタンのロゴ（白い丸角の台にのせる） */
+html .dtb.vod .dtb-lg{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#fff;flex:none}
+html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radius:4px;margin:0}

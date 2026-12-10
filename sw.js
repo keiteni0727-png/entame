@@ -2,11 +2,12 @@
    入口のページ（index.html）は毎回サーバーに確認する（公開したら新しい版に切りかわるように）。
    アプリのファイルは公開のたびに ?v=版 が付くので、同じ名前なら中身は同じ。端末に控えたものをすぐ使う（起動のたびにサーバーへ確認しに行って遅くならないように）。
    画像（アイコンなど）は控えをすぐ使い、裏で新しいものに取りかえる */
-const CACHE = "entame-20261210d";
+const CACHE = "entame-20261210e";
 const SHELL = [
   "./",
   "app.css",
   "browse.css",
+  "season.css",
   "core.js",
   "view.js",
   "filters.js",
@@ -29,6 +30,7 @@ const SHELL = [
   "events.js",
   "helpers.js",
   "browse.js",
+  "season.js",
   "boot.js",
   "manifest.json",
   "icon-180.png",
