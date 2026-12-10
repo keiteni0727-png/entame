@@ -1201,6 +1201,7 @@ const GROUPS = [
   ["cour", "クール別"],
   ["year", "年別"],
   ["month", "月別"],
+  ["era5", "年代別"],
   ["series", "シリーズ別"],
   ["none", "分けない"],
 ];
@@ -1328,6 +1329,7 @@ const saveUI = () =>
     sort: state.sort,
     grp: state.grp,
     series: state.series,
+    bund: state.bund,
     fm: state.fm,
   });
 /* ---------- 作品のデータ：放送形態・主題歌・並び ---------- */

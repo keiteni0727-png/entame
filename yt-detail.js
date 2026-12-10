@@ -326,21 +326,6 @@ async function ytSubmit() {
   if (f.id) ytOpenDetail(id);
 }
 
-/* シートで選んだら、その項目を閉じて戻る（開いた直後の指の離れは無視） */
-function ytPicked(set) {
-  if (Date.now() - fSubOpenedAt < 300) return;
-  set();
-  if (!IS_PC()) yst.fSub = "";
-  saveYtUI();
-  render();
-  if (!TOUCH) document.querySelector(".fsh-row[aria-expanded]")?.focus();
-}
-/* YouTube の操作（YouTubeの画面を開いているときだけ） */
-const ytUI = fn => el => {
-  fn(el);
-  saveYtUI();
-  render();
-};
 /* 詳細の中で編集しているとき：✕・キャンセルで取り消し、外を押したら保存して閉じる（別の項目を押したらそのまま次を編集）。作品の詳細と同じ */
 function ytCommitInline() {
   if (!yform || !yform.inline) return;
@@ -370,69 +355,6 @@ function ytInlineClick(e) {
 }
 const YT_ACTIONS = [
   [null, (el, x, e) => ytInlineClick(e)],
-  /* 絞り込み・並び順 */
-  ["[data-ytpop]", ytUI(el => (yst.fp = yst.fp === el.dataset.ytpop ? "" : el.dataset.ytpop))],
-  [
-    "[data-ytgrp]",
-    ytUI(el => {
-      yst.grp = el.dataset.ytgrp;
-      yst.fp = "";
-    }),
-  ],
-  [
-    "[data-ytsort]",
-    ytUI(el => {
-      yst.sort = el.dataset.ytsort;
-      yst.fp = "";
-    }),
-  ],
-  ["[data-ytreset]", ytUI(() => Object.assign(yst, { author: "すべて", pri: [], genre: "すべて", sub: "すべて", missOnly: false, missKey: "", fSub: "" }))],
-  /* 絞り込みシート（アニメ・ドラマと同じ動き） */
-  [
-    "[data-ytsheet]",
-    ytUI(() => {
-      yst.fp = yst.fp === "all" ? "" : "all";
-      yst.fSub = "";
-    }),
-  ],
-  ["[data-ytshclose]", ytUI(() => ((yst.fp = ""), (yst.fSub = "")))],
-  [
-    "[data-ytfsub]",
-    el => {
-      const was = yst.fSub;
-      yst.fSub = !el.dataset.ytfsub ? "" : IS_PC() || yst.fSub !== el.dataset.ytfsub ? el.dataset.ytfsub : "";
-      fSubOpenedAt = Date.now();
-      render();
-      fshFocusAfter(was);
-      document.querySelector(".fsh-sub .dd-row.on")?.scrollIntoView({ block: "nearest" });
-    },
-  ],
-  [
-    "[data-ytqtog]",
-    el => {
-      const on = el.dataset.ytqtog === "1";
-      yst.qOpen = on;
-      yst.fp = "";
-      yst.fSub = "";
-      if (!on) yst.q = "";
-      render();
-      if (on) fshFocusQ("#ytq");
-    },
-  ],
-  [
-    "[data-ytg]",
-    el => ytPicked(() => {
-      yst.genre = el.dataset.ytg;
-      yst.sub = "すべて";
-    }),
-  ],
-  ["[data-ytsub]", el => ytPicked(() => (yst.sub = el.dataset.ytsub))],
-  ["[data-ytau]", el => ytPicked(() => (yst.author = el.dataset.ytau))],
-  ["[data-ytstf]", el => ytPicked(() => {
-    yst.pri = !el.dataset.ytstf || (yst.pri.length === 1 && yst.pri[0] === el.dataset.ytstf) ? [] : [el.dataset.ytstf];
-    if (yst.fp === "st") yst.fp = "";
-  })],
-  ["[data-ytfmiss]", el => ytPicked(() => missSet(yst, el.dataset.ytfmiss))],
   ["[data-yt]", el => ytOpenDetail(el.dataset.yt)],
   [null, (el, x, e) => !!yform && runActions(YT_FORM_ACTIONS, e)],
   [

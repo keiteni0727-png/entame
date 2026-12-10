@@ -6,7 +6,7 @@ const EMO = { キヨ: "🐱", 牛沢: "🐮", レトルト: "🦀" };
 /* ---------- メニュー：今夜（番組表）・ライブラリ（アニメ／ドラマ／映画／バラエティ／YouTube）・コレクション（シリーズ／主題歌）・設定
    画面は今までどおり state.mode で切り替え、メニューはそのまとまり（NAV_OF）で見せる ---------- */
 const LIB_MODES = ["nx", "a", "d", "m", "s", "yt"];
-const COL_MODES = ["sr", "mu", "tl"];
+const COL_MODES = ["sr", "mu"];
 const NAV_OF = m => (LIB_MODES.includes(m) ? "lib" : COL_MODES.includes(m) ? "col" : "w");
 const NAV_NAME = { w: "今夜", lib: "ライブラリ", col: "コレクション" };
 const NAV_IC = {
@@ -18,6 +18,9 @@ const NAV_IC = {
 };
 /* ライブラリ・コレクションを開いたとき：前に見ていたタブ（端末に覚える） */
 const navLast = Object.assign({ lib: "a", col: "sr" }, ls.get("adb.v3.navLast") || {});
+if (!COL_MODES.includes(navLast.col)) navLast.col = "sr";
+/* 年表はなくした（前に年表を開いていた端末はシリーズに） */
+if (state.mode === "tl") state.mode = "sr";
 function rememberNav() {
   const g = NAV_OF(state.mode);
   if (g === "w" || navLast[g] === state.mode) return;
@@ -44,14 +47,6 @@ const LIB_IC = {
   s: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4"/>',
   yt: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/>',
 };
-/* ライブラリ・コレクションの上：大きな文字のタブ（選んでいるタブだけ大きく、件数はアクセント色の数字）。ライブラリはアイコンの丸 */
-function navTabsHtml() {
-  const g = NAV_OF(state.mode);
-  if (g === "w" || state.xser) return "";
-  const l = g === "lib" ? LIB_MODES : COL_MODES;
-  const lib = g === "lib";
-  return `<div class="gtabs${lib ? " lib" : ""}" role="tablist" aria-label="${NAV_NAME[g]}">${l.map(m => `<button type="button" role="tab" data-mode="${m}" aria-selected="${state.mode === m}"${lib ? ` aria-label="${MODE_NAME[m]} ${modeCount(m)}件"` : ""}>${lib ? `<svg class="gti" viewBox="0 0 24 24" aria-hidden="true">${LIB_IC[m]}</svg><span class="gtn">${MODE_NAME[m]}</span>` : MODE_NAME[m]}<b class="inum">${modeCount(m)}</b></button>`).join("")}</div>`;
-}
 /* PC：左の細いアイコンのレール。ロゴ・＋（追加）・今夜／ライブラリ／コレクション・下に設定と保存の状態 */
 function renderSidebar() {
   const sb = $("#sb");
@@ -72,9 +67,12 @@ const ofKind = i =>
   (state.mode !== "s" || i.k === "r"));
 /* 絞り込みの「配信」（Netflix など）。配信オリジナルの配信元と、見られるサイトの両方を見る */
 const vodsOf = i => [...new Set([...(i.plat || []), ...(i.vods || [])])];
-const vodOk = i => !state.vod || vodsOf(i).includes(state.vod);
+/* 配信サイト・放送枠は複数選べる（"Netflix|U-NEXT" の形で持つ） */
+const splitV = v => (v ? String(v).split("|") : []);
+const joinV = l => [...new Set(l)].sort().join("|");
+const vodOk = i => !state.vod || splitV(state.vod).some(v => vodsOf(i).includes(v));
 /* 放送枠（ドラマだけ）：月9・日曜劇場など */
-const slotOk = i => !state.slot || i.slot === state.slot;
+const slotOk = i => !state.slot || splitV(state.slot).includes(i.slot);
 /* ジャンル：a=アニメ d=ドラマ f=映画（ドラマと関係ない実写映画） r=バラエティ（恋愛リアリティなど、アニメでもドラマでもない配信番組） */
 const KIND_LAB = { a: "アニメ", d: "ドラマ", f: "映画", r: "バラエティ" };
 const kindTag = i => `<span class="kind ${i.k}">${KIND_LAB[i.k] || "ドラマ"}</span>`;
@@ -462,6 +460,8 @@ function groupKeysOf(i) {
   if (g === "none") return ["*"];
   if (g === "year") return [yearOf(i) ? `Y${yearOf(i)}` : "?"];
   if (g === "month") return [/^\d{4}-\d{2}/.test(f) ? `M${f.slice(0, 7)}` : "?"];
+  /* 年代別：5年ごと（2021〜2025年など） */
+  if (g === "era5") return [yearOf(i) ? `E${Math.floor((yearOf(i) - 1) / 5) * 5 + 1}` : "?"];
   if (g === "series") return [i.series ? `S${i.series}` : "S"];
   let cs = coursOf(i);
   if (state.cour.length) cs = cs.filter(c => state.cour.includes(c));
@@ -470,7 +470,9 @@ function groupKeysOf(i) {
   return [y ? `Y${y}` : "?"];
 }
 const groupRank = k =>
-  k === ALLYEAR
+  k[0] === "E"
+    ? +k.slice(1) * 4
+    : k === ALLYEAR
     ? 1e9
     : k === "?"
       ? -1e9
@@ -480,7 +482,9 @@ const groupRank = k =>
           ? +k.slice(1, 5) * 12 + +k.slice(6, 8)
           : +k.slice(0, 4) * 4 + SI[k.slice(4)];
 const groupTitle = k =>
-  k === "*"
+  k[0] === "E"
+    ? `${k.slice(1)}〜${+k.slice(1) + 4}年`
+    : k === "*"
     ? "すべて"
     : k[0] === "S"
       ? k.length > 1
@@ -565,53 +569,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") vmenuClose();
 });
-function groupedHtml(list) {
-  const g = new Map();
-  list.forEach(i =>
-    groupKeysOf(i).forEach(k => {
-      if (!g.has(k)) g.set(k, []);
-      g.get(k).push(i);
-    }),
-  );
-  const asc = state.sort === "old";
-  const keys = [...g.keys()].sort((a, b) => {
-    if (state.grp === "series") return a === "S" ? 1 : b === "S" ? -1 : a.localeCompare(b, "ja");
-    const x = groupRank(a),
-      y = groupRank(b);
-    if (a === "?" || b === "?") return a === "?" ? 1 : -1;
-    if (a === ALLYEAR || b === ALLYEAR) return a === ALLYEAR ? -1 : 1;
-    return asc ? x - y : y - x;
-  });
-  let budget = state.limit,
-    out = "",
-    rest = 0;
-  const ck = keys.map(k => "tv:" + k);
-  /* グリッド表示（写真とタイトルだけ）か、ふつうのリストか */
-  const grid = state.view === "grid";
-  const box = l => (grid ? `<div class="pgrid">${l.map(i => gridCell(i)).join("")}</div>` : `<div class="slots">${l.map(i => slotRow(i)).join("")}</div>`);
-  if (state.grp === "none") return box(list.slice(0, state.limit)) + (list.length > state.limit ? `<button type="button" class="u-btn wide more" id="more">さらに表示（残り${list.length - state.limit}件）</button>` : "");
-  for (const k of keys) {
-    const l = g.get(k);
-    const key = "tv:" + k;
-    if (collapsed.has(key)) {
-      out += `<section class="cgroup">${gHead(key, groupTitle(k), l.length + "作品")}</section>`;
-      continue;
-    }
-    if (budget <= 0) {
-      rest += l.length;
-      continue;
-    }
-    const shown = l.slice(0, budget);
-    budget -= shown.length;
-    rest += l.length - shown.length;
-    out += `<section class="cgroup">${gHead(key, groupTitle(k), l.length + "作品")}${box(shown)}</section>`;
-  }
-  return (
-    bulkBtns(ck) +
-    out +
-    (rest ? `<button type="button" class="u-btn wide more" id="more">さらに表示（残り${rest}件）</button>` : "")
-  );
-}
+/* 一覧の中身（見出しごと・シリーズをまとめる）は browse.js の groupedHtml */
 /* シリーズの一覧（xser）に並ぶ作品のid（閉じている見出し・件数の上限も外した、画面と同じ順）。xser でなければ null */
 function xserAllIds() {
   if (!(state.xser && state.series.length && state.mode !== "w" && state.mode !== "yt")) return null;
@@ -625,22 +583,6 @@ function xserAllIds() {
     col.forEach(k => collapsed.add(k));
     state.limit = lim;
   }
-}
-function renderList() {
-  const list = filtered();
-  const sortHtml = sortSteps([
-    { h: "グループ", attr: "data-grp", cur: state.grp, opts: GROUPS },
-    { h: "並び替え", attr: "data-sort", cur: state.sort, opts: SORTS },
-  ]);
-  /* 視聴ステータス・並び順はボタンの下に出す。絞り込みと★保存はシート（fSheetHtml） */
-  const panel = { st: () => `<div class="dd-list">${fSubBody("st")}</div>`, sort: () => sortHtml }[state.fOpen];
-  const searching = state.qOpen || !!state.q;
-  return `${searching ? fSearchHtml() : ""}
-    <div class="fwrap">${searching ? "" : fBarHtml()}${fPopHtml(panel ? panel() : "")}</div>
-    ${fSumHtml()}
-    ${fshCount(list.length, "件", state.q)}
-    <div id="fshBox">${fSheetHtml()}</div>
-    ${list.length ? groupedHtml(list) : `<p class="empty">${state.q ? `「${esc(state.q)}」に一致する作品はありません。` : "条件に合う作品はありません。"}</p>`}`;
 }
 let loaded = false;
 /* 検索欄は作り直さない（作り直すと入力中の文字・日本語変換・カーソルが壊れるため） */
@@ -678,6 +620,7 @@ function placeFsh() {
 addEventListener("resize", () => placeFsh());
 function setMain(html) {
   const main = $("#main");
+  if (keepSearchBox(main, html)) return;
   /* スマホで絞り込みシートを開いたまま選んだときは、シートの中だけ描き直す（後ろの一覧まで作り直すと画面が揺れるため。PCは後ろの一覧が見えるのでそのまま更新） */
   const fb = main.querySelector("#fshBox");
   if (!IS_PC() && fb && fb.firstElementChild && html.includes('<div id="fshBox"><div class="fsh-scrim"')) {
@@ -769,13 +712,9 @@ function render() {
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
   let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "nx" ? renderNext() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : state.mode === "tl" ? renderTimeline() : renderList();
-  body = vmenuPlace(body);
-  setMain(navTabsHtml() + body);
+  setMain(libHeadPlace(vmenuPlace(body)));
+  fdFit();
   navResync();
-  /* 上の大きな文字のタブ：選んでいるタブが画面の外なら横にずらして見せる（YouTube を選ぶと大きな文字が右にはみ出すため） */
-  const gt = document.querySelector(".gtabs"),
-    gs = gt && gt.querySelector('[aria-selected="true"]');
-  if (gs && gs.offsetLeft + gs.offsetWidth > gt.scrollLeft + gt.clientWidth) gt.scrollLeft = gs.offsetLeft + gs.offsetWidth - gt.clientWidth + 16;
   if (xserY != null) {
     const ty = xserY,
       tid = xserId;
@@ -823,9 +762,12 @@ function setMode(m) {
   state.qOpen = false;
   state.q = "";
   if (m === "tl") tlJump = true;
-  if (["w", "nx", "yt", "sr", "mu", "tl"].includes(m)) return;
-  if (m === "m" || m === "s") state.type = [];
-  state.limit = 200;
+  if (!["w", "nx", "yt", "sr", "mu", "tl"].includes(m)) {
+    if (m === "m" || m === "s") state.type = [];
+    state.limit = 200;
+  }
+  /* 開いた画面と、ジャンルごとの絞り込み（fm）を端末に覚える（開き直したときに同じ画面・条件で出るように） */
+  saveUI();
 }
 /* 画面を変えて先頭から表示 */
 let renderSeq = 0;

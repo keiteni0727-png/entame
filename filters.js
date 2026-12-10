@@ -499,8 +499,8 @@ function fConds() {
   const c = [];
   state.sf.forEach(v => c.push(stLabel(v)));
   state.series.forEach(v => c.push(serLab(v)));
-  if (state.vod) c.push(state.vod);
-  if (state.slot) c.push(state.slot);
+  if (state.vod) c.push(splitV(state.vod).join("・"));
+  if (state.slot) c.push(splitV(state.slot).join("・"));
   if (state.mode === "m" && state.sub !== "all") c.push(state.sub === "a" ? "アニメ映画" : "実写映画");
   state.type.forEach(v => c.push(MEDIA_LAB[v] || v));
   state.cour.forEach(v => c.push(courTxt(v)));

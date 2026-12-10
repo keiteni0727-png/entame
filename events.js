@@ -441,9 +441,9 @@ document.addEventListener("change", e => {
 });
 /* 検索窓の共通の動き：set＝入れた文字を覚える、run＝少し待って描き直す、clear＝消して閉じる（キャンセル・Esc） */
 const SEARCHES = {
-  q: { set: v => ((state.q = v), (state.limit = 200)), run: () => searchSoon(), clear: () => $("[data-qtog='0']")?.click() },
-  ytq: { set: v => (yst.q = v), run: () => searchSoon(), clear: () => $("[data-ytqtog='0']")?.click() },
-  lq: { set: v => ((lui.q = v), (state.limit = 200)), run: () => searchSoon(), clear: () => $("[data-lqtog='0']")?.click() },
+  q: { set: v => ((state.q = v), (state.limit = 200)), run: () => searchSoon(), clear: () => ($("[data-lhqx]") || $("[data-qtog='0']"))?.click() },
+  ytq: { set: v => (yst.q = v), run: () => searchSoon(), clear: () => $("[data-lhqx]")?.click() },
+  lq: { set: v => ((lui.q = v), (state.limit = 200)), run: () => searchSoon(), clear: () => $("[data-lhqx]")?.click() },
   mq: { set: v => (setQ = v), run: () => searchSoon(() => refreshSettings(false)), clear: () => $("[data-mqclr]")?.click() },
 };
 let sTimer = 0;
