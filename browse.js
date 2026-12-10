@@ -793,7 +793,7 @@ function lhTopHtml(rows, n, gall = "") {
   const ad = AD();
   const extra = FD_CATS().filter(([k]) => !FD_FIX(k) && fdSel(k).length).length + (ad.q() ? 1 : 0);
   const open = lhOpen || !!ad.q();
-  const cnt = `<span class="lhcnt"><b>${rows.toLocaleString()}</b>${ad.unit}${rows < n ? `<small>（${n.toLocaleString()}作品）</small>` : ""}</span>`;
+  const cnt = `<span class="lhcnt"><b>${rows.toLocaleString()}</b>${ad.unit}${(ad === AD_L ? state.bund !== false : rows < n) ? `<small>（${n.toLocaleString()}作品）</small>` : ""}</span>`;
   const tog = `<button type="button" class="lhtog${open ? " open" : ""}" data-lhtog="1" aria-expanded="${open}" aria-label="絞り込み・検索" title="絞り込み・検索">${ICS.q}${ICS.f}<span class="lhtl">絞り込み・検索</span>${extra ? `<b class="lhtn">${extra}</b>` : ""}${ICS.cv}</button>`;
   const tabs = tabsOf()
     .map(t => `<button type="button" class="vt${t.id === cur.id ? " on" : ""}" data-vt="${esc(t.id)}" aria-pressed="${t.id === cur.id}" title="${esc(tabDesc(t.f))}"><span>${esc(t.name)}</span>${t.id === cur.id ? `<i class="vtdot${dirty ? "" : " off"}"${dirty ? ' aria-label="変更あり"' : ""}></i>` : ""}</button>`)
@@ -828,7 +828,7 @@ function lhPanelHtml() {
     <p class="lhsec">並び替え・表示</p><div class="lhgrid">${FD_CATS().filter(([k]) => FD_FIX(k)).map(fdField).join("")}</div>
     ${dirty ? `<div class="lhopt">${tdirtyIn()}</div>` : ""}</div>`;
 }
-/* ライブラリの一覧。件数は「まとめたシリーズを1件」と数えた数（作品の数はかっこの中） */
+/* ライブラリの一覧。件数は「まとめたシリーズを1件」と数えた数。シリーズをまとめているときは、作品の数もかっこの中にいつも出す */
 function renderList() {
   if (!state.xser) tabSync();
   const list = filtered();
