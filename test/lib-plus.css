@@ -23,3 +23,9 @@ html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs{top:calc(var(-
 /* 上の段（前後・編集・✕）は透明のまま（ポスターの上端を隠さない）。上の部分の上のすき間は同じ地の色でうめる */
 html body .sheet:not(.form):has(.dhx:not(.yhx)) .dhead{background:transparent}
 html body .sheet:not(.form) .dhx:not(.yhx){box-shadow:0 calc(-1 * var(--dtx,0px)) 0 0 var(--u-bg)}
+
+/* ===== 修正案：グリッドの画面で、押すと画面が上のほうへ飛ぶのを直す =====
+   グリッドは「画面の外にある分は高さ900pxの仮の箱にしておく」設定（app.css の .pgrid の content-visibility）。
+   描き直すたびに、上にあるグリッドが仮の高さに戻って、ページの長さが変わる。Chrome は自動で位置を合わせるが、
+   iPhone の Safari は合わせないので画面が飛ぶ。仮の箱をやめて、いつも本当の高さにする */
+html body .pgrid{content-visibility:visible;contain-intrinsic-size:none}
