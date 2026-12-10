@@ -1062,8 +1062,8 @@ document.addEventListener("keydown", e => {
     e.target.click();
   }
 });
-/* 編集画面の中で Enter を押したら確定（フォームの送信はしない） */
-document.addEventListener("keydown", e => e.key === "Enter" && e.target.dataset && e.target.dataset.qename != null && e.target.blur());
+/* 編集画面の中で Enter を押したら確定（フォームの送信はしない）。日本語の変換を確定する Enter では何もしない（途中で欄を離れると文字が2重に入るため） */
+document.addEventListener("keydown", e => isEnter(e) && e.target.dataset && e.target.dataset.qename != null && e.target.blur());
 
 /* ---------- ジャンル名の見出し：ジャンルはメニューの「ライブラリ」「コレクション」から選ぶ。画面の左上に今のジャンル名（押しても選べる） ---------- */
 const GP_IC = {
