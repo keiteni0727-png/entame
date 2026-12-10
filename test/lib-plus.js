@@ -646,30 +646,13 @@ recDrawList = function () {
   noGenreDom();
 };
 
-/* ========== 配信サービスのボタン（ロゴ・ブランドの色）：登録済みの作品の詳細に（タイトルの下の「〇〇で見る」の並び） ==========
-   アニメは AniList の配信リンク（作品ページへ）、ドラマは TMDB の配信サービス（押すとそのサービスでタイトルを探す）。
-   すでに入れてある配信URL（「Netflixで見る」など）と同じサービスは出さない */
-const dwsId = it => (it.k === "a" && /^\d+$/.test(String(it.al || "")) ? String(it.al) : it.tm && typeof TM !== "undefined" && TM.hasKey() ? String(it.tm).split(":").slice(0, 2).join(":") : "");
-function dwsHtml(it) {
-  const id = dwsId(it);
-  if (!id) return "";
-  const v = alMoreGet(id);
-  if (!v || !(v.ws || []).length) return "";
-  const have = it.vurl ? normVod(vodName(it)) : "";
-  const l = v.ws.filter(w => !have || normVod(w.n) !== have);
-  return l.length ? `<div class="alm-ws dws">${l.map(w => `<a class="alm-w${w.c ? "" : " plain"}" href="${esc(w.u)}" target="_blank" rel="noopener"${w.c ? ` style="--wc:${esc(w.c)}"` : ""}>${w.ic ? `<img src="${esc(w.ic)}" alt="" onerror="this.remove()">` : ""}<span>${esc(w.n)}で見る</span></a>`).join("")}</div>` : "";
-}
+/* ========== 詳細の「〇〇で見る」ボタン（自分で入れた配信URL）：再生マークの代わりに、そのサービスのロゴ（アプリに入っているロゴ）
+   URLも色も自分で登録したもののまま。外から何も取ってこない ========== */
 const _renderDetail = renderDetail;
 renderDetail = function (it) {
   const h = _renderDetail(it);
-  const ws = it ? dwsHtml(it) : "";
-  if (!ws) return h;
-  return h.includes('<div class="dtbtns">') ? h.replace(/(<div class="dtbtns">[\s\S]*?<\/div>)/, `$1${ws}`) : h.replace("</h3>", `</h3>${ws}`);
-};
-/* 届いたら、開いている作品の詳細を描き直す */
-const _alMoreRedraw = alMoreRedraw;
-alMoreRedraw = function (id) {
-  const it = openId && items.find(x => x.id === openId);
-  if (it && dwsId(it) === String(id)) refreshSheet();
-  _alMoreRedraw(id);
+  if (!it || !it.vurl) return h;
+  const v = Object.keys(VOD_COLOR).find(k => normVod(k) === vurlSite(it.vurl)) || vodName(it);
+  const lg = logoImg(v);
+  return lg ? h.replace(/(<a class="u-btn dtb vod[^>]*>)[\s\S]*?(<span>)/, `$1<span class="dtb-lg">${lg}</span>$2`) : h;
 };

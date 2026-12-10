@@ -178,8 +178,6 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
   html .wline .wcard.v-tl .wc-tick .ck{width:15px;height:15px}
 }
 
-/* 配信サービスのボタン：登録済みの作品の詳細（タイトルの下）。小さめの札を横に並べる */
-html .alm-ws.dws{margin-top:8px;gap:6px}
-html .dws .alm-w{height:32px;padding:0 11px 0 8px;border-radius:10px;font-size:var(--fs-xs,12px);gap:6px;box-shadow:2px 2px 0 var(--ks)}
-html .dws .alm-w img{width:16px;height:16px}
-html .dws .alm-w.plain img{width:20px;height:20px}
+/* 詳細の「〇〇で見る」ボタンのロゴ（白い丸角の台にのせる） */
+html .dtb.vod .dtb-lg{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#fff;flex:none}
+html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radius:4px;margin:0}
