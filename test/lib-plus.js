@@ -135,7 +135,7 @@ function ncCard(x) {
       : `<button type="button" class="nc-b nc-yes" data-nc="add">見る</button><button type="button" class="nc-b nc-no" data-nc="hide">見ない</button>`;
   return `<div class="nc-c${x.own ? " own" : ""}${x.hid ? " hid" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}">
     <span class="nc-t${x.k === "d" ? " net" : ""}">${esc(top)}${x.k === "d" ? `<small>時間未定</small>` : ""}</span>
-    <span class="nc-r">${alImg(m, "nc-i")}<span class="nc-x"><span class="nc-tag${x.seq ? " seq" : m.score ? "" : " none"}">${esc(tag)}</span><b class="jbr">${jbr(alTitle(m))}</b>
+    <span class="nc-r">${alImg(m, "nc-i")}<span class="nc-x"><span class="nc-tr"><span class="nc-tag${x.seq ? " seq" : m.score ? "" : " none"}">${esc(tag)}</span>${m.popularity ? `<span class="nc-pop">リスト${esc(alPopFmt(m.popularity))}</span>` : ""}</span><b class="jbr">${jbr(alTitle(m))}</b>
       <small>${why ? `<span>${esc(why)}</span>` : ""}<span>${esc(ncStart(m))}</span>${labs.map(t => `<span>${esc(t)}</span>`).join("")}</small></span></span>
     <span class="nc-bs">${btns}</span></div>`;
 }
@@ -177,7 +177,7 @@ function renderNextCour() {
     .map(([k, t]) => `<button type="button" data-nck="${k}" aria-pressed="${wkx.k === k}">${t}<b>${kOf(k).filter(x => !x.hid).length}</b></button>`)
     .join("");
   const bar = `<div class="nc-bar"><span class="aln-seg nc-seg" role="group" aria-label="種類">${seg}</span>${hidN ? `<button type="button" class="aln-own nc-hidt" data-nchid="1" aria-pressed="${!!wkx.hid}">見ないにした作品も出す（${hidN}）</button>` : ""}</div>`;
-  const note = `<p class="nc-note">${esc(ncLab(c))}に始まる${wkx.k === "a" ? "アニメ" : "ドラマ"}。「見る」で視聴中に登録すると、放送が始まったら今週の番組表に出ます${wkx.k === "d" ? "（ドラマは放送時間が分からないので、登録するときに入れてください）" : ""}</p>`;
+  const note = `<p class="nc-note">${esc(ncLab(c))}スタート</p>`;
   const l = kOf(wkx.k);
   if (wkx.k === "d" && !alFeed.tmOn && !l.length) return head + bar + note + `<p class="empty">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>`;
   if (!l.length) return head + bar + note + `<p class="empty">来クールに始まる作品はまだありません</p>`;
@@ -330,7 +330,6 @@ function renderRc() {
     const kseg = [["all", "すべて"], ["a", "アニメ"], ["d", "ドラマ"]].map(([k, t]) => `<button type="button" data-alnote="kind" data-alkind="${k}" aria-pressed="${alUI.kind === k}">${t}</button>`).join("");
     const pop = alPopItem();
     host = `<div class="alsheet rc-host"><div class="aln-top">
-      <p class="aln-note">${alFeed ? `AniList${tmOn ? "・TMDB" : ""}の情報（${esc(fmtAt(alFeed.at))}に確認）／登録済みの作品につながる、今日から半年以内・時期未定のアニメ${tmOn ? "・日本のドラマ" : ""}` : ""}</p>
       <div class="aln-bar"><div class="aln-filt"><span class="aln-seg" role="group" aria-label="種類">${kseg}</span><button type="button" class="aln-own" data-alnote="own" aria-pressed="${!!alUI.hideOwn}">登録済みを隠す</button></div></div></div>
       <div class="aln-body">${body}</div><div class="aln-popwrap">${pop ? alPopHtml(pop) : ""}</div></div>`;
     setTimeout(() => alNetsLoad(l.filter(x => alFold.get(`seq:${x.tab}`) !== false)), 0);
@@ -355,7 +354,7 @@ const _recTopHtml = recTopHtml;
 recTopHtml = function () {
   if (!rcOn()) return _recTopHtml();
   const bar = recSort() === "season" ? "" : `<div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recFBtn("year")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}`;
-  return `<p class="aln-note">${recNoteText()}</p>${bar ? `<div class="aln-bar">${bar}</div>` : ""}`;
+  return bar ? `<div class="aln-bar">${bar}</div>` : "";
 };
 /* 続きの読み込み：画面では画面のスクロールで見る */
 const _recWatch = recWatch;
@@ -439,7 +438,7 @@ renderNext = function () {
     <div class="nx-st wk"><small>今週見る</small><b>${wn}<i>作品</i></b><span>${wn ? `${w.n ? `${w.n}話・` : ""}${nxHm(w.min)}` : "「今週」を押して印を付けます"}</span></div></div>`;
   const cands = nxCands();
   const candH = cands.length
-    ? `<section class="nx-cand"><div class="nx-ch"><h3>見終わった作品の続き</h3><small>次に見るに入れると、上のリストの最後に入ります</small></div><div class="nx-cl">${cands
+    ? `<section class="nx-cand"><div class="nx-ch"><h3>見終わった作品の続き</h3></div><div class="nx-cl">${cands
         .map(
           c => `<div class="nx-cc"><button type="button" class="nx-ccm" data-id="${esc(c.next.id)}"><span class="nx-im">${posterTag(c.next, "s", "nx-imi") || `<span class="wc-noimg">${IMG_ICON}</span>`}</span>
         <span class="nx-tx"><small>「${esc(c.done.t)}」を見終わりました</small><b class="nx-t">${esc(c.next.t)}</b><span class="nx-m">${kindTag(c.next)}${nxInfo(c.next) ? `<span class="nx-y">${esc(nxInfo(c.next))}</span>` : ""}</span></span></button>
@@ -453,7 +452,7 @@ renderNext = function () {
       ? `<p class="empty">${nxUI.wk ? "今週見る印を付けた作品はありません。" : "この種類の「次に見る」作品はありません。"}</p>`
       : `<ol class="nx-list" aria-label="次に見る作品（上から順に見る）">${l.map((i, n) => nxRow(i, n + 1)).join("")}</ol>`;
   const bar = `<div class="nx-bar"><span class="nx-seg" role="group" aria-label="種類">${seg}</span><button type="button" class="aln-own nx-wkf" data-nxwkf="1" aria-pressed="${!!nxUI.wk}">今週見るだけ（${wn}）</button></div>`;
-  return all.length ? `${bar}${stat}<p class="nx-note">上から順に見る想定です。≡ をドラッグして並べ替えできます</p>${body}${candH}` : body + candH;
+  return all.length ? `${bar}${stat}${body}${candH}` : body + candH;
 };
 NX_ACTIONS.unshift(
   [
@@ -476,3 +475,7 @@ NX_ACTIONS.unshift(
     },
   ],
 );
+
+/* 説明文は短く（おすすめの見出しの横） */
+REC_TABS.best.sub = "75点以上・3万人以上";
+REC_TABS.season.sub = "65点以上・2,000人以上";

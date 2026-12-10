@@ -116,3 +116,8 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
   .nx-ccm{flex-basis:100%}
   .nx-add{margin-left:auto}
 }
+/* 修正：本番の app.css のあとでも効くように */
+.nx-bar .nx-wkf,.nc-bar .nc-hidt{margin-left:0}
+.nc-tr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nc-pop{font:800 var(--fs-xs)/1.4 var(--u-f);color:var(--u-accent)}
+.rc-host .aln-top:empty{display:none}
