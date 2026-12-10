@@ -42,8 +42,8 @@ fConds = function () {
 const TAB_F = ["sf", "era", "type", "cour", "series", "vod", "slot", "missOnly", "missKey", "sub", "q"];
 const TAB_BLANK = { sf: [], era: [], type: [], cour: [], series: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all", q: "" };
 const cp = v => (Array.isArray(v) ? [...v] : v);
-const tabSnap = () => ({ ...Object.fromEntries(TAB_F.map(k => [k, cp(state[k])])), sort: state.sort, grp: state.grp, bund: state.bund !== false });
-function tabApply(f) {
+const tabSnapL = () => ({ ...Object.fromEntries(TAB_F.map(k => [k, cp(state[k])])), sort: state.sort, grp: state.grp, bund: state.bund !== false });
+function tabApplyL(f) {
   TAB_F.forEach(k => (state[k] = cp(f[k] ?? TAB_BLANK[k])));
   state.sort = SORTS.some(([v]) => v === f.sort) ? f.sort : "new";
   state.grp = GROUPS.some(([v]) => v === f.grp) ? f.grp : "cour";
@@ -52,7 +52,7 @@ function tabApply(f) {
   if (y) state.courY = +y.slice(0, 4);
   state.limit = 200;
 }
-const tabDefaults = () =>
+const tabDefaultsL = () =>
   [
     ["視聴中", { sf: ["視聴中"] }],
     ["次に見る", { sf: ["次に見る"] }],
@@ -96,7 +96,7 @@ const tabDirty = () => {
     f = curTab().f;
   return Object.keys(now).some(k => k in f && JSON.stringify(now[k]) !== JSON.stringify(f[k]));
 };
-const tabDesc = f => [svDesc(f), f.vod ? splitV(f.vod).join("・") : "", f.q ? `「${f.q}」` : ""].filter(Boolean).join("・") || "条件なし（全部の作品）";
+const tabDescL = f => [svDesc(f), f.vod ? splitV(f.vod).join("・") : "", f.q ? `「${f.q}」` : ""].filter(Boolean).join("・") || "条件なし（全部の作品）";
 /* シリーズの全作品（ステータスに関係なく、今のジャンルの中） */
 const serAll = name => items.filter(i => ofKind(i) && i.series === name).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
 const REP = ["視聴中", "次に見る", "未視聴"];
@@ -226,7 +226,7 @@ const ICS = {
   ck: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 /* ---------- 項目ごとのプルダウン（複数選べる。要確認・アニメ／実写は1つ） ---------- */
-const FD_CATS = () =>
+const FD_CATS_L = () =>
   [
     ["st", "ステータス"],
     state.mode === "a" || state.mode === "d" ? ["type", "放送形態"] : null,
@@ -246,8 +246,8 @@ const BUND = [
   ["off", "1作品ずつ"],
 ];
 /* 1つだけ選ぶ項目（選んだら閉じる）。並び順・グループは「全て」がない */
-const FD_ONE = k => ["sub", "miss", "sort", "grp", "bund"].includes(k);
-const FD_FIX = k => k === "sort" || k === "grp" || k === "bund";
+const FD_ONE_L = k => ["sub", "miss", "sort", "grp", "bund"].includes(k);
+const FD_FIX_L = k => k === "sort" || k === "grp" || k === "bund";
 const FD_LIST = k => (k === "sort" ? SORTS : k === "grp" ? GROUPS : BUND);
 const FD_KEY = { st: "sf", type: "type", vod: "vod", slot: "slot", cour: "cour", era: "era", series: "series" };
 /* その項目だけ外したときの一覧（選択肢の横の数字用） */
@@ -259,8 +259,8 @@ function fdBase(k) {
   Object.assign(state, keep);
   return l;
 }
-const fdSel = k => (k === "bund" ? [state.bund === false ? "off" : "on"] : k === "sort" ? [state.sort] : k === "grp" ? [state.grp] : k === "sub" ? (state.sub === "all" ? [] : [state.sub]) : k === "miss" ? (state.missOnly ? [state.missKey || "*"] : []) : k === "vod" || k === "slot" ? splitV(state[k]) : state[FD_KEY[k]]);
-function fdOpts(k) {
+const fdSelL = k => (k === "bund" ? [state.bund === false ? "off" : "on"] : k === "sort" ? [state.sort] : k === "grp" ? [state.grp] : k === "sub" ? (state.sub === "all" ? [] : [state.sub]) : k === "miss" ? (state.missOnly ? [state.missKey || "*"] : []) : k === "vod" || k === "slot" ? splitV(state[k]) : state[FD_KEY[k]]);
+function fdOptsL(k) {
   if (FD_FIX(k)) return FD_LIST(k).map(([v, lab]) => ({ v, lab }));
   const base = k === "sub" ? null : fdBase(k);
   const c = f => base.filter(f).length;
@@ -308,7 +308,7 @@ function fdOpts(k) {
   }
   return [];
 }
-function fdToggle(k, v) {
+function fdToggleL(k, v) {
   if (k === "bund") state.bund = v === "on";
   else if (FD_FIX(k)) {
     state[k] = v;
@@ -327,12 +327,12 @@ function fdToggle(k, v) {
   }
   state.limit = 200;
 }
-function fdClear(k) {
+function fdClearL(k) {
   if (k === "sub") state.sub = "all";
   else if (k === "miss") Object.assign(state, { missOnly: false, missKey: "" });
   else state[FD_KEY[k]] = Array.isArray(state[FD_KEY[k]]) ? [] : "";
 }
-const fdLab = (k, v) => (FD_FIX(k) ? (FD_LIST(k).find(x => x[0] === v) || [, v])[1] : k === "st" ? stLabel(v) : k === "type" ? MEDIA_LAB[v] || v : k === "sub" ? { a: "アニメ映画", d: "実写映画" }[v] : k === "cour" ? courLabel(v) : k === "series" ? serLab(v) : k === "miss" ? (v === "*" ? "あり" : v) : v);
+const fdLabL = (k, v) => (FD_FIX(k) ? (FD_LIST(k).find(x => x[0] === v) || [, v])[1] : k === "st" ? stLabel(v) : k === "type" ? MEDIA_LAB[v] || v : k === "sub" ? { a: "アニメ映画", d: "実写映画" }[v] : k === "cour" ? courLabel(v) : k === "series" ? serLab(v) : k === "miss" ? (v === "*" ? "あり" : v) : v);
 /* 項目の欄（バクラクの絞り込みフォームの形）：上に項目名、欄の中に選んだものを札で（✕で外せる）。何も選んでいなければ「全て」。
    欄の高さはいつも1行（入りきらない分は「+2」）なので、選んでもまわりが動かない */
 const XS = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -393,7 +393,7 @@ function fdRender() {
     .join("");
   box.innerHTML = `<div class="fd-bg" data-fdclose="1"></div><div class="fd" role="dialog" aria-label="${esc(name)}">
     <div class="fd-hd"><b>${esc(name)}</b><small>${one ? "1つ選べます" : "いくつでも選べます"}</small></div>
-    ${fd.k === "series" || fd.k === "cour" ? `<input class="u-input fd-q" id="fdq" type="search" autocomplete="off" placeholder="${fd.k === "series" ? "シリーズ名で探す" : "例：2025"}" aria-label="探す" value="${esc(qv)}">` : ""}
+    ${AD().srch[fd.k] ? `<input class="u-input fd-q" id="fdq" type="search" autocomplete="off" placeholder="${AD().srch[fd.k]}" aria-label="探す" value="${esc(qv)}">` : ""}
     <div class="fd-list" role="listbox" aria-multiselectable="${!one}">${rows || '<p class="fd-none">選べるものがありません</p>'}</div>
     <div class="fd-ft"><button type="button" class="fd-go" data-fdclose="1">${fdGoLab()}</button></div></div>`;
   fdPlace(box.querySelector(".fd"));
@@ -402,7 +402,7 @@ function fdRender() {
   if (qv) fdFilter(qv);
 }
 /* 下のボタン：一覧の上と同じ件数 */
-const fdGoLab = () => `${(document.querySelector("#main .lhcnt b") || {}).textContent || filtered().length.toLocaleString()}件を表示`;
+const fdGoLab = () => `${(document.querySelector("#main .lhcnt b") || {}).textContent || "0"}${AD().unit}を表示`;
 function fdSync() {
   const box = document.getElementById("fdBox");
   const el = box && box.querySelector(".fd");
@@ -437,21 +437,400 @@ const fdFilter = v => {
 document.addEventListener("input", e => e.target.id === "fdq" && fdFilter(e.target.value));
 addEventListener("resize", () => fd && fdSync());
 
+/* ---------- ジャンルごとの中身（ライブラリ・YouTube・シリーズ・主題歌で同じ形の箱とタブを使う） ---------- */
+const AD_L = {
+  cats: FD_CATS_L,
+  sel: fdSelL,
+  opts: fdOptsL,
+  toggle: fdToggleL,
+  clear: fdClearL,
+  lab: fdLabL,
+  one: FD_ONE_L,
+  fix: FD_FIX_L,
+  snap: tabSnapL,
+  apply: tabApplyL,
+  defaults: tabDefaultsL,
+  desc: tabDescL,
+  clearAll: () => TAB_F.forEach(k => (state[k] = cp(TAB_BLANK[k]))),
+  q: () => state.q,
+  setQ: v => (state.q = v),
+  qid: "q",
+  qph: "タイトルで検索",
+  unit: "件",
+  srch: { series: "シリーズ名で探す", cour: "例：2025" },
+  view: () => state.view,
+  vattr: "data-lview",
+};
+/* 項目の決まり（F：key → { name, get, set, opts, one, fix, lab, def }）から、箱・タブに要る動きを作る */
+function mkAD(o) {
+  const F = o.F;
+  const keys = Object.keys(F);
+  const lab = (k, v) => (F[k].lab ? F[k].lab(v) : ((F[k].list || []).find(x => x[0] === v) || [, v])[1]);
+  const ad = {
+    ...o,
+    cats: () => keys.filter(k => !F[k].hide || !F[k].hide()).map(k => [k, F[k].name]),
+    sel: k => F[k].get(),
+    opts: k => (F[k].fix ? F[k].list.map(([v, l]) => ({ v, lab: l })) : F[k].opts()),
+    toggle: (k, v) => {
+      const s = F[k].get();
+      F[k].set(F[k].fix ? [v] : F[k].one ? (s.includes(v) ? [] : [v]) : s.includes(v) ? s.filter(x => x !== v) : [...s, v]);
+      if (F[k].fix && o.save) o.save();
+      state.limit = 200;
+    },
+    clear: k => F[k].set([]),
+    lab,
+    one: k => !!(F[k].one || F[k].fix),
+    fix: k => !!F[k].fix,
+    snap: () => ({ ...Object.fromEntries(keys.map(k => [k, [...F[k].get()]])), q: o.q() }),
+    apply: f => {
+      keys.forEach(k => F[k].set(Array.isArray(f[k]) ? [...f[k]] : F[k].def ? [...F[k].def] : []));
+      o.setQ(f.q || "");
+      state.limit = 200;
+    },
+    clearAll: () => keys.forEach(k => !F[k].fix && F[k].set([])),
+    desc: f =>
+      [...keys.filter(k => !F[k].fix && (f[k] || []).length).map(k => (f[k] || []).map(v => lab(k, v)).join("・")), f.q ? `「${f.q}」` : ""].filter(Boolean).join("・") ||
+      "条件なし（全部）",
+    defaults: () => o.tabs.map(([name, f], n) => ({ id: "t" + n, name, f: { ...Object.fromEntries(keys.map(k => [k, F[k].def ? [...F[k].def] : []])), q: "", ...f } })),
+  };
+  return ad;
+}
+/* 選んだ値の数（その項目だけ外して数える） */
+const cntBy = (pass, k, l, f) => l.filter(x => pass(x, k) && f(x)).length;
+
+/* ===== YouTube ===== */
+const yx = { au: [], cat: [], grp: [] };
+const ytGk = x => ytCat(x) + "|" + (ytCat(x) ? ytGrp(x) : "");
+const ytGkLab = k => {
+  const [c, g] = k.split("|");
+  return !c ? "ジャンル未設定" : g ? `${c}・${g}` : `${c}（分類なし）`;
+};
+const ytQOk = x => {
+  const qs = yst.q ? yst.q.split(/[\s　]+/).map(norm).filter(Boolean) : [];
+  return !qs.length || (h => qs.every(q => h.includes(q)))(norm(x.t + " " + x.a + " " + x.g + " " + ytCat(x)));
+};
+const ytMissOk = x => !yst.missOnly || (l => (yst.missKey ? l.some(m => m.k === yst.missKey) : l.length > 0))(ytMissingOf(x));
+const ytPass = (x, skip) =>
+  (skip === "au" || !yx.au.length || yx.au.includes(x.a)) &&
+  (skip === "cat" || !yx.cat.length || yx.cat.includes(ytCat(x))) &&
+  (skip === "grp" || !yx.grp.length || yx.grp.includes(ytGk(x))) &&
+  (skip === "st" || !yst.pri.length || yst.pri.includes(ytSt(x) || UNSEEN)) &&
+  (skip === "miss" || ytMissOk(x)) &&
+  ytQOk(x);
+const ADS = {};
+ADS.yt = mkAD({
+  q: () => yst.q,
+  setQ: v => (yst.q = v),
+  qid: "ytq",
+  qph: "動画タイトル・投稿者で検索",
+  unit: "本",
+  srch: {},
+  view: () => yst.view,
+  vattr: "data-yview",
+  save: saveYtUI,
+  tabs: [
+    ["未視聴", { st: [UNSEEN] }],
+    ["視聴中", { st: ["視聴中"] }],
+    ["要確認", { miss: ["*"] }],
+    ["すべて", {}],
+  ],
+  F: {
+    st: {
+      name: "ステータス",
+      get: () => yst.pri,
+      set: l => (yst.pri = l),
+      lab: stLabel,
+      opts: () => [UNSEEN, ...YT_STATUS].map(v => ({ v, lab: stLabel(v), n: cntBy(ytPass, "st", ytItems, x => (ytSt(x) || UNSEEN) === v), dot: `<i class="fst-dot s-${esc(v)}"></i>` })),
+    },
+    au: {
+      name: "投稿者",
+      get: () => yx.au,
+      set: l => (yx.au = l),
+      opts: () => [...new Set([...ytAuthors(), ...ytItems.map(x => x.a).filter(Boolean)])].map(v => ({ v, lab: (EMO[v] ? EMO[v] + " " : "") + v, n: cntBy(ytPass, "au", ytItems, x => x.a === v) })),
+    },
+    cat: {
+      name: "ジャンル",
+      get: () => yx.cat,
+      set: l => (yx.cat = l),
+      opts: () => [SOLO, COLLAB].map(v => ({ v, lab: v, n: cntBy(ytPass, "cat", ytItems, x => ytCat(x) === v) })),
+    },
+    grp: {
+      name: "分類",
+      get: () => yx.grp,
+      set: l => (yx.grp = l),
+      lab: ytGkLab,
+      opts: () => {
+        const ks = [...M("soloGroups").map(g => SOLO + "|" + g), SOLO + "|", ...ytSubs().map(g => COLLAB + "|" + g), COLLAB + "|", "|"];
+        ytItems.forEach(x => !ks.includes(ytGk(x)) && ks.push(ytGk(x)));
+        return ks.map(v => ({ v, lab: ytGkLab(v), n: cntBy(ytPass, "grp", ytItems, x => ytGk(x) === v) }));
+      },
+    },
+    miss: {
+      name: "要確認",
+      one: true,
+      get: () => (yst.missOnly ? [yst.missKey || "*"] : []),
+      set: l => ((yst.missOnly = !!l[0]), (yst.missKey = l[0] && l[0] !== "*" ? l[0] : "")),
+      lab: v => (v === "*" ? "あり" : v),
+      opts: () => {
+        const base = ytItems.filter(x => ytPass(x, "miss"));
+        const mc = {};
+        base.forEach(x => ytMissingOf(x).forEach(m => (mc[m.k] = (mc[m.k] || 0) + 1)));
+        return [{ v: "*", lab: "要確認のある動画（全部）", n: base.filter(x => ytMissingOf(x).length).length }, ...YT_MISS_KEYS.map(v => ({ v, lab: v, n: mc[v] || 0 }))];
+      },
+    },
+    sort: { name: "並び順", fix: true, list: YT_SORTS, get: () => [yst.sort], set: l => (yst.sort = l[0] || "new"), def: ["new"] },
+    ygrp: { name: "グループ", fix: true, list: YT_GRPS, get: () => [yst.grp], set: l => (yst.grp = l[0] || "genre"), def: ["genre"] },
+  },
+});
+/* 見出しの「すべて閉じる・開く」の印を取り出して、タブの行の右端のボタンにする */
+function gallOf(body) {
+  const gm = /<span class="gbulk" data-keys="([^"]*)" data-all="([^"]*)"><\/span>/.exec(body);
+  if (!gm) return [body, ""];
+  const cl = gm[2] === "closed";
+  return [
+    body.replace(gm[0], ""),
+    `<button type="button" class="gall" data-gall="${cl ? "open" : "close"}" data-keys="${gm[1]}" aria-label="見出しをすべて${cl ? "開く" : "閉じる"}" title="見出しをすべて${cl ? "開く" : "閉じる"}">${cl ? GALL_OPEN_IC : GALL_CLOSE_IC}<span>すべて${cl ? "開く" : "閉じる"}</span></button>`,
+  ];
+}
+/* 本番の一覧の作り方はそのまま使い、上の部分（絞り込みのボタンなど）だけ取りかえる */
+const bodyAfterBox = html => {
+  const i = html.indexOf('<div id="fshBox">');
+  if (i < 0) return html;
+  const j = html.indexOf("</div>", i);
+  return html.slice(j + 6);
+};
+const renderYt_ = renderYt;
+renderYt = function () {
+  tabSync();
+  const keep = [ytItems, yst.author, yst.genre, yst.sub, yst.fp];
+  const n = ytItems.filter(x => ytPass(x)).length;
+  ytItems = ytItems.filter(x => ytPass(x));
+  Object.assign(yst, { author: "すべて", genre: "すべて", sub: "すべて", fp: "" });
+  let out;
+  try {
+    out = renderYt_();
+  } finally {
+    [ytItems, yst.author, yst.genre, yst.sub, yst.fp] = keep;
+  }
+  if (!lhOpen && !yst.q) fd = null;
+  const [body, gall] = gallOf(bodyAfterBox(out));
+  return lhTopHtml(n, n, gall) + (lhOpen || yst.q ? lhPanelHtml() : "") + body;
+};
+
+/* ===== シリーズ ===== */
+const srx = { kind: [], cat: [], g: [], prog: [] };
+const SR_KL = [
+  ["ser", "シリーズ"],
+  ["single", "単発"],
+  ["unset", "未登録"],
+];
+const SR_GL = [
+  ["a", "アニメ"],
+  ["d", "ドラマ・実写"],
+];
+const SR_PL = [
+  ["left", "未視聴あり"],
+  ["done", "見終わった"],
+];
+const srLeft = x => x.want + x.now > 0;
+const srDone = x => x.want + x.now === 0 && x.done > 0;
+let srEnts = [];
+const srBuild = () => {
+  const one = (i, type) => ({ type, it: i, name: i.t || "", main: i.k === "a" ? "a" : "d", cat: "", done: i.s === "視聴済み" ? 1 : 0, now: i.s === "視聴中" ? 1 : 0, want: !i.s || i.s === "未視聴" || i.s === NEXT ? 1 : 0, drop: i.s === "見ない" ? 1 : 0, last: String(i.from || "") });
+  return [...seriesStats().map(x => ({ ...x, type: "ser" })), ...items.filter(i => !i.series).map(i => one(i, nofHas(i, "ser") ? "single" : "unset"))];
+};
+const srPass = (x, skip) =>
+  (skip === "kind" || !srx.kind.length || srx.kind.includes(x.type)) &&
+  (skip === "cat" || !srx.cat.length || (x.type === "ser" && srx.cat.includes(x.cat || "none"))) &&
+  (skip === "g" || !srx.g.length || srx.g.includes(x.main)) &&
+  (skip === "prog" || !srx.prog.length || srx.prog.some(p => (p === "left" ? srLeft(x) : srDone(x)))) &&
+  (!lui.q || norm(x.name + " " + (x.cat || "")).includes(norm(lui.q)));
+const srOpts = (k, list, f) => list.map(([v, lab]) => ({ v, lab, n: cntBy(srPass, k, srEnts, x => f(x, v)) }));
+ADS.sr = mkAD({
+  q: () => lui.q,
+  setQ: v => (lui.q = v),
+  qid: "lq",
+  qph: "シリーズ名で検索",
+  unit: "件",
+  srch: { cat: "大分類で探す" },
+  save: saveLists,
+  tabs: [
+    ["未視聴あり", { prog: ["left"] }],
+    ["見終わった", { prog: ["done"] }],
+    ["未登録", { kind: ["unset"] }],
+    ["すべて", {}],
+  ],
+  F: {
+    kind: { name: "種類", get: () => srx.kind, set: l => (srx.kind = l), list: SR_KL, opts: () => srOpts("kind", SR_KL, (x, v) => x.type === v) },
+    cat: {
+      name: "大分類",
+      hide: () => !M("seriesCats").length,
+      get: () => srx.cat,
+      set: l => (srx.cat = l),
+      lab: v => (v === "none" ? "未分類" : v),
+      opts: () => srOpts("cat", [...M("seriesCats").map(c => [c, c]), ["none", "未分類"]], (x, v) => x.type === "ser" && (x.cat || "none") === v),
+    },
+    g: { name: "ジャンル", get: () => srx.g, set: l => (srx.g = l), list: SR_GL, opts: () => srOpts("g", SR_GL, (x, v) => x.main === v) },
+    prog: { name: "見た作品", get: () => srx.prog, set: l => (srx.prog = l), list: SR_PL, opts: () => srOpts("prog", SR_PL, (x, v) => (v === "left" ? srLeft(x) : srDone(x))) },
+    sort: { name: "並び順", fix: true, list: SR_SORTS, get: () => [lst.sr.sort], set: l => (lst.sr.sort = l[0] || "count"), def: ["count"] },
+    sgrp: { name: "グループ", fix: true, list: SR_GRPS, get: () => [lst.sr.grp], set: l => (lst.sr.grp = l[0] || "none"), def: ["none"] },
+  },
+});
+renderSeries = function () {
+  tabSync();
+  srEnts = srBuild();
+  const f = lst.sr;
+  const cats = M("seriesCats");
+  const S = { count: (a, b) => (b.l ? b.l.length : 1) - (a.l ? a.l.length : 1), name: (a, b) => a.name.localeCompare(b.name, "ja"), new: (a, b) => b.last.localeCompare(a.last), left: (a, b) => b.want + b.now - (a.want + a.now) };
+  const TO = { ser: 0, single: 1, unset: 2 };
+  const list = srEnts.filter(x => srPass(x)).sort((a, b) => TO[a.type] - TO[b.type] || (S[f.sort] || S.count)(a, b) || a.name.localeCompare(b.name, "ja"));
+  const card = x => {
+    const tot = x.l.length - x.drop;
+    const pct = tot ? Math.round((x.done / tot) * 100) : 0;
+    const other = x.kinds.filter(k => k !== x.main);
+    const r = 17,
+      circ = +(2 * Math.PI * r).toFixed(1),
+      off = +(circ * (1 - pct / 100)).toFixed(1);
+    const ring = `<span class="sring${pct === 100 ? " done" : ""}" aria-label="見た割合 ${pct}%"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="sring-bg" cx="22" cy="22" r="${r}"/><circle class="sring-fg" cx="22" cy="22" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></span>`;
+    return `<button type="button" class="srcard" data-seropen2="${esc(x.name)}"><span class="srcard-row"><span class="srcard-main"><span class="srt1"><b>${esc(x.name)}</b><span class="kind ${x.main}">${x.main === "a" ? "アニメ" : "ドラマ"}</span>${other.map(k => `<span class="kind ${k}">${k === "a" ? "アニメ" : "実写"}</span>`).join("")}<small>${x.l.length}作品</small></span><span class="srmini">${x.cat ? `<span class="sercat-tag">${esc(x.cat)}</span>` : ""}${x.done ? `<span class="w">視聴済 ${x.done}</span>` : ""}${x.now ? `<span class="c">視聴中 ${x.now}</span>` : ""}${x.want ? `<span class="n">未視聴 ${x.want}</span>` : ""}${x.drop ? `<span>見ない ${x.drop}</span>` : ""}</span></span>${ring}</span></button>`;
+  };
+  const singleCard = x => {
+    const it = x.it;
+    const st = it.s || "未視聴";
+    return `<button type="button" class="srcard srcard-sin" data-id="${esc(it.id)}"><span class="srt1"><b>${esc(it.t)}</b><span class="kind ${x.main}">${KIND_LAB[it.k] || "ドラマ"}</span><span class="pill s-${esc(st)}">${esc(stLabel(st))}</span></span></button>`;
+  };
+  const cardOf = x => (x.type === "ser" ? card(x) : singleCard(x));
+  const shown = list.slice(0, state.limit);
+  const sec = (lab, l, all, unit) => (l.length ? `<section class="mugrp"><h3 class="muh">${esc(lab)}<small>${all.length}${unit}</small></h3><div class="srlist">${l.map(cardOf).join("")}</div></section>` : "");
+  const typeSecs = (l, all, flat) => {
+    const types = [...new Set(all.map(x => x.type))];
+    if (flat && types.length === 1) return `<div class="srlist">${l.map(cardOf).join("")}</div>`;
+    return [
+      ["ser", flat ? "シリーズ" : "", "シリーズ"],
+      ["single", "単発作品", "作品"],
+      ["unset", "未登録の作品", "作品"],
+    ]
+      .map(([t, lab, unit]) => {
+        const a = l.filter(x => x.type === t);
+        if (!a.length) return "";
+        return lab ? sec(lab, a, all.filter(x => x.type === t), unit) : `<div class="srlist">${a.map(cardOf).join("")}</div>`;
+      })
+      .join("");
+  };
+  let body = "";
+  if (f.grp === "cat") {
+    const ser = shown.filter(x => x.type === "ser");
+    body =
+      [...cats.map(c => [c, c]), ["", "未分類"]].map(([c, lab]) => sec(lab, ser.filter(x => (x.cat || "") === c), list.filter(x => x.type === "ser" && (x.cat || "") === c), "シリーズ")).join("") +
+      typeSecs(
+        shown.filter(x => x.type !== "ser"),
+        list.filter(x => x.type !== "ser"),
+        false,
+      );
+  } else if (f.grp === "genre") {
+    body = SR_GL.map(([g, lab]) => sec(lab, shown.filter(x => x.main === g), list.filter(x => x.main === g), "件")).join("");
+  } else body = typeSecs(shown, list, true);
+  const n = list.length;
+  const more = n > state.limit ? `<button type="button" class="u-btn wide more" id="more">さらに表示（残り${n - state.limit}件）</button>` : "";
+  if (!lhOpen && !lui.q) fd = null;
+  return lhTopHtml(n, n) + (lhOpen || lui.q ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${srEnts.length ? "条件に合う作品・シリーズはありません。" : "シリーズ・単発が設定された作品はまだありません。"}</p>`);
+};
+
+/* ===== 主題歌 ===== */
+const mux = { t: [], dl: [], k: [] };
+const MU_DL = [
+  ["no", "未DL"],
+  ["yes", "DL済み"],
+];
+const MU_KL = [
+  ["a", "アニメ"],
+  ["d", "ドラマ・そのほか"],
+];
+const muQOk = r => !lui.q || norm(r.st + " " + r.ar + " " + r.it.t).includes(norm(lui.q));
+const muPass = (r, skip) =>
+  (skip === "t" || !mux.t.length || mux.t.includes(r.type)) &&
+  (skip === "dl" || !mux.dl.length || mux.dl.includes(r.dl ? "yes" : "no")) &&
+  (skip === "k" || !mux.k.length || mux.k.includes(r.it.k === "a" ? "a" : "d")) &&
+  (skip === "q" || muQOk(r));
+let muAll = [];
+const muOpts = (k, list, f) => list.map(([v, lab]) => ({ v, lab, n: cntBy(muPass, k, muAll, r => f(r, v)) }));
+ADS.mu = mkAD({
+  q: () => lui.q,
+  setQ: v => (lui.q = v),
+  qid: "lq",
+  qph: "曲名・アーティスト・作品名で検索",
+  unit: "曲",
+  srch: {},
+  save: saveLists,
+  tabs: [
+    ["未DL", { dl: ["no"] }],
+    ["DL済み", { dl: ["yes"] }],
+    ["すべて", {}],
+  ],
+  F: {
+    t: { name: "種類", get: () => mux.t, set: l => (mux.t = l), opts: () => muOpts("t", MU_TYPES.map(t => [t, t]), (r, v) => r.type === v) },
+    dl: { name: "ダウンロード", get: () => mux.dl, set: l => (mux.dl = l), list: MU_DL, opts: () => muOpts("dl", MU_DL, (r, v) => (v === "yes") === r.dl) },
+    k: { name: "ジャンル", get: () => mux.k, set: l => (mux.k = l), list: MU_KL, opts: () => muOpts("k", MU_KL, (r, v) => (r.it.k === "a" ? "a" : "d") === v) },
+    ord: { name: "並び順", fix: true, list: MU_ORDS, get: () => [lst.mu.ord], set: l => (lst.mu.ord = l[0] || "old"), def: ["old"] },
+    mgrp: { name: "グループ", fix: true, list: MU_GRPS, get: () => [lst.mu.grp], set: l => (lst.mu.grp = l[0] || "ar"), def: ["ar"] },
+  },
+});
+const songRows_ = songRows;
+const renderSongs_ = renderSongs;
+renderSongs = function () {
+  tabSync();
+  muAll = songRows_();
+  const keep = { t: lst.mu.t, dl: lst.mu.dl, k: lst.mu.k },
+    kfp = lui.fp;
+  Object.assign(lst.mu, { t: "all", dl: "all", k: "all" });
+  lui.fp = "";
+  songRows = () => muAll.filter(r => muPass(r, "q"));
+  let out;
+  try {
+    out = renderSongs_();
+  } finally {
+    songRows = songRows_;
+    Object.assign(lst.mu, keep);
+    lui.fp = kfp;
+  }
+  const n = muAll.filter(r => muPass(r)).length;
+  let body = bodyAfterBox(out);
+  if (muAll.length) body = body.replace("まだ曲が登録されていません。", "条件に合う曲はありません。");
+  if (!lhOpen && !lui.q) fd = null;
+  return lhTopHtml(n, n) + (lhOpen || lui.q ? lhPanelHtml() : "") + body;
+};
+
+const AD = () => ADS[state.mode] || AD_L;
+const FD_CATS = () => AD().cats();
+const fdSel = k => AD().sel(k);
+const fdOpts = k => AD().opts(k);
+const fdToggle = (k, v) => AD().toggle(k, v);
+const fdClear = k => AD().clear(k);
+const fdLab = (k, v) => AD().lab(k, v);
+const FD_ONE = k => AD().one(k);
+const FD_FIX = k => AD().fix(k);
+const tabSnap = () => AD().snap();
+const tabApply = f => AD().apply(f);
+const tabDefaults = () => AD().defaults();
+const tabDesc = f => AD().desc(f);
+
 function lhTopHtml(rows, n, gall = "") {
   const cur = curTab();
   const dirty = tabDirty();
-  const extra = FD_CATS().filter(([k]) => !FD_FIX(k) && fdSel(k).length).length + (state.q ? 1 : 0);
-  const open = lhOpen || !!state.q;
-  const cnt = `<span class="lhcnt"><b>${rows.toLocaleString()}</b>件${rows < n ? `<small>（${n.toLocaleString()}作品）</small>` : ""}</span>`;
+  const ad = AD();
+  const extra = FD_CATS().filter(([k]) => !FD_FIX(k) && fdSel(k).length).length + (ad.q() ? 1 : 0);
+  const open = lhOpen || !!ad.q();
+  const cnt = `<span class="lhcnt"><b>${rows.toLocaleString()}</b>${ad.unit}${rows < n ? `<small>（${n.toLocaleString()}作品）</small>` : ""}</span>`;
   const tog = `<button type="button" class="lhtog${open ? " open" : ""}" data-lhtog="1" aria-expanded="${open}" aria-label="絞り込み・検索" title="絞り込み・検索">${ICS.q}${ICS.f}<span class="lhtl">絞り込み・検索</span>${extra ? `<b class="lhtn">${extra}</b>` : ""}${ICS.cv}</button>`;
   const tabs = tabsOf()
     .map(t => `<button type="button" class="vt${t.id === cur.id ? " on" : ""}" data-vt="${esc(t.id)}" aria-pressed="${t.id === cur.id}" title="${esc(tabDesc(t.f))}"><span>${esc(t.name)}</span>${t.id === cur.id ? `<i class="vtdot${dirty ? "" : " off"}"${dirty ? ' aria-label="変更あり"' : ""}></i>` : ""}</button>`)
     .join("");
   /* グリッドを選んでいるときにもう一度押すと、大きい・小さいが切り替わる */
-  const g = state.view === "grid",
-    gs = gsz();
+  const g = ad.view && ad.view() === "grid",
+    gs = gsz(),
+    va = ad.vattr;
   const glab = g ? (gs === "m" ? "グリッド（押すと小さく）" : "グリッド（押すと大きく）") : "グリッド";
-  const vseg = `<span class="vseg" role="group" aria-label="表示"><button type="button" class="vsg${g ? " on" : ""}" data-lview="grid" data-gsz="${g ? (gs === "m" ? "s" : "m") : gs}" aria-pressed="${g}" aria-label="${glab}" title="${glab}">${gs === "s" ? VM_IC.s : VM_IC.m}</button><button type="button" class="vsg${g ? "" : " on"}" data-lview="list" aria-pressed="${!g}" aria-label="リスト" title="リスト">${VM_IC.l}</button></span>`;
+  const vseg = !va ? "" : `<span class="vseg" role="group" aria-label="表示"><button type="button" class="vsg${g ? " on" : ""}" ${va}="grid" data-gsz="${g ? (gs === "m" ? "s" : "m") : gs}" aria-pressed="${g}" aria-label="${glab}" title="${glab}">${gs === "s" ? VM_IC.s : VM_IC.m}</button><button type="button" class="vsg${g ? "" : " on"}" data-lview="list" aria-pressed="${!g}" aria-label="リスト" title="リスト">${VM_IC.l}</button></span>`.replace('data-lview="list"', `${va}="list"`);
   const bar = dirty && !open
     ? `<div class="tdirty"><span><i class="vtdot"></i>「${esc(cur.name)}」の条件を変えています</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></div>`
     : "";
@@ -464,9 +843,10 @@ const tdirtyIn = () => {
   return `<span class="tdin"><span class="tdmsg" title="「${esc(curTab().name)}」の条件を変えています"><i class="vtdot"></i>変更あり</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></span>`;
 };
 function lhPanelHtml() {
-  const any = FD_CATS().some(([k]) => !FD_FIX(k) && fdSel(k).length) || state.q;
+  const ad = AD();
+  const any = FD_CATS().some(([k]) => !FD_FIX(k) && fdSel(k).length) || ad.q();
   const dirty = tabDirty();
-  return `<div class="lhq">${ICS.q}<input class="u-input" id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="タイトルで検索" value="${esc(state.q)}" aria-label="タイトルで検索">${state.q ? '<button type="button" class="lhqx" data-lhqx="1" aria-label="検索の文字を消す">✕</button>' : ""}</div>
+  return `<div class="lhq">${ICS.q}<input class="u-input" id="${ad.qid}" type="search" enterkeyhint="search" autocomplete="off" placeholder="${ad.qph}" value="${esc(ad.q())}" aria-label="${ad.qph}">${ad.q() ? '<button type="button" class="lhqx" data-lhqx="1" aria-label="検索の文字を消す">✕</button>' : ""}</div>
     <div class="lhpan"><p class="lhsec">絞り込み</p><div class="lhgrid">${FD_CATS().filter(([k]) => !FD_FIX(k)).map(fdField).join("")}<div class="fdw fdclrw"><button type="button" class="lhclr" data-lhclr="1" ${any ? "" : "disabled"}>条件をすべて解除</button></div></div>
     <p class="lhsec">並び替え・表示</p><div class="lhgrid">${FD_CATS().filter(([k]) => FD_FIX(k)).map(fdField).join("")}</div>
     ${dirty ? `<div class="lhopt">${tdirtyIn()}</div>` : ""}</div>`;
@@ -547,19 +927,19 @@ document.addEventListener(
       tabApply(curTab().f);
       fd = null;
     } else if (d.lhtog) {
-      lhOpen = !(lhOpen || state.q);
+      lhOpen = !(lhOpen || AD().q());
       state.fOpen = "";
       fd = null;
-      if (!lhOpen) state.q = "";
+      if (!lhOpen) AD().setQ("");
       render();
-      if (lhOpen && IS_PC()) setTimeout(() => $("#q")?.focus({ preventScroll: true }), 0);
+      if (lhOpen && IS_PC()) setTimeout(() => $("#" + AD().qid)?.focus({ preventScroll: true }), 0);
       return;
     } else if (d.lhqx) {
-      state.q = "";
+      AD().setQ("");
       render();
-      return $("#q")?.focus();
+      return $("#" + AD().qid)?.focus();
     } else if (d.lhclr) {
-      TAB_F.forEach(k => (state[k] = cp(TAB_BLANK[k])));
+      AD().clearAll();
       fd = null;
     } else if (d.tabadd) {
       const l = tabsOf();

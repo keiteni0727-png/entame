@@ -346,3 +346,10 @@ html.fdopen{overflow:hidden}
 .fdcx{height:28px}
 .fdclrw .lhclr{height:40px}
 .u-app .tdb .u-btn{min-height:34px;height:34px}
+/* ===== 9回目：YouTube・シリーズ・主題歌も同じ形に。スマホで件数が切れないように ===== */
+@media (max-width:430px){
+  .lhrow1{gap:6px}
+  .lhcnt{flex:none}
+  .lhd{font-size:19px}
+}
+.u-app .pgrid .pcell:nth-child(n){--rot:0deg}
