@@ -42,16 +42,11 @@ fConds = function () {
 const TAB_F = ["sf", "era", "type", "cour", "series", "vod", "slot", "missOnly", "missKey", "sub", "q"];
 const TAB_BLANK = { sf: [], era: [], type: [], cour: [], series: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all", q: "" };
 const cp = v => (Array.isArray(v) ? [...v] : v);
-const tabSnap = () => ({ ...Object.fromEntries(TAB_F.map(k => [k, cp(state[k])])), sort: state.sort, grp: state.grp, view: state.view, gsz: gsz() });
+const tabSnap = () => ({ ...Object.fromEntries(TAB_F.map(k => [k, cp(state[k])])), sort: state.sort, grp: state.grp });
 function tabApply(f) {
   TAB_F.forEach(k => (state[k] = cp(f[k] ?? TAB_BLANK[k])));
   state.sort = SORTS.some(([v]) => v === f.sort) ? f.sort : "new";
   state.grp = GROUPS.some(([v]) => v === f.grp) ? f.grp : "cour";
-  if (f.view) state.view = f.view;
-  if (f.gsz && GSZ.includes(f.gsz) && f.gsz !== gsz()) {
-    ls.set(K_GSZ, f.gsz);
-    gszApply();
-  }
   const y = state.cour.find(c => /^\d{4}/.test(c));
   if (y) state.courY = +y.slice(0, 4);
   state.limit = 200;
@@ -64,7 +59,7 @@ const tabDefaults = () =>
     ["今クール", { cour: [qNowCour()] }],
     ["要確認", { missOnly: true }],
     ["すべて", {}],
-  ].map(([name, f], n) => ({ id: "t" + n, name, f: { ...TAB_BLANK, ...f, sort: "new", grp: "cour", view: state.view, gsz: gsz() } }));
+  ].map(([name, f], n) => ({ id: "t" + n, name, f: { ...TAB_BLANK, ...f, sort: "new", grp: "cour" } }));
 /* まだタブがないジャンルは、最初のタブを作って保存しておく */
 const tabsOf = (m = state.mode) => {
   if (Array.isArray((master.tabs || {})[m]) && master.tabs[m].length) return master.tabs[m];
@@ -95,8 +90,10 @@ function tabSync() {
   tabApply(curTab().f);
 }
 const tabDirty = () => {
-  const now = tabSnap();
-  return JSON.stringify(now) !== JSON.stringify({ ...now, ...curTab().f });
+  /* グリッド／リストはタブに入れない（前に保存したタブに残っていても見ない） */
+  const now = tabSnap(),
+    f = curTab().f;
+  return Object.keys(now).some(k => k in f && JSON.stringify(now[k]) !== JSON.stringify(f[k]));
 };
 const tabDesc = f => [svDesc(f), f.vod ? splitV(f.vod).join("・") : "", f.q ? `「${f.q}」` : ""].filter(Boolean).join("・") || "条件なし（全部の作品）";
 /* シリーズの全作品（ステータスに関係なく、今のジャンルの中） */
@@ -345,11 +342,36 @@ function fdRender() {
     })
     .join("");
   box.innerHTML = `<div class="fd-bg" data-fdclose="1"></div><div class="fd" role="dialog" aria-label="${esc(name)}">
-    <div class="fd-hd"><b>${esc(name)}</b><small>${one ? "1つ選べます" : "いくつでも選べます"}</small>${sel.length ? '<button type="button" class="fd-clr" data-fdclr="1">クリア</button>' : ""}</div>
+    <div class="fd-hd"><b>${esc(name)}</b><small>${one ? "1つ選べます" : "いくつでも選べます"}</small><button type="button" class="fd-clr${sel.length ? "" : " off"}" data-fdclr="1">クリア</button></div>
     ${fd.k === "series" || fd.k === "cour" ? `<input class="u-input fd-q" id="fdq" type="search" autocomplete="off" placeholder="${fd.k === "series" ? "シリーズ名で探す" : "例：2025"}" aria-label="探す" value="${esc(qv)}">` : ""}
     <div class="fd-list" role="listbox" aria-multiselectable="${!one}">${rows || '<p class="fd-none">選べるものがありません</p>'}</div>
-    <div class="fd-ft"><button type="button" class="fd-go" data-fdclose="1">${filtered().length.toLocaleString()}作品を表示</button></div></div>`;
-  const el = box.querySelector(".fd");
+    <div class="fd-ft"><button type="button" class="fd-go" data-fdclose="1">${fdGoLab()}</button></div></div>`;
+  fdPlace(box.querySelector(".fd"));
+  const l = box.querySelector(".fd-list");
+  l.scrollTop = sc;
+  if (qv) fdFilter(qv);
+}
+/* 下のボタン：一覧の上と同じ件数 */
+const fdGoLab = () => `${(document.querySelector("#main .lhcnt b") || {}).textContent || filtered().length.toLocaleString()}件を表示`;
+function fdSync() {
+  const box = document.getElementById("fdBox");
+  const el = box && box.querySelector(".fd");
+  if (!fd || !el) return fdRender();
+  const sel = fdSel(fd.k);
+  box.querySelectorAll(".fd-row").forEach(b => {
+    const on = sel.includes(b.dataset.fdv);
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on);
+    b.querySelector(".fd-box").innerHTML = on ? ICS.ck : "";
+  });
+  box.querySelector(".fd-clr").classList.toggle("off", !sel.length);
+  box.querySelector(".fd-go").textContent = fdGoLab();
+  fdPlace(el);
+}
+/* プルダウンの位置：開いた項目のボタンのすぐ下 */
+function fdPlace(el) {
+  const pill = document.querySelector(`#main [data-fdk="${fd.k}"]`);
+  if (!pill) return;
   const r = pill.getBoundingClientRect();
   const w = Math.min(320, innerWidth - 24);
   el.style.width = w + "px";
@@ -358,16 +380,13 @@ function fdRender() {
   const bottom = nav ? nav.getBoundingClientRect().top - 12 : innerHeight - 16;
   el.style.top = r.bottom + 6 + "px";
   el.style.maxHeight = Math.max(260, bottom - r.bottom - 6) + "px";
-  const l = box.querySelector(".fd-list");
-  l.scrollTop = sc;
-  if (qv) fdFilter(qv);
 }
 const fdFilter = v => {
   const q = norm(v || "");
   document.querySelectorAll("#fdBox .fd-row").forEach(b => (b.hidden = !!q && !b.dataset.lab.includes(q)));
 };
 document.addEventListener("input", e => e.target.id === "fdq" && fdFilter(e.target.value));
-addEventListener("resize", () => fd && fdRender());
+addEventListener("resize", () => fd && fdSync());
 
 function lhTopHtml(rows, n) {
   const cur = curTab();
@@ -377,27 +396,34 @@ function lhTopHtml(rows, n) {
   const cnt = `<span class="lhcnt"><b>${rows.toLocaleString()}</b>件${rows < n ? `<small>（${n.toLocaleString()}作品）</small>` : ""}</span>`;
   const tog = `<button type="button" class="lhtog${open ? " open" : ""}" data-lhtog="1" aria-expanded="${open}" aria-label="絞り込み・検索" title="絞り込み・検索">${ICS.q}${ICS.f}<span class="lhtl">絞り込み・検索</span>${extra ? `<b class="lhtn">${extra}</b>` : ""}${ICS.cv}</button>`;
   const tabs = tabsOf()
-    .map(t => `<button type="button" class="vt${t.id === cur.id ? " on" : ""}" data-vt="${esc(t.id)}" aria-pressed="${t.id === cur.id}" title="${esc(tabDesc(t.f))}"><span>${esc(t.name)}</span>${t.id === cur.id && dirty ? '<i class="vtdot" aria-label="変更あり"></i>' : ""}</button>`)
+    .map(t => `<button type="button" class="vt${t.id === cur.id ? " on" : ""}" data-vt="${esc(t.id)}" aria-pressed="${t.id === cur.id}" title="${esc(tabDesc(t.f))}"><span>${esc(t.name)}</span>${t.id === cur.id ? `<i class="vtdot${dirty ? "" : " off"}"${dirty ? ' aria-label="変更あり"' : ""}></i>` : ""}</button>`)
     .join("");
-  const vb = (v, ic, lab) => `<button type="button" class="vsg${state.view === v ? " on" : ""}" data-lview="${v}" aria-pressed="${state.view === v}" aria-label="${lab}" title="${lab}">${ic}</button>`;
-  const vseg = `<span class="vseg" role="group" aria-label="表示">${vb("grid", VM_IC.m, "グリッド")}${vb("list", VM_IC.l, "リスト")}</span>`;
-  const bar = dirty
+  /* グリッドを選んでいるときにもう一度押すと、大きい・小さいが切り替わる */
+  const g = state.view === "grid",
+    gs = gsz();
+  const glab = g ? (gs === "m" ? "グリッド（押すと小さく）" : "グリッド（押すと大きく）") : "グリッド";
+  const vseg = `<span class="vseg" role="group" aria-label="表示"><button type="button" class="vsg${g ? " on" : ""}" data-lview="grid" data-gsz="${g ? (gs === "m" ? "s" : "m") : gs}" aria-pressed="${g}" aria-label="${glab}" title="${glab}">${gs === "s" ? VM_IC.s : VM_IC.m}</button><button type="button" class="vsg${g ? "" : " on"}" data-lview="list" aria-pressed="${!g}" aria-label="リスト" title="リスト">${VM_IC.l}</button></span>`;
+  const bar = dirty && !open
     ? `<div class="tdirty"><span><i class="vtdot"></i>「${esc(cur.name)}」の条件を変えています</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></div>`
     : "";
   return `<div class="lhtop"><div class="lhrow1">${libHead()}${cnt}<span class="lhr">${tog}${vseg}</span></div>
     <div class="vtabs" role="group" aria-label="タブ（保存した検索）">${tabs}<button type="button" class="vt vtadd" data-tabadd="1" aria-label="タブを追加" title="今の条件で新しいタブ">${ICS.plus}</button><button type="button" class="vt vtedit" data-qedit="1" aria-label="タブを編集" title="タブの名前・並び・削除">${ICS.pen}</button></div>${bar}</div>`;
 }
-function lhPanelHtml(pop, gb) {
+/* 保存していない変更：箱を開いているときは箱の下に出す（上の項目のボタンが動かないように） */
+const tdirtyIn = () => {
+  if (!tabDirty()) return "";
+  return `<span class="tdin"><span class="tdmsg" title="「${esc(curTab().name)}」の条件を変えています"><i class="vtdot"></i>変更あり</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></span>`;
+};
+function lhPanelHtml(pop) {
   const [, srtOn] = fBtnLab("sort");
   const srtLab = SORTS.find(x => x[0] === state.sort)[1];
   const any = FD_CATS().some(([k]) => fdSel(k).length) || state.q;
   return `<div class="lhq">${ICS.q}<input class="u-input" id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="タイトルで検索" value="${esc(state.q)}" aria-label="タイトルで検索">${state.q ? '<button type="button" class="lhqx" data-lhqx="1" aria-label="検索の文字を消す">✕</button>' : ""}</div>
     <div class="lhpan"><div class="fwrap"><div class="fbar lhfb">
-      ${FD_CATS().map(fdPill).join("")}
-      <span class="lhsep"></span>
       <button type="button" class="u-btn fb srt${srtOn ? " on" : ""}" ${FA.sort} aria-expanded="${state.fOpen === "sort"}" aria-label="並び順：${esc(srtLab)}" title="並び替え・グループ">${SORT_IC}<span class="fbl">${esc(srtShort(srtLab))}</span></button>
+      ${FD_CATS().map(fdPill).join("")}${any ? '<button type="button" class="lhclr" data-lhclr="1">すべて解除</button>' : ""}
     </div>${pop}</div>
-    <div class="lhopt">${state.view === "grid" ? `<span class="lho"><b>グリッドの大きさ</b><span class="lhseg">${[["m", "大きく", VM_IC.m], ["s", "小さく", VM_IC.s]].map(([v, l, ic]) => `<button type="button" class="${gsz() === v ? "on" : ""}" data-lview="grid" data-gsz="${v}" aria-pressed="${gsz() === v}">${ic}${l}</button>`).join("")}</span></span>` : ""}${gb ? `<span class="lho"><b>見出し</b><span class="lhseg">${[["open", "すべて開く", GALL_OPEN_IC], ["close", "すべて閉じる", GALL_CLOSE_IC]].map(([v, l, ic]) => `<button type="button" data-gall="${v}" data-keys="${gb}">${ic}${l}</button>`).join("")}</span></span>` : ""}<button type="button" class="u-btn sm txt lhclr" data-lhclr="1" ${any ? "" : "disabled"}>条件をすべて解除</button></div></div>`;
+    ${tabDirty() ? `<div class="lhopt">${tdirtyIn()}</div>` : ""}</div>`;
 }
 renderList = function () {
   if (!state.xser) tabSync();
@@ -417,10 +443,20 @@ renderList = function () {
   }
   const open = lhOpen || !!state.q;
   if (!open) fd = null;
-  /* 見出しの「すべて開く・閉じる」は箱の中へ（表示メニューは作らない） */
-  const gm = /<span class="gbulk" data-keys="([^"]*)" data-all="[^"]*"><\/span>/.exec(body);
-  const b2 = gm ? body.replace(gm[0], "") : body;
-  return `${lhTopHtml(rows, list.length)}${open ? lhPanelHtml(fPopHtml(panel ? panel() : ""), gm ? gm[1] : "") : ""}<div id="fshBox">${fSheetHtml()}</div>${list.length ? b2 : empty}`;
+  /* 見出しの「すべて閉じる・開く」は見出しの右端に（1つ目の見出しと、画面の上に貼りついている見出しだけに出す） */
+  const gm = /<span class="gbulk" data-keys="([^"]*)" data-all="([^"]*)"><\/span>/.exec(body);
+  let b2 = gm ? body.replace(gm[0], "") : body;
+  if (gm) {
+    const cl = gm[2] === "closed";
+    const gb = `<button type="button" class="gall" data-gall="${cl ? "open" : "close"}" data-keys="${gm[1]}" aria-label="見出しをすべて${cl ? "開く" : "閉じる"}" title="見出しをすべて${cl ? "開く" : "閉じる"}">${cl ? GALL_OPEN_IC : GALL_CLOSE_IC}<span>すべて${cl ? "開く" : "閉じる"}</span></button>`;
+    let first = true;
+    b2 = b2.replace(/<h2 class="ghd">([\s\S]*?)<\/h2>/g, (m, inner) => {
+      const r = `<h2 class="ghd${first ? " g1" : ""}">${inner}${gb}</h2>`;
+      first = false;
+      return r;
+    });
+  }
+  return `${lhTopHtml(rows, list.length)}${open ? lhPanelHtml(fPopHtml(panel ? panel() : "")) : ""}<div id="fshBox">${fSheetHtml()}</div>${list.length ? b2 : empty}`;
 };
 document.addEventListener(
   "click",
@@ -441,12 +477,10 @@ document.addEventListener(
       render();
       return fdRender();
     } else if ((d.fdv != null || d.fdclr) && fd) {
-      /* 選んでいる間は一覧を描き直さない（画面が動かないように）。閉じたときに一覧へ反映 */
+      /* 押したらすぐ一覧に反映。プルダウンは作り直さず、印と数字だけ変える（ちらつかないように） */
       d.fdclr ? fdClear(fd.k) : fdToggle(fd.k, d.fdv);
-      const cat = FD_CATS().find(c => c[0] === fd.k);
-      const pill = document.querySelector(`#main [data-fdk="${fd.k}"]`);
-      if (pill && cat) pill.outerHTML = fdPill(cat);
-      return fdRender();
+      render();
+      return fdSync();
     } else if (d.tabsave) {
       const id = curTab().id;
       tabsSet(tabsOf().map(x => (x.id === id ? { ...x, f: tabSnap() } : x)));
@@ -511,20 +545,21 @@ setMain = function (html) {
 };
 
 /* ===== タブの編集：名前・並び替え・削除 ===== */
+const QE_DEL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 let qe = null; // 編集中：{ l: タブの並び, focus: 名前の欄にカーソルを置くタブ }
 function qeHtml() {
   if (!qe) return "";
   const rows = qe.l
     .map(
       (t, i) => `<div class="qerow" data-sortrow data-qi="${i}">${GRIP("qc")}
-      <div class="qeinfo"><input class="qename" data-qename="${i}" maxlength="20" value="${esc(t.name)}" aria-label="タブの名前" autocomplete="off"><small>${esc(tabDesc(t.f))}</small></div>
-      <button type="button" class="qedel" data-qedel="${i}" aria-label="${esc(t.name)}を削除" ${qe.l.length < 2 ? "disabled" : ""}>✕</button>
+      <div class="qeinfo"><input class="qename" data-qename="${i}" maxlength="20" value="${esc(t.name)}" aria-label="タブの名前" autocomplete="off"><small>条件：${esc(tabDesc(t.f).replace("条件なし", "なし"))}</small></div>
+      <button type="button" class="qedel" data-qedel="${i}" aria-label="${esc(t.name)}を削除" title="削除" ${qe.l.length < 2 ? "disabled" : ""}>${QE_DEL}</button>
     </div>`,
     )
     .join("");
   return `<div class="qe-bg" data-qeclose="1"></div><section class="qe" role="dialog" aria-modal="true" aria-label="タブの編集">
     <div class="qe-hd"><h2>タブの編集（${MODE_NAME[state.mode]}）</h2><button type="button" class="qebtn pri" data-qedone="1">完了</button></div>
-    <p class="qe-note">名前を押すと変えられます。⠿を押さえて上下に動かすと並び替え。タブの中の条件（絞り込み・検索・並び・表示）は、そのタブを選んで変えたあと「保存」を押すと残ります。</p>
+    <p class="qe-note">名前を押すと変えられます。⠿を上下に動かすと並び替えます。</p>
     <div class="qe-list">${rows}</div>
     <div class="qe-ft"><button type="button" class="qeadd" data-tabadd="1">＋ 今の条件で新しいタブ</button></div></section>`;
 }
