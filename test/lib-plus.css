@@ -47,3 +47,9 @@ html[data-gsz="xs"] .pttl{font-size:12px;line-height:1.35}
 html[data-gsz="xs"] .pprog{gap:4px}
 html[data-gsz="xs"] .pprog b{font-size:10px}
 html[data-gsz="xs"] .pcell{gap:6px}
+/* 上に残す部分：止まる前は上へはみ出して塗らない（番組表の見出し・来クールの説明が消えていたため）。止まったら上まで塗り、下に線 */
+html:not(.z) body main>.lhtop,html:not(.z) body main>.wtabs,html:not(.z) body main>.nx-bar,html:not(.z) body .rc-page>.rc-mode,html:not(.z) body .nc-ph>.nc-top,
+html.stk-down:not(.z) body main>.lhtop,html.stk-down:not(.z) body main>.wtabs,html.stk-down:not(.z) body main>.nx-bar,html.stk-down:not(.z) body .rc-page>.rc-mode,html.stk-down:not(.z) body .nc-ph>.nc-top{box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax)}
+html.stk-on:not(.z) body main>.lhtop,html.stk-on:not(.z) body main>.wtabs,html.stk-on:not(.z) body main>.nx-bar,html.stk-on:not(.z) body .rc-page>.rc-mode,html.stk-on:not(.z) body .nc-ph>.nc-top{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
+/* 来クールの説明文：下の固定の箱に下側が隠れないよう、すき間をあける */
+html:not(.z) body .nc-note{margin-bottom:12px}
