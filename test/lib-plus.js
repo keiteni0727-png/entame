@@ -584,3 +584,11 @@ const _alPopClose = alPopClose;
 alPopClose = function () {
   return ncPopId ? ncPopClose() : _alPopClose();
 };
+
+/* ========== メニューの「今夜」→「番組表」（アイコンはテレビ）。見出しは「今週の番組表」（右上の今週／来クールに合わせる） ========== */
+NAV_NAME.w = "番組表";
+NAV_IC.w = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/></svg>';
+const _renderWeek2 = renderWeek;
+renderWeek = function () {
+  return _renderWeek2().replace("<small>TONIGHT</small><h1>今夜の番組表</h1>", "<small>THIS WEEK</small><h1>今週の番組表</h1>");
+};
