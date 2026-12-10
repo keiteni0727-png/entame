@@ -238,3 +238,50 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
   .u-app .lhfb .srt{flex:none}
 }
 .fdp.on.open{color:var(--onpop)}
+/* ===== 4回目：プルダウンの探す欄・下のボタン、項目は1行（高さが変わらないように）、表示の切り替え、保存のバー、タブの編集 ===== */
+html.fdopen{overflow:hidden}
+.fd-bg{touch-action:none}
+.fd input.fd-q{display:block;width:calc(100% - 20px);max-width:none;margin:0 10px 8px;box-sizing:border-box}
+.fd-none{margin:12px 8px;color:var(--u-sub);font-size:var(--fs-s)}
+.fd-ft{flex:none;padding:8px 10px 10px;border-top:1px solid var(--u-line)}
+.fd-go{width:100%;min-height:44px;border:2px solid var(--k);border-radius:12px;background:var(--u-accent);color:var(--u-on);font:900 var(--fs-base) var(--u-f);cursor:pointer}
+.u-app .lhfb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px -10px 0;padding:2px 10px 4px}
+.u-app .lhfb::-webkit-scrollbar{display:none}
+.u-app .lhfb .lhclr{flex:none;margin-left:auto}
+.u-app .lhfb .lhclr:disabled{opacity:.35;text-decoration:none}
+.u-app .lhfb .srt{flex:none}
+/* グリッド／リストの切り替え（いつも見えるところ） */
+.vseg{display:inline-flex;height:40px;box-sizing:border-box;border:2px solid var(--k);border-radius:12px;background:var(--u-surface);box-shadow:2px 2px 0 var(--ks);overflow:hidden}
+.vsg{display:grid;place-items:center;width:44px;height:100%;padding:0;border:0;background:none;color:var(--u-sub);cursor:pointer}
+.vsg+.vsg{border-left:2px solid var(--k)}
+.vsg.on{background:var(--pop);color:var(--onpop)}
+@media (max-width:420px){.vsg{width:40px}}
+/* 箱の下：グリッドの大きさ・見出しの開閉 */
+.lhopt{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--u-line)}
+.lhopt:empty{display:none}
+.lho{display:inline-flex;align-items:center;gap:8px}
+.lho b{font-size:var(--fs-xs);color:var(--u-sub)}
+.lhseg{display:inline-flex;gap:4px}
+.lhseg button{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 10px;border:1.5px solid var(--u-line);border-radius:10px;background:none;color:var(--u-ink);font:700 var(--fs-s) var(--u-f);cursor:pointer}
+.lhseg button svg{width:16px;height:16px}
+.lhseg button.on{border-color:var(--k);background:var(--pop);color:var(--onpop)}
+@media (hover:hover){.lhseg button:not(.on):hover{background:var(--u-soft)}}
+/* 変えたけど保存していないとき */
+.vtdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--u-accent);flex:none}
+.tdirty{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px;padding:6px 8px 6px 12px;border-radius:12px;background:var(--u-accent2);font-size:var(--fs-s);color:var(--u-ink)}
+.tdirty>span:first-child{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.tdb{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.u-app .tdb .u-btn{min-height:36px}
+.u-app .tdb .u-btn.pri{background:var(--u-accent);color:var(--u-on);border:2px solid var(--k)}
+@media (max-width:600px){.tdb{margin-left:0;width:100%;justify-content:flex-end}}
+/* タブの編集：名前の欄は文字に見せて、押すと枠が出る。説明は名前と頭をそろえる */
+.qerow{gap:6px!important;padding:6px 6px 6px 8px!important;min-height:0!important}
+.qeinfo{gap:0!important}
+.qename{min-height:40px;padding:0 8px;border:1.5px solid transparent;background:transparent}
+.qename:hover{border-color:var(--u-line)}
+.qename:focus{background:var(--u-bg)}
+.qeinfo small{padding:0 0 4px 10px!important}
+.qerow .qedel{width:40px;height:40px;border-width:1.5px;border-color:var(--u-line)}
+.u-app .lhopt .lhclr{margin-left:auto;min-height:36px;border:0;box-shadow:none;background:none;color:var(--u-acct);text-decoration:underline;text-underline-offset:3px}
+.u-app .lhopt .lhclr:disabled{opacity:.35;text-decoration:none}
+@media (max-width:600px){.lhcnt small{display:none}}
