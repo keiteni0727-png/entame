@@ -297,3 +297,21 @@ html.fdopen{overflow:hidden}
 .fdclrw{justify-content:flex-end}
 .fdclrw .lhclr{align-self:flex-start;height:44px;padding:0 4px;border:0;background:none;color:var(--u-acct);font:700 var(--fs-s) var(--u-f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .fdclrw .lhclr:disabled{color:var(--u-sub);opacity:.5;text-decoration:none;cursor:default}
+/* ===== 7回目 ===== */
+/* 箱の中を「絞り込み」と「並び替え・表示」に分ける */
+.lhsec{margin:12px 0 0;font:900 var(--fs-xs)/1.3 var(--u-f);letter-spacing:.06em;color:var(--u-sub)}
+.lhsec+.lhgrid{margin-top:6px}
+.lhgrid+.lhsec{margin-top:16px;padding-top:12px;border-top:1px dashed var(--u-line)}
+/* 見出しのすべて閉じる／開く：タブの並びの右端 */
+.vtabs .gall{display:inline-flex;align-items:center;gap:4px;height:40px;margin-left:auto;padding:0 12px 0 10px;border:1.5px solid var(--u-line);border-radius:999px;background:none;color:var(--u-sub);font:700 var(--fs-s)/1 var(--u-f);cursor:pointer;white-space:nowrap}
+.vtabs .gall svg{width:16px;height:16px}
+@media (hover:hover){.vtabs .gall:hover{border-color:var(--u-strong);color:var(--u-ink)}}
+/* グリッド：ポスターはまっすぐにそろえる */
+.u-app .pgrid .pcell{--rot:0deg}
+/* シリーズの後ろのポスター：少し小さくずらして、隣や上で切れないように */
+.u-app .scell .pimg{box-shadow:4px 4px 0 var(--ks),6px -4px 0 -2px var(--u-surface),6px -4px 0 0 var(--k),11px -8px 0 -2px var(--u-chip),11px -8px 0 0 var(--k)}
+.u-app .pgrid.sgrid{padding-top:16px;padding-right:16px}
+/* 進み具合の単位（話・作品） */
+.pprog .inum small{margin-left:1px;font:700 var(--fs-xs) var(--u-f);color:var(--u-sub)}
+.lhsec{font:900 var(--fs-m)/1.3 var(--u-f);letter-spacing:.04em;color:var(--u-ink)}
+@media (max-width:600px){.vtabs .gall{width:40px;padding:0;justify-content:center}.vtabs .gall span{display:none}}
