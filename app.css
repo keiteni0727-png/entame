@@ -1772,7 +1772,8 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .vtog button[aria-pressed="true"]{background:var(--pop);color:var(--onpop);box-shadow:inset 0 0 0 2px var(--k)}
 /* グリッド：列の数は --gc（大きさは「ふつう」「小さめ」の2つ × スマホ／iPad縦／PC。YouTubeは横長なので別）。ポスターは太枠＋影で1枚ずつ少し傾け、左上に斜めのステータスのシール */
 /* 画面の外にあるまとまりは並べる計算・描く処理を後回しにする。シール・傾き・影がはみ出して切れないよう、内側に余白をとって外側を同じだけ戻す（見た目の位置は前と同じ） */
-.pgrid{--gc:2;display:grid;grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:24px 18px;padding:10px 10px 12px;margin:-4px -6px -12px;content-visibility:auto;contain-intrinsic-size:auto 900px}
+/* 画面の外のグリッドを仮の高さ（content-visibility）にしない：描き直すたびにページの長さが変わり、iPhone では押すと画面が上へ飛ぶため */
+.pgrid{--gc:2;display:grid;grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:24px 18px;padding:10px 10px 12px;margin:-4px -6px -12px}
 html[data-gsz="s"] .pgrid{--gc:3}
 @media (min-width:600px) and (max-width:899px){
   .pgrid{--gc:4}
