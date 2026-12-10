@@ -177,3 +177,9 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
   html .wline .wcard.v-tl .wc-tick.u-btn{margin-left:auto;height:36px;padding:0 14px 0 11px;font-size:var(--fs-m);border-radius:12px;gap:5px}
   html .wline .wcard.v-tl .wc-tick .ck{width:15px;height:15px}
 }
+
+/* 配信サービスのボタン：登録済みの作品の詳細（タイトルの下）。小さめの札を横に並べる */
+html .alm-ws.dws{margin-top:8px;gap:6px}
+html .dws .alm-w{height:32px;padding:0 11px 0 8px;border-radius:10px;font-size:var(--fs-xs,12px);gap:6px;box-shadow:2px 2px 0 var(--ks)}
+html .dws .alm-w img{width:16px;height:16px}
+html .dws .alm-w.plain img{width:20px;height:20px}

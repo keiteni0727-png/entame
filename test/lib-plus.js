@@ -127,7 +127,7 @@ function ncCard(x) {
   const top = x.k === "a" ? x.sl.hm || "時間未定" : nets[0] || "放送局 確認中";
   const tag = x.seq ? x.seq.tag : m.score ? `★${m.score}` : "新作";
   const why = x.seq ? `「${x.seq.base.t}」の${x.seq.why}` : "";
-  const labs = [...(m.genres || []).slice(0, 2), ...(x.k === "a" ? nets.slice(0, 1) : [])];
+  const labs = x.k === "a" ? nets.slice(0, 1) : [];
   const btns = x.own
     ? `<span class="nc-own">✓ 登録済み</span>`
     : x.hid
@@ -528,7 +528,7 @@ function alMoreRedraw(id) {
 }
 const trUrl = t => (t.site === "youtube" ? `https://www.youtube.com/watch?v=${encodeURIComponent(t.id)}` : t.site === "dailymotion" ? `https://www.dailymotion.com/video/${encodeURIComponent(t.id)}` : "");
 const trImg = t => t.th || (t.site === "youtube" ? `https://i.ytimg.com/vi/${encodeURIComponent(t.id)}/hqdefault.jpg` : "");
-function alMoreHtml(id) {
+function alMoreHtml(id, o = {}) {
   const v = alMoreGet(id);
   const st = alMoreBusy.get(String(id));
   const what = /^\d+$/.test(String(id)) ? "原作・制作会社・PV" : "PV・配信";
@@ -538,7 +538,7 @@ function alMoreHtml(id) {
   const pv = u
     ? `<a class="alm-pv" href="${esc(u)}" target="_blank" rel="noopener"><span class="alm-th">${trImg(v.tr) ? `<img src="${esc(trImg(v.tr))}" alt="" loading="lazy" onerror="this.remove()">` : ""}<i aria-hidden="true">▶</i></span><span>PVを見る</span></a>`
     : `<p class="alm-msg">PVはまだありません</p>`;
-  const ws = (v.ws || []).length
+  const ws = o.ws && (v.ws || []).length
     ? `<div class="alm-ws">${v.ws.map(w => `<a class="alm-w${w.c ? "" : " plain"}" href="${esc(w.u)}" target="_blank" rel="noopener"${w.c ? ` style="--wc:${esc(w.c)}"` : ""}>${w.ic ? `<img src="${esc(w.ic)}" alt="" onerror="this.remove()">` : ""}<span>${esc(w.n)}で見る</span></a>`).join("")}</div>`
     : "";
   const rows = v.src != null ? `<dl class="alm-l">${row("原作", AL_SRC[v.src] || v.src)}${row("制作会社", (v.st || []).join("・"))}</dl>` : "";
@@ -563,7 +563,8 @@ async function tmMore(id) {
   if (!v) v = pick((await tmGet(`/${type}/${n}/videos`, { language: "en-US" })).results);
   const pr = ((await tmGet(`/${type}/${n}/watch/providers`)).results || {}).JP || {};
   const x = (alFeed && [...(alFeed.tm || [])].find(m => m.id === id)) || null;
-  const t = encodeURIComponent(x ? alTitle(x) : "");
+  const own = !x && items.find(i => i.tm && String(i.tm).split(":").slice(0, 2).join(":") === String(id));
+  const t = encodeURIComponent(x ? alTitle(x) : own ? own.t : "");
   const ws = [...(pr.flatrate || []), ...(pr.free || []), ...(pr.ads || [])]
     .filter((p, i, a) => a.findIndex(o => o.provider_id === p.provider_id) === i)
     .map(p => ({ n: p.provider_name.replace("Amazon Prime Video", "Prime Video").replace("Disney Plus", "Disney+"), u: TM_SEARCH[p.provider_name] ? TM_SEARCH[p.provider_name](t) : pr.link || "", ic: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : "", c: "", logo: 1 }))
@@ -626,4 +627,49 @@ NAV_IC.w = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const _renderWeek2 = renderWeek;
 renderWeek = function () {
   return _renderWeek2().replace("<small>TONIGHT</small><h1>今夜の番組表</h1>", "<small>THIS WEEK</small><h1>今週の番組表</h1>");
+};
+
+
+/* ========== ジャンルの札（ファンタジーなど）は出さない（来クール・続編・今期・名作のカードと小窓） ========== */
+const _alLabs = alLabs;
+alLabs = (x, nG, nN) => _alLabs(x, 0, nN);
+const NO_GENRE = new Set(Object.values(AL_GENRE));
+const noGenre = html => html.replace(/<span class="alc-lab">([^<]*)<\/span>/g, (m, t) => (NO_GENRE.has(t) ? "" : m));
+const noGenreDom = () => document.querySelectorAll(".alsheet.rec .alc-lab").forEach(el => NO_GENRE.has(el.textContent) && el.remove());
+const _renderRc = renderRc;
+renderRc = () => (alRecOn() ? noGenre(_renderRc()) : _renderRc());
+const _recPopHtml2 = recPopHtml;
+recPopHtml = () => noGenre(_recPopHtml2());
+const _recDrawList = recDrawList;
+recDrawList = function () {
+  _recDrawList();
+  noGenreDom();
+};
+
+/* ========== 配信サービスのボタン（ロゴ・ブランドの色）：登録済みの作品の詳細に（タイトルの下の「〇〇で見る」の並び） ==========
+   アニメは AniList の配信リンク（作品ページへ）、ドラマは TMDB の配信サービス（押すとそのサービスでタイトルを探す）。
+   すでに入れてある配信URL（「Netflixで見る」など）と同じサービスは出さない */
+const dwsId = it => (it.k === "a" && /^\d+$/.test(String(it.al || "")) ? String(it.al) : it.tm && typeof TM !== "undefined" && TM.hasKey() ? String(it.tm).split(":").slice(0, 2).join(":") : "");
+function dwsHtml(it) {
+  const id = dwsId(it);
+  if (!id) return "";
+  const v = alMoreGet(id);
+  if (!v || !(v.ws || []).length) return "";
+  const have = it.vurl ? normVod(vodName(it)) : "";
+  const l = v.ws.filter(w => !have || normVod(w.n) !== have);
+  return l.length ? `<div class="alm-ws dws">${l.map(w => `<a class="alm-w${w.c ? "" : " plain"}" href="${esc(w.u)}" target="_blank" rel="noopener"${w.c ? ` style="--wc:${esc(w.c)}"` : ""}>${w.ic ? `<img src="${esc(w.ic)}" alt="" onerror="this.remove()">` : ""}<span>${esc(w.n)}で見る</span></a>`).join("")}</div>` : "";
+}
+const _renderDetail = renderDetail;
+renderDetail = function (it) {
+  const h = _renderDetail(it);
+  const ws = it ? dwsHtml(it) : "";
+  if (!ws) return h;
+  return h.includes('<div class="dtbtns">') ? h.replace(/(<div class="dtbtns">[\s\S]*?<\/div>)/, `$1${ws}`) : h.replace("</h3>", `</h3>${ws}`);
+};
+/* 届いたら、開いている作品の詳細を描き直す */
+const _alMoreRedraw = alMoreRedraw;
+alMoreRedraw = function (id) {
+  const it = openId && items.find(x => x.id === openId);
+  if (it && dwsId(it) === String(id)) refreshSheet();
+  _alMoreRedraw(id);
 };
