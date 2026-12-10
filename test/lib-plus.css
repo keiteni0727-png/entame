@@ -16,3 +16,47 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn{min-height:48px;padding:8px 14px;line-height:1.4;border:2px solid var(--k);border-radius:14px;box-shadow:2px 2px 0 var(--ks);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-base) var(--u-f);cursor:pointer}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
+
+/* ===== 改修案：スマホの今週の番組表をコンパクトに（案A・案B） ===== */
+.wv-sw{display:none}
+@media (max-width:899px){
+  .wv-sw{display:flex;align-items:center;gap:6px;margin:0 0 10px;font:700 var(--fs-xs,12px)/1 var(--u-f);color:var(--u-ink-3)}
+  .wv-sw button{height:28px;padding:0 10px;border:1.5px solid var(--u-line-2);border-radius:999px;background:transparent;color:var(--u-ink-2);font:800 12px/1 var(--u-f)}
+  .wv-sw button[aria-pressed="true"]{background:var(--u-ink);color:var(--u-bg);border-color:var(--u-ink)}
+
+  /* --- 案A：小さいカード。時刻はタイトルの上、「見た」は右に縦に並べる。配信サイトはロゴだけ --- */
+  html[data-wv="a"] .wline .wcard.v-tl{grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"img time foot" "img main foot";column-gap:10px;row-gap:2px;align-items:center;margin:0 0 8px;padding:8px 10px 8px 8px;border-radius:14px;box-shadow:2px 2px 0 var(--ks)}
+  html[data-wv="a"] .wline .v-tl .wc-time{font-size:13px;line-height:1;align-self:end}
+  html[data-wv="a"] .wline .v-tl .wc-img{width:46px;border-radius:7px;align-self:center}
+  html[data-wv="a"] .wline .v-tl .wc-img .wc-kind{display:none}
+  html[data-wv="a"] .wline .v-tl .wc-main{align-self:start;gap:3px}
+  html[data-wv="a"] .wline .v-tl .wc-ttl{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html[data-wv="a"] .wline .v-tl .wc-bar{height:5px;margin:3px 0 1px}
+  html[data-wv="a"] .wline .v-tl .wc-sub{font-size:12px}
+  html[data-wv="a"] .wline .v-tl .wc-foot2{flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;align-self:stretch}
+  html[data-wv="a"] .wline .v-tl .wc-tags{display:flex;gap:4px}
+  html[data-wv="a"] .wline .v-tl .wc-tags .lab{font-size:0;padding:0;border:0;background:none;gap:0}
+  html[data-wv="a"] .wline .v-tl .wc-tags .lab .lgi{width:18px;height:18px;margin:0}
+  html[data-wv="a"] .wline .wcard.v-tl .wc-tick.u-btn{margin:0;height:32px;padding:0 10px 0 8px;font-size:12px;border-radius:10px}
+  html[data-wv="a"] .wline .wcard.v-tl .wc-tick .ck{width:13px;height:13px}
+  html[data-wv="a"] .wline .wcard.v-tl .wc-seal{transform:scale(.8);transform-origin:top right}
+
+  /* --- 案B：1つの枠に一覧（カードの枠をなくして線で区切る）。左に時刻の列 --- */
+  html[data-wv="b"] .wline{border:2px solid var(--k);border-radius:16px;background:var(--u-surface);box-shadow:3px 3px 0 var(--ks);overflow:hidden}
+  html[data-wv="b"] .wline .wcard.v-tl{grid-template-columns:44px 40px minmax(0,1fr) auto;grid-template-areas:"time img main foot";column-gap:10px;align-items:center;margin:0;padding:10px 10px 10px 12px;border:0;border-radius:0;box-shadow:none;background:none;border-bottom:1px solid var(--u-line)}
+  html[data-wv="b"] .wline .wcard.v-tl:last-of-type{border-bottom:0;margin:0;padding-bottom:10px}
+  html[data-wv="b"] .wline .wcard.v-tl.live{border:0;border-bottom:1px solid var(--u-line);background:color-mix(in srgb,var(--u-live) 8%,transparent)}
+  html[data-wv="b"] .wline .v-tl .wc-time{font-size:14px;line-height:1.1;align-self:center}
+  html[data-wv="b"] .wline .v-tl .wc-img{width:40px;border-radius:6px}
+  html[data-wv="b"] .wline .v-tl .wc-img .wc-kind{display:none}
+  html[data-wv="b"] .wline .v-tl .wc-main{gap:3px}
+  html[data-wv="b"] .wline .v-tl .wc-ttl{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html[data-wv="b"] .wline .v-tl .wc-bar{height:4px;margin:2px 0 0}
+  html[data-wv="b"] .wline .v-tl .wc-sub{font-size:11.5px}
+  html[data-wv="b"] .wline .v-tl .wc-foot2{flex-direction:row;align-items:center;gap:6px}
+  html[data-wv="b"] .wline .v-tl .wc-tags{display:none}
+  html[data-wv="b"] .wline .wcard.v-tl .wc-tick.u-btn{margin:0;height:30px;padding:0 9px 0 7px;font-size:11.5px;border-radius:9px;box-shadow:1.5px 1.5px 0 var(--ks)}
+  html[data-wv="b"] .wline .wcard.v-tl .wc-tick .ck{width:12px;height:12px}
+  html[data-wv="b"] .wline .wcard.v-tl .wc-seal{display:none}
+  html[data-wv="b"] .wline .wnow{margin:0;padding:4px 12px}
+}
