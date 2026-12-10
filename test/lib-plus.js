@@ -487,12 +487,15 @@ REC_TABS.season.sub = "65点以上・2,000人以上";
 
 /* ========== 小窓：原作・制作会社・PV（AniList のアニメ。来クール・続編・今期・名作の小窓で共通） ==========
    小窓を開いたときに1作品ずつ AniList に聞いて、この端末に控える（2週間。最近の300件まで） */
-const K_ALMORE = "entame.al.more.v1";
+const K_ALMORE = "entame.al.more.v2";
 const AL_SRC = { ORIGINAL: "オリジナル", MANGA: "マンガ", LIGHT_NOVEL: "ライトノベル", NOVEL: "小説", WEB_NOVEL: "Web小説", VISUAL_NOVEL: "ノベルゲーム", VIDEO_GAME: "ゲーム", GAME: "ゲーム", COMIC: "コミック", MULTIMEDIA_PROJECT: "メディアミックス", PICTURE_BOOK: "絵本", LIVE_ACTION: "実写", ANIME: "アニメ", DOUJINSHI: "同人誌", OTHER: "その他" };
 AL.more = async id => {
-  const d = await AL.gql(`query($id:Int){Media(id:$id){id source studios(isMain:true){nodes{name}} trailer{id site thumbnail}}}`, { id: +id });
+  const d = await AL.gql(`query($id:Int){Media(id:$id){id source studios(isMain:true){nodes{name}} trailer{id site thumbnail} externalLinks{site url type icon color}}}`, { id: +id });
   const m = d.Media || {};
-  return { src: m.source || "", st: (m.studios?.nodes || []).map(n => n.name).slice(0, 2), tr: m.trailer && m.trailer.id ? { id: m.trailer.id, site: m.trailer.site, th: m.trailer.thumbnail || "" } : null };
+  /* 配信サイト：日本で見られるものだけ（ロゴ・ブランドの色つき） */
+  const ws = [];
+  (m.externalLinks || []).filter(l => l.type === "STREAMING" && AL_SITE[l.site] && l.url).forEach(l => ws.some(w => w.n === AL_SITE[l.site]) || ws.push({ n: AL_SITE[l.site], u: l.url, ic: l.icon || "", c: l.color || "" }));
+  return { src: m.source || "", st: (m.studios?.nodes || []).map(n => n.name).slice(0, 2), tr: m.trailer && m.trailer.id ? { id: m.trailer.id, site: m.trailer.site, th: m.trailer.thumbnail || "" } : null, ws: ws.slice(0, 4) };
 };
 let alMore = ls.get(K_ALMORE) || {};
 const alMoreBusy = new Map(); // 番号 → "busy" / "err"
@@ -505,7 +508,7 @@ function alMoreGet(id) {
 async function alMoreLoad(id) {
   alMoreBusy.set(String(id), "busy");
   try {
-    alMore[id] = { ...(await AL.more(id)), at: Date.now() };
+    alMore[id] = { ...(await (/^\d+$/.test(String(id)) ? AL.more(id) : tmMore(id))), at: Date.now() };
     alMoreBusy.delete(String(id));
     const keep = Object.entries(alMore).sort((a, b) => b[1].at - a[1].at).slice(0, 300);
     alMore = Object.fromEntries(keep);
@@ -528,18 +531,50 @@ const trImg = t => t.th || (t.site === "youtube" ? `https://i.ytimg.com/vi/${enc
 function alMoreHtml(id) {
   const v = alMoreGet(id);
   const st = alMoreBusy.get(String(id));
-  if (!v) return `<div class="alm"><p class="alm-msg">${st === "err" ? "原作・制作会社・PVを読み込めませんでした" : "原作・制作会社・PVを読み込み中…"}</p></div>`;
+  const what = /^\d+$/.test(String(id)) ? "原作・制作会社・PV" : "PV・配信";
+  if (!v) return `<div class="alm"><p class="alm-msg">${what}を${st === "err" ? "読み込めませんでした" : "読み込み中…"}</p></div>`;
   const row = (k, t) => `<div class="alm-r"><dt>${k}</dt><dd>${t ? esc(t) : `<span class="alm-no">不明</span>`}</dd></div>`;
   const u = v.tr && trUrl(v.tr);
   const pv = u
     ? `<a class="alm-pv" href="${esc(u)}" target="_blank" rel="noopener"><span class="alm-th">${trImg(v.tr) ? `<img src="${esc(trImg(v.tr))}" alt="" loading="lazy" onerror="this.remove()">` : ""}<i aria-hidden="true">▶</i></span><span>PVを見る</span></a>`
     : `<p class="alm-msg">PVはまだありません</p>`;
-  return `<div class="alm"><dl class="alm-l">${row("原作", AL_SRC[v.src] || v.src)}${row("制作会社", v.st.join("・"))}</dl>${pv}</div>`;
+  const ws = (v.ws || []).length
+    ? `<div class="alm-ws">${v.ws.map(w => `<a class="alm-w${w.c ? "" : " plain"}" href="${esc(w.u)}" target="_blank" rel="noopener"${w.c ? ` style="--wc:${esc(w.c)}"` : ""}>${w.ic ? `<img src="${esc(w.ic)}" alt="" onerror="this.remove()">` : ""}<span>${esc(w.n)}で見る</span></a>`).join("")}</div>`
+    : "";
+  const rows = v.src != null ? `<dl class="alm-l">${row("原作", AL_SRC[v.src] || v.src)}${row("制作会社", (v.st || []).join("・"))}</dl>` : "";
+  return `<div class="alm">${rows}${pv}${ws}</div>`;
+}
+/* ドラマ（TMDB）：PV（YouTube の予告編）と、日本の配信サービス（ロゴつき。押すとそのサービスでタイトルを探す） */
+const TM_SEARCH = { Netflix: q => `https://www.netflix.com/search?q=${q}`, "U-NEXT": q => `https://video.unext.jp/freeword?query=${q}`, "Amazon Prime Video": q => `https://www.amazon.co.jp/s?k=${q}&i=instant-video`, Hulu: q => `https://www.hulu.jp/search?q=${q}`, FOD: q => `https://fod.fujitv.co.jp/search?keyword=${q}`, TVer: q => `https://tver.jp/search/${q}`, Lemino: q => `https://lemino.docomo.ne.jp/search/word/${q}`, ABEMA: q => `https://abema.tv/search?q=${q}`, "Disney Plus": q => `https://www.disneyplus.com/ja-jp/search?q=${q}` };
+async function tmGet(path, params = {}) {
+  const k = String(master.tmdbKey || "").trim();
+  if (!k) throw new Error("TMDBのAPIキーが未設定です");
+  const q = new URLSearchParams({ language: "ja-JP", ...params });
+  const tok = k.length > 40;
+  if (!tok) q.set("api_key", k);
+  const r = await fetch(`https://api.themoviedb.org/3${path}?${q}`, { headers: tok ? { Authorization: `Bearer ${k}`, Accept: "application/json" } : { Accept: "application/json" } });
+  if (!r.ok) throw new Error(`TMDB ${r.status}`);
+  return r.json();
+}
+async function tmMore(id) {
+  const [type, n] = String(id).split(":");
+  const pick = l => (l || []).filter(v => v.site === "YouTube" && /Trailer|Teaser/.test(v.type)).sort((a, b) => (b.type === "Trailer") - (a.type === "Trailer"))[0];
+  let v = pick((await tmGet(`/${type}/${n}/videos`)).results);
+  if (!v) v = pick((await tmGet(`/${type}/${n}/videos`, { language: "en-US" })).results);
+  const pr = ((await tmGet(`/${type}/${n}/watch/providers`)).results || {}).JP || {};
+  const x = (alFeed && [...(alFeed.tm || [])].find(m => m.id === id)) || null;
+  const t = encodeURIComponent(x ? alTitle(x) : "");
+  const ws = [...(pr.flatrate || []), ...(pr.free || []), ...(pr.ads || [])]
+    .filter((p, i, a) => a.findIndex(o => o.provider_id === p.provider_id) === i)
+    .map(p => ({ n: p.provider_name.replace("Amazon Prime Video", "Prime Video").replace("Disney Plus", "Disney+"), u: TM_SEARCH[p.provider_name] ? TM_SEARCH[p.provider_name](t) : pr.link || "", ic: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : "", c: "", logo: 1 }))
+    .filter(w => w.u)
+    .slice(0, 4);
+  return { tr: v ? { id: v.key, site: "youtube", th: "" } : null, ws };
 }
 const _alPopHtml = alPopHtml;
 alPopHtml = function (x) {
   const h = _alPopHtml(x);
-  return x.k === "a" ? h.replace('<div class="alp-btns">', `${alMoreHtml(x.m.id)}<div class="alp-btns">`) : h;
+  return x.k === "a" || (x.k === "d" && typeof TM !== "undefined" && TM.hasKey()) ? h.replace('<div class="alp-btns">', `${alMoreHtml(x.m.id)}<div class="alp-btns">`) : h;
 };
 const _recPopHtml = recPopHtml;
 recPopHtml = function () {

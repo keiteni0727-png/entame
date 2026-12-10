@@ -165,3 +165,15 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
   html .wline .v-tl .wc-foot2{grid-area:foot;min-height:0}
   html .wline .v-tl .wc-foot2:not(:has(*:not(:empty))){display:none}
 }
+/* 配信サービスのボタン（AniList はブランドの色＋白いロゴ、TMDB はロゴ画像） */
+.alm-ws{display:flex;flex-wrap:wrap;gap:8px}
+.alm-w{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 10px;border:2px solid var(--k);border-radius:12px;background:var(--wc,var(--u-surface));color:#fff;font:800 var(--fs-s)/1 var(--u-f);text-decoration:none;white-space:nowrap;box-shadow:2px 2px 0 var(--ks)}
+.alm-w.plain{color:var(--u-ink)}
+.alm-w img{width:20px;height:20px;object-fit:contain;border-radius:5px}
+.alm-w.plain img{width:24px;height:24px}
+/* スマホの「見た」ボタン：小さく、配信サイトの右に（来クールのボタンと同じくらい） */
+@media (max-width:899px){
+  html .wline .v-tl .wc-foot2{flex-direction:row;align-items:center;gap:10px}
+  html .wline .wcard.v-tl .wc-tick.u-btn{margin-left:auto;height:36px;padding:0 14px 0 11px;font-size:var(--fs-m);border-radius:12px;gap:5px}
+  html .wline .wcard.v-tl .wc-tick .ck{width:15px;height:15px}
+}
