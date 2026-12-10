@@ -618,8 +618,21 @@ function placeFsh() {
   }
 }
 addEventListener("resize", () => placeFsh());
+/* 一覧を描き直すとき、もう表示している画像はそのまま使い回す（作り直すと読み直しのあいだ一瞬消えて、画像がちらつくため。
+   同期などで何も操作していないときに描き直されても、見た目が変わらないように） */
 function setMain(html) {
   const main = $("#main");
+  const pool = new Map();
+  main.querySelectorAll("img[src]").forEach(el => el.complete && el.naturalWidth && (pool.get(el.src) || pool.set(el.src, []).get(el.src)).push(el));
+  setMainHtml(main, html);
+  if (pool.size)
+    main.querySelectorAll("img[src]").forEach(el => {
+      const l = pool.get(el.src);
+      const i = l ? l.findIndex(o => o.className === el.className && !o.isConnected) : -1;
+      if (i >= 0) el.replaceWith(l.splice(i, 1)[0]);
+    });
+}
+function setMainHtml(main, html) {
   if (keepSearchBox(main, html)) return;
   /* スマホで絞り込みシートを開いたまま選んだときは、シートの中だけ描き直す（後ろの一覧まで作り直すと画面が揺れるため。PCは後ろの一覧が見えるのでそのまま更新） */
   const fb = main.querySelector("#fshBox");

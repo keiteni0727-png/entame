@@ -2389,7 +2389,8 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
 .sheet.t-sr .dp-info,.sheet.t-sr .dp-ep,.sheet.t-sr .dp-mu{display:none}
 
 .dnote-wrap{margin-top:12px}
-.dnote-tabs.dtabs{position:sticky;top:var(--dhh,0px);z-index:3;display:flex;align-items:flex-end;gap:4px;margin:0;padding:4px 0 0;border:0;background:var(--u-bg);overflow:visible}
+/* 左右に10pxはみ出して背景を広げる（スクロールしたとき、下の枠の影が右からのぞかないように） */
+.dnote-tabs.dtabs{position:sticky;top:var(--dhh,0px);z-index:3;display:flex;align-items:flex-end;gap:4px;margin:0 -10px;padding:4px 10px 0;border:0;background:var(--u-bg);overflow:visible}
 .dnote-tabs.dtabs::-webkit-scrollbar{display:none}
 .sheet.scrolled .dnote-tabs{box-shadow:0 10px 12px -10px rgba(0,0,0,.55)}
 .dnote-tabs.dtabs::before{display:none}
