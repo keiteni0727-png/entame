@@ -12,3 +12,4 @@ syncDhh = function () {
   if (!sh.scrollTop) sh.style.setProperty("--dtx", Math.round(hx.getBoundingClientRect().top - sh.getBoundingClientRect().top - sh.clientTop) + "px");
   sh.style.setProperty("--dth", hx.offsetHeight + "px");
 };
+if (/[?&]db28\b/.test(location.search)) document.documentElement.classList.add("db28");
