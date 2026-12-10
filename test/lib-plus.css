@@ -16,3 +16,10 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn{min-height:48px;padding:8px 14px;line-height:1.4;border:2px solid var(--k);border-radius:14px;box-shadow:2px 2px 0 var(--ks);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-base) var(--u-f);cursor:pointer}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
+
+/* ===== 改修案：作品の詳細で、上（ポスター・タイトル・ボタン・タブ）を残す ===== */
+html body .sheet:not(.form) .dhx:not(.yhx){position:sticky;top:var(--dtx,0px);z-index:3;background:var(--u-bg)}
+html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs{top:calc(var(--dtx,0px) + var(--dth,0px))}
+/* 上の段（前後・編集・✕）は透明のまま（ポスターの上端を隠さない）。上の部分の上のすき間は同じ地の色でうめる */
+html body .sheet:not(.form):has(.dhx:not(.yhx)) .dhead{background:transparent}
+html body .sheet:not(.form) .dhx:not(.yhx){box-shadow:0 calc(-1 * var(--dtx,0px)) 0 0 var(--u-bg)}
