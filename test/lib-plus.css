@@ -315,3 +315,34 @@ html.fdopen{overflow:hidden}
 .pprog .inum small{margin-left:1px;font:700 var(--fs-xs) var(--u-f);color:var(--u-sub)}
 .lhsec{font:900 var(--fs-m)/1.3 var(--u-f);letter-spacing:.04em;color:var(--u-ink)}
 @media (max-width:600px){.vtabs .gall{width:40px;padding:0;justify-content:center}.vtabs .gall span{display:none}}
+/* ===== 8回目：タブのボタンは「次に見る」の種類のボタンと同じ大きさ・形 ===== */
+.vtabs{gap:6px;padding-bottom:12px}
+.vt{position:relative;height:32px;padding:0 12px;border:2px solid var(--k);border-radius:999px;background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-s)/1 var(--u-f)}
+.vt::after{content:"";position:absolute;inset:-7px -3px}
+.vt.on{border-color:var(--k);background:var(--pop);color:var(--onpop);font-weight:700}
+@media (hover:hover){.vt:not(.on):hover{border-color:var(--k);background:var(--u-soft);color:var(--u-ink)}}
+.vt.vtadd,.vt.vtedit{width:32px;padding:0}
+.vt.vtadd{border-style:dashed;border-color:var(--k2);background:none}
+.vt.vtedit{border-color:transparent;background:none}
+.vt.vtadd svg,.vt.vtedit svg{width:15px;height:15px}
+.vt .vtdot{top:-4px;right:-2px;box-shadow:0 0 0 2px var(--u-bg)}
+.vtabs .gall{position:relative;height:32px;padding:0 12px 0 10px;border:2px solid var(--k2);font-size:var(--fs-s)}
+.vtabs .gall::after{content:"";position:absolute;inset:-7px -3px}
+@media (max-width:600px){.vtabs .gall{width:32px;padding:0}}
+@media (min-width:1000px){
+  .vt{height:34px;padding:0 14px;font-size:var(--fs-m)}
+  .vt.vtadd,.vt.vtedit{width:34px;padding:0}
+  .vtabs .gall{height:34px}
+}
+/* 画面の切り替え：前の画面が消えてから新しい画面を出す（2つの画面が重なって見えないように）。メニューは切り替えの動きをしない */
+::view-transition-old(root){animation:vtOut .1s ease-in both!important}
+::view-transition-new(root){animation:vtIn .2s .08s cubic-bezier(.2,.8,.2,1) both!important}
+::view-transition-group(dock),::view-transition-group(rail),::view-transition-group(hdr){animation:none!important}
+::view-transition-old(dock),::view-transition-old(rail),::view-transition-old(hdr){display:none!important}
+::view-transition-new(dock),::view-transition-new(rail),::view-transition-new(hdr){animation:none!important}
+/* 箱の中の欄は、上の［絞り込み・検索］［グリッド｜リスト］と同じ高さ（40） */
+.fdf{height:40px}
+.fdc{height:28px}
+.fdcx{height:28px}
+.fdclrw .lhclr{height:40px}
+.u-app .tdb .u-btn{min-height:34px;height:34px}

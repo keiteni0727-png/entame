@@ -820,7 +820,7 @@ document.addEventListener(
       return goVT();
     }
     if (d.gpick) return gpk ? gpClose() : gpOpen("head");
-    /* メニューの「ライブラリ」「コレクション」：ほかの画面からなら前に見ていたジャンルを開き、ジャンルを選ぶメニューも出す */
+    /* メニューの「ライブラリ」「コレクション」：ほかの画面からなら前に見ていたジャンルを開くだけ。もう一度押すとジャンルを選ぶメニュー */
     if (gpk) return gpClose();
     const g = d.nav;
     if ($("#layer").innerHTML) close();
@@ -830,7 +830,6 @@ document.addEventListener(
       lhOpen = false;
       setMode(navLast[g]);
       goVT();
-      setTimeout(() => gpOpen("nav", g), 60);
     } else gpOpen("nav", g);
   },
   true,
