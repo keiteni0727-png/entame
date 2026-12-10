@@ -140,3 +140,20 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
 .alm dl.alm-l{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
 .alm .alm-r dt{flex:none;width:5.5em}
 .alm .alm-r dd{flex:1;margin:0}
+
+/* ========== 改修案：スマホの今週の番組表（来クールと同じ形：時刻はカードの中、左の時刻と線の列はなくす、ポスターは小さめ） ========== */
+@media (max-width:899px){
+  html .wline .wcard.v-tl{grid-template-columns:60px minmax(0,1fr);grid-template-areas:"time time" "img body";column-gap:12px;row-gap:8px;margin:0 0 14px;padding:10px 10px 12px;border:2px solid var(--k);border-radius:16px;background:var(--u-surface);box-shadow:3px 3px 0 var(--ks)}
+  html .wline .wcard.v-tl:last-of-type{padding-bottom:12px;margin-bottom:4px}
+  html .wcard.v-tl::before,html .v-tl .wc-line{display:none}
+  html .wline .v-tl:not(.live) .wc-time{color:var(--u-accent)}
+  html .wline .v-tl .wc-time{font-size:18px;padding:0}
+  html .wline .v-tl.live .wc-time{color:var(--u-live)}
+  html .wline .v-tl .wc-img{width:60px;border-radius:9px}
+  html .wline .v-tl .wc-img .wc-kind{left:3px;bottom:3px}
+  html .wline .v-tl .wc-img .wc-kind .lab{font-size:9px;padding:0 4px}
+  html .wline .v-tl .wc-body{min-height:0}
+  html .wline .wcard.v-tl.nx{border-color:var(--k)}
+  html .wline .wcard.v-tl.live{border-color:var(--u-live)}
+  html .wline .wnow{margin:0 0 14px}
+}
