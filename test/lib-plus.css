@@ -157,3 +157,11 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
   html .wline .wcard.v-tl.live{border-color:var(--u-live)}
   html .wline .wnow{margin:0 0 14px}
 }
+/* 修正：ポスターの下が空かないように、配信サイトと「見た」ボタンはカードの幅いっぱい（来クールのボタンと同じ） */
+@media (max-width:899px){
+  html .wline .wcard.v-tl{grid-template-areas:"time time" "img main" "foot foot";align-items:start}
+  html .wline .v-tl .wc-body{display:contents}
+  html .wline .v-tl .wc-main{grid-area:main;align-self:center}
+  html .wline .v-tl .wc-foot2{grid-area:foot;min-height:0}
+  html .wline .v-tl .wc-foot2:not(:has(*:not(:empty))){display:none}
+}
