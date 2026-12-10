@@ -263,3 +263,37 @@ html.fdopen{overflow:hidden}
 /* 変更ありの●はタブの右上に重ねる（タブの幅が変わらないように） */
 .vt{position:relative}
 .vt .vtdot{position:absolute;top:3px;right:3px;width:9px;height:9px;box-shadow:0 0 0 2px var(--u-bg)}
+/* ===== 6回目：箱の中は項目名＋欄の並び（バクラクの絞り込みフォームの形） ===== */
+.lhgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px;margin-top:8px}
+@media (max-width:600px){.lhgrid{grid-template-columns:1fr 1fr;gap:8px 10px}}
+.fdw{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fdlab{font:700 var(--fs-s)/1.3 var(--u-f);color:var(--u-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fdf{display:flex;align-items:center;gap:2px;height:44px;box-sizing:border-box;padding:0 6px 0 6px;border:1.5px solid var(--u-strong);border-radius:10px;background:var(--u-surface);color:var(--u-ink);cursor:pointer;min-width:0}
+@media (hover:hover){.fdf:hover{border-color:var(--k2)}}
+.fdf:focus-visible{outline:3px solid var(--u-accent);outline-offset:1px}
+.fdf.open{border:2px solid var(--u-accent);padding:0 5px}
+.fdcs{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap}
+.fdall,.fdtx{padding:0 6px;font:500 var(--fs-base)/1 var(--u-f);color:var(--u-ink);overflow:hidden;text-overflow:ellipsis}
+.fdall{color:var(--u-sub)}
+.fdc{flex:none;display:inline-flex;align-items:center;max-width:100%;height:30px;padding-left:8px;border:1px solid var(--u-strong);border-radius:7px;background:var(--u-chip);font:700 var(--fs-s)/1 var(--u-f);color:var(--u-ink)}
+.fdc[hidden]{display:none}
+.fdcl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fdcx{flex:none;display:grid;place-items:center;width:28px;height:30px;padding:0;border:0;background:none;color:var(--u-sub);cursor:pointer}
+@media (hover:hover){.fdcx:hover{color:var(--u-danger)}}
+.fdmore{flex:none;padding:0 2px;font:800 var(--fs-s)/1 var(--fn);color:var(--u-sub)}
+.fdmore[hidden]{display:none}
+.fdfx{flex:none;display:grid;place-items:center;width:30px;height:40px;padding:0;border:0;background:none;color:var(--u-sub);cursor:pointer}
+.fdsep{flex:none;width:1px;height:20px;background:var(--u-line)}
+.fdf .lhtcv{flex:none;width:28px;color:var(--u-sub);transition:transform .15s}
+.fdf.open .lhtcv{transform:rotate(180deg)}
+.fd-row.fd-all{border-bottom:1px solid var(--u-line);border-radius:10px 10px 0 0;margin-bottom:4px}
+.fd-row.fd-all.on{background:var(--u-soft)}
+.u-app .lhopt .lhclr,.lhopt .lhclr{flex:none;margin-left:auto;min-height:40px;padding:0 6px;border:0;background:none;color:var(--u-acct);font:700 var(--fs-s) var(--u-f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.u-app .lhpan{padding:6px 12px 12px}
+.fdc{flex:0 1 auto;min-width:0}
+.fdcs.fit .fdc{flex:none;max-width:none}
+.fdall{color:var(--u-ink)}
+.fdf{padding-left:4px}
+.fdclrw{justify-content:flex-end}
+.fdclrw .lhclr{align-self:flex-start;height:44px;padding:0 4px;border:0;background:none;color:var(--u-acct);font:700 var(--fs-s) var(--u-f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fdclrw .lhclr:disabled{color:var(--u-sub);opacity:.5;text-decoration:none;cursor:default}

@@ -231,7 +231,12 @@ const FD_CATS = () =>
     ["era", "放送年"],
     ["series", "シリーズ"],
     ["miss", "要確認"],
+    ["sort", "並び順"],
+    ["grp", "グループ"],
   ].filter(Boolean);
+/* 1つだけ選ぶ項目（選んだら閉じる）。並び順・グループは「全て」がない */
+const FD_ONE = k => ["sub", "miss", "sort", "grp"].includes(k);
+const FD_FIX = k => k === "sort" || k === "grp";
 const FD_KEY = { st: "sf", type: "type", vod: "vod", slot: "slot", cour: "cour", era: "era", series: "series" };
 /* その項目だけ外したときの一覧（選択肢の横の数字用） */
 function fdBase(k) {
@@ -242,8 +247,9 @@ function fdBase(k) {
   Object.assign(state, keep);
   return l;
 }
-const fdSel = k => (k === "sub" ? (state.sub === "all" ? [] : [state.sub]) : k === "miss" ? (state.missOnly ? [state.missKey || "*"] : []) : k === "vod" || k === "slot" ? splitV(state[k]) : state[FD_KEY[k]]);
+const fdSel = k => (k === "sort" ? [state.sort] : k === "grp" ? [state.grp] : k === "sub" ? (state.sub === "all" ? [] : [state.sub]) : k === "miss" ? (state.missOnly ? [state.missKey || "*"] : []) : k === "vod" || k === "slot" ? splitV(state[k]) : state[FD_KEY[k]]);
 function fdOpts(k) {
+  if (FD_FIX(k)) return (k === "sort" ? SORTS : GROUPS).map(([v, lab]) => ({ v, lab }));
   const base = k === "sub" ? null : fdBase(k);
   const c = f => base.filter(f).length;
   if (k === "st") return STATUSES.map(v => ({ v, lab: stLabel(v), n: c(i => i.s === v), dot: `<i class="fst-dot s-${esc(v)}"></i>` }));
@@ -291,7 +297,10 @@ function fdOpts(k) {
   return [];
 }
 function fdToggle(k, v) {
-  if (k === "sub") state.sub = state.sub === v ? "all" : v;
+  if (FD_FIX(k)) {
+    state[k] = v;
+    saveUI();
+  } else if (k === "sub") state.sub = state.sub === v ? "all" : v;
   else if (k === "miss") {
     const on = state.missOnly && (state.missKey || "*") === v;
     state.missOnly = !on;
@@ -310,12 +319,39 @@ function fdClear(k) {
   else if (k === "miss") Object.assign(state, { missOnly: false, missKey: "" });
   else state[FD_KEY[k]] = Array.isArray(state[FD_KEY[k]]) ? [] : "";
 }
-const fdLab = (k, v) => (k === "st" ? stLabel(v) : k === "type" ? MEDIA_LAB[v] || v : k === "sub" ? { a: "アニメ映画", d: "実写映画" }[v] : k === "cour" ? courLabel(v) : k === "series" ? serLab(v) : k === "miss" ? (v === "*" ? "あり" : v) : v);
-function fdPill([k, name]) {
+const fdLab = (k, v) => (FD_FIX(k) ? ((k === "sort" ? SORTS : GROUPS).find(x => x[0] === v) || [, v])[1] : k === "st" ? stLabel(v) : k === "type" ? MEDIA_LAB[v] || v : k === "sub" ? { a: "アニメ映画", d: "実写映画" }[v] : k === "cour" ? courLabel(v) : k === "series" ? serLab(v) : k === "miss" ? (v === "*" ? "あり" : v) : v);
+/* 項目の欄（バクラクの絞り込みフォームの形）：上に項目名、欄の中に選んだものを札で（✕で外せる）。何も選んでいなければ「全て」。
+   欄の高さはいつも1行（入りきらない分は「+2」）なので、選んでもまわりが動かない */
+const XS = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function fdField([k, name]) {
   const sel = fdSel(k);
-  const val = sel.length ? `<span class="fdv">${esc(fdLab(k, sel[0]))}${sel.length > 1 ? ` 他${sel.length - 1}` : ""}</span>` : "";
-  return `<button type="button" class="fdp${sel.length ? " on" : ""}${fd && fd.k === k ? " open" : ""}" data-fdk="${k}" aria-haspopup="listbox" aria-expanded="${!!(fd && fd.k === k)}"><span class="fdn">${name}${sel.length ? "：" : ""}</span>${val}${ICS.cv}</button>`;
+  const fix = FD_FIX(k);
+  const open = !!(fd && fd.k === k);
+  const chips = sel.length
+    ? sel.map(v => (fix ? `<span class="fdtx">${esc(fdLab(k, v))}</span>` : `<span class="fdc"><span class="fdcl">${esc(fdLab(k, v))}</span><button type="button" class="fdcx" data-fdx="${k}" data-v="${esc(v)}" aria-label="${esc(fdLab(k, v))}を外す">${XS}</button></span>`)).join("")
+    : '<span class="fdall">全て</span>';
+  return `<div class="fdw"><span class="fdlab">${name}</span><div class="fdf${sel.length && !fix ? " on" : ""}${open ? " open" : ""}" data-fdk="${k}" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="${open}" aria-label="${name}"><span class="fdcs">${chips}<b class="fdmore" hidden></b></span><i class="fdsep"></i>${ICS.cv}</div></div>`;
 }
+/* 欄に入りきらない札は隠して「+2」と出す */
+function fdFit() {
+  document.querySelectorAll("#main .fdcs").forEach(c => {
+    const cs = [...c.querySelectorAll(".fdc")];
+    const more = c.querySelector(".fdmore");
+    if (!cs.length) return;
+    cs.forEach(x => (x.hidden = false));
+    more.hidden = true;
+    c.classList.add("fit");
+    let n = 0;
+    for (let i = cs.length - 1; i > 0 && c.scrollWidth > c.clientWidth + 1; i--) {
+      cs[i].hidden = true;
+      n++;
+      more.hidden = false;
+      more.textContent = "+" + n;
+    }
+    c.classList.remove("fit");
+  });
+}
+addEventListener("resize", fdFit);
 let fd = null; // 開いているプルダウン { k }
 function fdRender() {
   let box = document.getElementById("fdBox");
@@ -333,16 +369,17 @@ function fdRender() {
     qv = oq ? oq.value : "";
   const [, name] = FD_CATS().find(c => c[0] === fd.k) || [, ""];
   const sel = fdSel(fd.k);
-  const one = fd.k === "sub" || fd.k === "miss";
-  const rows = fdOpts(fd.k)
-    .filter(o => fd.k === "st" || fd.k === "sub" || o.n || sel.includes(o.v))
+  const one = FD_ONE(fd.k);
+  const all = FD_FIX(fd.k) ? "" : `<button type="button" class="fd-row fd-all${sel.length ? "" : " on"}" role="option" aria-selected="${!sel.length}" data-fdclr="1"><i class="fd-box${one ? " rad" : ""}">${sel.length ? "" : ICS.ck}</i><span class="fd-l">全て</span></button>`;
+  const rows = all + fdOpts(fd.k)
+    .filter(o => FD_FIX(fd.k) || fd.k === "st" || fd.k === "sub" || o.n || sel.includes(o.v))
     .map(o => {
       const on = sel.includes(o.v);
-      return `<button type="button" class="fd-row${on ? " on" : ""}" role="option" aria-selected="${on}" data-fdv="${esc(o.v)}" data-lab="${esc(norm(o.lab))}"><i class="fd-box${one ? " rad" : ""}">${on ? ICS.ck : ""}</i>${o.dot || ""}<span class="fd-l">${esc(o.lab)}</span><small>${o.n.toLocaleString()}</small></button>`;
+      return `<button type="button" class="fd-row${on ? " on" : ""}" role="option" aria-selected="${on}" data-fdv="${esc(o.v)}" data-lab="${esc(norm(o.lab))}"><i class="fd-box${one ? " rad" : ""}">${on ? ICS.ck : ""}</i>${o.dot || ""}<span class="fd-l">${esc(o.lab)}</span>${o.n == null ? "" : `<small>${o.n.toLocaleString()}</small>`}</button>`;
     })
     .join("");
   box.innerHTML = `<div class="fd-bg" data-fdclose="1"></div><div class="fd" role="dialog" aria-label="${esc(name)}">
-    <div class="fd-hd"><b>${esc(name)}</b><small>${one ? "1つ選べます" : "いくつでも選べます"}</small><button type="button" class="fd-clr${sel.length ? "" : " off"}" data-fdclr="1">クリア</button></div>
+    <div class="fd-hd"><b>${esc(name)}</b><small>${one ? "1つ選べます" : "いくつでも選べます"}</small></div>
     ${fd.k === "series" || fd.k === "cour" ? `<input class="u-input fd-q" id="fdq" type="search" autocomplete="off" placeholder="${fd.k === "series" ? "シリーズ名で探す" : "例：2025"}" aria-label="探す" value="${esc(qv)}">` : ""}
     <div class="fd-list" role="listbox" aria-multiselectable="${!one}">${rows || '<p class="fd-none">選べるものがありません</p>'}</div>
     <div class="fd-ft"><button type="button" class="fd-go" data-fdclose="1">${fdGoLab()}</button></div></div>`;
@@ -359,12 +396,11 @@ function fdSync() {
   if (!fd || !el) return fdRender();
   const sel = fdSel(fd.k);
   box.querySelectorAll(".fd-row").forEach(b => {
-    const on = sel.includes(b.dataset.fdv);
+    const on = b.classList.contains("fd-all") ? !sel.length : sel.includes(b.dataset.fdv);
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on);
     b.querySelector(".fd-box").innerHTML = on ? ICS.ck : "";
   });
-  box.querySelector(".fd-clr").classList.toggle("off", !sel.length);
   box.querySelector(".fd-go").textContent = fdGoLab();
   fdPlace(el);
 }
@@ -373,7 +409,7 @@ function fdPlace(el) {
   const pill = document.querySelector(`#main [data-fdk="${fd.k}"]`);
   if (!pill) return;
   const r = pill.getBoundingClientRect();
-  const w = Math.min(320, innerWidth - 24);
+  const w = Math.min(Math.max(r.width, 260), 340, innerWidth - 24);
   el.style.width = w + "px";
   el.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + "px";
   const nav = !IS_PC() && document.querySelector(".tbwrap");
@@ -383,7 +419,7 @@ function fdPlace(el) {
 }
 const fdFilter = v => {
   const q = norm(v || "");
-  document.querySelectorAll("#fdBox .fd-row").forEach(b => (b.hidden = !!q && !b.dataset.lab.includes(q)));
+  document.querySelectorAll("#fdBox .fd-row:not(.fd-all)").forEach(b => (b.hidden = !!q && !b.dataset.lab.includes(q)));
 };
 document.addEventListener("input", e => e.target.id === "fdq" && fdFilter(e.target.value));
 addEventListener("resize", () => fd && fdSync());
@@ -391,7 +427,7 @@ addEventListener("resize", () => fd && fdSync());
 function lhTopHtml(rows, n) {
   const cur = curTab();
   const dirty = tabDirty();
-  const extra = FD_CATS().filter(([k]) => fdSel(k).length).length + (state.q ? 1 : 0);
+  const extra = FD_CATS().filter(([k]) => !FD_FIX(k) && fdSel(k).length).length + (state.q ? 1 : 0);
   const open = lhOpen || !!state.q;
   const cnt = `<span class="lhcnt"><b>${rows.toLocaleString()}</b>件${rows < n ? `<small>（${n.toLocaleString()}作品）</small>` : ""}</span>`;
   const tog = `<button type="button" class="lhtog${open ? " open" : ""}" data-lhtog="1" aria-expanded="${open}" aria-label="絞り込み・検索" title="絞り込み・検索">${ICS.q}${ICS.f}<span class="lhtl">絞り込み・検索</span>${extra ? `<b class="lhtn">${extra}</b>` : ""}${ICS.cv}</button>`;
@@ -414,16 +450,12 @@ const tdirtyIn = () => {
   if (!tabDirty()) return "";
   return `<span class="tdin"><span class="tdmsg" title="「${esc(curTab().name)}」の条件を変えています"><i class="vtdot"></i>変更あり</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></span>`;
 };
-function lhPanelHtml(pop) {
-  const [, srtOn] = fBtnLab("sort");
-  const srtLab = SORTS.find(x => x[0] === state.sort)[1];
-  const any = FD_CATS().some(([k]) => fdSel(k).length) || state.q;
+function lhPanelHtml() {
+  const any = FD_CATS().some(([k]) => !FD_FIX(k) && fdSel(k).length) || state.q;
+  const dirty = tabDirty();
   return `<div class="lhq">${ICS.q}<input class="u-input" id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="タイトルで検索" value="${esc(state.q)}" aria-label="タイトルで検索">${state.q ? '<button type="button" class="lhqx" data-lhqx="1" aria-label="検索の文字を消す">✕</button>' : ""}</div>
-    <div class="lhpan"><div class="fwrap"><div class="fbar lhfb">
-      <button type="button" class="u-btn fb srt${srtOn ? " on" : ""}" ${FA.sort} aria-expanded="${state.fOpen === "sort"}" aria-label="並び順：${esc(srtLab)}" title="並び替え・グループ">${SORT_IC}<span class="fbl">${esc(srtShort(srtLab))}</span></button>
-      ${FD_CATS().map(fdPill).join("")}${any ? '<button type="button" class="lhclr" data-lhclr="1">すべて解除</button>' : ""}
-    </div>${pop}</div>
-    ${tabDirty() ? `<div class="lhopt">${tdirtyIn()}</div>` : ""}</div>`;
+    <div class="lhpan"><div class="lhgrid">${FD_CATS().map(fdField).join("")}<div class="fdw fdclrw"><button type="button" class="lhclr" data-lhclr="1" ${any ? "" : "disabled"}>条件をすべて解除</button></div></div>
+    ${dirty ? `<div class="lhopt">${tdirtyIn()}</div>` : ""}</div>`;
 }
 renderList = function () {
   if (!state.xser) tabSync();
@@ -456,21 +488,35 @@ renderList = function () {
       return r;
     });
   }
-  return `${lhTopHtml(rows, list.length)}${open ? lhPanelHtml(fPopHtml(panel ? panel() : "")) : ""}<div id="fshBox">${fSheetHtml()}</div>${list.length ? b2 : empty}`;
+  return `${lhTopHtml(rows, list.length)}${open ? lhPanelHtml() : ""}<div id="fshBox">${fSheetHtml()}</div>${list.length ? b2 : empty}`;
 };
 document.addEventListener(
   "click",
   e => {
-    const t = e.target.closest && e.target.closest("[data-vt],[data-lhtog],[data-lhqx],[data-lhclr],[data-tabadd],[data-tabsave],[data-tabreset],[data-fdk],[data-fdv],[data-fdclr],[data-fdclose],[data-sertog]");
+    const t = e.target.closest && e.target.closest("[data-vt],[data-lhtog],[data-lhqx],[data-lhclr],[data-tabadd],[data-tabsave],[data-tabreset],[data-fdx],[data-fdclr2],[data-fdk],[data-fdv],[data-fdclr],[data-fdclose],[data-sertog]");
     if (!t) return;
     e.stopPropagation();
     e.preventDefault();
     const d = t.dataset;
     if (d.sertog) serOpen.has(d.sertog) ? serOpen.delete(d.sertog) : serOpen.add(d.sertog);
     else if (d.fdclose) {
-      fd = null;
+      /* 外を押して閉じたとき、押した所が別の項目の欄なら、そのままその欄を開く */
+      let next = null;
+      if (t.classList.contains("fd-bg")) {
+        t.style.pointerEvents = "none";
+        const u = document.elementFromPoint(e.clientX, e.clientY);
+        t.style.pointerEvents = "";
+        const f = u && u.closest && u.closest("#main [data-fdk]");
+        if (f && !(u.closest("[data-fdx],[data-fdclr2]"))) next = f.dataset.fdk;
+      }
+      fd = next ? { k: next } : null;
       render();
       return fdRender();
+    } else if (d.fdx || d.fdclr2) {
+      /* 欄の中の札の✕・欄の✕（プルダウンは開いたまま、数字だけ変える） */
+      d.fdx ? fdToggle(d.fdx, d.v) : fdClear(d.fdclr2);
+      render();
+      return fd && fdSync();
     } else if (d.fdk) {
       fd = fd && fd.k === d.fdk ? null : { k: d.fdk };
       state.fOpen = "";
@@ -479,8 +525,10 @@ document.addEventListener(
     } else if ((d.fdv != null || d.fdclr) && fd) {
       /* 押したらすぐ一覧に反映。プルダウンは作り直さず、印と数字だけ変える（ちらつかないように） */
       d.fdclr ? fdClear(fd.k) : fdToggle(fd.k, d.fdv);
+      /* 1つだけ選ぶ項目は、選んだら閉じる */
+      if (FD_ONE(fd.k) && !d.fdclr) fd = null;
       render();
-      return fdSync();
+      return fd ? fdSync() : fdRender();
     } else if (d.tabsave) {
       const id = curTab().id;
       tabsSet(tabsOf().map(x => (x.id === id ? { ...x, f: tabSnap() } : x)));
@@ -524,6 +572,10 @@ document.addEventListener(
 /* 検索窓に入力している間は、検索窓だけ残してまわりを描き直す（入力中の文字・変換が消えないように） */
 const _setMain = setMain;
 setMain = function (html) {
+  setMain_(html);
+  fdFit();
+};
+function setMain_(html) {
   const main = $("#main");
   const oq = main.querySelector(":scope > .lhq");
   if (!oq || document.activeElement !== oq.querySelector("input") || !html.includes('<div class="lhq">')) return _setMain(html);
@@ -628,6 +680,13 @@ document.addEventListener("keydown", e => {
     qe = null;
     qeRender();
     render();
+  }
+});
+/* 項目の欄は Enter・スペースでも開く */
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("fdf")) {
+    e.preventDefault();
+    e.target.click();
   }
 });
 /* 編集画面の中で Enter を押したら確定（フォームの送信はしない） */
