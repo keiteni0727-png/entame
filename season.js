@@ -662,6 +662,14 @@ function stkUpd() {
   const h = el && getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0;
   document.documentElement.style.setProperty("--stk", h + "px");
   document.documentElement.classList.toggle("stk-down", scrollY > 4);
+  stkOn();
+}
+/* 上に残す部分が本当に上で止まっているか（止まっているときだけ上側を背景で塗る） */
+function stkOn() {
+  const el = [...document.querySelectorAll(STK_SEL)].find(e => e.offsetHeight && getComputedStyle(e).position === "sticky");
+  let on = false;
+  if (el) on = scrollY > 0 && el.getBoundingClientRect().top <= (parseFloat(getComputedStyle(el).top) || 0) + 0.5;
+  document.documentElement.classList.toggle("stk-on", on);
 }
 /* 来クール（スマホ・iPad）：アニメ／ドラマの切り替えと曜日のタブを1つの箱にまとめて固定（PC の7列は元の場所のまま） */
 const _renderWeekS = renderWeek;
@@ -673,6 +681,6 @@ renderWeek = function () {
   const bar = h.slice(a, b);
   return h.replace('<div class="nc-ph"><div class="wtabs nc-tabs"', `<div class="nc-ph"><div class="nc-top">${bar}<div class="wtabs nc-tabs"`).replace(/(<div class="nc-top">[\s\S]*?<div class="wtabs nc-tabs"[\s\S]*?<\/div>)/, "$1</div>");
 };
-addEventListener("scroll", () => document.documentElement.classList.toggle("stk-down", scrollY > 4), { passive: true });
+addEventListener("scroll", () => { document.documentElement.classList.toggle("stk-down", scrollY > 4); stkOn(); }, { passive: true });
 addEventListener("resize", stkUpd);
 new MutationObserver(() => requestAnimationFrame(stkUpd)).observe(document.getElementById("main") || document.body, { childList: true, subtree: true });

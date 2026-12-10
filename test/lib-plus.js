@@ -38,14 +38,3 @@ lhTopHtml = function (...x) {
     return `${p1} data-gsz="${nx}"${p2}aria-label="${lab}" title="${lab}">${VM_IC[gs] || VM_IC.m}`;
   });
 };
-
-/* 上に残す部分：本当に上に止まっているときだけ、上側を背景で塗る（止まる前は上の見出し「今夜の番組表」などを隠さない） */
-const stkOn = () => {
-  const el = [...document.querySelectorAll(STK_SEL)].find(e => e.offsetHeight && getComputedStyle(e).position === "sticky");
-  let on = false;
-  if (el) { const t = parseFloat(getComputedStyle(el).top) || 0; on = el.getBoundingClientRect().top <= t + 0.5 && scrollY > 0; }
-  document.documentElement.classList.toggle("stk-on", on);
-};
-addEventListener("scroll", stkOn, { passive: true });
-addEventListener("resize", stkOn);
-new MutationObserver(() => requestAnimationFrame(stkOn)).observe(document.getElementById("main") || document.body, { childList: true, subtree: true });

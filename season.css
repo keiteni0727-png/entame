@@ -8,7 +8,7 @@
 .nc-seg button b{font:900 var(--fs-m)/1 var(--fn);color:var(--u-accent)}
 .nc-seg [aria-pressed="true"] b{color:var(--onpop)}
 .nc-hidt{margin-left:0}
-.nc-note{margin:10px 0 0;font-size:var(--fs-xs);line-height:1.6;color:var(--u-sub)}
+.nc-note{margin:10px 0 12px;font-size:var(--fs-xs);line-height:1.6;color:var(--u-sub)}
 .nc-c{position:relative;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:8px;border:2px solid var(--k);border-radius:14px;background:var(--u-surface);box-shadow:3px 3px 0 var(--ks)}
 .nc-c.hid{opacity:.55;box-shadow:none;border-style:dashed}
 .nc-c.own{border-color:var(--u-ok)}
@@ -185,9 +185,10 @@ html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radi
 }
 
 /* ===== スクロールしても上の操作部分を固定（season.js の STK_SEL と同じ場所） ===== */
-html body main>.lhtop,html body main>.wtabs,html body main>.nx-bar,html body .rc-page>.rc-mode,html body .nc-ph>.nc-top{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdh,0px));z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(-100vmax -100vmax 0 -100vmax);padding-block:8px;margin-top:-8px}
+html body main>.lhtop,html body main>.wtabs,html body main>.nx-bar,html body .rc-page>.rc-mode,html body .nc-ph>.nc-top{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdh,0px));z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax);padding-block:8px;margin-top:-8px}
 /* 下にスクロールしたら、固定した部分の下に線 */
-html.stk-down body main>.lhtop,html.stk-down body main>.wtabs,html.stk-down body main>.nx-bar,html.stk-down body .rc-page>.rc-mode,html.stk-down body .nc-ph>.nc-top{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
+/* 本当に上で止まったときだけ上側まで塗り、下に線（止まる前に上の見出しを隠さないように） */
+html.stk-on body main>.lhtop,html.stk-on body main>.wtabs,html.stk-on body main>.nx-bar,html.stk-on body .rc-page>.rc-mode,html.stk-on body .nc-ph>.nc-top{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
 /* グループの見出しは固定した部分の真下に止める */
 html body .ghd{top:calc(env(safe-area-inset-top,0px) + var(--hdh,0px) + var(--stk,0px))}
 html body .muh{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdh,0px) + var(--stk,0px));z-index:2;background:var(--u-bg);padding-block:6px;margin-top:-6px}
