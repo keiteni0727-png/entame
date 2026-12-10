@@ -133,7 +133,7 @@ function ncCard(x) {
     : x.hid
       ? `<button type="button" class="nc-b nc-back" data-nc="back">戻す</button>`
       : `<button type="button" class="nc-b nc-yes" data-nc="add">見る</button><button type="button" class="nc-b nc-no" data-nc="hide">見ない</button>`;
-  return `<div class="nc-c${x.own ? " own" : ""}${x.hid ? " hid" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}">
+  return `<div class="nc-c${x.own ? " own" : ""}${x.hid ? " hid" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}" data-nc="info" role="button" tabindex="0" aria-label="「${esc(alTitle(m))}」のくわしい情報">
     <span class="nc-t${x.k === "d" ? " net" : ""}">${esc(top)}${x.k === "d" ? `<small>時間未定</small>` : ""}</span>
     <span class="nc-r">${alImg(m, "nc-i")}<span class="nc-x"><span class="nc-tr"><span class="nc-tag${x.seq ? " seq" : m.score ? "" : " none"}">${esc(tag)}</span>${m.popularity ? `<span class="nc-pop">リスト${esc(alPopFmt(m.popularity))}</span>` : ""}</span><b class="jbr">${jbr(alTitle(m))}</b>
       <small>${why ? `<span>${esc(why)}</span>` : ""}<span>${esc(ncStart(m))}</span>${labs.map(t => `<span>${esc(t)}</span>`).join("")}</small></span></span>
@@ -196,7 +196,7 @@ function renderNextCour() {
   const curL = cur === "-1" ? tbd : by(+cur);
   const ph = `${tabs}<section class="nc-day"><div class="wdayhd"><h2>${cur === "-1" ? "曜日・時間未定" : `${DOW[+cur]}曜日`}</h2><small>${curL.filter(y => !y.hid).length}本</small></div>${curL.length ? `<div class="nc-list">${curL.map(ncCard).join("")}</div>` : `<p class="empty">この曜日に始まる番組はありません</p>`}</section>`;
   setTimeout(() => ncNetsLoad(l), 0);
-  return head + bar + note + `<div class="nc-pc"><div class="wk7"><div class="k7g">${cols}</div>${more}</div></div><div class="nc-ph">${ph}</div>`;
+  return head + bar + note + `<div class="nc-popwrap">${ncPopHtml()}</div><div class="nc-pc"><div class="wk7"><div class="k7g">${cols}</div>${more}</div></div><div class="nc-ph">${ph}</div>`;
 }
 const _renderWeek = renderWeek;
 renderWeek = function () {
@@ -210,6 +210,7 @@ function ncHide(id, on) {
 }
 function ncClick(e) {
   const t = e.target.closest && e.target.closest("[data-wkc],[data-nck],[data-ncd],[data-nchid],[data-nc]");
+  if (t && t.dataset.nc === "info" && e.target.closest("a")) return false;
   if (!t) return false;
   const d = t.dataset;
   if (d.wkc) {
@@ -242,6 +243,9 @@ function ncClick(e) {
   const id = row.dataset.alid,
     k = row.dataset.alk;
   const x = (ncList() || []).find(n => String(n.m.id) === id);
+  if (d.nc === "info") return ncPopOpen(id), true;
+  if (d.nc === "pclose") return ncPopClose(), true;
+  ncPopId = "";
   if (d.nc === "add") {
     /* 見る：AniList（ドラマは TMDB）の情報を入れた追加画面を、ステータス「視聴中」で開く */
     openForm(null);
@@ -479,3 +483,104 @@ NX_ACTIONS.unshift(
 /* 説明文は短く（おすすめの見出しの横） */
 REC_TABS.best.sub = "75点以上・3万人以上";
 REC_TABS.season.sub = "65点以上・2,000人以上";
+
+
+/* ========== 小窓：原作・制作会社・PV（AniList のアニメ。来クール・続編・今期・名作の小窓で共通） ==========
+   小窓を開いたときに1作品ずつ AniList に聞いて、この端末に控える（2週間。最近の300件まで） */
+const K_ALMORE = "entame.al.more.v1";
+const AL_SRC = { ORIGINAL: "オリジナル", MANGA: "マンガ", LIGHT_NOVEL: "ライトノベル", NOVEL: "小説", WEB_NOVEL: "Web小説", VISUAL_NOVEL: "ノベルゲーム", VIDEO_GAME: "ゲーム", GAME: "ゲーム", COMIC: "コミック", MULTIMEDIA_PROJECT: "メディアミックス", PICTURE_BOOK: "絵本", LIVE_ACTION: "実写", ANIME: "アニメ", DOUJINSHI: "同人誌", OTHER: "その他" };
+AL.more = async id => {
+  const d = await AL.gql(`query($id:Int){Media(id:$id){id source studios(isMain:true){nodes{name}} trailer{id site thumbnail}}}`, { id: +id });
+  const m = d.Media || {};
+  return { src: m.source || "", st: (m.studios?.nodes || []).map(n => n.name).slice(0, 2), tr: m.trailer && m.trailer.id ? { id: m.trailer.id, site: m.trailer.site, th: m.trailer.thumbnail || "" } : null };
+};
+let alMore = ls.get(K_ALMORE) || {};
+const alMoreBusy = new Map(); // 番号 → "busy" / "err"
+function alMoreGet(id) {
+  const v = alMore[id];
+  if (v && Date.now() - v.at < 14 * 86400e3) return v;
+  if (!alMoreBusy.has(String(id))) alMoreLoad(id);
+  return null;
+}
+async function alMoreLoad(id) {
+  alMoreBusy.set(String(id), "busy");
+  try {
+    alMore[id] = { ...(await AL.more(id)), at: Date.now() };
+    alMoreBusy.delete(String(id));
+    const keep = Object.entries(alMore).sort((a, b) => b[1].at - a[1].at).slice(0, 300);
+    alMore = Object.fromEntries(keep);
+    ls.set(K_ALMORE, alMore);
+  } catch (e) {
+    console.warn("AniList", e);
+    alMoreBusy.set(String(id), "err");
+  }
+  alMoreRedraw(id);
+}
+/* 届いたら、開いている小窓だけ描き直す */
+function alMoreRedraw(id) {
+  id = String(id);
+  if (ncPopId === id) return ncDrawPop();
+  if (String(recPop) === id && $(".alsheet.rec .alr-popwrap")) return recDrawPop();
+  if (alPop === id && $(".alsheet:not(.rec) .aln-popwrap")) alDrawPop();
+}
+const trUrl = t => (t.site === "youtube" ? `https://www.youtube.com/watch?v=${encodeURIComponent(t.id)}` : t.site === "dailymotion" ? `https://www.dailymotion.com/video/${encodeURIComponent(t.id)}` : "");
+const trImg = t => t.th || (t.site === "youtube" ? `https://i.ytimg.com/vi/${encodeURIComponent(t.id)}/hqdefault.jpg` : "");
+function alMoreHtml(id) {
+  const v = alMoreGet(id);
+  const st = alMoreBusy.get(String(id));
+  if (!v) return `<div class="alm"><p class="alm-msg">${st === "err" ? "原作・制作会社・PVを読み込めませんでした" : "原作・制作会社・PVを読み込み中…"}</p></div>`;
+  const row = (k, t) => `<div class="alm-r"><dt>${k}</dt><dd>${t ? esc(t) : `<span class="alm-no">不明</span>`}</dd></div>`;
+  const u = v.tr && trUrl(v.tr);
+  const pv = u
+    ? `<a class="alm-pv" href="${esc(u)}" target="_blank" rel="noopener"><span class="alm-th">${trImg(v.tr) ? `<img src="${esc(trImg(v.tr))}" alt="" loading="lazy" onerror="this.remove()">` : ""}<i aria-hidden="true">▶</i></span><span>PVを見る</span></a>`
+    : `<p class="alm-msg">PVはまだありません</p>`;
+  return `<div class="alm"><dl class="alm-l">${row("原作", AL_SRC[v.src] || v.src)}${row("制作会社", v.st.join("・"))}</dl>${pv}</div>`;
+}
+const _alPopHtml = alPopHtml;
+alPopHtml = function (x) {
+  const h = _alPopHtml(x);
+  return x.k === "a" ? h.replace('<div class="alp-btns">', `${alMoreHtml(x.m.id)}<div class="alp-btns">`) : h;
+};
+const _recPopHtml = recPopHtml;
+recPopHtml = function () {
+  const h = _recPopHtml();
+  return h && recPop ? h.replace('<div class="alp-btns">', `${alMoreHtml(recPop)}<div class="alp-btns">`) : h;
+};
+
+/* 来クールの小窓：中身は続編の小窓と同じ。ボタンは「見る／見ない」（見ないにした作品は「戻す」） */
+let ncPopId = "";
+function ncPopHtml() {
+  const x = ncPopId && (ncList() || []).find(n => String(n.m.id) === ncPopId);
+  if (!x) return (ncPopId = ""), "";
+  return alPopHtml({ tab: "", ...x })
+    .replace(/data-alnote="pclose"/g, 'data-nc="pclose"')
+    .replace('data-alnote="add">登録する', 'data-nc="add">見る')
+    .replace('data-alnote="hide">非表示', x.hid ? 'data-nc="back">戻す' : 'data-nc="hide">見ない');
+}
+function ncDrawPop() {
+  const w = $(".nc-popwrap");
+  if (!w) return;
+  const had = !!w.firstElementChild;
+  w.innerHTML = ncPopHtml();
+  if (!had) w.querySelector(".alp-box button:not(.alp-x)")?.focus({ preventScroll: true });
+}
+function ncPopOpen(id) {
+  ncPopId = id;
+  ncDrawPop();
+}
+function ncPopClose() {
+  const id = ncPopId;
+  ncPopId = "";
+  ncDrawPop();
+  $(`.nc-c[data-alid="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+}
+/* ドラマのあらすじが届いたとき・Esc で閉じるとき：来クールの小窓を開いていればそちら */
+const _alOvLoad = alOvLoad;
+alOvLoad = async function (x) {
+  await _alOvLoad(x);
+  if (ncPopId) ncDrawPop();
+};
+const _alPopClose = alPopClose;
+alPopClose = function () {
+  return ncPopId ? ncPopClose() : _alPopClose();
+};
