@@ -157,3 +157,29 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
 /* 詳細の「〇〇で見る」ボタンのロゴ（白い丸角の台にのせる） */
 html .dtb.vod .dtb-lg{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#fff;flex:none}
 html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radius:4px;margin:0}
+
+/* ===== スマホ・iPad（幅899pxまで）の今週の番組表を小さいカードに（app.css より強く効くよう html body を付ける） ===== */
+@media (max-width:899px){
+  /* --- 小さいカード。時刻はタイトルの上、「見た」は右に縦に並べる。配信サイトはロゴだけ --- */
+  html body .wline .wcard.v-tl{grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"img time foot" "img main foot";column-gap:10px;row-gap:2px;align-items:center;margin:0 0 8px;padding:8px 10px 8px 8px;border-radius:14px;box-shadow:2px 2px 0 var(--ks)}
+  html body .wline .v-tl .wc-time{font-size:13px;line-height:1;align-self:end}
+  html body .wline .v-tl .wc-img{width:46px;border-radius:7px;align-self:center}
+  html body .wline .v-tl .wc-img .wc-kind{display:none}
+  html body .wline .v-tl .wc-main{align-self:start;gap:3px}
+  html body .wline .v-tl .wc-ttl{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html body .wline .v-tl .wc-bar{height:5px;margin:3px 0 1px}
+  html body .wline .v-tl .wc-sub{font-size:12px}
+  html body .wline .v-tl .wc-foot2{flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;align-self:stretch}
+  html body .wline .v-tl .wc-tags{display:flex;gap:4px}
+  html body .wline .v-tl .wc-tags .lab{font-size:0;padding:0;border:0;background:none;gap:0}
+  html body .wline .v-tl .wc-tags .lab .lgi{width:18px;height:18px;margin:0}
+  html body .wline .wcard.v-tl .wc-tick.u-btn{margin:0;height:32px;padding:0 10px 0 8px;font-size:12px;border-radius:10px}
+  html body .wline .wcard.v-tl .wc-tick .ck{width:13px;height:13px}
+  html body .wline .wcard.v-tl .wc-seal{transform:scale(.8);transform-origin:top right}
+
+}
+/* iPad（幅600〜899px）は2列（来クールと同じ） */
+@media (min-width:600px) and (max-width:899px){
+  html body .wline:has(.wcard.v-tl){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-items:stretch}
+  html body .wline .wnow{grid-column:1/-1}
+}

@@ -641,3 +641,10 @@ renderDetail = function (it) {
   const lg = logoImg(v);
   return lg ? h.replace(/(<a class="u-btn dtb vod[^>]*>)[\s\S]*?(<span>)/, `$1<span class="dtb-lg">${lg}</span>$2`) : h;
 };
+
+/* スマホ・iPadの今週の番組表（小さいカード）：「見た」ボタンは「✓ 4話」と短く（タイトルの幅を空ける） */
+const _weekCardS = weekCard;
+weekCard = function (...a) {
+  const h = _weekCardS.apply(this, a);
+  return h.replace(/(class="u-btn pri wc-tick" data-tick="[^"]*"[^>]*>[\s\S]*?)を見た<\/button>/, "$1</button>");
+};
