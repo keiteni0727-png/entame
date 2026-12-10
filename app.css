@@ -2138,11 +2138,11 @@ html[data-gsz="s"] .pgrid{--gc:3}
 /* 上の段の視聴ステータス：横のボタンと高さ・位置をそろえる。要確認の「!」は札の右上に小さく重ねる（画像に被らないように） */
 .dhead .dtop{position:relative;margin:0}
 .dhead .dtop .pill.dst{height:28px}
-/* 指で押す端末（スマホ・iPad）：上の段（視聴ステータス・前後・編集・✕）は押しやすい高さ44px */
+/* 指で押す端末（スマホ・iPad）：上の段（視聴ステータス・前後・編集・✕）は高さ36px（44pxは大きすぎたので 2026-12-10 に小さく） */
 @media (max-width:899px),(pointer:coarse){
-  .dhead .dtop .pill.dst{height:44px;padding:0 14px;font-size:15px}
-  .dhead .hdrow>.hdrow .u-btn.sm{height:44px;font-size:var(--fs-base)}
-  .dhead .hdrow>.hdrow .u-btn.icon.sm{width:44px}
+  .dhead .dtop .pill.dst{height:36px;padding:0 12px;font-size:14px}
+  .dhead .hdrow>.hdrow .u-btn.sm{height:36px;font-size:14px}
+  .dhead .hdrow>.hdrow .u-btn.icon.sm{width:36px}
 }
 .dhead .dtop .wnm{position:absolute;top:-7px;right:-7px;margin:0;z-index:2;box-shadow:0 0 0 2px var(--u-bg)}
 /* 上の段：前後・編集・✕だけ（右寄せ） */
