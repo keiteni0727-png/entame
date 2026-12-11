@@ -88,3 +88,24 @@ const _renderNextCourT = renderNextCour;
 renderNextCour = function () {
   return _renderNextCourT().replace(/>見ないにした作品も出す（(\d+)）</, (m, n) => `>見ないも出す<b>${n}</b><`);
 };
+
+/* ===== 絞り込み・検索をたたんでも、検索の言葉は消さない（たたむ＝隠すだけ。数字の札で「かかっている」ことが分かる）（2026-12-11〜 テスト） ===== */
+const _lhPanelHtmlT = lhPanelHtml;
+lhPanelHtml = function () { return lhOpen ? _lhPanelHtmlT() : ""; };
+const _lhTopHtmlT = lhTopHtml;
+lhTopHtml = function (...x) {
+  const h = _lhTopHtmlT.apply(this, x);
+  return lhOpen ? h : h.replace('class="lhtog open" data-lhtog="1" aria-expanded="true"', 'class="lhtog" data-lhtog="1" aria-expanded="false"');
+};
+addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-lhtog]");
+  if (!t) return;
+  e.stopPropagation();
+  e.preventDefault();
+  lhOpen = !lhOpen;
+  state.fOpen = "";
+  fd = null;
+  AD().persist();
+  render();
+  if (lhOpen && IS_PC()) setTimeout(() => $("#" + AD().qid)?.focus({ preventScroll: true }), 0);
+}, true);
