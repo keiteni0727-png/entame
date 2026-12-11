@@ -798,12 +798,13 @@ function lhTopHtml(rows, n, gall = "") {
   const tabs = tabsOf()
     .map(t => `<button type="button" class="vt${t.id === cur.id ? " on" : ""}" data-vt="${esc(t.id)}" aria-pressed="${t.id === cur.id}" title="${esc(tabDesc(t.f))}"><span>${esc(t.name)}</span>${t.id === cur.id ? `<i class="vtdot${dirty ? "" : " off"}"${dirty ? ' aria-label="変更あり"' : ""}></i>` : ""}</button>`)
     .join("");
-  /* グリッドを選んでいるときにもう一度押すと、大きい・小さいが切り替わる */
+  /* グリッドを選んでいるときにもう一度押すと、大→中→小→大と切り替わる */
   const g = ad.view && ad.view() === "grid",
     gs = gsz(),
     va = ad.vattr;
-  const glab = g ? (gs === "m" ? "グリッド（押すと小さく）" : "グリッド（押すと大きく）") : "グリッド";
-  const vseg = !va ? "" : `<span class="vseg" role="group" aria-label="表示"><button type="button" class="vsg${g ? " on" : ""}" ${va}="grid" data-gsz="${g ? (gs === "m" ? "s" : "m") : gs}" aria-pressed="${g}" aria-label="${glab}" title="${glab}">${gs === "s" ? VM_IC.s : VM_IC.m}</button><button type="button" class="vsg${g ? "" : " on"}" data-lview="list" aria-pressed="${!g}" aria-label="リスト" title="リスト">${VM_IC.l}</button></span>`.replace('data-lview="list"', `${va}="list"`);
+  const gn = { m: "s", s: "xs", xs: "m" }[gs] || "m";
+  const glab = g ? `グリッド（${GSZ_L[gs]}・押すと${GSZ_L[gn]}）` : "グリッド";
+  const vseg = !va ? "" : `<span class="vseg" role="group" aria-label="表示"><button type="button" class="vsg${g ? " on" : ""}" ${va}="grid" data-gsz="${g ? gn : gs}" aria-pressed="${g}" aria-label="${glab}" title="${glab}">${VM_IC[gs] || VM_IC.m}</button><button type="button" class="vsg${g ? "" : " on"}" data-lview="list" aria-pressed="${!g}" aria-label="リスト" title="リスト">${VM_IC.l}</button></span>`.replace('data-lview="list"', `${va}="list"`);
   const bar = dirty && !open
     ? `<div class="tdirty"><span><i class="vtdot"></i>「${esc(cur.name)}」の条件を変えています</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></div>`
     : "";
@@ -1079,8 +1080,9 @@ const VM_IC = {
   m: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
   s: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/><rect x="4" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/><rect x="16" y="16" width="4" height="4" rx="1"/></svg>',
   l: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>',
+  xs: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="3" height="3" rx=".7"/><rect x="8.5" y="4" width="3" height="3" rx=".7"/><rect x="13" y="4" width="3" height="3" rx=".7"/><rect x="17.5" y="4" width="3" height="3" rx=".7"/><rect x="4" y="8.5" width="3" height="3" rx=".7"/><rect x="8.5" y="8.5" width="3" height="3" rx=".7"/><rect x="13" y="8.5" width="3" height="3" rx=".7"/><rect x="17.5" y="8.5" width="3" height="3" rx=".7"/><rect x="4" y="13" width="3" height="3" rx=".7"/><rect x="8.5" y="13" width="3" height="3" rx=".7"/><rect x="13" y="13" width="3" height="3" rx=".7"/><rect x="17.5" y="13" width="3" height="3" rx=".7"/><rect x="4" y="17.5" width="3" height="3" rx=".7"/><rect x="8.5" y="17.5" width="3" height="3" rx=".7"/><rect x="13" y="17.5" width="3" height="3" rx=".7"/><rect x="17.5" y="17.5" width="3" height="3" rx=".7"/></svg>',
 };
-const VM_LAB = { "グリッド（ふつう）": ["大きく", VM_IC.m], "グリッド（小さめ）": ["小さく", VM_IC.s], リスト: ["リスト", VM_IC.l], すべて開く: ["すべて開く", GALL_OPEN_IC], すべて閉じる: ["すべて閉じる", GALL_CLOSE_IC] };
+const VM_LAB = { "グリッド（ふつう）": ["大", VM_IC.m], "グリッド（小さめ）": ["中", VM_IC.s], "グリッド（小）": ["小", VM_IC.xs], リスト: ["リスト", VM_IC.l], すべて開く: ["すべて開く", GALL_OPEN_IC], すべて閉じる: ["すべて閉じる", GALL_CLOSE_IC] };
 const vmRestyle = body =>
   body
     .replace(/<button type="button" class="vm-row( on)?" role="menuitemradio" aria-checked="(true|false)" ([^>]*)><span>([^<]*)<\/span>(?:<svg[\s\S]*?<\/svg>)?<\/button>/g, (m, on, ck, at, lab) => {

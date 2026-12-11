@@ -355,10 +355,10 @@ const VIEW_IC = {
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3" rx=".6"/><rect x="3.5" y="10.5" width="3" height="3" rx=".6"/><rect x="3.5" y="16.5" width="3" height="3" rx=".6"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>',
 };
-/* グリッドの大きさ（ふつう m／小さい s の2つ）。グリッド表示中にグリッドのボタンをもう一度押すと切り替わる。この端末だけ・全メニュー共通 */
+/* グリッドの大きさ（大 m／中 s／小 xs の3つ）。グリッド表示中にグリッドのボタンをもう一度押すと切り替わる。この端末だけ・全メニュー共通 */
 const K_GSZ = "adb.v3.gsz";
-const GSZ = ["m", "s"],
-  GSZ_L = { m: "ふつう", s: "小さめ" };
+const GSZ = ["m", "s", "xs"],
+  GSZ_L = { m: "大", s: "中", xs: "小" };
 const gsz = () => (GSZ.includes(ls.get(K_GSZ)) ? ls.get(K_GSZ) : "m");
 const gszApply = () => (document.documentElement.dataset.gsz = gsz());
 gszApply();

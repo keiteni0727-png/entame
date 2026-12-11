@@ -531,7 +531,7 @@ function vmenuPlace(body) {
   let menu = "";
   if (vt) {
     const [, a, cur] = vt;
-    menu += `<p class="vm-h">表示</p>${row(`${a}="grid" data-gsz="m"`, "グリッド（ふつう）", cur === "grid" && gsz() === "m")}${row(`${a}="grid" data-gsz="s"`, "グリッド（小さめ）", cur === "grid" && gsz() === "s")}${row(`${a}="list"`, "リスト", cur === "list")}`;
+    menu += `<p class="vm-h">表示</p>${row(`${a}="grid" data-gsz="m"`, "グリッド（ふつう）", cur === "grid" && gsz() === "m")}${row(`${a}="grid" data-gsz="s"`, "グリッド（小さめ）", cur === "grid" && gsz() === "s")}${row(`${a}="grid" data-gsz="xs"`, "グリッド（小）", cur === "grid" && gsz() === "xs")}${row(`${a}="list"`, "リスト", cur === "list")}`;
   }
   if (gb) {
     const [, keys, all] = gb;

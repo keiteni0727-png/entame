@@ -1787,6 +1787,23 @@ html[data-gsz="s"] .pgrid{--gc:3}
   .ygrid{--gc:4}
   html[data-gsz="s"] .ygrid{--gc:6}
 }
+/* グリッドの大きさ「小」（xs）：1列の枚数 スマホ4・iPad7・PC12（YouTubeは 4・5・8）。札・タイトル・進み具合も少し小さく */
+html[data-gsz="xs"] .pgrid{--gc:4;gap:16px 10px}
+html[data-gsz="xs"] .ygrid{--gc:4}
+@media (min-width:600px) and (max-width:899px){
+  html[data-gsz="xs"] .pgrid{--gc:7;gap:18px 12px}
+  html[data-gsz="xs"] .ygrid{--gc:5}
+}
+@media (min-width:900px){
+  html[data-gsz="xs"] .pgrid{--gc:12;gap:20px 12px}
+  html[data-gsz="xs"] .ygrid{--gc:8}
+}
+html[data-gsz="xs"] .pseal{left:-4px;top:6px;padding:1px 5px;border-width:1.5px;border-radius:6px;font-size:10px;box-shadow:1.5px 1.5px 0 var(--ks)}
+html[data-gsz="xs"] .pbot{left:4px;right:4px;bottom:4px;transform:scale(.85);transform-origin:left bottom}
+html[data-gsz="xs"] .pttl{font-size:12px;line-height:1.35}
+html[data-gsz="xs"] .pprog{gap:4px}
+html[data-gsz="xs"] .pprog b{font-size:10px}
+html[data-gsz="xs"] .pcell{gap:6px}
 .pcell{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:0;border:0;background:none;text-align:left;font:inherit;color:var(--u-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pimg{position:relative;display:block;aspect-ratio:2/3;border:2px solid var(--k);border-radius:14px;box-shadow:4px 4px 0 var(--ks);overflow:hidden;background:var(--u-soft);transform:rotate(var(--rot,0deg))}
 .pcell:nth-child(5n+1){--rot:-3deg}

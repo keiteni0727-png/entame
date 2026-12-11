@@ -204,3 +204,7 @@ html body main>.wtabs{margin-bottom:6px}
   html body .k7col>.k7h{position:sticky;top:calc(var(--hdh,0px) + 8px);z-index:3}
   html body .k7col>.k7h::before{content:"";position:absolute;left:-8px;right:-8px;top:-12px;height:10px;background:var(--u-bg)}
 }
+
+/* 番組表の見出し（今週／来クールのボタン）：上で止まる前は、下の曜日タブの背景に下側が隠れないよう手前に出す */
+html:not(.stk-on) body main>.whd{position:relative;z-index:5}
+html body main>.whd{margin-bottom:8px}
