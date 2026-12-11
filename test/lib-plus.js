@@ -12,3 +12,62 @@ syncDhh = function () {
   if (!sh.scrollTop) sh.style.setProperty("--dtx", Math.round(hx.getBoundingClientRect().top - sh.getBoundingClientRect().top - sh.clientTop) + "px");
   sh.style.setProperty("--dth", hx.offsetHeight + "px");
 };
+
+/* ===== 配信サイトと配信URLをまとめる：配信サイトは入力せず、配信URLから決める（2026-12-11〜 テスト） ===== */
+const VSITE_NAME = { netflix: "Netflix", disney: "Disney＋", abema: "ABEMA", unext: "U-NEXT", amazon: "Prime Video", danime: "dアニメストア", lemino: "Lemino", tver: "TVer", youtube: "YouTube", apple: "Apple TV", crunchyroll: "Crunchyroll" };
+/* 共有した文（「〇〇」をU-NEXTで視聴 https://…）からURLだけを取り出す。U-NEXT の共有用アドレス（video-share.unext.jp）も読めるように */
+const _normVurlV = normVurl;
+normVurl = function (u) {
+  let s = String(u || "").trim();
+  const m = /https?:\/\/\S+/.exec(s);
+  if (m && m.index > 0) s = m[0];
+  s = s.replace(/^(https?:\/\/)?video-share\.unext\.jp\/video\//i, "https://video.unext.jp/");
+  return _normVurlV(s);
+};
+const vurlSiteName = u => VSITE_NAME[vurlSite(normVurl(u))] || "";
+/* 作品の配信サイトを配信URLから決める（配信の番組は plat、それ以外は vods） */
+const vodSync = i => {
+  if (!i) return;
+  const n = vurlSiteName(i.vurl), l = n ? [n] : [];
+  if ((i.media || "tv") === "stream") { i.plat = l; i.vods = []; } else i.vods = l;
+};
+const _renderV = render;
+render = function (...x) { items.forEach(vodSync); return _renderV.apply(this, x); };
+/* 要確認：配信サイトの項目と「配信URLのずれ」はなくす。配信URLがない（「なし」も付いていない）ときだけ出す */
+for (let k = MISS_CHECKS.length - 1; k >= 0; k--) {
+  const c = MISS_CHECKS[k];
+  if (c.k === "配信サイト" || c.k === "配信URLのずれ") MISS_CHECKS.splice(k, 1);
+  else if (c.k === "配信URL") c.test = x => !(x.i.vurl || "").trim() && !["vurl", "vods", "plat"].some(k => nofHas(x.i, k));
+}
+/* 編集画面：配信サイトの欄をなくし、配信URLの欄をいつも出す。入れたURLから分かったサイトを下に出す */
+const vurlHint = u => {
+  const s = String(u || "").trim();
+  if (!s) return "Netflix・U-NEXT などの作品ページのURL。URLが取れないときはサイトの入口のURL（例：https://www.disneyplus.com）";
+  const n = vurlSiteName(s);
+  return n ? `${logoImg(n)}<b>${esc(n)}</b> のボタンになります` : "どの配信サイトか分かりませんでした";
+};
+const _formHtmlV = formHtml;
+formHtml = function () {
+  if (form) vodSync(form);
+  const t = document.createElement("template");
+  t.innerHTML = _formHtmlV();
+  const site = [...t.content.querySelectorAll(".field > span")].find(s => s.textContent === "配信サイト");
+  const old = t.content.querySelector("#f-vurl");
+  const oldF = old && old.closest(".field.full");
+  const mine = document.createElement("div");
+  mine.className = "field full fchk vurl-one";
+  mine.innerHTML = `<label class="field" for="f-vurl"><span>配信URL</span></label><input id="f-vurl" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(form ? form.vurl || "" : "")}">${nofBox("vurl")}<small class="vurl-hint">${vurlHint(form && form.vurl)}</small>`;
+  const row = site && site.closest(".frow3");
+  if (row) row.replaceWith(mine);
+  else if (oldF) oldF.replaceWith(mine);
+  if (row && oldF) oldF.remove();
+  return t.innerHTML;
+};
+document.addEventListener("input", e => {
+  if (e.target.id !== "f-vurl") return;
+  const h = e.target.parentNode.querySelector(".vurl-hint");
+  if (h) h.innerHTML = vurlHint(e.target.value);
+}, true);
+/* 詳細：「配信サイト」の行は出さない（上の「〇〇で見る」ボタンだけにする） */
+const dropVodRow = () => document.querySelectorAll("#layer .dinfo-row").forEach(r => { const k = r.querySelector(".dinfo-k"); if (k && k.textContent.trim() === "配信サイト") r.remove(); });
+new MutationObserver(dropVodRow).observe(document.getElementById("layer") || document.body, { childList: true, subtree: true });
