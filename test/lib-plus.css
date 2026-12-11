@@ -33,3 +33,27 @@ html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::befo
 .vurl-one .vurl-hint{display:flex;align-items:center;gap:6px;grid-column:1/-1;margin-top:6px;font-size:var(--fs-xs);line-height:1.5;color:var(--u-sub)}
 .vurl-one .vurl-hint b{color:var(--u-ink)}
 .vurl-one .vurl-hint .lgi{width:18px;height:18px;border-radius:4px;flex:none}
+/* 編集画面：下のキャンセル・保存の段を、入力欄の表より手前に（スクロールすると表がボタンの上にかぶっていたため） */
+html body .sheet.form .ffoot{z-index:6}
+/* 来クール：小さいカード（画像・時間・札・タイトル2行・開始日）。見る・見ないは押したときの小窓で */
+html body .nc-c.nc2{flex-direction:row;align-items:flex-start;gap:10px;margin-bottom:8px;padding:8px 10px;box-shadow:2px 2px 0 var(--ks)}
+html body .nc-list{gap:8px}
+html body .nc-list .nc-c.nc2{margin:0;padding:8px 10px;gap:10px}
+html body .nc-c.nc2 .nc-i{width:44px;height:62px}
+html body .nc-c.nc2 .nc-x{gap:2px;flex:1}
+html body .nc-c.nc2 .nc-tr{gap:4px 6px}
+html body .nc-c.nc2 .nc-t{font-size:14px;line-height:1.3}
+html body .nc-c.nc2 .nc-t.net{font-size:var(--fs-s)}
+html body .nc-c.nc2 .nc-x b{-webkit-line-clamp:2;font-size:14px;line-height:1.35}
+html body .nc-c.nc2 .nc-x small{gap:0 6px}
+html body .nc-st{margin-left:auto;padding:0 6px;border-radius:6px;background:var(--u-soft);color:var(--u-sub);font:800 10px/1.7 var(--u-f);white-space:nowrap}
+html body .nc-st.own{background:var(--u-ok2);color:var(--u-ok)}
+/* PC の7列：画像を小さめに */
+html body .k7col .nc-c.nc2{padding:7px 8px;gap:7px}
+html body .k7col .nc-c.nc2 .nc-i{width:34px;height:48px;border-radius:6px}
+html body .k7col .nc-c.nc2 .nc-x b{font-size:13px}
+/* 上の部分：「見ないも出す」は小さく右に。説明文との間を詰める */
+html body .nc-bar{flex-wrap:nowrap}
+html body .nc-bar .nc-hidt{margin-left:auto;height:28px;font-size:var(--fs-xs)}
+html body .nc-bar .nc-hidt b{margin-left:2px;font-family:var(--fn);font-weight:800}
+html body .nc-bar .nc-hidt::before{width:16px;height:16px}

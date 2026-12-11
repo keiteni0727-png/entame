@@ -71,3 +71,20 @@ document.addEventListener("input", e => {
 /* 詳細：「配信サイト」の行は出さない（上の「〇〇で見る」ボタンだけにする） */
 const dropVodRow = () => document.querySelectorAll("#layer .dinfo-row").forEach(r => { const k = r.querySelector(".dinfo-k"); if (k && k.textContent.trim() === "配信サイト") r.remove(); });
 new MutationObserver(dropVodRow).observe(document.getElementById("layer") || document.body, { childList: true, subtree: true });
+
+/* ===== 来クール：一覧のカードを小さく（見る・見ないは押したときの小窓だけに）。1画面に多く出す（2026-12-11〜 テスト） ===== */
+ncCard = function (x) {
+  const m = x.m;
+  const nets = ncNets(x);
+  const top = x.k === "a" ? x.sl.hm || "時間未定" : nets[0] || "放送局 確認中";
+  const tag = x.seq ? x.seq.tag : m.score ? `★${m.score}` : "新作";
+  const why = x.seq ? `「${x.seq.base.t}」の${x.seq.why}` : "";
+  const sub = [why, ncStart(m), ...(x.k === "a" ? nets.slice(0, 1) : [])].filter(Boolean);
+  const st = x.own ? `<span class="nc-st own">登録済み</span>` : x.hid ? `<span class="nc-st">見ない</span>` : "";
+  return `<div class="nc-c nc2${x.own ? " own" : ""}${x.hid ? " hid" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}" data-nc="info" role="button" tabindex="0" aria-label="「${esc(alTitle(m))}」のくわしい情報">
+    ${alImg(m, "nc-i")}<span class="nc-x"><span class="nc-tr"><span class="nc-t${x.k === "d" ? " net" : ""}">${esc(top)}</span><span class="nc-tag${x.seq ? " seq" : m.score ? "" : " none"}">${esc(tag)}</span>${m.popularity ? `<span class="nc-pop">リスト${esc(alPopFmt(m.popularity))}</span>` : ""}${st}</span><b class="jbr">${jbr(alTitle(m))}</b>${sub.length ? `<small>${sub.map(t => `<span>${esc(t)}</span>`).join("")}</small>` : ""}</span></div>`;
+};
+const _renderNextCourT = renderNextCour;
+renderNextCour = function () {
+  return _renderNextCourT().replace(/>見ないにした作品も出す（(\d+)）</, (m, n) => `>見ないも出す<b>${n}</b><`);
+};
