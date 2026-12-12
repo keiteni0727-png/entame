@@ -1,6 +1,6 @@
 /* ===================== TMDB から作品の情報を取る（画面には触らない） =====================
    TMDB（https://www.themoviedb.org）：ドラマ・映画などアニメ以外の作品用。APIキー（無料）が必要で、設定の「TMDB APIキー」に入れる（master.tmdbKey）。
-   取れるもの：タイトル・開始日／終了日・放送局・縦画像・公式サイト・Netflixで配信しているか。放送時間・NetflixのURLは取れない。
+   取れるもの：タイトル・開始日／終了日・放送局・縦画像・横長の背景画像・公式サイト・Netflixで配信しているか。放送時間・NetflixのURLは取れない。
    画面（al-ui.js）で AniList と同じように扱えるよう、結果は AniList と同じ形（title.native・startDate など）にそろえて返す。
    作品の番号は「tv:123」「movie:123」の文字（テレビと映画で番号が別のため） */
 (() => {
@@ -196,5 +196,13 @@
     });
   }
 
-  globalThis.TM = { search, detail, splitSeason, upcoming, hasKey: () => !!key() };
+  /* 詳細の上の帯：横長の背景画像（backdrop_path、16:9）。シーズンの番号付き（tv:123:2）は作品全体の画像を使う。ないときは "" */
+  async function backdrop(id) {
+    const [type, n] = String(id || "").split(":");
+    if (!(type === "tv" || type === "movie") || !n) return "";
+    const x = await get(`/${type}/${n}`);
+    return x && x.backdrop_path ? `${IMG}w780${x.backdrop_path}` : "";
+  }
+
+  globalThis.TM = { search, detail, splitSeason, upcoming, backdrop, hasKey: () => !!key() };
 })();

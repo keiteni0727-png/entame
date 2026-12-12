@@ -1451,30 +1451,36 @@ const alStDetail = i => {
   const v = alStOf(i);
   return v ? `<div class="ast-d">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>リスト ${alPopFmt(v[1])}</span>` : ""}</div>` : "";
 };
-/* 詳細の上の帯：AniList の横長の画像（bannerImage）。作品を開いたときに1回だけ聞き、この端末に覚える（ない作品は "" を覚える） */
+/* 詳細の上の帯：横長の画像。AniList とつながっている作品は AniList のバナー（bannerImage）、
+   TMDB とつながっている作品は TMDB の背景画像（backdrop_path）。作品を開いたときに1回だけ聞き、この端末に覚える（ない作品は "" を覚える）。
+   覚えるキー：AniList は作品番号（数字）、TMDB は「tm:tv:123」のような文字 */
 const K_BNR = "entame.al.bnr.v1";
 const alBnr = ls.get(K_BNR) || {};
 const alBnrBusy = new Set();
-async function alBnrLoad(id) {
-  if (alBnrBusy.has(id) || id in alBnr) return;
-  alBnrBusy.add(id);
+const bnrKeyOf = it => (!it ? "" : it.al ? String(it.al) : it.tm && typeof TM === "object" && TM.hasKey() ? "tm:" + it.tm : "");
+async function alBnrLoad(it, k) {
+  if (alBnrBusy.has(k) || k in alBnr) return;
+  alBnrBusy.add(k);
   try {
-    const d = await AL.gql("query($id:Int){Media(id:$id){bannerImage}}", { id: +id });
-    alBnr[id] = (d.Media && d.Media.bannerImage) || "";
+    if (it.al) {
+      const d = await AL.gql("query($id:Int){Media(id:$id){bannerImage}}", { id: +it.al });
+      alBnr[k] = (d.Media && d.Media.bannerImage) || "";
+    } else alBnr[k] = await TM.backdrop(it.tm);
     ls.set(K_BNR, alBnr);
   } catch (e) {
-    console.warn("AniList", e);
+    console.warn(it.al ? "AniList" : "TMDB", e);
     return;
   } finally {
-    alBnrBusy.delete(id);
+    alBnrBusy.delete(k);
   }
-  const it = openId && items.find(x => x.id === openId);
-  if (it && it.al === id) refreshSheet();
+  const cur = openId && items.find(x => x.id === openId);
+  if (cur && bnrKeyOf(cur) === k) refreshSheet();
 }
 const alBnrOf = it => {
-  if (!it || !it.al) return "";
-  if (!(it.al in alBnr)) alBnrLoad(it.al);
-  return alBnr[it.al] || "";
+  const k = bnrKeyOf(it);
+  if (!k) return "";
+  if (!(k in alBnr)) alBnrLoad(it, k);
+  return alBnr[k] || "";
 };
 /* 設定の「連携」：最後に確認した時刻 */
 const alStSetRow = () =>

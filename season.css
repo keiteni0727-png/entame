@@ -213,9 +213,14 @@ html body .sheet:not(.form) .dhx:not(.yhx)+.dnote-wrap{margin-top:0}
 
 /* タブのすぐ下：スクロールしたら、下の枠の上の辺（線と角）をタブの下に残し、中身はふわっと消えるように（ぶつ切りに見せない） */
 html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs{box-shadow:none}
-html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{content:"";display:block;position:absolute;z-index:1;left:10px;right:10px;top:100%;margin-top:-2px;height:22px;border:2px solid var(--k);border-bottom:0;border-radius:0 16px 0 0;background:linear-gradient(#fffdf9 40%,rgba(255,253,249,0));box-shadow:4px 4px 0 var(--ks);clip-path:inset(-4px -8px 0 -4px);pointer-events:none}
+/* 下の枠の上の辺（線と右の角）は、スクロールの前からタブの段が描く（枠の本当の上の辺は見せない）。
+   スクロールし始めに枠の線がタブの後ろへ動いたり、線が入れかわって2pxずれたりしないように。スクロールしたら中身をふわっと消す */
+html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote{border-top-color:transparent}
+html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{content:"";display:block;position:absolute;z-index:1;left:10px;right:10px;top:100%;height:22px;box-sizing:border-box;border:2px solid var(--k);border-bottom:0;border-radius:0 16px 0 0;background:linear-gradient(to left,#fffdf9 14px,transparent 14px);box-shadow:4px 4px 0 var(--ks);clip-path:inset(-4px -8px 0 -4px);pointer-events:none}
+html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(#fffdf9 40%,rgba(255,253,249,0))}
+html.th-d body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(to left,var(--u-surface) 14px,transparent 14px)}
 html.th-d body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(var(--u-surface) 40%,transparent)}
-html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::before{content:"";display:block!important;position:absolute;z-index:1;right:2px;width:10px;top:100%;margin-top:-2px;height:18px;background:var(--u-bg);pointer-events:none}
+html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::before{content:"";display:block!important;position:absolute;z-index:1;right:2px;width:18px;top:100%;height:18px;background:var(--u-bg);pointer-events:none}
 /* 配信URLの欄：入れたURLから分かった配信サイトを下に小さく出す */
 .vurl-one .vurl-hint{display:flex;align-items:center;gap:6px;grid-column:1/-1;margin-top:6px;font-size:var(--fs-xs);line-height:1.5;color:var(--u-sub)}
 .vurl-one .vurl-hint b{color:var(--u-ink)}
