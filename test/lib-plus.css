@@ -40,12 +40,12 @@ html:is(.dbg-a,.dbg-b) .sheet.t-ep:has(.dhx .dbg) .dnote-tabs [data-dtab="ep"]{b
 /* 上の段のボタン（前後・編集・✕）も、すりガラスにして画像の上で読めるように */
 html:is(.dbg-a,.dbg-b) .sheet:has(.dhx .dbg) .dhead .u-btn:not(.pill){background:color-mix(in srgb,var(--u-surface) 70%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 
-/* 案A シネマ：画像の形がうっすら分かるくらいのぼかし。暗く落として、タブの所で地の色へなじませる */
-html.dbg-a .dbg .dbgi{filter:blur(8px) saturate(1.1);transform:scale(1.1)}
-html.dbg-a .dbg::after{background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 30%,transparent) 0%,color-mix(in srgb,var(--u-bg) 50%,transparent) 50%,color-mix(in srgb,var(--u-bg) 80%,transparent) 82%,var(--u-bg) 100%)}
-html.dbg-a .sheet:has(.dhx .dbg) .dhx h3{text-shadow:0 2px 10px color-mix(in srgb,var(--u-bg) 80%,transparent)}
+/* 案A：ぼかしは軽め（絵がしっかり分かる）。下へ行くほど地の色へなじませる */
+html.dbg-a .dbg .dbgi{filter:blur(3px);transform:scale(1.04);object-position:50% 25%}
+html.dbg-a .dbg::after{background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 35%,transparent) 0%,color-mix(in srgb,var(--u-bg) 45%,transparent) 55%,color-mix(in srgb,var(--u-bg) 75%,transparent) 85%,var(--u-bg) 100%)}
+html.dbg-a .sheet:has(.dhx .dbg) .dhx h3{text-shadow:0 1px 2px var(--u-bg),0 2px 12px var(--u-bg)}
 
-/* 案B にじみ：形は消して、画像の色だけが広がる。明るめ・あざやかめで、下の方だけ地の色へ */
-html.dbg-b .dbg .dbgi{filter:blur(44px) saturate(2.4) brightness(1.15);transform:scale(1.8)}
-html.dbg-b .dbg::after{background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 10%,transparent) 0%,color-mix(in srgb,var(--u-bg) 25%,transparent) 65%,var(--u-bg) 100%)}
-html.dbg-b .sheet:has(.dhx .dbg) .dhx .dtimg{box-shadow:0 10px 30px rgba(0,0,0,.45);border-color:rgba(255,255,255,.5)}
+/* 案B：少しだけぼかす（6px）。暗さも少し強め */
+html.dbg-b .dbg .dbgi{filter:blur(6px);transform:scale(1.06);object-position:50% 25%}
+html.dbg-b .dbg::after{background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 45%,transparent) 0%,color-mix(in srgb,var(--u-bg) 55%,transparent) 55%,color-mix(in srgb,var(--u-bg) 80%,transparent) 85%,var(--u-bg) 100%)}
+html.dbg-b .sheet:has(.dhx .dbg) .dhx h3{text-shadow:0 1px 2px var(--u-bg),0 2px 12px var(--u-bg)}
