@@ -1451,6 +1451,31 @@ const alStDetail = i => {
   const v = alStOf(i);
   return v ? `<div class="ast-d">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>リスト ${alPopFmt(v[1])}</span>` : ""}</div>` : "";
 };
+/* 詳細の上の帯：AniList の横長の画像（bannerImage）。作品を開いたときに1回だけ聞き、この端末に覚える（ない作品は "" を覚える） */
+const K_BNR = "entame.al.bnr.v1";
+const alBnr = ls.get(K_BNR) || {};
+const alBnrBusy = new Set();
+async function alBnrLoad(id) {
+  if (alBnrBusy.has(id) || id in alBnr) return;
+  alBnrBusy.add(id);
+  try {
+    const d = await AL.gql("query($id:Int){Media(id:$id){bannerImage}}", { id: +id });
+    alBnr[id] = (d.Media && d.Media.bannerImage) || "";
+    ls.set(K_BNR, alBnr);
+  } catch (e) {
+    console.warn("AniList", e);
+    return;
+  } finally {
+    alBnrBusy.delete(id);
+  }
+  const it = openId && items.find(x => x.id === openId);
+  if (it && it.al === id) refreshSheet();
+}
+const alBnrOf = it => {
+  if (!it || !it.al) return "";
+  if (!(it.al in alBnr)) alBnrLoad(it.al);
+  return alBnr[it.al] || "";
+};
 /* 設定の「連携」：最後に確認した時刻 */
 const alStSetRow = () =>
   `<div class="setrow static">${setIc("star")}<span class="setl">AniList<small class="setsm">点数・リスト数（週1回）：${alSt.at ? `${esc(fmtAt(alSt.at))}に確認` : "未確認"}</small></span></div>`;
