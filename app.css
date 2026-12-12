@@ -2472,6 +2472,16 @@ html.th-d .di-cour{background:rgba(255,210,63,.18);color:var(--pop)}
 .dnote .dp-info{padding-top:0!important}
 .dnote .links{margin-top:10px;padding-top:12px;border-top:1.5px dashed var(--u-line)}
 .dnote .sersub.static{cursor:default}
+/* シリーズ：上の見出しの点線と「シリーズの作品」の線が二重にならないように（点線だけ残す） */
+.dnote .ich+.sersub{margin-top:0;padding-top:0;border-top:0}
+/* シリーズ：「この作品」も「視聴済」などと同じ丸い札にそろえる */
+.dnote .serr .sertag.cur{padding:2px 8px;border-radius:999px}
+/* シリーズの年表の丸と線を、話数タブの丸と同じ縦の位置（左から26px）にそろえる。タブを切りかえても軸がずれないように */
+.dnote .sertl{padding-left:38px}
+.dnote .sertl::before{left:25px}
+/* 話数：編の見出しの「›」を下の話の丸の真上に、編の名前を話の文字の左端にそろえる */
+.dnote .archd{padding-left:19px;padding-right:16px}
+.dnote .archd .arcar{margin-right:19px}
 
 /* 話数未登録時の案内とボタン（細長い小ボタンをやめ、標準ステッカーボタンで統一） */
 .ep-empty{padding:18px 8px 12px;text-align:center}
