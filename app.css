@@ -2917,7 +2917,9 @@ header{view-transition-name:hdr}
 .dbg .dbgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
 .dbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 10%,transparent) 0%,transparent 30%,color-mix(in srgb,var(--u-bg) 55%,transparent) 70%,color-mix(in srgb,var(--u-bg) 85%,transparent) 100%)}
 /* AniList のバナー（約4.7:1）：拡大して切らず、横幅いっぱいにそのままの比率で上に置き、下の端を地の色へ溶かす */
-.dbg.al .dbgi{bottom:auto;height:auto;aspect-ratio:1900/400;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.dbg.al .dbgi{bottom:auto;height:auto;aspect-ratio:1900/400;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent)}
+/* バナーの上は暗くしない（上の段のボタンは、すりガラスで読める） */
+.dbg.al::after{display:none}
 /* TMDB の背景画像（16:9）：上寄りを見せる（人物の顔が切れにくいように） */
 .dbg.tm .dbgi{object-position:50% 20%}
 .sheet:not(.form) .dhx.has-bnr:not(.yhx){background:transparent;box-shadow:none;padding-top:34px}
