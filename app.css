@@ -2144,14 +2144,14 @@ html[data-gsz="xs"] .pcell{gap:6px}
 .dhx .dtimg.none{background:var(--u-surface)}
 /* 配信・公式サイトのボタン（縦に並べる） */
 .dhx .dtbtns{flex-direction:column;margin-top:2px;gap:8px}
-.dhx .dtb.u-btn{flex:none;height:34px;border-radius:12px;font-size:var(--fs-s);font-weight:900;border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink)}
-.dhx .dtb.vod{background:var(--kbg);color:#fff;box-shadow:3px 3px 0 var(--u-accent)}
-.dhx .dtb.vod .iic.ply circle{fill:#fff}
-.dhx .dtb.vod .iic.ply path{fill:var(--kbg)}
+:is(.dhx,.ilnk) .dtb.u-btn{flex:none;height:34px;border-radius:12px;font-size:var(--fs-s);font-weight:900;border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink)}
+:is(.dhx,.ilnk) .dtb.vod{background:var(--kbg);color:#fff;box-shadow:3px 3px 0 var(--u-accent)}
+:is(.dhx,.ilnk) .dtb.vod .iic.ply circle{fill:#fff}
+:is(.dhx,.ilnk) .dtb.vod .iic.ply path{fill:var(--kbg)}
 /* 配信サイトの色のボタン（Netflix は赤など）。影はほかのボタンと同じ黒 */
-.dhx .dtb.vod.vc{background:var(--vc);color:var(--vt);border-color:var(--k);box-shadow:3px 3px 0 var(--ks)}
-.dhx .dtb.vod.vc .iic.ply circle{fill:var(--vt)}
-.dhx .dtb.vod.vc .iic.ply path{fill:var(--vc)}
+:is(.dhx,.ilnk) .dtb.vod.vc{background:var(--vc);color:var(--vt);border-color:var(--k);box-shadow:3px 3px 0 var(--ks)}
+:is(.dhx,.ilnk) .dtb.vod.vc .iic.ply circle{fill:var(--vt)}
+:is(.dhx,.ilnk) .dtb.vod.vc .iic.ply path{fill:var(--vc)}
 /* 上の段の視聴ステータス：横のボタンと高さ・位置をそろえる。要確認の「!」は札の右上に小さく重ねる（画像に被らないように） */
 .dhead .dtop{position:relative;margin:0}
 .dhead .dtop .pill.dst{height:28px}
@@ -2554,7 +2554,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 /* 01. ボタンを押すと沈む（全部のボタンで同じ動き）：押している間だけ右下に2pxずれる。ずらした影（ステッカーの影）があるボタンは影も消えて、紙が押し込まれたように見せる */
 :where(button:not(:disabled),a.u-btn,[role="button"],summary){transition:translate .08s ease-out,box-shadow .08s ease-out}
 :where(button:not(:disabled):not(.nx-h),a.u-btn,[role="button"],summary):active{translate:2px 2px}
-:is(.u-app .sb-add,.u-app .dk-add,.fpop-h .u-btn,.wtabs button,.fsh-x,.fsh-go,.srcard,.wc-tick,.wt-al,.aln-tabs button,.alc,.alp-add,.dhx .dtb.vod,.sheet:not(.form) .u-btn.sm,.fbar .u-btn,.u-chip.mudl,.setsheet .u-btn,.sheet.form .u-btn.icon.sm.close,.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn,.tk-yb,.ep-empty-btns .u-btn,.fep-add .u-btn,.sgtab.on,.nen-b,.nen-more,.chips button):not(:disabled):active{box-shadow:0 0 0 var(--ks)}
+:is(.u-app .sb-add,.u-app .dk-add,.fpop-h .u-btn,.wtabs button,.fsh-x,.fsh-go,.srcard,.wc-tick,.wt-al,.aln-tabs button,.alc,.alp-add,:is(.dhx,.ilnk) .dtb.vod,.sheet:not(.form) .u-btn.sm,.fbar .u-btn,.u-chip.mudl,.setsheet .u-btn,.sheet.form .u-btn.icon.sm.close,.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn,.tk-yb,.ep-empty-btns .u-btn,.fep-add .u-btn,.sgtab.on,.nen-b,.nen-more,.chips button):not(:disabled):active{box-shadow:0 0 0 var(--ks)}
 
 /* 03. いいねアニメ（DL済・★保存の弾け演出） */
 @keyframes likeBurst{
@@ -2914,3 +2914,12 @@ header{view-transition-name:hdr}
 /* 上の部分のぼかし背景（試し中。ふだんは出さない。test/lib-plus.css の html.dbg-a / dbg-b で出す） */
 .dbg{display:none}
 .dnote .tl .tlt.tlmiss{font-weight:500}
+/* 作品の詳細：上はタイトルだけ（縦の画像は出さない）。配信・公式サイトのボタンは情報タブの中で横に並べる */
+.dnote .ilnk{flex-direction:row;gap:8px;margin:0 0 12px}
+.dnote .ilnk .dtb.u-btn{flex:1 1 0;height:38px}
+.dhx:not(.yhx) .dhrow{display:block}
+.dhx:not(.yhx) .dtc{padding-bottom:2px}
+/* 情報タブの画像の行：小さなサムネ（押すと大きく表示・変更・外す） */
+.dimg{display:block;width:30px;aspect-ratio:2/3;padding:0;border:2px solid var(--k);border-radius:8px;overflow:hidden;background:var(--u-chip);cursor:zoom-in}
+.dimgi{display:block;width:100%;height:100%;object-fit:cover}
+.dimgi:not([src]){visibility:hidden}

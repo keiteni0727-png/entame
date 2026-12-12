@@ -50,9 +50,9 @@ html.dbg-b .dbg .dbgi{filter:blur(6px);transform:scale(1.06);object-position:50%
 html.dbg-b .dbg::after{background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 45%,transparent) 0%,color-mix(in srgb,var(--u-bg) 55%,transparent) 55%,color-mix(in srgb,var(--u-bg) 80%,transparent) 85%,var(--u-bg) 100%)}
 html.dbg-b .sheet:has(.dhx .dbg) .dhx h3{text-shadow:0 1px 2px var(--u-bg),0 2px 12px var(--u-bg)}
 
-/* 案bn：AniList の横長バナーを上の帯に（ぼかさない）。ポスターは帯の下の端に重ねる。帯の下は地の色 */
-html.dbg-bn .dbg.bnr{background:var(--u-bg)}
-html.dbg-bn .dbg.bnr .dbgi{inset:0 0 auto 0;height:calc(var(--dtx,0px) + 96px);filter:none;transform:none;opacity:1;object-fit:cover;object-position:50% 40%}
-html.dbg-bn .dbg.bnr::after{bottom:auto;height:calc(var(--dtx,0px) + 97px);background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 15%,transparent) 0%,transparent 35%,color-mix(in srgb,var(--u-bg) 55%,transparent) 75%,var(--u-bg) 100%)}
-html.dbg-bn .sheet:not(.form) .dhx.has-bnr:not(.yhx){padding-top:46px}
+/* 案bn：AniList の横長バナーを、上の段からタブまでの後ろ全体に（ぼかさない）。タイトルの所は暗く落として読めるように */
+html.dbg-bn .dbg.bnr .dbgi{filter:none;transform:none;opacity:1;object-fit:cover;object-position:50% 35%}
+html.dbg-bn .dbg.bnr::after{background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 10%,transparent) 0%,transparent 30%,color-mix(in srgb,var(--u-bg) 55%,transparent) 70%,color-mix(in srgb,var(--u-bg) 85%,transparent) 100%)}
+/* バナーが見えるよう、タイトルの上に少し間をあける */
+html.dbg-bn .sheet:not(.form) .dhx.has-bnr:not(.yhx){padding-top:34px}
 html.dbg-bn .sheet:has(.dhx.has-bnr) .dhx h3{text-shadow:0 1px 2px var(--u-bg),0 2px 10px var(--u-bg)}

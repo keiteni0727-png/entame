@@ -60,7 +60,7 @@ function wnText(it, x) {
   const nb = x.ns ? `<button type="button" data-nosong="all">なし</button>` : x.n ? `<button type="button" data-nof="${x.n}">なし</button>` : "";
   return `<p>${esc(tx)}${go}${nb}</p>`;
 }
-function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
+function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   const eps = episodes(it);
   const un = t => `<span class="unset">${t}</span>`;
   const nn = t => `<span class="nosong">${t}</span>`;
@@ -157,7 +157,10 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   const mlab = mediaLabOf(it);
   const kName = KIND_LAB[it.k] || "ドラマ";
   const cat = `<span class="dcat"><span class="dcat-k k-${esc(it.k)}"><i></i>${esc(kName)}</span>${mlab ? `<span class="dcat-sep" aria-hidden="true">·</span><span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>`;
-  const bc = `<div class="icard ibc"><div class="ich">${cat}${typeof alStDetail === "function" ? alStDetail(it) : ""}</div><div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
+  /* 画像：詳細の上には出さないので、ここで見る・変える・貼る */
+  addRow("画像", it.img ? `<button type="button" class="dimg" data-imgview="1" aria-label="画像を大きく表示">${imgTag(it, "s", "dimgi")}</button>` : `<button type="button" class="u-chip add dlb" data-imgadd="1">＋ 画像を貼り付け</button>`);
+  /* 配信・公式サイトのボタンは、カテゴリの行のすぐ下 */
+  const bc = `<div class="icard ibc"><div class="ich">${cat}${typeof alStDetail === "function" ? alStDetail(it) : ""}</div>${lnk ? `<div class="dtbtns ilnk">${lnk}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
   const sgMax = Math.max(0, ...episodes(it).filter(e => !e.sp).map(e => epNum(e.n)).filter(n => n != null));
   const sgOver = x => sgMax > 0 && [x.a, x.b, ...exOf(x).flatMap(r => [r.a, r.b])].some(v => v != null && +v > sgMax);
@@ -321,7 +324,7 @@ function renderDetail(it) {
   /* ステータスの要確認：ラベルの横に「!」、補足は上の段の下に出す */
   const stMs = upcoming(it) ? [] : missingOf(it).filter(x => x.k === "ステータス" || x.k === "ステータスのずれ");
   const epMs = missingOf(it).some(x => ["サブタイトル", "話数の表記", "話数の抜け", "話数の重複", "日付の確認", "未チェックの話"].includes(x.k));
-  /* スマホ：ポスターの右（タイトルの下）に配信・公式サイトのボタン（PCは左の列） */
+  /* 配信・公式サイトのボタン（情報タブのカテゴリの行の下に出す） */
   /* 配信のボタンは配信サイトの色とロゴ（URLからサイトが分かればそのサイト、分からなければ配信サイトが1つのときはその色）。ロゴがないサイトは再生マーク */
   const vsite = Object.keys(VOD_COLOR).find(k => normVod(k) === vurlSite(it.vurl)) || vodName(it);
   const lnk = [it.vurl ? `<a class="u-btn dtb vod${VOD_COLOR[vsite] ? " vc" : ""}"${vcStyle(vsite)} href="${esc(it.vurl)}" target="_blank" rel="noopener">${logoImg(vsite) ? `<span class="dtb-lg">${logoImg(vsite)}</span>` : IC_PLAY}<span>${esc(vodName(it))}で見る</span></a>` : "", it.url ? `<a class="u-btn dtb" href="${esc(it.url)}" target="_blank" rel="noopener"><span>公式サイト</span>${IC_EXT}</a>` : ""].join("");
@@ -329,10 +332,9 @@ function renderDetail(it) {
     busy = !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
   const navB = (d, lab, ic) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${ic}</button>`;
   return `<div class="dmain"><div class="dhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>${navB(-1, "前の作品", CHEV(-1))}${navB(1, "次の作品", CHEV(1))}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
-    <div class="dtit dhx">${it.img ? `<div class="dbg" aria-hidden="true">${imgTag(it, "l", "dbgi")}</div>` : ""}<div class="dhrow">${it.img ? `<button type="button" class="dtimg" data-imgview="1" aria-label="画像を大きく表示">${imgTag(it, "l", "dtimgi")}</button>` : `<button type="button" class="dtimg none" data-imgadd="1" aria-label="画像を貼り付け">${IMG_ICON}</button>`}<div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3>
-    ${lnk ? `<div class="dtbtns">${lnk}</div>` : ""}</div></div></div>
+    <div class="dtit dhx">${it.img ? `<div class="dbg" aria-hidden="true">${imgTag(it, "l", "dbgi")}</div>` : ""}<div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3></div></div></div>
     ${(() => {
-      const cards = infoCards(it, { md, ns, mv, cs, songRows });
+      const cards = infoCards(it, { md, ns, mv, cs, songRows, lnk });
       const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
       const hasSr = !!cards.sr;
       return `<div class="dnote-wrap">

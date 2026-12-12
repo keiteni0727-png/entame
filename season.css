@@ -250,7 +250,7 @@ html body .dhrow{gap:14px}
 html body .dhx .dtc{gap:6px}
 html body .dhx h3{font-size:17px;line-height:1.3}
 html body .dhx .dtbtns{gap:6px}
-html body .dhx .dtb.u-btn{height:32px;border-radius:10px}
+html body :is(.dhx,.ilnk) .dtb.u-btn{height:32px;border-radius:10px}
 html body .dhx:not(.yhx){padding-bottom:2px}
 @media (min-width:900px){
   html body .dhx .dtimg{width:96px}
