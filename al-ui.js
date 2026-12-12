@@ -1451,37 +1451,52 @@ const alStDetail = i => {
   const v = alStOf(i);
   return v ? `<div class="ast-d">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>リスト ${alPopFmt(v[1])}</span>` : ""}</div>` : "";
 };
-/* 詳細の上の帯：横長の画像。AniList とつながっている作品は AniList のバナー（bannerImage）、
-   TMDB とつながっている作品は TMDB の背景画像（backdrop_path）。作品を開いたときに1回だけ聞き、この端末に覚える（ない作品は "" を覚える）。
-   覚えるキー：AniList は作品番号（数字）、TMDB は「tm:tv:123」のような文字 */
+/* 詳細の上の帯：横長の画像。作品を開いたときに1回だけ聞き、この端末に覚える（ない作品は "" を覚える）。
+   アニメ（AniList とつながっている作品）：TMDB の APIキーがあれば、まずタイトルと年で TMDB を探して背景画像（16:9）を使う。
+   見つからなければ AniList のバナー（bannerImage）。TMDB とつながっている作品：TMDB の背景画像（backdrop_path）。
+   覚えるキー：AniList のバナーは作品番号（数字）、TMDB で探したアニメは「tma:作品番号」、TMDB とつながっている作品は「tm:tv:123」 */
 const K_BNR = "entame.al.bnr.v1";
 const alBnr = ls.get(K_BNR) || {};
-const alBnrBusy = new Set();
-const bnrKeyOf = it => (!it ? "" : it.al ? String(it.al) : it.tm && typeof TM === "object" && TM.hasKey() ? "tm:" + it.tm : "");
+const alBnrBusy = new Set(),
+  alBnrFail = new Set(); // 聞けなかったキー（アプリを開いている間は次の候補へ）
+const bnrKeysOf = it => {
+  if (!it) return [];
+  const tmOk = typeof TM === "object" && TM.hasKey();
+  if (it.al) return [...(tmOk && it.k === "a" ? ["tma:" + it.al] : []), String(it.al)];
+  return it.tm && tmOk ? ["tm:" + it.tm] : [];
+};
 async function alBnrLoad(it, k) {
   if (alBnrBusy.has(k) || k in alBnr) return;
   alBnrBusy.add(k);
   try {
-    if (it.al) {
+    if (k.startsWith("tma:")) alBnr[k] = await TM.findAnime(it.t, yearOf(it), mediaOf(it).media === "movie");
+    else if (k.startsWith("tm:")) alBnr[k] = await TM.backdrop(it.tm);
+    else {
       const d = await AL.gql("query($id:Int){Media(id:$id){bannerImage}}", { id: +it.al });
       alBnr[k] = (d.Media && d.Media.bannerImage) || "";
-    } else alBnr[k] = await TM.backdrop(it.tm);
+    }
     ls.set(K_BNR, alBnr);
   } catch (e) {
-    console.warn(it.al ? "AniList" : "TMDB", e);
-    return;
+    console.warn(k.startsWith("tm") ? "TMDB" : "AniList", e);
+    alBnrFail.add(k);
   } finally {
     alBnrBusy.delete(k);
   }
   const cur = openId && items.find(x => x.id === openId);
-  if (cur && bnrKeyOf(cur) === k) refreshSheet();
+  if (cur && bnrKeysOf(cur).includes(k)) refreshSheet();
 }
+/* 候補を順に見て、まだ聞いていないものがあれば聞いている間は何も出さない（AniList のバナーが出てから TMDB に変わるちらつきを避ける） */
 const alBnrOf = it => {
-  const k = bnrKeyOf(it);
-  if (!k) return "";
-  if (!(k in alBnr)) alBnrLoad(it, k);
-  /* 前に w780 で覚えた TMDB の画像は w1280 で出す（PC で引き伸ばされてぼやけないように） */
-  return (alBnr[k] || "").replace("image.tmdb.org/t/p/w780/", "image.tmdb.org/t/p/w1280/");
+  for (const k of bnrKeysOf(it)) {
+    if (alBnrFail.has(k)) continue;
+    if (!(k in alBnr)) {
+      alBnrLoad(it, k);
+      return "";
+    }
+    /* 前に w780 で覚えた TMDB の画像は w1280 で出す（PC で引き伸ばされてぼやけないように） */
+    if (alBnr[k]) return alBnr[k].replace("image.tmdb.org/t/p/w780/", "image.tmdb.org/t/p/w1280/");
+  }
+  return "";
 };
 /* 設定の「連携」：最後に確認した時刻 */
 const alStSetRow = () =>
