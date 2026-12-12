@@ -2155,11 +2155,12 @@ html[data-gsz="xs"] .pcell{gap:6px}
 /* 上の段の視聴ステータス：横のボタンと高さ・位置をそろえる。要確認の「!」は札の右上に小さく重ねる（画像に被らないように） */
 .dhead .dtop{position:relative;margin:0}
 .dhead .dtop .pill.dst{height:28px}
-/* 指で押す端末（スマホ・iPad）：上の段（視聴ステータス・前後・編集・✕）は高さ36px（44pxは大きすぎたので 2026-12-10 に小さく） */
+/* 指で押す端末（スマホ・iPad）：上の段（視聴ステータス・前後・編集・✕）は高さ30px（44px→36px→30px。帯の画像を隠しすぎないように 2026-12-13 にさらに小さく） */
 @media (max-width:899px),(pointer:coarse){
-  .dhead .dtop .pill.dst{height:36px;padding:0 12px;font-size:14px}
-  .dhead .hdrow>.hdrow .u-btn.sm{height:36px;font-size:14px}
-  .dhead .hdrow>.hdrow .u-btn.icon.sm{width:36px}
+  .dhead .dtop .pill.dst{height:30px;padding:0 10px;font-size:13px}
+  .dhead .hdrow>.hdrow .u-btn.sm{height:30px;font-size:13px}
+  .dhead .hdrow>.hdrow .u-btn.icon.sm{width:30px}
+  .dhead .hdrow>.hdrow #editItem{padding:0 10px}
 }
 .dhead .dtop .wnm{position:absolute;top:-7px;right:-7px;margin:0;z-index:2;box-shadow:0 0 0 2px var(--u-bg)}
 /* 上の段：前後・編集・✕だけ（右寄せ） */
@@ -2917,7 +2918,11 @@ header{view-transition-name:hdr}
 .dbg .dbgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
 .dbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 10%,transparent) 0%,transparent 30%,color-mix(in srgb,var(--u-bg) 55%,transparent) 70%,color-mix(in srgb,var(--u-bg) 85%,transparent) 100%)}
 /* AniList のバナー（約4.7:1）：拡大して切らず、横幅いっぱいにそのままの比率で上に置き、下の端を地の色へ溶かす */
-.dbg.al .dbgi{bottom:auto;height:auto;aspect-ratio:1900/400;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent)}
+.dbg.al .dbgi{top:var(--dtx,0px);bottom:auto;height:auto;aspect-ratio:1900/400;-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+/* AniList のバナーは上の段の下、タイトルの後ろに置く（タイトルが帯の高さの真ん中に来るように、上の余白を合わせる） */
+.sheet:not(.form) .dhx.has-bnr:has(.dbg.al):not(.yhx){margin-top:0;padding-top:0;container-type:inline-size}
+.sheet:not(.form) .dhx.has-bnr:has(.dbg.al):not(.yhx) .dhrow{display:flex;align-items:center;min-height:calc((100cqw + 32px) / 4.75)}
+.sheet:not(.form) .dhx.has-bnr:has(.dbg.al):not(.yhx) .dtc{padding-top:0}
 /* バナーの上は暗くしない（上の段のボタンは、すりガラスで読める） */
 .dbg.al::after{display:none}
 /* TMDB の背景画像（16:9）：上寄りを見せる（人物の顔が切れにくいように） */
