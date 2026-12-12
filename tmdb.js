@@ -201,7 +201,7 @@
     const [type, n] = String(id || "").split(":");
     if (!(type === "tv" || type === "movie") || !n) return "";
     const x = await get(`/${type}/${n}`);
-    return x && x.backdrop_path ? `${IMG}w780${x.backdrop_path}` : "";
+    return x && x.backdrop_path ? `${IMG}w1280${x.backdrop_path}` : "";
   }
 
   globalThis.TM = { search, detail, splitSeason, upcoming, backdrop, hasKey: () => !!key() };

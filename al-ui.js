@@ -1480,7 +1480,8 @@ const alBnrOf = it => {
   const k = bnrKeyOf(it);
   if (!k) return "";
   if (!(k in alBnr)) alBnrLoad(it, k);
-  return alBnr[k] || "";
+  /* 前に w780 で覚えた TMDB の画像は w1280 で出す（PC で引き伸ばされてぼやけないように） */
+  return (alBnr[k] || "").replace("image.tmdb.org/t/p/w780/", "image.tmdb.org/t/p/w1280/");
 };
 /* 設定の「連携」：最後に確認した時刻 */
 const alStSetRow = () =>
