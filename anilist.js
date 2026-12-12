@@ -4,12 +4,16 @@
 (() => {
   const AL_URL = "https://graphql.anilist.co";
 
+  /* 返事がないときは15秒であきらめる（「読み込み中…」のまま止まらないように） */
   async function gql(query, variables) {
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const t = ac && setTimeout(() => ac.abort(), 15e3);
     const r = await fetch(AL_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ query, variables }),
-    });
+      signal: ac ? ac.signal : undefined,
+    }).finally(() => clearTimeout(t));
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || j.errors) throw new Error((j && j.errors && j.errors[0] && j.errors[0].message) || `AniList ${r.status}`);
     return j.data;
@@ -48,10 +52,10 @@
   }
 
   /* 新作の一覧：開始日が a より後・b より前（YYYYMMDD の数字）の作品と、開始日が未定・先の作品（どちらも人気順）。日本の作品だけ。
-     点数・リスト数・ジャンル・配信サイトのリンク・つながりも一緒に取る（おすすめと同じ中身） */
+     点数・リスト数・ジャンル・配信サイトのリンク・つながり（おすすめと同じ中身）と、来クールの番組表のための次の放送の日時も一緒に取る */
   async function upcoming(a, b) {
     const q = `query($p:Int,$a:FuzzyDateInt,$b:FuzzyDateInt,$st:MediaStatus){Page(page:$p,perPage:50){pageInfo{hasNextPage}
-      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",startDate_greater:$a,startDate_lesser:$b,status:$st,sort:POPULARITY_DESC){${BASE} averageScore popularity genres externalLinks{site type} ${REL}}}}`;
+      media(type:ANIME,isAdult:false,countryOfOrigin:"JP",startDate_greater:$a,startDate_lesser:$b,status:$st,sort:POPULARITY_DESC){${BASE} averageScore popularity genres externalLinks{site type} nextAiringEpisode{airingAt episode} ${REL}}}}`;
     const out = new Map();
     const run = async (vars, pages) => {
       for (let p = 1; p <= pages; p++) {
@@ -99,6 +103,13 @@
     return out;
   }
 
+  /* 小窓の原作・制作会社・PV（1作品ずつ） */
+  async function more(id) {
+    const d = await gql(`query($id:Int){Media(id:$id){id source studios(isMain:true){nodes{name}} trailer{id site thumbnail} }}`, { id: +id });
+    const m = d.Media || {};
+    return { src: m.source || "", st: (m.studios?.nodes || []).map(n => n.name).slice(0, 2), tr: m.trailer && m.trailer.id ? { id: m.trailer.id, site: m.trailer.site, th: m.trailer.thumbnail || "" } : null };
+  }
+
   /* 画像を取り出す（貼り付けと同じ流れで縮小して保存するため） */
   async function image(url) {
     const r = await fetch(url);
@@ -106,5 +117,5 @@
     return r.blob();
   }
 
-  globalThis.AL = { gql, search, detail, rels, upcoming, recommend, stats, image };
+  globalThis.AL = { gql, search, detail, rels, upcoming, recommend, stats, more, image };
 })();

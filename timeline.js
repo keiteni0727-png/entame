@@ -54,7 +54,8 @@ function tlSpanOpts(minY, nowY) {
   o.push(["all", "全期間"]);
   return o;
 }
-const tlCap = () => 3;
+/* 横に並べる作品の数：PCは3本、スマホは2本まで（3本だと1本が細すぎて題名が読めない）。入りきらない分は「＋N件」 */
+const tlCap = () => (IS_PC() ? 3 : 2);
 function renderTimeline() {
   const pc = IS_PC();
   const now = tlIdx(nowCour()),

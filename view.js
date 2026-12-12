@@ -3,14 +3,14 @@
 /* ---------- 表示の部品：アイコン・左メニュー・上の切り替え・ラベル ---------- */
 /* YouTubeの投稿者の絵文字（左メニュー・上の帯の切り替え） */
 const EMO = { キヨ: "🐱", 牛沢: "🐮", レトルト: "🦀" };
-/* ---------- メニュー：今夜（番組表）・ライブラリ（アニメ／ドラマ／映画／バラエティ／YouTube）・コレクション（シリーズ／主題歌）・設定
+/* ---------- メニュー：番組表・ライブラリ（アニメ／ドラマ／映画／バラエティ／YouTube）・コレクション（次に見る／おすすめ／シリーズ／主題歌）・設定
    画面は今までどおり state.mode で切り替え、メニューはそのまとまり（NAV_OF）で見せる ---------- */
-const LIB_MODES = ["nx", "a", "d", "m", "s", "yt"];
-const COL_MODES = ["sr", "mu"];
+const LIB_MODES = ["a", "d", "m", "s", "yt"];
+const COL_MODES = ["nx", "rc", "sr", "mu"];
 const NAV_OF = m => (LIB_MODES.includes(m) ? "lib" : COL_MODES.includes(m) ? "col" : "w");
-const NAV_NAME = { w: "今夜", lib: "ライブラリ", col: "コレクション" };
+const NAV_NAME = { w: "番組表", lib: "ライブラリ", col: "コレクション" };
 const NAV_IC = {
-  w: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  w: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/></svg>',
   lib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
   col: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
@@ -19,6 +19,7 @@ const NAV_IC = {
 /* ライブラリ・コレクションを開いたとき：前に見ていたタブ（端末に覚える） */
 const navLast = Object.assign({ lib: "a", col: "sr" }, ls.get("adb.v3.navLast") || {});
 if (!COL_MODES.includes(navLast.col)) navLast.col = "sr";
+if (!LIB_MODES.includes(navLast.lib)) navLast.lib = "a"; // 次に見るはコレクションへ移した
 /* 年表はなくした（前に年表を開いていた端末はシリーズに） */
 if (state.mode === "tl") state.mode = "sr";
 function rememberNav() {
@@ -37,7 +38,7 @@ function renderBnav() {
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
   m === "a" ? i.k === "a" : m === "d" ? i.k === "d" : m === "m" ? mediaOf(i).media === "movie" : m === "s" ? i.k === "r" : false;
-const modeCount = m => (m === "yt" ? ytItems.length : m === "nx" ? items.filter(i => i.s === NEXT).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : m === "mu" ? songRows().length : m === "tl" ? items.filter(i => (i.k === "a" || i.k === "d" || i.k === "f") && tlSpans(i).length).length : items.filter(i => inMode(m, i)).length);
+const modeCount = m => (m === "yt" ? ytItems.length : m === "rc" ? (typeof alNotes === "function" ? alNotes().filter(x => x.seq && !x.own).length : 0) : m === "nx" ? items.filter(i => i.s === NEXT).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : m === "mu" ? songRows().length : m === "tl" ? items.filter(i => (i.k === "a" || i.k === "d" || i.k === "f") && tlSpans(i).length).length : items.filter(i => inMode(m, i)).length);
 /* ライブラリのタブのアイコン（丸いアイコンを並べ、選んでいるタブだけ名前と件数を出す） */
 const LIB_IC = {
   nx: '<path d="M7 4h10v16l-5-3.5L7 20z"/>',
@@ -316,10 +317,10 @@ function weekCard(i, dayKey, isNext, onAir) {
   const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
   /* 右上の斜めのシール：放送中・次の放送・その日の話を見た */
   const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : e && e.w ? `<span class="wc-seal seen">見た</span>` : "";
-  /* 視聴ボタン：未視聴があれば「✓ ○話を見た」 */
+  /* 視聴ボタン：未視聴があれば「✓ ○話」（タイトルの幅を空けるため短く） */
   const CK = `<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const tick = back[0]
-    ? `<button type="button" class="u-btn pri wc-tick" data-tick="${i.id}" aria-label="${esc(i.t)} ${esc(epVal(back[0].n) ? epVal(back[0].n) + "話" : back[0].n)}を視聴済にする">${CK}${esc(epVal(back[0].n) ? epVal(back[0].n) + "話" : back[0].n)}を見た</button>`
+    ? `<button type="button" class="u-btn pri wc-tick" data-tick="${i.id}" aria-label="${esc(i.t)} ${esc(epVal(back[0].n) ? epVal(back[0].n) + "話" : back[0].n)}を視聴済にする">${CK}${esc(epVal(back[0].n) ? epVal(back[0].n) + "話" : back[0].n)}</button>`
     : spUnseen(i)
       ? `<button type="button" class="u-btn pri wc-tick" data-spdone="${i.id}" aria-label="${esc(i.t)}を視聴済にする">${CK}見た</button>`
       : "";
@@ -388,7 +389,9 @@ function weekTable(g, liveIds, nxId, nowMs) {
   return `<div class="wk7"><div class="k7g">${cols}</div>${more}</div>`;
 }
 function renderWeek() {
-  /* 新作・続編のお知らせ：12時間に1回だけ AniList に確認（終わったら上の札を描き直す） */
+  /* 右上の切り替えで「来クール」を選んでいるときは来クールの番組表（season.js） */
+  if (wkx.cour === "next") return renderNextCour();
+  /* 来クールの新作のため：12時間に1回だけ AniList に確認 */
   if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
   const g = weekGroups();
   const nowMs = Date.now();
@@ -416,8 +419,8 @@ function renderWeek() {
   const isToday = cur.day && cur.k === String(t0Today());
   const nowAt = isToday ? (k => (k < 0 ? cur.list.length : k))(cur.list.findIndex(i => hasT(i) && startOf(cur, i) > nowMs)) : -1;
   weekSig = g.map(x => x.k + ":" + x.list.map(i => i.id).join(",")).join("|") + "#" + [...liveIds].join(",") + "#" + nxId + "#" + nowAt;
-  /* 見出し（TONIGHT・今夜の番組表）の行の右端に、新作・続編のお知らせの札。その下に1日のタイムライン（PC・スマホ共通） */
-  const head = `<div class="whd"><div class="whd-t"><small>TONIGHT</small><h1>今夜の番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
+  /* 見出し（THIS WEEK・今週の番組表）の行の右端に、今週／来クールの切り替え。その下に1日のタイムライン（PC・スマホ共通） */
+  const head = `<div class="whd"><div class="whd-t"><small>THIS WEEK</small><h1>今週の番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
   const wrap = body => head + body;
   if (!g.some(x => x.list.length)) {
     return wrap(`<p class="empty">放送中の視聴中の作品はありません。アニメ・ドラマのライブラリで作品を開き「視聴中」にすると、放送期間中はここに曜日ごとに並びます。</p>`);
@@ -702,6 +705,8 @@ function leaveXser() {
   return true;
 }
 function render() {
+  /* 配信サイトは配信URLから決める（前の形で入れた配信サイトも、URLにそろえる） */
+  items.forEach(vodSync);
   /* シリーズの絞り込みを外したら、ジャンルをまたぐ表示（アニメ・ドラマのラベルも）も終わり */
   if (state.xser && !state.series.length) restoreXser();
   const yt = state.mode === "yt";

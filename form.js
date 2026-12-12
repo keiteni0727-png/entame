@@ -144,8 +144,25 @@ function formEpsHtml(f) {
     </div>
   </div>`;
 }
+/* 配信URLの下の説明：入れたURLから分かった配信サイト（そのボタンになる） */
+const vurlHint = u => {
+  const s = String(u || "").trim();
+  if (!s) return "Netflix・U-NEXT などの作品ページのURL。URLが取れないときはサイトの入口のURL（例：https://www.disneyplus.com）";
+  const n = vurlSiteName(s);
+  return n ? `${logoImg(n)}<b>${esc(n)}</b> のボタンになります` : "どの配信サイトか分かりませんでした";
+};
+document.addEventListener(
+  "input",
+  e => {
+    if (e.target.id !== "f-vurl") return;
+    const h = e.target.parentNode.querySelector(".vurl-hint");
+    if (h) h.innerHTML = vurlHint(e.target.value);
+  },
+  true,
+);
 function formHtml() {
   const f = form;
+  vodSync(f);
   const y = new Date().getFullYear();
   const years = [];
   for (let k = y + 1; k >= 1960; k--) years.push(k);
@@ -156,14 +173,10 @@ function formHtml() {
      要確認の項目は項目名を⚠付きの色にする。入力中の内容で判定し、入れたら消える（「なし」にチェックを入れても消える）
      文字の欄（開始日・放送時間・公式サイト・配信URL）は空かどうかを画面側（CSS の fchk）で見る。選ぶ項目・曲・ずれはここで判定（fmiss） */
   const nf = k => (f.noF || []).includes(k);
-  const sites = f.media === "stream" ? f.plat : f.vods;
-  const vs = vurlSite(f.vurl);
   const ta = (f.songs || []).filter(x => (x.s || x.st || x.ar || "").trim()).map(songTA);
   const MS = {
     st: hasSt(f.media) && !f.stations.length && !nf("st"),
-    vod: !sites.length && !nf(f.media === "stream" ? "plat" : "vods"),
     cours: hasCour(f.media) && ((!f.cours.length && !nf("cours")) || (!!f.from && courMismatch({ from: f.from, cours: f.cours }))),
-    vurl: !!vs && !sites.some(v => normVod(v) === vs),
     songs: (!ta.length && !(f.noSongs || []).length) || ta.some(x => !x.st.trim() !== !x.ar.trim()),
   };
   const fm = k => (MS[k] ? " fmiss" : "");
@@ -188,14 +201,14 @@ function formHtml() {
     )}</div></div>`,
     series: `<div class="field full" id="fSeries"><span>シリーズ</span><div class="fser-row"><button type="button" class="u-chip fser-single${(f.noF || []).includes("ser") ? " on" : ""}" data-fsingle="1" aria-pressed="${(f.noF || []).includes("ser")}">単発</button>${ddBtn("ser")}</div></div>`,
     /* 放送形態：ジャンル映画は出さず「公開（映画館／配信）」だけ。バラエティは TV／配信 の2つ。どのジャンルでも映画なら公開を選べる */
-    /* 放送形態・放送局・配信サイト：PCでは1行に横並び（スマホは縦）。作品の編集画面では放送形態の下にシリーズ、配信サイトの下に公式サイトを挟むので、前半（mtype）と後半（msite）に分けて持つ */
+    /* 放送形態・放送局：PCでは1行に横並び（スマホは縦） */
     mtype: `<div class="frow3 full">${f.k === "f" ? "" : `<div class="field" id="fMedia"><span>放送形態</span>${ddBtn("media")}</div>`}
       ${f.media === "movie" ? `<div class="field"${f.k === "f" ? ' id="fMedia"' : ""}><span>公開</span><div class="u-seg segc" role="group" aria-label="公開">${seg("data-frel", [["", "映画館"], ["stream", "配信"]], f.rel || "")}</div></div>` : ""}</div>`,
     mst: `<div class="frow3 full">
       ${hasSt(f.media) ? `<div class="field${fm("st")}"><span>放送局</span>${ddBtn("st")}</div>` : ""}
       ${f.k === "d" ? `<div class="field" id="fSlot"><span>放送枠</span>${ddBtn("slot")}</div>` : ""}</div>`,
-    mvod: `<div class="frow3 full">
-      <div class="field${fm("vod")}"><span>配信サイト</span>${ddBtn(f.media === "stream" ? "plat" : "vods")}</div></div>`,
+    /* 配信：配信サイトは入れず、配信URLから決める（URLの欄をいつも出し、分かったサイトを下に出す） */
+    mvod: `<div class="field full fchk vurl-one"><label class="field" for="f-vurl"><span>配信URL</span></label><input id="f-vurl" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(f.vurl || "")}">${nofBox("vurl")}<small class="vurl-hint">${vurlHint(f.vurl)}</small></div>`,
     from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日（第1話）", sp: "放送日" }[f.media] || "開始日（第1話）"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"><button type="button" class="dtcal" data-dtcal="f-from" aria-label="カレンダーから選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" class="dtpick" tabindex="-1" aria-hidden="true" data-dtfor="f-from"></span></label>`,
     time:
       !hasAirT(f.media)
@@ -227,13 +240,9 @@ function formHtml() {
         ${dtField("f-rbf", "放送開始", f.rbF)}${dtField("f-rbto", "放送終了", f.rbTo)}
         <div class="field full"><span>主題歌</span><div class="sglist" id="sgList">${songRowsHtml()}</div></div>`,
     url: `<div class="field full fchk"><label class="field" for="f-url"><span>公式サイト</span></label><input id="f-url" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(f.url)}">${nofBox("url")}</div>`,
-    /* 配信URL：配信サイトを選んだときだけ出す（選んだサイトが1つならその名前を見出しに） */
-    vurl: (() => {
-      const sites = f.media === "stream" ? f.plat : f.vods;
-      if (!sites.length && f.only !== "f-vurl") return "";
-      return `<div class="field full fchk${fm("vurl")}"><label class="field" for="f-vurl"><span>${sites.length === 1 ? `${esc(sites[0])}のURL` : "配信URL"}</span></label><input id="f-vurl" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(f.vurl)}">${nofBox("vurl")}</div>`;
-    })(),
   };
+  /* 配信URLだけを編集するときは配信の欄。ほかは配信の欄（mvod）に入っているので出さない */
+  P.vurl = f.only === "f-vurl" ? P.mvod : "";
   P.media = P.mtype + P.mst + P.mvod;
   if (f.only && ONLY_A[f.only]) {
     let [lab, keys] = ONLY_A[f.only];
@@ -310,6 +319,7 @@ function readForm() {
   v("#f-url", "url");
   v("#f-vurl", "vurl");
   v("#f-rbt", "rbT");
+  vodSync(form); // 保存する配信サイトを配信URLとそろえる
   if ($("#f-rbf")) form.rbF = normDate($("#f-rbf").value) || "";
   if ($("#f-rbto")) form.rbTo = normDate($("#f-rbto").value) || "";
   document.querySelectorAll("#titleF .nof").forEach(c => {

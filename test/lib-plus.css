@@ -16,30 +16,3 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn{min-height:48px;padding:8px 14px;line-height:1.4;border:2px solid var(--k);border-radius:14px;box-shadow:2px 2px 0 var(--ks);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-base) var(--u-f);cursor:pointer}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
-
-/* 新しい版のお知らせ（下のタブの上に出す） */
-.upd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u-toast-b,20px) + env(safe-area-inset-bottom,0px));z-index:69;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);padding:7px 7px 7px 16px;border-radius:14px;background:var(--u-ink);color:var(--u-surface);font:600 13.5px/1.4 var(--u-f);box-shadow:var(--u-shadow)}
-.upd-bar button{border:0;border-radius:9px;background:var(--pop);color:var(--onpop);font:700 13px/1 var(--u-f);padding:9px 14px;cursor:pointer;white-space:nowrap}
-.upd-bar .upd-x{background:transparent;color:inherit;opacity:.7;padding:9px 8px;font-size:17px}
-@media (min-width:900px){.upd-bar{font-size:15px}.upd-bar button{font-size:14px}}
-
-/* AniList につながらなかったとき */
-.al-fail{display:flex;flex-direction:column;align-items:center;gap:12px;margin:28px auto;padding:22px 18px;max-width:420px;border:1.5px dashed var(--u-strong);border-radius:var(--u-rl);text-align:center;color:var(--u-ink)}
-.al-fail p{margin:0;display:flex;flex-direction:column;gap:4px}
-.al-fail b{font-size:15px}
-.al-fail small{font-size:12.5px;color:var(--u-sub)}
-.al-fail .u-btn{min-width:120px}
-
-/* 画像のバックアップ */
-.bkimg .hint{margin:6px 0 0}
-.bkimg .bkimg-msg:empty{display:none}
-.bkimg .bkimg-msg{font-weight:700;color:var(--u-ink)}
-.bkin.is-off{opacity:.5;pointer-events:none}
-
-/* 暗い画面：ステータスの札（未視聴・視聴中・視聴済み・見ない）は色が明るいので、白い字だと読みにくい → 黒い字に（次に見るの黄色と同じ） */
-@media (prefers-color-scheme: dark){
-html:not([data-theme="light"]) .pill.s-未視聴,html:not([data-theme="light"]) .pseal.s-未視聴,html:not([data-theme="light"]) .seg button[aria-pressed="true"].s-未視聴,html:not([data-theme="light"]) .chips button.pri.s-未視聴,html:not([data-theme="light"]) .fbar .fst-b.on.s-未視聴,html:not([data-theme="light"]) .pill.s-視聴中,html:not([data-theme="light"]) .pseal.s-視聴中,html:not([data-theme="light"]) .seg button[aria-pressed="true"].s-視聴中,html:not([data-theme="light"]) .chips button.pri.s-視聴中,html:not([data-theme="light"]) .fbar .fst-b.on.s-視聴中,html:not([data-theme="light"]) .pill.s-視聴済み,html:not([data-theme="light"]) .pseal.s-視聴済み,html:not([data-theme="light"]) .seg button[aria-pressed="true"].s-視聴済み,html:not([data-theme="light"]) .chips button.pri.s-視聴済み,html:not([data-theme="light"]) .fbar .fst-b.on.s-視聴済み,html:not([data-theme="light"]) .pill.s-見ない,html:not([data-theme="light"]) .pseal.s-見ない,html:not([data-theme="light"]) .seg button[aria-pressed="true"].s-見ない,html:not([data-theme="light"]) .chips button.pri.s-見ない,html:not([data-theme="light"]) .fbar .fst-b.on.s-見ない{color:var(--onpop)}
-html:not([data-theme="light"]) .fhead .fchip.s-未視聴,html:not([data-theme="light"]) .fhead .fchip.s-視聴中,html:not([data-theme="light"]) .fhead .fchip.s-視聴済み,html:not([data-theme="light"]) .fhead .fchip.s-見ない{--chip-fg:var(--onpop)}
-}
-html[data-theme="dark"] .pill.s-未視聴,html[data-theme="dark"] .pseal.s-未視聴,html[data-theme="dark"] .seg button[aria-pressed="true"].s-未視聴,html[data-theme="dark"] .chips button.pri.s-未視聴,html[data-theme="dark"] .fbar .fst-b.on.s-未視聴,html[data-theme="dark"] .pill.s-視聴中,html[data-theme="dark"] .pseal.s-視聴中,html[data-theme="dark"] .seg button[aria-pressed="true"].s-視聴中,html[data-theme="dark"] .chips button.pri.s-視聴中,html[data-theme="dark"] .fbar .fst-b.on.s-視聴中,html[data-theme="dark"] .pill.s-視聴済み,html[data-theme="dark"] .pseal.s-視聴済み,html[data-theme="dark"] .seg button[aria-pressed="true"].s-視聴済み,html[data-theme="dark"] .chips button.pri.s-視聴済み,html[data-theme="dark"] .fbar .fst-b.on.s-視聴済み,html[data-theme="dark"] .pill.s-見ない,html[data-theme="dark"] .pseal.s-見ない,html[data-theme="dark"] .seg button[aria-pressed="true"].s-見ない,html[data-theme="dark"] .chips button.pri.s-見ない,html[data-theme="dark"] .fbar .fst-b.on.s-見ない{color:var(--onpop)}
-html[data-theme="dark"] .fhead .fchip.s-未視聴,html[data-theme="dark"] .fhead .fchip.s-視聴中,html[data-theme="dark"] .fhead .fchip.s-視聴済み,html[data-theme="dark"] .fhead .fchip.s-見ない{--chip-fg:var(--onpop)}

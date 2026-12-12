@@ -117,13 +117,16 @@ function groupedHtml(list) {
   });
   const bundle = !state.xser && state.grp !== "series" && state.bund !== false;
   const fset = new Set(list.map(i => i.id));
+  /* シリーズの作品数（今のジャンルの中）：1回だけ数える（作品ごとに全作品を数え直すと、シリーズの多いタブで重くなる） */
+  const serN = new Map();
+  if (bundle) items.forEach(i => i.series && ofKind(i) && serN.set(i.series, (serN.get(i.series) || 0) + 1));
   /* シリーズの行は、そのシリーズが最初に出てくる見出しの中に1つだけ置く */
   const home = {},
     members = {};
   if (bundle)
     keys.forEach(k =>
       g.get(k).forEach(i => {
-        if (!i.series || serAll(i.series).length < 2) return;
+        if (!i.series || (serN.get(i.series) || 0) < 2) return;
         if (!(i.series in home)) home[i.series] = k;
         (members[i.series] = members[i.series] || []).includes(i) || members[i.series].push(i);
       }),
@@ -552,7 +555,7 @@ function gallOf(body) {
 /* YouTube の一覧：ジャンル別（見出しは一人実況・シリーズ など）か年別（初回投稿日の年）。タイトル順・追加した順は見出しなし */
 function renderYt() {
   tabSync();
-  if (!lhOpen && !yst.q) fd = null;
+  if (!lhOpen) fd = null;
   const list = ytItems.filter(x => ytPass(x)).sort(ytSortFn());
   const n = list.length;
   let body = "";
@@ -579,7 +582,7 @@ function renderYt() {
         .join("");
   }
   const [b2, gall] = gallOf(body);
-  return lhTopHtml(n, n, gall) + (lhOpen || yst.q ? lhPanelHtml() : "") + b2;
+  return lhTopHtml(n, n, gall) + (lhOpen ? lhPanelHtml() : "") + b2;
 }
 
 /* ===== シリーズ ===== */
@@ -691,8 +694,8 @@ function renderSeries() {
   } else body = typeSecs(shown, list, true);
   const n = list.length;
   const more = n > state.limit ? `<button type="button" class="u-btn wide more" id="more">さらに表示（残り${n - state.limit}件）</button>` : "";
-  if (!lhOpen && !lui.q) fd = null;
-  return lhTopHtml(n, n) + (lhOpen || lui.q ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${srEnts.length ? "条件に合う作品・シリーズはありません。" : "シリーズ・単発が設定された作品はまだありません。"}</p>`);
+  if (!lhOpen) fd = null;
+  return lhTopHtml(n, n) + (lhOpen ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${srEnts.length ? "条件に合う作品・シリーズはありません。" : "シリーズ・単発が設定された作品はまだありません。"}</p>`);
 }
 
 /* ===== 主題歌 ===== */
@@ -732,7 +735,7 @@ ADS.mu = mkAD({
 /* 主題歌の一覧：アーティスト別・作品別・種類別・分けない。並びは古い順（放送が古い作品から）・新しい順・曲名順 */
 function renderSongs() {
   tabSync();
-  if (!lhOpen && !lui.q) fd = null;
+  if (!lhOpen) fd = null;
   muAll = songRows();
   const f = lst.mu;
   const TO = t => (MU_TYPES.indexOf(t) + 9) % 9;
@@ -771,7 +774,7 @@ function renderSongs() {
       .join("");
   }
   const more = n > state.limit ? `<button type="button" class="u-btn wide more" id="more">さらに表示</button>` : "";
-  return lhTopHtml(n, n) + (lhOpen || lui.q ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${muAll.length ? "条件に合う曲はありません。" : "まだ曲が登録されていません。"}</p>`);
+  return lhTopHtml(n, n) + (lhOpen ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${muAll.length ? "条件に合う曲はありません。" : "まだ曲が登録されていません。"}</p>`);
 }
 
 const AD = () => ADS[state.mode] || AD_L;
@@ -792,7 +795,8 @@ function lhTopHtml(rows, n, gall = "") {
   const dirty = tabDirty();
   const ad = AD();
   const extra = FD_CATS().filter(([k]) => !FD_FIX(k) && fdSel(k).length).length + (ad.q() ? 1 : 0);
-  const open = lhOpen || !!ad.q();
+  /* たたんでも検索の言葉は消さない（数字の札で「かかっている」ことが分かる） */
+  const open = lhOpen;
   const cnt = `<span class="lhcnt"><b>${rows.toLocaleString()}</b>${ad.unit}${(ad === AD_L ? state.bund !== false : rows < n) ? `<small>（${n.toLocaleString()}作品）</small>` : ""}</span>`;
   const tog = `<button type="button" class="lhtog${open ? " open" : ""}" data-lhtog="1" aria-expanded="${open}" aria-label="絞り込み・検索" title="絞り込み・検索">${ICS.q}${ICS.f}<span class="lhtl">絞り込み・検索</span>${extra ? `<b class="lhtn">${extra}</b>` : ""}${ICS.cv}</button>`;
   const tabs = tabsOf()
@@ -831,6 +835,8 @@ function lhPanelHtml() {
 }
 /* ライブラリの一覧。件数は「まとめたシリーズを1件」と数えた数。シリーズをまとめているときは、作品の数もかっこの中にいつも出す */
 function renderList() {
+  /* コレクションの「おすすめ」は別の画面（season.js） */
+  if (state.mode === "rc") return renderRc();
   if (!state.xser) tabSync();
   const list = filtered();
   const body = list.length ? groupedHtml(list) : "";
@@ -846,7 +852,7 @@ function renderList() {
     const searching = state.qOpen || !!state.q;
     return `${searching ? fSearchHtml() : ""}<div class="fwrap">${searching ? "" : fBarHtml()}${fPopHtml(panel ? panel() : "")}</div>${fSumHtml()}${fshCount(list.length, "件", state.q)}<div id="fshBox">${fSheetHtml()}</div>${list.length ? body : empty}`;
   }
-  const open = lhOpen || !!state.q;
+  const open = lhOpen;
   if (!open) fd = null;
   const [b2, gall] = gallOf(body);
   return `${lhTopHtml(rows, list.length, gall)}${open ? lhPanelHtml() : ""}${list.length ? b2 : empty}`;
@@ -903,10 +909,10 @@ document.addEventListener(
       if (cur) tabApply(cur.f);
       fd = null;
     } else if (d.lhtog) {
-      lhOpen = !(lhOpen || AD().q());
+      /* 開く・たたむだけ（たたんでも検索の言葉・絞り込みは消さない） */
+      lhOpen = !lhOpen;
       state.fOpen = "";
       fd = null;
-      if (!lhOpen) AD().setQ("");
       redraw();
       if (lhOpen && IS_PC()) setTimeout(() => $("#" + AD().qid)?.focus({ preventScroll: true }), 0);
       return;
@@ -1071,6 +1077,7 @@ const GP_IC = {
   ...LIB_IC,
   sr: '<path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
   mu: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  rc: '<path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15v5M16 17.5h5"/>',
 };
 const GP_CV = '<svg class="lhcv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const libHead = () =>
@@ -1116,7 +1123,8 @@ function gpRender() {
   if (!gpk) return (box.innerHTML = "");
   const row = m =>
     `<button type="button" class="gprow${state.mode === m ? " on" : ""}" role="menuitemradio" aria-checked="${state.mode === m}" data-gpm="${m}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${GP_IC[m]}</svg><span class="gpn">${MODE_NAME[m]}</span><b class="gpc">${modeCount(m).toLocaleString()}</b>${state.mode === m ? GP_CK : '<i class="gpck"></i>'}</button>`;
-  const inner = gpk.g === "col" ? COL_MODES.map(row).join("") : `${LIB_MODES.filter(m => m !== "nx").map(row).join("")}<div class="gp-sep"></div>${row("nx")}`;
+  /* コレクション：次に見る・おすすめ ／ シリーズ・主題歌 */
+  const inner = gpk.g === "col" ? `${["nx", "rc"].map(row).join("")}<div class="gp-sep"></div>${["sr", "mu"].map(row).join("")}` : LIB_MODES.map(row).join("");
   box.innerHTML = `<div class="gp-bg" data-gpclose="1"></div><div class="gp" role="menu" aria-label="${NAV_NAME[gpk.g]}"><p class="gp-h">${NAV_NAME[gpk.g]}</p>${inner}</div>`;
   const gp = box.querySelector(".gp");
   const anc = gpk.from === "head" ? document.querySelector("#main .lhd") : document.querySelector(`${IS_PC() ? "#sb" : "#bnav"} [data-nav="${gpk.g}"]`);

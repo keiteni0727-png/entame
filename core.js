@@ -554,7 +554,7 @@ U.applyTheme();
       return {
         id: ref.id,
         get: async () => snap(await F.getDoc(ref)),
-        set: (data, opt) => track(full, !(opt && opt.merge), () => (opt ? F.setDoc(ref, stamp(path, data), opt) : F.setDoc(ref, stamp(path, data)))),
+        set: (data, opt) => track(full, !(opt && (opt.merge || opt.mergeFields)), () => (opt ? F.setDoc(ref, stamp(path, data), opt) : F.setDoc(ref, stamp(path, data)))),
         /* 渡した項目だけ書きかえる。{items:{id:中身}} なら items の中の id ごとに丸ごと入れ替え（null は削除の印として残す） */
         update: data => {
           const args = [];
@@ -1142,7 +1142,7 @@ U.pick = (() => {
 
 const DOW = ["月", "火", "水", "木", "金", "土", "日"];
 /* 画面の名前（メニューは view.js の NAV_OF でまとめて見せる） */
-const MODE_NAME = { w: "番組表", nx: "次に見る", a: "アニメ", d: "ドラマ", m: "映画", s: "バラエティ", yt: "YouTube", sr: "シリーズ", mu: "主題歌", tl: "年表" };
+const MODE_NAME = { w: "番組表", nx: "次に見る", rc: "おすすめ", a: "アニメ", d: "ドラマ", m: "映画", s: "バラエティ", yt: "YouTube", sr: "シリーズ", mu: "主題歌", tl: "年表" };
 const MODE_KEYS = Object.keys(MODE_NAME);
 const STATUSES = ["未視聴", "次に見る", "視聴中", "視聴済み", "見ない"];
 /* 表示の言い回し：保存データの値は「視聴済み」のまま、画面では「視聴済」と出す */
@@ -1534,12 +1534,12 @@ function syncBlock() {
 U.sync.on(updateSaveNote);
 /* ---------- マスタ（シリーズ・放送局・配信サイト・投稿者・グループ）：並び順と名前を保存 ---------- */
 let master = {};
+/* 配信サイトは配信URLから自動で決まるので、設定の一覧（名前の変更・並べかえ）には出さない */
 const MKEYS = [
   ["series", "シリーズ"],
   ["seriesCats", "シリーズ大分類"],
   ["stations", "放送局"],
   ["slots", "放送枠（ドラマ）"],
-  ["vods", "配信サイト"],
   ["authors", "YouTube投稿者"],
   ["soloGroups", "一人実況のグループ"],
   ["groups", "コラボのグループ"],
@@ -1575,9 +1575,23 @@ function M(key) {
     .sort((a, b) => c[b] - c[a] || a.localeCompare(b, "ja"));
   return [...base, ...rest];
 }
+/* 保存先にあるマスタの形（最後に受け取った・送った中身）。保存は、これと比べて変わった項目だけを書きかえる
+   （丸ごと上書きすると、ほかの端末で同時に変えた別の項目が消えるため。項目の中身は丸ごと入れ替え） */
+let masterSaved = null;
+const mClone = o => JSON.parse(JSON.stringify(o || {}));
 async function saveMaster() {
   try {
-    await saveDoc("master", "all", master);
+    if (!masterSaved) {
+      masterSaved = mClone(master);
+      return await saveDoc("master", "all", master);
+    }
+    const ch = [...new Set([...Object.keys(master), ...Object.keys(masterSaved)])].filter(k => k !== "_at" && JSON.stringify(master[k]) !== JSON.stringify(masterSaved[k]));
+    if (!ch.length) return;
+    const data = { _at: Date.now() };
+    ch.forEach(k => (data[k] = master[k] === undefined ? null : master[k]));
+    lastAt = data._at;
+    masterSaved = mClone(master);
+    await db.doc("master/all").set(data, { mergeFields: [...ch, "_at"] });
   } catch (e) {
     fail(e);
   }
@@ -1864,6 +1878,7 @@ async function initStore() {
     const nx = d ? d.data() : {};
     const same = got.master && sameData(master, nx);
     if (!same) master = nx;
+    masterSaved = mClone(nx);
     got.master = true;
     if (!same) {
       if (got.titles) fixOldData();
@@ -2175,6 +2190,19 @@ const vurlSite = u => {
   const hit = s && VURL_SITES.find(([re]) => re.test(s));
   return hit ? hit[1] : null;
 };
+/* 配信サイトは入力せず、配信URLから決める（2026-12-11〜）。URLのサイト → 配信サイトの名前 */
+const VSITE_NAME = { netflix: "Netflix", disney: "Disney＋", abema: "ABEMA", unext: "U-NEXT", amazon: "Prime Video", danime: "dアニメストア", lemino: "Lemino", tver: "TVer", youtube: "YouTube", apple: "Apple TV", crunchyroll: "Crunchyroll" };
+const vurlSiteName = u => VSITE_NAME[vurlSite(normVurl(u))] || "";
+/* 作品の配信サイトを配信URLから決める（配信の番組は plat、それ以外は vods） */
+const vodSync = i => {
+  if (!i) return;
+  const n = vurlSiteName(i.vurl),
+    l = n ? [n] : [];
+  if ((i.media || "tv") === "stream") {
+    i.plat = l;
+    i.vods = [];
+  } else i.vods = l;
+};
 /* 配信サイト名を判定用の名前に（Netflix・Disney＋・ABEMA・U-NEXT・Prime Video・dアニメストアなど） */
 const normVod = v => {
   const s = String(v || "").normalize("NFKC").toLowerCase().replace(/[\s\-・＋+]/g, "");
@@ -2209,8 +2237,6 @@ const MISS_CHECKS = [
   { g: "基本情報", k: ["開始日", "公開日", "発売日", "放送日"], j: "f-from", test: c => !c.i.from && ({ movie: "公開日", ova: "発売日", sp: "放送日" }[c.md] || "開始日") },
   { g: "基本情報", k: ["放送時間", "配信時間"], j: "f-time", n: "time", test: c => hasAirT(c.md) && !(c.i.time || "").trim() && (c.md === "stream" ? "配信時間" : "放送時間") },
   { g: "基本情報", k: "放送局", j: "fMedia", n: "st", test: c => hasSt(c.md) && !c.m.stations.length },
-  { g: "基本情報", k: "配信サイト", j: "fMedia", n: "plat", test: c => c.md === "stream" && !c.m.plat.length },
-  { g: "基本情報", k: "配信サイト", j: "fMedia", n: "vods", test: c => c.md !== "stream" && !c.m.vods.length },
   { g: "基本情報", k: "放送クール", j: "coursBox", n: "cours", test: c => hasCour(c.i.media) && !coursOf(c.i).length },
   /* クールと開始日が合わない（最初のクールが開始日の季節と違う。9月末スタートの秋アニメなどは2週間までずれてよい） */
   { g: "ずれ", k: "クールのずれ", j: "coursBox", test: c => hasCour(c.i.media) && c.i.from && courMismatch(c.i) },
@@ -2222,10 +2248,8 @@ const MISS_CHECKS = [
   /* 曲の使われた話が、登録されている話数を超えている（OPが1〜30話なのに24話まで、など） */
   { g: "曲", k: "曲の話数", j: "sgList", test: c => c.em > 0 && c.sl.some(x => [x.a, x.b, ...exOf(x).flatMap(r => [r.a, r.b])].some(v => v != null && +v > c.em)) },
   { g: "基本情報", k: "公式サイト", j: "f-url", n: "url", test: c => !(c.i.url || "").trim() },
-  /* 配信サイトを「なし」にした作品は配信URLもいらない */
-  { g: "基本情報", k: "配信URL", j: "f-vurl", n: "vurl", test: c => !(c.i.vurl || "").trim() && !nofHas(c.i, c.md === "stream" ? "plat" : "vods") },
-  /* 配信URLのサイトが、作品の配信サイトに入っていない（URLからサイトが分かるときだけ） */
-  { g: "ずれ", k: "配信URLのずれ", j: "f-vurl", test: c => { const us = vurlSite(c.i.vurl); return !!us && ![...c.m.plat, ...c.m.vods].some(v => normVod(v) === us); } },
+  /* 配信URLがない（「なし」も付いていない）とき。前の形で配信サイトを「なし」にした作品も出さない（配信サイトは配信URLから決まる） */
+  { g: "基本情報", k: "配信URL", j: "f-vurl", n: "vurl", test: c => !(c.i.vurl || "").trim() && !["vurl", "vods", "plat"].some(k => nofHas(c.i, k)) },
   /* fo＝絞り込みだけ（一覧のバッジ・詳細のアラートには出さない） */
   { g: "基本情報", k: "画像", fo: 1, test: c => !c.i.img },
 ];

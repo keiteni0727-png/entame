@@ -15,7 +15,6 @@
 .nc-t{display:flex;align-items:baseline;gap:6px;font-family:var(--fn);font-weight:900;font-size:16px;line-height:1;color:var(--u-accent)}
 .nc-t.net{font-family:var(--u-f);font-size:var(--fs-m)}
 .nc-t small{font:700 var(--fs-xs)/1 var(--u-f);color:var(--u-sub)}
-.nc-r{display:flex;gap:8px;min-width:0}
 .nc-i{position:relative;flex:none;width:44px;height:62px;border:2px solid var(--k);border-radius:7px;overflow:hidden;background:var(--u-soft)}
 .nc-i img{display:block;width:100%;height:100%;object-fit:cover}
 .nc-x{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
@@ -26,11 +25,6 @@
 .nc-tag{padding:0 6px;border:1.5px solid var(--k);border-radius:6px;background:var(--pop);color:var(--onpop);font:900 10px/1.6 var(--u-f);white-space:nowrap}
 .nc-tag.seq{background:var(--u-accent);color:var(--u-on)}
 .nc-tag.none{background:var(--u-surface);color:var(--u-ink)}
-.nc-bs{display:flex;gap:6px}
-.nc-b{flex:1;height:34px;padding:0 6px;border:2px solid var(--k);border-radius:10px;background:var(--u-surface);color:var(--u-ink);font:800 var(--fs-s)/1 var(--u-f);white-space:nowrap;cursor:pointer}
-.nc-yes{background:var(--pop);color:var(--onpop);box-shadow:2px 2px 0 var(--ks)}
-.nc-no{color:var(--u-sub);border-color:var(--u-strong)}
-.nc-own{display:flex;align-items:center;justify-content:center;width:100%;height:34px;border-radius:10px;background:var(--u-ok2);color:var(--u-ok);font:800 var(--fs-s)/1 var(--u-f)}
 .nc-pc{display:none}
 .nc-tabs button small{font-family:var(--u-f);font-weight:700}
 .nc-day{margin-top:14px}
@@ -38,8 +32,6 @@
 .nc-list .nc-c{margin:0;padding:10px;gap:10px}
 .nc-list .nc-i{width:56px;height:80px}
 .nc-list .nc-x b{font-size:15px}
-.nc-list .nc-bs{gap:8px}
-.nc-list .nc-b,.nc-list .nc-own{height:40px;font-size:var(--fs-m)}
 @media (min-width:600px){.nc-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media (min-width:1280px){
   .nc-pc{display:block;margin-top:16px}
@@ -261,3 +253,30 @@ html body .dhx:not(.yhx){padding-bottom:2px}
   html body .dhx .dtimg{width:96px}
   html body .dhx h3{font-size:19px}
 }
+
+/* 新しい版のお知らせ（下のタブの上に出す） */
+.upd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u-toast-b,20px) + env(safe-area-inset-bottom,0px));z-index:69;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);padding:7px 7px 7px 16px;border-radius:14px;background:var(--u-ink);color:var(--u-surface);font:600 13.5px/1.4 var(--u-f);box-shadow:var(--u-shadow)}
+.upd-bar button{border:0;border-radius:9px;background:var(--pop);color:var(--onpop);font:700 13px/1 var(--u-f);padding:9px 14px;cursor:pointer;white-space:nowrap}
+.upd-bar .upd-x{background:transparent;color:inherit;opacity:.7;padding:9px 8px;font-size:17px}
+@media (min-width:900px){.upd-bar{font-size:15px}.upd-bar button{font-size:14px}}
+
+/* AniList につながらなかったとき */
+.al-fail{display:flex;flex-direction:column;align-items:center;gap:12px;margin:28px auto;padding:22px 18px;max-width:420px;border:1.5px dashed var(--u-strong);border-radius:var(--u-rl);text-align:center;color:var(--u-ink)}
+.al-fail p{margin:0;display:flex;flex-direction:column;gap:4px}
+.al-fail b{font-size:15px}
+.al-fail small{font-size:12.5px;color:var(--u-sub)}
+.al-fail .u-btn{min-width:120px}
+
+/* 画像のバックアップ */
+.bkimg .hint{margin:6px 0 0}
+.bkimg .bkimg-msg:empty{display:none}
+.bkimg .bkimg-msg{font-weight:700;color:var(--u-ink)}
+.bkin.is-off{opacity:.5;pointer-events:none}
+
+/* 暗い画面：ステータスの札（未視聴・視聴中・視聴済み・見ない）は色が明るいので、白い字だと読みにくい → 黒い字に（次に見るの黄色と同じ） */
+@media (prefers-color-scheme: dark){
+html:not([data-theme="light"]) .pill.s-未視聴,html:not([data-theme="light"]) .pseal.s-未視聴,html:not([data-theme="light"]) .seg button[aria-pressed="true"].s-未視聴,html:not([data-theme="light"]) .chips button.pri.s-未視聴,html:not([data-theme="light"]) .fbar .fst-b.on.s-未視聴,html:not([data-theme="light"]) .pill.s-視聴中,html:not([data-theme="light"]) .pseal.s-視聴中,html:not([data-theme="light"]) .seg button[aria-pressed="true"].s-視聴中,html:not([data-theme="light"]) .chips button.pri.s-視聴中,html:not([data-theme="light"]) .fbar .fst-b.on.s-視聴中,html:not([data-theme="light"]) .pill.s-視聴済み,html:not([data-theme="light"]) .pseal.s-視聴済み,html:not([data-theme="light"]) .seg button[aria-pressed="true"].s-視聴済み,html:not([data-theme="light"]) .chips button.pri.s-視聴済み,html:not([data-theme="light"]) .fbar .fst-b.on.s-視聴済み,html:not([data-theme="light"]) .pill.s-見ない,html:not([data-theme="light"]) .pseal.s-見ない,html:not([data-theme="light"]) .seg button[aria-pressed="true"].s-見ない,html:not([data-theme="light"]) .chips button.pri.s-見ない,html:not([data-theme="light"]) .fbar .fst-b.on.s-見ない{color:var(--onpop)}
+html:not([data-theme="light"]) .fhead .fchip.s-未視聴,html:not([data-theme="light"]) .fhead .fchip.s-視聴中,html:not([data-theme="light"]) .fhead .fchip.s-視聴済み,html:not([data-theme="light"]) .fhead .fchip.s-見ない{--chip-fg:var(--onpop)}
+}
+html[data-theme="dark"] .pill.s-未視聴,html[data-theme="dark"] .pseal.s-未視聴,html[data-theme="dark"] .seg button[aria-pressed="true"].s-未視聴,html[data-theme="dark"] .chips button.pri.s-未視聴,html[data-theme="dark"] .fbar .fst-b.on.s-未視聴,html[data-theme="dark"] .pill.s-視聴中,html[data-theme="dark"] .pseal.s-視聴中,html[data-theme="dark"] .seg button[aria-pressed="true"].s-視聴中,html[data-theme="dark"] .chips button.pri.s-視聴中,html[data-theme="dark"] .fbar .fst-b.on.s-視聴中,html[data-theme="dark"] .pill.s-視聴済み,html[data-theme="dark"] .pseal.s-視聴済み,html[data-theme="dark"] .seg button[aria-pressed="true"].s-視聴済み,html[data-theme="dark"] .chips button.pri.s-視聴済み,html[data-theme="dark"] .fbar .fst-b.on.s-視聴済み,html[data-theme="dark"] .pill.s-見ない,html[data-theme="dark"] .pseal.s-見ない,html[data-theme="dark"] .seg button[aria-pressed="true"].s-見ない,html[data-theme="dark"] .chips button.pri.s-見ない,html[data-theme="dark"] .fbar .fst-b.on.s-見ない{color:var(--onpop)}
+html[data-theme="dark"] .fhead .fchip.s-未視聴,html[data-theme="dark"] .fhead .fchip.s-視聴中,html[data-theme="dark"] .fhead .fchip.s-視聴済み,html[data-theme="dark"] .fhead .fchip.s-見ない{--chip-fg:var(--onpop)}

@@ -306,10 +306,14 @@ const dtTake = e => {
 };
 document.addEventListener("change", dtTake);
 document.addEventListener("input", dtTake);
-/* 配信URL：NetflixのURLは作品ページ（/title/番号）の形に直す
+/* 配信URL：共有の文からURLを取り出し、NetflixのURLは作品ページ（/title/番号）の形に直す
    browse・検索・ジャンル画面の ?jbv=番号（PCで作品を開いたとき）・title/番号?…（共有リンク）を変換。watch/番号は1話分なのでそのまま */
 function normVurl(u) {
   u = String(u || "").trim();
+  /* 共有した文（「〇〇」をU-NEXTで視聴 https://…）からURLだけを取り出す。U-NEXT の共有用アドレス（video-share.unext.jp）も読めるように */
+  const sh = /https?:\/\/\S+/.exec(u);
+  if (sh && sh.index > 0) u = sh[0];
+  u = u.replace(/^(https?:\/\/)?video-share\.unext\.jp\/video\//i, "https://video.unext.jp/");
   const m = /^(?:https?:\/\/)?(?:www\.)?netflix\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:title\/(\d+)|[^?#]*\?(?:.*&)?jbv=(\d+))/i.exec(u);
   if (m) return `https://www.netflix.com/title/${m[1] || m[2]}`;
   /* U-NEXT：作品はSID番号。作品ページ（/title/SID…）・再生画面（/play/SID…/ED…）・後ろに ?… が付いた共有リンクを作品ページの形に */

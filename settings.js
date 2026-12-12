@@ -152,7 +152,7 @@ function settingsHtml() {
   if (setPage) {
     const isM = MKEYS.some(([k]) => k === setPage);
     const head = `<div class="hdrow sethd"><button type="button" class="u-btn icon sm txt setback" data-setpg="" aria-label="設定に戻る"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h3>${esc(SET_TITLE[setPage] || "設定")}</h3>${isM ? `<button type="button" class="u-btn sm setedit${setEdit ? " pri" : ""}" data-setedit="1">${setEdit ? "完了" : "編集"}</button>` : ""}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>`;
-    if (setPage === "bk") return head + backupHtml();
+    if (setPage === "bk") return head + backupHtml() + backupImgHtml();
     if (setPage === "trash") return head + trashHtml();
     const ser = setPage === "series";
     return `${head}${ser ? seriesSettingsHtml() : masterListHtml()}
@@ -323,6 +323,119 @@ async function backupRestore() {
     fail(e);
   }
 }
+/* 画像のバックアップ：データのファイルとは別の1つのファイルに、大きい画像（詳細用）を全部書き出す。
+   戻すときは大きい画像から一覧用の小さい画像も作り直す。今の作品の画像の版と同じものだけ戻す（あとで変えた画像は上書きしない） */
+let bkImg = { busy: false, pend: null, msg: "" };
+const bkImgKeys = () => [
+  ...items.filter(i => i.img).map(i => [i.id, i.img]),
+  ...Object.entries(ytOver || {}).filter(([, x]) => x && x.img && !x.deleted).map(([id, x]) => [YT_PRE + id, x.img]),
+];
+const blobToData = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+const bkImgSay = m => { bkImg.msg = m; const el = document.getElementById("bkImgMsg"); if (el) el.textContent = m; };
+const bkMB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + "MB";
+function backupImgHtml() {
+  const p = bkImg.pend, n = bkImgKeys().length;
+  return `<div class="bkbox bkdata bkimg"><div class="bkhd"><b>画像のバックアップ</b><span class="bkrow"><button type="button" class="u-btn sm" data-bkimg="out"${bkImg.busy ? " disabled" : ""}>画像を書き出す</button><label class="u-btn sm bkin${bkImg.busy ? " is-off" : ""}">画像を戻す<input type="file" id="bkImgFile" accept="application/json,.json" hidden${bkImg.busy ? " disabled" : ""}></label></span></div>
+    <p class="hint">画像 ${n}枚を、データとは別のファイルに書き出します（大きいファイルになります）</p>
+    ${p ? `<div class="bkconf"><p><b>${esc(p.name)}</b><br>画像 ${p.n}枚（このうち今の作品の画像と同じもの ${p.ok}枚を戻します）</p><div class="bkrow"><button type="button" class="u-btn sm" data-bkimg="cancel">やめる</button><button type="button" class="u-btn sm pri" data-bkimg="go">この画像で戻す</button></div></div>` : ""}
+    <p class="hint bkimg-msg" id="bkImgMsg" role="status">${esc(bkImg.msg)}</p></div>`;
+}
+async function bkImgPool(list, n, f) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) await f(list[i++]); }));
+}
+async function bkImgOut() {
+  if (bkImg.busy || !db) return;
+  const keys = bkImgKeys();
+  if (!keys.length) return toast("書き出す画像がありません");
+  bkImg.busy = true;
+  refreshSettings();
+  const parts = [];
+  let done = 0, miss = 0, size = 0;
+  try {
+    await bkImgPool(keys, 6, async ([k, v]) => {
+      let d = "";
+      const b = await imgDiskGet("l", k, v);
+      if (b) d = await blobToData(b);
+      else {
+        const s = await db.doc(`imgl/${k}`).get().catch(() => null);
+        const x = s && s.exists && s.data();
+        if (x && x.d) d = x.d;
+      }
+      if (d) { const t = JSON.stringify(k) + ":" + JSON.stringify({ v, d }); size += t.length; parts.push(t); } else miss++;
+      bkImgSay(`画像を集めています… ${++done}/${keys.length}`);
+    });
+    const body = [];
+    parts.forEach((t, i) => body.push(i ? "," : "", t));
+    const blob = new Blob([`{"app":"entame-img","v":1,"at":${JSON.stringify(new Date().toISOString())},"imgs":{`, ...body, "}}"], { type: "application/json" });
+    const dt = new Date(), ymd = `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, "0")}${String(dt.getDate()).padStart(2, "0")}`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `entame-images-${ymd}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    bkImg.msg = `画像 ${parts.length}枚を書き出しました（${bkMB(blob.size)}）${miss ? `・読めなかった画像 ${miss}枚` : ""}`;
+  } catch (e) {
+    bkImg.msg = "";
+    fail(e);
+  } finally {
+    bkImg.busy = false;
+    refreshSettings();
+  }
+}
+async function bkImgRead(file) {
+  bkImgSay("ファイルを読み込んでいます…");
+  try {
+    const j = JSON.parse(await file.text());
+    if (!j || j.app !== "entame-img" || !j.imgs || typeof j.imgs !== "object") throw new Error("形式が違います");
+    const all = Object.entries(j.imgs).filter(([, x]) => x && x.d && x.v);
+    const ok = all.filter(([k, x]) => { const o = imgObj(k); return o && o.img === x.v; });
+    bkImg.pend = { name: file.name, n: all.length, ok: ok.length, list: ok };
+    bkImg.msg = "";
+  } catch (e) {
+    bkImg.pend = null;
+    bkImg.msg = "";
+    toast("このファイルは読み込めませんでした（エンタメ管理の画像のバックアップではありません）");
+  }
+  refreshSettings();
+}
+const dataToImg = d => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("画像を読み込めませんでした")); im.src = d; });
+async function bkImgRestore() {
+  const p = bkImg.pend;
+  if (!p || !db || bkImg.busy) return;
+  bkImg.pend = null;
+  bkImg.busy = true;
+  refreshSettings();
+  let done = 0, bad = 0;
+  try {
+    await bkImgPool(p.list, 3, async ([k, x]) => {
+      try {
+        const small = shrink(await dataToImg(x.d), 360, 0.8, 60e3);
+        await Promise.all([db.doc(`imgl/${k}`).set({ d: x.d, v: x.v }), db.doc(`imgs/${k}`).set({ d: small, v: x.v })]);
+      } catch (e) {
+        bad++;
+      }
+      bkImgSay(`画像を戻しています… ${++done}/${p.list.length}`);
+    });
+    bkImg.msg = `画像 ${done - bad}枚を戻しました${bad ? `・戻せなかった画像 ${bad}枚` : ""}`;
+  } finally {
+    bkImg.busy = false;
+    refreshSettings();
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-bkimg]");
+  if (!b) return;
+  const k = b.dataset.bkimg;
+  if (k === "out") bkImgOut();
+  else if (k === "go") bkImgRestore();
+  else if (k === "cancel") { bkImg.pend = null; refreshSettings(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "bkImgFile" && e.target.files[0]) bkImgRead(e.target.files[0]);
+});
+
 document.addEventListener("change", e => {
   if (e.target.id === "tmKey") {
     const v = e.target.value.trim();
