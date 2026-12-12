@@ -204,29 +204,5 @@
     return x && x.backdrop_path ? `${IMG}w1280${x.backdrop_path}` : "";
   }
 
-  /* アニメ（AniList とつながっている作品）の横長の画像を、タイトルと年で TMDB から探す。
-     TMDB の「アニメーション」（ジャンル16）で日本の作品だけ・年が合うもの・名前が合うもの（TMDB の名前がこちらのタイトルの頭と同じ）に絞る。
-     テレビは番組の始まりがこちらの年より後のものは外す（2期・3期は番組全体の画像）。映画は前後1年。見つからなければ "" */
-  const normT = t => String(t || "").normalize("NFKC").toLowerCase().replace(/^劇場版/, "").replace(/[\s・:：\-–—!！?？、。,.「」『』【】()（）\[\]~〜☆★♪'"]/g, "");
-  async function findAnime(title, year, movie) {
-    const type = movie ? "movie" : "tv";
-    const { base } = splitSeason(String(title || "").replace(/^劇場版[\s　]*/, ""));
-    const want = normT(base);
-    if (want.length < 2) return "";
-    const j = await get(`/search/${type}`, { query: base, include_adult: "false" });
-    const hits = (j.results || [])
-      .filter(x => x.backdrop_path && (x.genre_ids || []).includes(16))
-      .filter(x => (x.origin_country || []).includes("JP") || x.original_language === "ja")
-      .filter(x => {
-        const y = +String((movie ? x.release_date : x.first_air_date) || "").slice(0, 4);
-        if (!year || !y) return true;
-        return movie ? Math.abs(y - year) <= 1 : y <= year + 1;
-      })
-      .map(x => ({ x, n: [x.name, x.original_name, x.title, x.original_title].map(normT).filter(n => n.length >= 2 && want.startsWith(n)).sort((a, b) => b.length - a.length)[0] || "" }))
-      .filter(h => h.n)
-      .sort((a, b) => b.n.length - a.n.length);
-    return hits.length ? `${IMG}w1280${hits[0].x.backdrop_path}` : "";
-  }
-
-  globalThis.TM = { search, detail, splitSeason, upcoming, backdrop, findAnime, hasKey: () => !!key() };
+  globalThis.TM = { search, detail, splitSeason, upcoming, backdrop, hasKey: () => !!key() };
 })();
