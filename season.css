@@ -207,6 +207,9 @@ html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs{top:calc(var(-
 /* 上の段（前後・編集・✕）は透明のまま（ポスターの上端を隠さない）。上の部分の上のすき間は同じ地の色でうめる */
 html body .sheet:not(.form):has(.dhx:not(.yhx)) .dhead{background:transparent}
 html body .sheet:not(.form) .dhx:not(.yhx){box-shadow:0 calc(-1 * var(--dtx,0px)) 0 0 var(--u-bg)}
+/* 上の部分とタブの間のすき間は、上の部分の下の余白として持つ（.dnote-wrap の上の余白だと、スクロールでタブが止まるときにすき間が縮み、タブの位置がタブごとにずれて見えるため） */
+html body .sheet:not(.form) .dhx:not(.yhx){padding-bottom:16px}
+html body .sheet:not(.form) .dhx:not(.yhx)+.dnote-wrap{margin-top:0}
 
 /* タブのすぐ下：スクロールしたら、下の枠の上の辺（線と角）をタブの下に残し、中身はふわっと消えるように（ぶつ切りに見せない） */
 html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs{box-shadow:none}
