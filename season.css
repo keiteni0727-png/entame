@@ -208,3 +208,56 @@ html body main>.wtabs{margin-bottom:6px}
 /* 番組表の見出し（今週／来クールのボタン）：上で止まる前は、下の曜日タブの背景に下側が隠れないよう手前に出す */
 html:not(.stk-on) body main>.whd{position:relative;z-index:5}
 html body main>.whd{margin-bottom:8px}
+
+/* ===== 作品の詳細で（2026-12-12 本番へ）、上（ポスター・タイトル・ボタン・タブ）を残す ===== */
+html body .sheet:not(.form) .dhx:not(.yhx){position:sticky;top:var(--dtx,0px);z-index:3;background:var(--u-bg)}
+html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs{top:calc(var(--dtx,0px) + var(--dth,0px))}
+/* 上の段（前後・編集・✕）は透明のまま（ポスターの上端を隠さない）。上の部分の上のすき間は同じ地の色でうめる */
+html body .sheet:not(.form):has(.dhx:not(.yhx)) .dhead{background:transparent}
+html body .sheet:not(.form) .dhx:not(.yhx){box-shadow:0 calc(-1 * var(--dtx,0px)) 0 0 var(--u-bg)}
+
+/* タブのすぐ下：スクロールしたら、下の枠の上の辺（線と角）をタブの下に残し、中身はふわっと消えるように（ぶつ切りに見せない） */
+html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs{box-shadow:none}
+html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{content:"";display:block;position:absolute;z-index:1;left:10px;right:10px;top:100%;margin-top:-2px;height:22px;border:2px solid var(--k);border-bottom:0;border-radius:0 16px 0 0;background:linear-gradient(#fffdf9 40%,rgba(255,253,249,0));box-shadow:4px 4px 0 var(--ks);clip-path:inset(-4px -8px 0 -4px);pointer-events:none}
+html.th-d body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(var(--u-surface) 40%,transparent)}
+html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::before{content:"";display:block!important;position:absolute;z-index:1;right:2px;width:10px;top:100%;margin-top:-2px;height:18px;background:var(--u-bg);pointer-events:none}
+/* 配信URLの欄：入れたURLから分かった配信サイトを下に小さく出す */
+.vurl-one .vurl-hint{display:flex;align-items:center;gap:6px;grid-column:1/-1;margin-top:6px;font-size:var(--fs-xs);line-height:1.5;color:var(--u-sub)}
+.vurl-one .vurl-hint b{color:var(--u-ink)}
+.vurl-one .vurl-hint .lgi{width:18px;height:18px;border-radius:4px;flex:none}
+/* 編集画面：下のキャンセル・保存の段を、入力欄の表より手前に（スクロールすると表がボタンの上にかぶっていたため） */
+html body .sheet.form .ffoot{z-index:6}
+/* 来クール：小さいカード（画像・時間・札・タイトル2行・開始日）。見る・見ないは押したときの小窓で */
+html body .nc-c.nc2{flex-direction:row;align-items:flex-start;gap:10px;margin-bottom:8px;padding:8px 10px;box-shadow:2px 2px 0 var(--ks)}
+html body .nc-list{gap:8px}
+html body .nc-list .nc-c.nc2{margin:0;padding:8px 10px;gap:10px}
+html body .nc-c.nc2 .nc-i{width:44px;height:62px}
+html body .nc-c.nc2 .nc-x{gap:2px;flex:1}
+html body .nc-c.nc2 .nc-tr{gap:4px 6px}
+html body .nc-c.nc2 .nc-t{font-size:14px;line-height:1.3}
+html body .nc-c.nc2 .nc-t.net{font-size:var(--fs-s)}
+html body .nc-c.nc2 .nc-x b{-webkit-line-clamp:2;font-size:14px;line-height:1.35}
+html body .nc-c.nc2 .nc-x small{gap:0 6px}
+html body .nc-st{margin-left:auto;padding:0 6px;border-radius:6px;background:var(--u-soft);color:var(--u-sub);font:800 10px/1.7 var(--u-f);white-space:nowrap}
+html body .nc-st.own{background:var(--u-ok2);color:var(--u-ok)}
+/* PC の7列：画像を小さめに */
+html body .k7col .nc-c.nc2{padding:7px 8px;gap:7px}
+html body .k7col .nc-c.nc2 .nc-i{width:34px;height:48px;border-radius:6px}
+html body .k7col .nc-c.nc2 .nc-x b{font-size:13px}
+/* 上の部分：「見ないも出す」は小さく右に。説明文との間を詰める */
+html body .nc-bar{flex-wrap:nowrap}
+html body .nc-bar .nc-hidt{margin-left:auto;height:28px;font-size:var(--fs-xs)}
+html body .nc-bar .nc-hidt b{margin-left:2px;font-family:var(--fn);font-weight:800}
+html body .nc-bar .nc-hidt::before{width:16px;height:16px}
+/* 作品の詳細：上の部分をコンパクトに（ポスター・タイトルの字・ボタンを小さく） */
+html body .dhx .dtimg{width:84px;border-radius:12px;box-shadow:4px 4px 0 var(--ks)}
+html body .dhrow{gap:14px}
+html body .dhx .dtc{gap:6px}
+html body .dhx h3{font-size:17px;line-height:1.3}
+html body .dhx .dtbtns{gap:6px}
+html body .dhx .dtb.u-btn{height:32px;border-radius:10px}
+html body .dhx:not(.yhx){padding-bottom:2px}
+@media (min-width:900px){
+  html body .dhx .dtimg{width:96px}
+  html body .dhx h3{font-size:19px}
+}
