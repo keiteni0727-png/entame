@@ -157,7 +157,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows }) {
   const mlab = mediaLabOf(it);
   const kName = KIND_LAB[it.k] || "ドラマ";
   const cat = `<span class="dcat"><span class="dcat-k k-${esc(it.k)}"><i></i>${esc(kName)}</span>${mlab ? `<span class="dcat-sep" aria-hidden="true">·</span><span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>`;
-  const bc = `<div class="icard ibc"><div class="ich">${cat}</div><div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
+  const bc = `<div class="icard ibc"><div class="ich">${cat}${typeof alStDetail === "function" ? alStDetail(it) : ""}</div><div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
   const sgMax = Math.max(0, ...episodes(it).filter(e => !e.sp).map(e => epNum(e.n)).filter(n => n != null));
   const sgOver = x => sgMax > 0 && [x.a, x.b, ...exOf(x).flatMap(r => [r.a, r.b])].some(v => v != null && +v > sgMax);
@@ -240,6 +240,9 @@ function syncDhh() {
   if (!hx) return;
   if (!sh.scrollTop) sh.style.setProperty("--dtx", Math.round(hx.getBoundingClientRect().top - sh.getBoundingClientRect().top - sh.clientTop) + "px");
   sh.style.setProperty("--dth", hx.offsetHeight + "px");
+  /* タブの段の高さ（上の部分のぼかし背景をタブの下まで伸ばすため） */
+  const tb = sh.querySelector(".dnote-tabs");
+  if (tb) sh.style.setProperty("--dtt", tb.offsetHeight + "px");
 }
 /* 詳細のタイトルが長いとき：3行を超えたら文字を小さくして2行に収める。15px より小さくなるなら、13px までで3行に収める。
    言葉の切れ目だけでは入らないときは、言葉の途中でも折り返して（.jbrx）3行に詰める。それでも入りきらないときは 13px の3行で切る
@@ -326,15 +329,15 @@ function renderDetail(it) {
     busy = !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
   const navB = (d, lab, ic) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${ic}</button>`;
   return `<div class="dmain"><div class="dhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>${navB(-1, "前の作品", CHEV(-1))}${navB(1, "次の作品", CHEV(1))}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
-    <div class="dtit dhx"><div class="dhrow">${it.img ? `<button type="button" class="dtimg" data-imgview="1" aria-label="画像を大きく表示">${imgTag(it, "l", "dtimgi")}</button>` : `<button type="button" class="dtimg none" data-imgadd="1" aria-label="画像を貼り付け">${IMG_ICON}</button>`}<div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3>
-    ${lnk ? `<div class="dtbtns">${lnk}</div>` : ""}${typeof alStDetail === "function" ? alStDetail(it) : ""}</div></div></div>
+    <div class="dtit dhx">${it.img ? `<div class="dbg" aria-hidden="true">${imgTag(it, "l", "dbgi")}</div>` : ""}<div class="dhrow">${it.img ? `<button type="button" class="dtimg" data-imgview="1" aria-label="画像を大きく表示">${imgTag(it, "l", "dtimgi")}</button>` : `<button type="button" class="dtimg none" data-imgadd="1" aria-label="画像を貼り付け">${IMG_ICON}</button>`}<div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3>
+    ${lnk ? `<div class="dtbtns">${lnk}</div>` : ""}</div></div></div>
     ${(() => {
       const cards = infoCards(it, { md, ns, mv, cs, songRows });
       const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
       const hasSr = !!cards.sr;
       return `<div class="dnote-wrap">
         <div class="dtabs dnote-tabs" role="tablist">
-          <button type="button" role="tab" data-dtab="info">作品情報</button>
+          <button type="button" role="tab" data-dtab="info">情報</button>
           ${noEp ? "" : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
           <button type="button" role="tab" data-dtab="mu">主題歌${sl.length ? ` <small>${sl.length}</small>` : ""}${muMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
           ${hasSr ? `<button type="button" role="tab" data-dtab="sr">シリーズ</button>` : ""}
@@ -685,6 +688,16 @@ const DETAIL_ACTIONS = [
     },
   ],
   ["[data-dtab]", el => setDTab(el.dataset.dtab)],
+  /* 話の行（左の印・ボタン以外）を押すと、その話だけ編集（右端の ✎ は PC でカーソルを乗せたときだけ出す） */
+  [
+    ".dp-ep .tl .tlb",
+    (el, it, e) => {
+      if (e.target.closest("button,a,input,select,textarea,.wnn")) return false;
+      const b = el.parentElement.querySelector("[data-epone]");
+      if (!b) return false;
+      b.click();
+    },
+  ],
   /* 1話だけ編集 */
   [
     "[data-epone]",

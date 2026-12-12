@@ -2482,6 +2482,8 @@ html.th-d .di-cour{background:rgba(255,210,63,.18);color:var(--pop)}
 /* 話数：編の見出しの「›」を下の話の丸の真上に、編の名前を話の文字の左端にそろえる */
 .dnote .archd{padding-left:19px;padding-right:16px}
 .dnote .archd .arcar{margin-right:19px}
+/* 編の名前と範囲（#1–42）：幅が足りないときは名前を折らずに、範囲を次の行へ */
+.archd .arctx{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
 
 /* 話数未登録時の案内とボタン（細長い小ボタンをやめ、標準ステッカーボタンで統一） */
 .ep-empty{padding:18px 8px 12px;text-align:center}
@@ -2889,3 +2891,26 @@ header{view-transition-name:hdr}
 .ast-l b{padding:0 6px;border:1.5px solid var(--k2);border-radius:var(--r-s);background:var(--pop);color:var(--onpop)}
 .ast-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 var(--fs-s)/1.4 var(--u-f)}
 .ast-d b{padding:1px 8px;border:2px solid var(--k);border-radius:6px;background:var(--pop);color:var(--onpop);transform:rotate(-4deg)}
+
+/* ===== 作品詳細：見やすくする直し（2026-12-12） ===== */
+/* 話数：各行の ✎ は出さず、行を押して編集。PC（カーソルあり）は行に乗せたときだけ ✎ を出す */
+.dp-ep .tl .tlb{cursor:pointer}
+@media (hover:none){.dp-ep .tl .epe{display:none}.dp-ep .tl{padding-right:6px}}
+@media (hover:hover){.dp-ep .tl .epe{opacity:0}.dp-ep .tl:hover .epe,.dp-ep .tl .epe:focus-visible{opacity:1}}
+/* 今日・明日・昨日 */
+.tlrel{font-weight:900;color:var(--u-ink)}
+.tlrel.today{color:var(--u-accent)}
+/* 次に見る話の札 */
+.tlnx{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;background:var(--pop);color:var(--onpop);font-size:var(--fs-xs);font-weight:900;line-height:1}
+/* サブタイトル未定：行の高さをそろえるため、薄く1行出す */
+.tl.future .tlt.tlmiss,.tl .tlt.tlmiss{opacity:.7}
+/* 作品情報：カテゴリの行の右に ★ とリスト数 */
+.dnote .ibc .ich .ast-d{margin-left:auto;flex-wrap:nowrap;white-space:nowrap}
+.dnote .ibc .ich .ast-d b{transform:none}
+/* 作品情報：「AniListで確認」は小さな文字リンクに（話数を追加のボタンはそのまま） */
+.dnote .dp-info .links{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px;padding-top:8px}
+.dnote .dp-info .links:empty{display:none}
+.dnote .dp-info [data-alcheck]{height:auto;min-height:0;padding:4px 2px;border:0;background:none;color:var(--u-sub);font-size:var(--fs-xs);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+/* 上の部分のぼかし背景（試し中。ふだんは出さない。test/lib-plus.css の html.dbg-a / dbg-b で出す） */
+.dbg{display:none}
+.dnote .tl .tlt.tlmiss{font-weight:500}

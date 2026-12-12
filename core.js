@@ -2067,6 +2067,8 @@ function nextInfo(it) {
   const un = l.filter(e => !done(e));
   return { all: l, back: un.filter(aired), up: un.find(e => !aired(e)) };
 }
+/* 日本時間の日付の通し番号（朝5時で日付を切りかえる。jst と同じ区切り）。t は分 */
+const jstDay = t => Math.floor(((t + 540) * 60000 - 5 * 3600e3) / 86400e3);
 function jst(t) {
   if (!t) return null;
   const d = new Date((t + 540) * 60000);

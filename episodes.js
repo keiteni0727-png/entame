@@ -79,8 +79,11 @@ function epListHtml(it, eps) {
     const fut = !aired(e);
     const v = epVal(e.n);
     const nlab = v ? `${v}話` : e.n;
+    /* 放送日：今日・明日・昨日は言葉で（「放送」「放送予定」は左の印の形で分かるので付けない） */
     const when = epWhen(e, it, true);
-    const whenTx = e.na ? "" : when ? `${when}${fut ? " 放送予定" : " 放送"}` : "";
+    const rd = e.t ? jstDay(e.t) - jstDay(Date.now() / 60000) : NaN;
+    const rel = { "-1": "昨日", 0: "今日", 1: "明日" }[rd];
+    const whenTx = e.na || !when ? "" : rel ? `<b class="tlrel${rd === 0 ? " today" : ""}">${rel}</b>${noTime(e, it) ? "" : " " + jst(e.t).hm}` : esc(when);
     const st = e.x ? " skip" : e.w ? " seen" : fut ? " future" : " unseen";
     const wn = warnOf(e, i);
     const dowLab = slotMap[i] && slotMap[i].dow >= 0 ? DOW[slotMap[i].dow] : fromDow;
@@ -91,8 +94,8 @@ function epListHtml(it, eps) {
     const notes = [wn.n ? "数字以外の古い書き方の話数です。話数を入れ直すか「文字で入力」にしてください" : "", why2, wn.s ? "サブタイトルが未入力です" : ""].filter(Boolean);
     const ek = "e:" + i;
     const okB = wn.d && (wn.d.gap || wn.d.rev || wn.d.dow) ? `<button type="button" data-gapok="${i}">問題なし</button>` : "";
-    const meta = `<span class="tlmeta"><b class="tln">${esc(nlab)}</b>${whenTx ? `<span>${whenTx}</span>` : ""}${e.na ? `<b class="epskip">未放送</b>` : ""}${e.x ? `<b class="epskip">見ない話</b>` : ""}${notes.length ? wnMark(ek) : ""}</span>${notes.length ? wnNote(ek, `<p>${notes.map(esc).join("<br>")}${okB}</p>`) : ""}`;
-    const ttl = A && e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : wn.s ? `<span class="tlt tlmiss">サブタイトル未入力</span>` : "";
+    const meta = `<span class="tlmeta"><b class="tln">${esc(nlab)}</b>${whenTx ? `<span>${whenTx}</span>` : ""}${i === nx ? `<b class="tlnx">次に見る</b>` : ""}${e.na ? `<b class="epskip">未放送</b>` : ""}${e.x ? `<b class="epskip">見ない話</b>` : ""}${notes.length ? wnMark(ek) : ""}</span>${notes.length ? wnNote(ek, `<p>${notes.map(esc).join("<br>")}${okB}</p>`) : ""}`;
+    const ttl = A && e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : wn.s ? `<span class="tlt tlmiss">サブタイトル未入力</span>` : A ? `<span class="tlt tlmiss">サブタイトル未定</span>` : "";
     return gapRow + `<div class="tl${st}${i === nx ? " next" : ""}${v ? "" : " sp"}${warnAny(wn) ? " warn" : ""}" role="listitem" id="epr-${i}"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(nlab)}${A && e.sub ? " " + esc(e.sub) : ""}を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb">${meta}${ttl}</div><button type="button" class="epe" data-epone="${i}" aria-label="${esc(nlab)}を編集" title="この話だけ編集">✎</button></div>`;
   };
 
@@ -121,7 +124,7 @@ function epListHtml(it, eps) {
           key = arcKey(r);
         /* 開いた直後はすべての編をたたむ（見出しを押すと開く。開いた状態はこの作品を開いている間だけ覚える） */
         const open = arcFold.has(key) ? arcFold.get(key) : false;
-        return `<button type="button" class="archd${done ? " done" : ""}${g.k === curK ? " cur" : ""}" data-arc="${esc(key)}" id="arc-${g.k}" aria-expanded="${open}"><span class="arcar">${FOLD_IC}</span><span class="arcnm">${esc(r.name)}</span><span class="arcrg">${arcRange(r)}</span><span class="arcct">${done ? "✓ " : ""}${st.w}/${st.n}</span></button>${open ? g.l.map(([e, i]) => epRow(e, i)).join("") : ""}`;
+        return `<button type="button" class="archd${done ? " done" : ""}${g.k === curK ? " cur" : ""}" data-arc="${esc(key)}" id="arc-${g.k}" aria-expanded="${open}"><span class="arcar">${FOLD_IC}</span><span class="arctx"><span class="arcnm">${esc(r.name)}</span><span class="arcrg">${arcRange(r)}</span></span><span class="arcct">${done ? "✓ " : ""}${st.w}/${st.n}</span></button>${open ? g.l.map(([e, i]) => epRow(e, i)).join("") : ""}`;
       })
       .join("");
     arcBar = `<div class="arcbar"><select id="arcJump" aria-label="編へ移動">${arcs.map((r, k) => `<option value="${k}" ${k === curK ? "selected" : ""}>${esc(r.name)}　${arcRange(r)}　${stat[k].w}/${stat[k].n}</option>`).join("")}</select></div>`;
@@ -228,7 +231,7 @@ function epEditorHtml(it) {
           ww = countable(gl).filter(e => e.w).length,
           done = wn > 0 && ww === wn && watchable(gl).every(e => e.w),
           folded = erArcFold.has(key) ? erArcFold.get(key) : done;
-        const hd = `<button type="button" class="archd${done ? " done" : ""}" data-erarc="${esc(key)}" data-erfold="${folded ? 1 : 0}" aria-expanded="${!folded}"><span class="arcar">${FOLD_IC}</span><span class="arcnm">${esc(r.name)}</span><span class="arcrg">${arcRange(r)}</span><span class="arcct">${done ? "✓ " : ""}${ww}/${wn}</span></button>`;
+        const hd = `<button type="button" class="archd${done ? " done" : ""}" data-erarc="${esc(key)}" data-erfold="${folded ? 1 : 0}" aria-expanded="${!folded}"><span class="arcar">${FOLD_IC}</span><span class="arctx"><span class="arcnm">${esc(r.name)}</span><span class="arcrg">${arcRange(r)}</span></span><span class="arcct">${done ? "✓ " : ""}${ww}/${wn}</span></button>`;
         return hd + (folded ? "" : grp);
       })
       .join("");

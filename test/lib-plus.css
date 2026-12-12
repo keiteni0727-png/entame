@@ -16,3 +16,36 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn{min-height:48px;padding:8px 14px;line-height:1.4;border:2px solid var(--k);border-radius:14px;box-shadow:2px 2px 0 var(--ks);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-base) var(--u-f);cursor:pointer}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
+
+/* ===== 作品の詳細：上の部分の後ろに登録画像をぼかして敷く（html.dbg-a ＝ 案A シネマ／html.dbg-b ＝ 案B にじみ） =====
+   ぼかしの層は上の部分（.dhx・止まる）の中に置き、上は上の段（前後・編集・✕）まで、下はタブの段の下まで伸ばす。
+   スクロールしても上の部分といっしょに止まるので、下の中身がタブの後ろに透けない */
+html:is(.dbg-a,.dbg-b) .sheet:not(.form) .dhx:not(.yhx):has(.dbg){background:transparent;box-shadow:none}
+html:is(.dbg-a,.dbg-b) .sheet:not(.form):has(.dhx .dbg) .dnote-tabs.dtabs{background:transparent}
+html:is(.dbg-a,.dbg-b) .dbg{display:block;position:absolute;z-index:-1;left:0;right:0;top:calc(-1 * var(--dtx,0px));bottom:calc(-1 * var(--dtt,0px));overflow:hidden;pointer-events:none;background:var(--u-bg)}
+html:is(.dbg-a,.dbg-b) .dbg .dbgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:is(.dbg-a,.dbg-b) .dbg::after{content:"";position:absolute;inset:0}
+/* 選んでいないタブは、すりガラス */
+html:is(.dbg-a,.dbg-b) .sheet:has(.dhx .dbg) .dnote-tabs.dtabs button{background:color-mix(in srgb,var(--u-chip) 62%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html:is(.dbg-a,.dbg-b) .sheet.t-info:has(.dhx .dbg) .dnote-tabs [data-dtab="info"],
+html:is(.dbg-a,.dbg-b) .sheet.t-mu:has(.dhx .dbg) .dnote-tabs [data-dtab="mu"],
+html:is(.dbg-a,.dbg-b) .sheet.t-sr:has(.dhx .dbg) .dnote-tabs [data-dtab="sr"]{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.th-l:is(.dbg-a,.dbg-b) .sheet.t-info:has(.dhx .dbg) .dnote-tabs [data-dtab="info"]{background:#ffe5d9}
+html.th-l:is(.dbg-a,.dbg-b) .sheet.t-mu:has(.dhx .dbg) .dnote-tabs [data-dtab="mu"]{background:#e9ddff}
+html.th-l:is(.dbg-a,.dbg-b) .sheet.t-sr:has(.dhx .dbg) .dnote-tabs [data-dtab="sr"]{background:#d4f5e4}
+html.th-d:is(.dbg-a,.dbg-b) .sheet.t-info:has(.dhx .dbg) .dnote-tabs [data-dtab="info"]{background:#5a3222}
+html.th-d:is(.dbg-a,.dbg-b) .sheet.t-mu:has(.dhx .dbg) .dnote-tabs [data-dtab="mu"]{background:#402e63}
+html.th-d:is(.dbg-a,.dbg-b) .sheet.t-sr:has(.dhx .dbg) .dnote-tabs [data-dtab="sr"]{background:#1d4d3a}
+html:is(.dbg-a,.dbg-b) .sheet.t-ep:has(.dhx .dbg) .dnote-tabs [data-dtab="ep"]{background:var(--pop)}
+/* 上の段のボタン（前後・編集・✕）も、すりガラスにして画像の上で読めるように */
+html:is(.dbg-a,.dbg-b) .sheet:has(.dhx .dbg) .dhead .u-btn:not(.pill){background:color-mix(in srgb,var(--u-surface) 70%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* 案A シネマ：画像の形がうっすら分かるくらいのぼかし。暗く落として、タブの所で地の色へなじませる */
+html.dbg-a .dbg .dbgi{filter:blur(8px) saturate(1.1);transform:scale(1.1)}
+html.dbg-a .dbg::after{background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 30%,transparent) 0%,color-mix(in srgb,var(--u-bg) 50%,transparent) 50%,color-mix(in srgb,var(--u-bg) 80%,transparent) 82%,var(--u-bg) 100%)}
+html.dbg-a .sheet:has(.dhx .dbg) .dhx h3{text-shadow:0 2px 10px color-mix(in srgb,var(--u-bg) 80%,transparent)}
+
+/* 案B にじみ：形は消して、画像の色だけが広がる。明るめ・あざやかめで、下の方だけ地の色へ */
+html.dbg-b .dbg .dbgi{filter:blur(44px) saturate(2.4) brightness(1.15);transform:scale(1.8)}
+html.dbg-b .dbg::after{background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 10%,transparent) 0%,color-mix(in srgb,var(--u-bg) 25%,transparent) 65%,var(--u-bg) 100%)}
+html.dbg-b .sheet:has(.dhx .dbg) .dhx .dtimg{box-shadow:0 10px 30px rgba(0,0,0,.45);border-color:rgba(255,255,255,.5)}
