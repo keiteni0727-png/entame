@@ -5,9 +5,9 @@
    ・枠の色は --k（太枠）／--k2（細い枠）、ずらした影は --ks、黒い地は --kbg、黄・緑の上の文字は --onpop
    ・アプリの外枠は class="u-app"（PCは左のアイコンのレール #sb、スマホは下の浮いたドック #bnav）
    ============================================================ */
-:root{--pop:#ffd23f;--pop2:#fff3c4;--onpop:#1a1714;--seen:#3ddc97;--k:#1a1714;--ks:#1a1714;--k2:#1a1714;--kbg:#1a1714;--fd:"Mochiy Pop One",var(--u-f);--fn:"Rubik",var(--u-f);--u-bg:#f7f1e8;--u-surface:#ffffff;--u-ink:#1a1714;--u-sub:#6b6257;--u-line:#e4dacb;--u-soft:#f0e8dc;--u-strong:#cbbca6;--u-chip:#efe6d8;--u-accent:#ff5a1f;--u-accent2:#ffe5d9;--u-acct:#c43e0c;--u-live:#d4342a;--u-live2:#fbe9e7;--u-danger:#c8382e;--u-danger2:#fbe9e7;--u-ok:#1f8a52;--u-ok2:#e3f3ea;--u-warn:#a36800;--u-warn2:#f8eed5;--u-on:#ffffff;--u-scrim:rgba(12,16,24,.45);--u-shadow:0 10px 32px rgba(16,24,40,.18);--u-r:10px;--u-rl:14px;--u-f:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;--u-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:28px;--fs-3xl:40px;--r-s:6px;--r-m:var(--u-r);--r-l:var(--u-rl);--r-full:999px;--h-s:32px;--h-m:40px;--h-l:48px;--h-chip:28px;--h-in:36px;--u-navb:max(14px,calc(env(safe-area-inset-bottom,0px) - 6px));--sbw:88px;--z:1;--anime:#d4342a;--drama:#2457d6;--movie:#7b4bd1;--stream:#0f8a8a;--reality:#d2457a;--yt:#e5221a;--sp:#d2457a;--su:#14896a;--au:#c8611a;--wi:#2f6fc9;--accent:#2f5bd6;--st-want:#1f8a52;--st-next:#ffd23f;--st-now:#c77a00;--st-done:#8a3b52;--st-drop:#7a8090;--sg-op:#2f6fd1;--sg-ed:#7a4fd0;--sg-th:#1f8a6d;--sg-in:#c46a12;--tbh:64px}
+:root{--pop:#ffd23f;--pop2:#fff3c4;--onpop:#1a1714;--seen:#3ddc97;--k:#1a1714;--ks:#1a1714;--k2:#1a1714;--kbg:#1a1714;--fd:"Mochiy Pop One",var(--u-f);--fn:"Rubik",var(--u-f);--u-bg:#f7f1e8;--u-surface:#ffffff;--u-ink:#1a1714;--u-sub:#6b6257;--u-line:#e4dacb;--u-soft:#f0e8dc;--u-strong:#cbbca6;--u-chip:#efe6d8;--u-accent:#ff5a1f;--u-accent2:#ffe5d9;--u-acct:#c43e0c;--u-live:#d4342a;--u-live2:#fbe9e7;--u-danger:#c8382e;--u-danger2:#fbe9e7;--u-ok:#1f8a52;--u-ok2:#e3f3ea;--u-warn:#a36800;--u-warn2:#f8eed5;--u-on:#ffffff;--u-scrim:rgba(12,16,24,.45);--u-shadow:0 10px 32px rgba(16,24,40,.18);--u-r:10px;--u-rl:14px;--u-f:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;--u-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:24px;--fs-3xl:40px;--r-s:6px;--r-m:var(--u-r);--r-l:var(--u-rl);--r-full:999px;--h-s:32px;--h-m:40px;--h-l:48px;--h-chip:28px;--h-in:36px;--u-navb:max(14px,calc(env(safe-area-inset-bottom,0px) - 6px));--sbw:88px;--z:1;--anime:#d4342a;--drama:#2457d6;--movie:#7b4bd1;--stream:#0f8a8a;--reality:#d2457a;--yt:#e5221a;--sp:#d2457a;--su:#14896a;--au:#c8611a;--wi:#2f6fc9;--accent:#2f5bd6;--st-want:#1f8a52;--st-next:#ffd23f;--st-now:#c77a00;--st-done:#8a3b52;--st-drop:#7a8090;--sg-op:#2f6fd1;--sg-ed:#7a4fd0;--sg-th:#1f8a6d;--sg-in:#c46a12;--tbh:64px}
 /* PC（幅900px以上）：本文・補足の文字を大きく（スマホと同じ11〜13pxでは画面の大きさに対して小さいため）。大きな見出し（2xl・3xl）は変えない */
-@media (min-width:900px){:root{--fs-xs:13px;--fs-s:14px;--fs-m:15px;--fs-base:16px;--fs-l:17px;--fs-xl:22px}}
+@media (min-width:900px){:root{--fs-xs:13px;--fs-s:14px;--fs-m:15px;--fs-base:16px;--fs-l:17px;--fs-xl:22px;--fs-2xl:30px}}
 
 /* ===== 土台：ページ全体をスクロールさせる。端を越えて引っ張れないようにする ===== */
 *{box-sizing:border-box}
@@ -42,8 +42,9 @@
   画面ごとに大きさや形を決めず、ここの決まった値と部品だけを使う。おかね手帳などは、まだ使っていない（使い始めるときはここを見る）。
   ・文字の大きさ：6段階＋大きな数字用の2つ
       --fs-xs 11 札・小さな補足 / --fs-s 12 説明文・ラベル / --fs-m 13 小さいボタン・一覧の2行目
-      --fs-base 14 本文・ボタン・入力 / --fs-l 16 作品名・小見出し / --fs-xl 20 画面の見出し
-      --fs-2xl 28・--fs-3xl 40 数字の大きな表示（時計・件数）だけ
+      --fs-base 14 本文・ボタン・入力 / --fs-l 16 作品名・小見出し / --fs-xl 20 シート・詳細の見出し
+      --fs-2xl 24 画面の見出し（番組表・ライブラリ…） / --fs-3xl 40 大きな数字の表示だけ
+      PC（幅900px以上）は xs 13 / s 14 / m 15 / base 16 / l 17 / xl 22 / 2xl 30
   ・角の丸み：--r-s 6 札・小物 / --r-m 10 ボタン・入力・カード / --r-l 14 シート・大きなカード / --r-full まんまる（札・丸ボタン）
   ・部品の高さ：--h-s 32 小さいボタン / --h-m 40 ふつうのボタン・プルダウン / --h-l 48 画面の下の大きなボタン / --h-chip 28 札のボタン / --h-in 36 入力欄・検索窓 */
 
@@ -172,14 +173,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default;opacity:.45}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--u-accent);outline-offset:2px}
 .wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--u-surface);border-bottom:1px solid var(--u-line)}
 [hidden]{display:none!important}
 /* タイトル：<wbr> の場所（言葉の切れ目）でだけ折り返す。入りきらない長い言葉は途中でも折り返す（core.js の jbr） */
 .jbr{word-break:keep-all;overflow-wrap:anywhere}
 .banner{margin-top:12px;background:var(--u-surface);border:1px solid var(--u-line);border-left:4px solid var(--u-accent);padding:10px 12px;font-size:var(--fs-m);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .banner b{display:block}
 .banner button{border:1px solid var(--u-line);background:var(--u-bg);border-radius:var(--r-m);padding:6px 10px;font-size:var(--fs-m)}
-main{padding-bottom:20px}
+/* 一番上の見出しの上の余白（iPhone は画面の上端をぼかすので、見出しがそこにかからない広さ） */
+main{padding-top:24px;padding-bottom:20px}
 /* ライブラリの行のまとまり：カードと同じ太枠＋影 */
 .slots{background:var(--u-surface);border:2px solid var(--k);border-radius:18px;box-shadow:4px 4px 0 var(--ks);overflow:hidden}
 .row{display:flex;align-items:stretch;border-top:1px solid var(--u-line)}
@@ -395,7 +396,7 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .gtog .chev{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid var(--u-line);background:var(--u-surface);border-radius:var(--r-m);font-size:var(--fs-xs);color:var(--u-ink);box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform .15s}
 .gtog[aria-expanded="false"] .chev{background:var(--u-chip)}
 .gtog:active .chev{transform:scale(.92)}
-.ghd{display:flex;gap:8px;margin:0 0 6px;font-family:var(--u-f);font-weight:700;font-size:var(--fs-l);letter-spacing:.02em;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdh,124px));z-index:2;background:var(--u-bg);padding-block:6px;align-items:center}
+.ghd{display:flex;gap:8px;margin:0 0 6px;font-family:var(--u-f);font-weight:700;font-size:var(--fs-l);letter-spacing:.02em;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stk,0px));z-index:2;background:var(--u-bg);padding-block:6px;align-items:center}
 .gbulk{display:inline-flex;align-items:center;gap:6px;margin:0;flex:none}
 /* 削除ボタン・YouTubeの詳細 */
 .delsm{margin-left:auto;text-underline-offset:3px}
@@ -418,7 +419,6 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .kind.f{background:var(--movie)}
 .segc button.kf[aria-pressed="true"]{background:var(--movie);border-color:var(--movie);color:#fff}
 .segc button.kr[aria-pressed="true"]{background:var(--stream);border-color:var(--stream);color:#fff}
-.hcur{display:flex;align-items:center;gap:7px;font-size:var(--fs-l);font-weight:900;white-space:nowrap;min-width:0}
 @media (max-width:899px){
   #main{touch-action:pan-y}
 }
@@ -510,11 +510,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 #spopIn{width:100%;border:1px solid var(--u-line);background:var(--u-bg);color:var(--u-ink);border-radius:var(--r-m);padding:10px;font:inherit;font-size:var(--fs-l)}
 .spop-f{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .spop-f button{padding:8px 16px;font-weight:700}
-/* ===== ヘッダー：支払管理・家計簿と同じ1行構成 ===== */
-.hbar{display:flex;align-items:center;gap:12px;padding-block:10px;min-width:0}
-@media (max-width:899px){
-  .hbar{gap:8px}
-}
 
 .sv{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .sv i{width:8px;height:8px;border-radius:50%;background:currentColor}
@@ -619,7 +614,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 
 /* PC：一覧の幅など */
 @media (min-width:900px){
-  header .wrap{max-width:1100px}
   .wrap{max-width:1100px}
   #saveNote{display:none}
   .pwide{display:flex;justify-content:flex-end;width:84px}
@@ -752,13 +746,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .mic{display:inline-grid;place-items:center;width:22px;height:22px;line-height:0}
 .mic svg{width:20px;height:20px}
 .mic.w{color:var(--u-acct)}.mic.a{color:var(--anime)}.mic.d{color:var(--drama)}.mic.m{color:var(--movie)}.mic.s{color:var(--stream)}.mic.yt{color:var(--yt)}
-.hcur .mic{width:26px;height:26px}
-.hcur .mic svg{width:24px;height:24px}
-/* ===== スマホ：上の帯（アイコン・アプリ名、真ん中に画面名） ===== */
-@media (max-width:899px){
-  .hbar{gap:8px}
-  .hcur{flex:none}
-}
 
 /* 入力欄の例文（placeholder）：入力済みの文字と見分けやすいよう、薄く小さく */
 /* 入力欄の中の例の文字は13px（曲の話数の小さい欄だけ11px） */
@@ -855,19 +842,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .ima .iep.now::before{content:"▶ ";font-size:var(--fs-xs);vertical-align:1px}
 .imsg.notnow .imn,.imsg.notnow .ima{opacity:.55}
 
-/* ===== 上の帯（PC） ===== */
-@media (min-width:900px){
-  .hcur{flex:none}
-}
 /* 設定：表示（自動／ライト／ダーク） */
 
-/* ===== PC：上の帯 ===== */
-@media (min-width:900px){
-  .hbar{display:flex;gap:12px;padding-block:10px;min-height:36px}
-}
-
-/* ===== 上の帯：高さを固定（メニューで変わらない）。PCは右上に表示の切り替え（スマホは設定の中） ===== */
-header .hbar{box-sizing:border-box;height:48px;padding-block:0}
 @media (max-width:899px){
   .wtabs{margin-top:8px}
   .wtabs button{padding:5px 2px}
@@ -1014,7 +990,7 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 @media (min-width:1600px){
   :root{--z:1.12}
   .u-app{zoom:var(--z)}
-  header .wrap,.wrap{max-width:1250px}
+  .wrap{max-width:1250px}
 }
 /* 詳細のON AIR：シリーズ・公式サイト・配信URLの行（文字のリンク） */
 
@@ -1110,8 +1086,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .dmeta .dmt.lab{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-weight:700}
 
 /* ===================== 上の帯・ドック・絞り込みシート・プルダウン ===================== */
-/* 上の帯：スマホは小さなロゴと今の画面の名前だけ（追加・設定は下のドック）。PCは右上に表示の切り替え */
-.hthm{margin-left:auto}
 .ich .iedit{margin-left:auto}
 /* ON AIR・YOUTUBE の見出しの横のジャンル・放送形態（投稿者）の札 */
 .ich .ich-tags{margin-left:10px;gap:4px}
@@ -1239,13 +1213,6 @@ body:has(#layer .sheet) .tbwrap{display:none}
   .row.lst .slot{grid-template-columns:48px minmax(0,1fr) auto!important}
   .row.lst .lab.s.pconly{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
   .row.lst .meta{min-width:0}
-}
-/* 上の帯はスマホ・iPad縦では出さない（メニューは下のドック、今の画面はドックの選択中と見出しでわかる。表示の切り替えは設定の中）。
-   中身がすぐ見えるように。帯の高さ --hdh は 0 になる（view.js） */
-@media (max-width:899px){
-  header{display:none}
-  /* iPhone は画面の上端（時計の下まで）をぼかすので、どの画面も一番上の見出しがそこにかからないように余白を広めに */
-  #main{padding-top:24px}
 }
 
 /* ===== シリーズ ===== */
@@ -1977,7 +1944,7 @@ html[data-gsz="xs"] .pcell{gap:6px}
 .alr-list:empty{display:none}
 .sheet:not(.form) .alr-retry.u-btn.sm{height:44px;padding:0 18px;font-size:var(--fs-m)}
 /* AniListで確認：今の値と AniList の値を並べる */
-.alchk h3 small{display:block;font-size:var(--fs-s);color:var(--u-sub);font-weight:600}
+.alchk h3 small{display:block;font-family:var(--u-f);font-size:var(--fs-s);color:var(--u-sub);font-weight:700}
 .alchk .alx-row{margin-bottom:8px}
 .alc-hit{display:flex;gap:10px;align-items:center;padding:8px 10px;border:2px solid var(--k);border-radius:14px;background:var(--u-surface);margin-bottom:12px}
 .alc-hit .alx-tx{flex:1}
@@ -2220,8 +2187,7 @@ html[data-gsz="xs"] .pcell{gap:6px}
 .whd{display:flex;align-items:center;gap:10px;padding-top:6px}
 .whd-t{flex:1 1 auto;min-width:0}
 .whd-al{flex:none;margin:0 0 2px auto}
-.whd small{display:none;font-family:var(--fn);font-weight:900;font-size:var(--fs-s);letter-spacing:.24em;color:var(--u-accent)}
-.whd h1{margin:0;font-family:var(--fd);font-weight:400;font-size:24px;line-height:1.2;white-space:nowrap}
+.whd h1{margin:0;font-family:var(--fd);font-weight:400;font-size:var(--fs-2xl);line-height:1.25;white-space:nowrap}
 /* カードの右上に斜めに貼ったシール（ON AIR・NEXT・見た） */
 .wc-seal{position:absolute;z-index:2;top:-11px;right:-4px;transform:rotate(6deg);padding:2px 9px;border:2px solid var(--k);border-radius:8px;box-shadow:2px 2px 0 var(--ks);font-family:var(--fn);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:1.35;white-space:nowrap;pointer-events:none}
 .wc-seal.live{background:var(--u-live);color:#fff}
@@ -2232,15 +2198,13 @@ html[data-gsz="xs"] .pcell{gap:6px}
 .wnow b{flex:none;padding:2px 9px;border:2px solid var(--k);border-radius:8px;background:var(--u-accent);color:#fff;font-family:var(--fn);font-weight:900;font-size:var(--fs-s);letter-spacing:.06em}
 .wnow::after{content:"";flex:1;height:2px;border-radius:1px;background:var(--u-accent)}
 @media (min-width:900px){
-  .whd{align-items:flex-end;padding-top:18px}
-  .whd small{display:block;font-size:var(--fs-m)}
-  .whd h1{margin-top:2px;font-size:var(--fs-3xl);line-height:1.25}
+  .whd{align-items:flex-end}
   .wnow{margin:0 0 24px}
 }
 /* --- PC（幅1280px以上）の番組表：今日から7日分を7列の表に（view.js の weekTable）。それより狭いと1日ずつ（曜日タブ） --- */
 .wk7{display:none}
 @media (min-width:1280px){
-  body:has(.wk7) :is(#main,header .wrap){max-width:none}
+  body:has(.wk7) #main{max-width:none}
   .wk7{display:block;margin-top:16px}
   .wk7~.wday,.whd~.wtabs{display:none}
   .k7g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:start}
@@ -2309,7 +2273,7 @@ html[data-gsz="xs"] .pcell{gap:6px}
 @media (max-width:600px){.dhx:not(.yhx){padding-top:12px}}
 /* --- 作品・YouTubeの追加と編集の画面：地はクリーム色、見出しは Mochiy、✕・下のボタンはステッカー（詳細の中で開く編集も同じボタン） --- */
 .sheet.form:has(#titleF,#ytF),.sheet.form:has(#titleF,#ytF) .ffoot{background:var(--u-bg)}
-.sheet.form .hdrow h3,.ined .hdrow h3{font-family:var(--fd);font-weight:400}
+.sheet.form .hdrow h3,.ined .hdrow h3,.alchk .hdrow h3{font-family:var(--fd);font-weight:400}
 .sheet.form .u-btn.icon.sm.close{border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink);box-shadow:2px 2px 0 var(--ks)}
 .ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn{border:2px solid var(--k);font-weight:900;box-shadow:2px 2px 0 var(--ks)}
 .ffoot .u-btn:not(.pri),.alx-swap .u-btn{background:var(--u-surface);color:var(--u-ink)}
@@ -2648,7 +2612,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 @keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
 #sb{view-transition-name:rail}
 #bnav{view-transition-name:dock}
-header{view-transition-name:hdr}
 /* モーション軽減設定（iPhoneの「視差効果を減らす」など）：すべての動きを止める */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -2833,7 +2796,7 @@ header{view-transition-name:hdr}
 .nen.pc{--tl-h:86px;--tl-ax:64px}
 .nen-head,.nen-body{display:grid;column-gap:5px}
 .nen.pc .nen-head,.nen.pc .nen-body{column-gap:8px}
-.nen-head{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdh,56px));z-index:3;padding-top:4px;background:var(--u-bg)}
+.nen-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;padding-top:4px;background:var(--u-bg)}
 .nen-ch{overflow:hidden;padding:7px 2px;border-bottom:2px solid var(--k);border-radius:8px 8px 0 0;text-align:center;text-overflow:ellipsis;white-space:nowrap;font:900 var(--fs-xs)/1.2 var(--u-f)}
 .nen.pc .nen-ch{font-size:var(--fs-s);padding:8px 2px}
 .nen-ch.c-movie{background:color-mix(in srgb,var(--movie) 16%,transparent)}

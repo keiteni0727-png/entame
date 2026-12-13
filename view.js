@@ -419,8 +419,8 @@ function renderWeek() {
   const isToday = cur.day && cur.k === String(t0Today());
   const nowAt = isToday ? (k => (k < 0 ? cur.list.length : k))(cur.list.findIndex(i => hasT(i) && startOf(cur, i) > nowMs)) : -1;
   weekSig = g.map(x => x.k + ":" + x.list.map(i => i.id).join(",")).join("|") + "#" + [...liveIds].join(",") + "#" + nxId + "#" + nowAt;
-  /* 見出し（THIS WEEK・今週の番組表）の行の右端に、今週／来クールの切り替え。その下に1日のタイムライン（PC・スマホ共通） */
-  const head = `<div class="whd"><div class="whd-t"><small>THIS WEEK</small><h1>今週の番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
+  /* 見出し（今週の番組表）の行の右端に、今週／来クールの切り替え。その下に1日のタイムライン（PC・スマホ共通） */
+  const head = `<div class="whd"><div class="whd-t"><h1>今週の番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
   const wrap = body => head + body;
   if (!g.some(x => x.list.length)) {
     return wrap(`<p class="empty">放送中の視聴中の作品はありません。アニメ・ドラマのライブラリで作品を開き「視聴中」にすると、放送期間中はここに曜日ごとに並びます。</p>`);
@@ -597,9 +597,7 @@ function placeFsh() {
   const b = document.querySelector(".fsh-b");
   if (!b) return;
   const r = b.getBoundingClientRect();
-  const hd = document.querySelector("header");
-  const minTop = (hd ? hd.getBoundingClientRect().bottom : 0) + 6;
-  let top = Math.max(minTop, r.bottom + 6);
+  let top = Math.max(6, r.bottom + 6);
   if (IS_PC()) {
     const want = 560;
     if (innerHeight - 16 - top < 360) top = Math.max(minTop, innerHeight - 16 - want);
@@ -714,10 +712,6 @@ function render() {
   const al = ytAuthors();
   /* YouTubeは最初「すべて」。投稿者は絞り込みで選ぶ（消えた投稿者が選ばれたままなら「すべて」に戻す） */
   if (yst.author !== "すべて" && !al.includes(yst.author)) yst.author = "すべて";
-  const hc = $("#hcur");
-  if (hc)
-    hc.innerHTML =
-      `<span class="mic nav" aria-hidden="true">${NAV_IC[NAV_OF(state.mode)]}</span><span class="hname">${NAV_NAME[NAV_OF(state.mode)]}</span>`;
   rememberNav();
   renderSidebar();
   renderBnav();
@@ -758,9 +752,6 @@ function render() {
   placeFsh();
   if (typeof markStuck === "function") markStuck();
   saveUI();
-  const hd = document.querySelector("header");
-  /* 上の帯の高さ（スマホは帯を出さないので 0） */
-  if (hd) document.documentElement.style.setProperty("--hdh", hd.offsetHeight + "px");
 }
 /* 画面の切り替え：左メニュー（番組表・アニメ…）を選ぶ。絞り込みとシリーズは外す */
 /* 絞り込みはメニューごとに別々に覚える（アニメの条件はアニメだけ。メニューを移っても引き継がない） */

@@ -88,16 +88,20 @@ html.qeopen{overflow:hidden}
 .u-app .lhrow{margin-top:10px}
 .u-app .lhrow.solo{display:flex;align-items:center}
 .u-app .nx-bar.lhrow{gap:12px;flex-wrap:wrap}
-.lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:12px;background:none;color:var(--u-ink);font:400 26px/1 var(--fd);cursor:pointer;white-space:nowrap}
+.lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:12px;background:none;color:var(--u-ink);font:400 var(--fs-2xl)/1 var(--fd);cursor:pointer;white-space:nowrap}
 .lhd .lhn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lhd .lhic{flex:none;width:24px;height:24px;fill:none;stroke:var(--u-accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .lhd .lhcv{flex:none;color:var(--u-sub);transition:transform .15s}
 .lhd[aria-expanded="true"] .lhcv{transform:rotate(180deg)}
 @media (hover:hover){.lhd:hover{background:var(--u-soft)}}
 .lhsp{flex:none;width:4px}
-@media (max-width:899px){.lhd{font-size:21px;gap:5px}.lhd .lhic{width:20px;height:20px}}
+@media (max-width:899px){.lhd{gap:5px}.lhd .lhic{width:20px;height:20px}}
 @media (max-width:420px){
-  .lhd{flex:none;font-size:19px;gap:2px;padding:0 4px;margin-left:-4px}.lhd .lhic{display:none}.lhsp{display:none}
+  .lhd{gap:2px;padding:0 4px;margin-left:-4px}.lhd .lhic{display:none}.lhsp{display:none}
+  /* 見出し（24px）と右のボタンを1行に収める：絞り込みボタンの ⌄ は出さない。それでも入らない長い名前は … で切る */
+  .lhr{gap:6px}
+  .lhr .lhtcv{display:none}
+  .lhlong .lhd .lhcv{display:none}
   /* YouTube は名前が長いので、1行に収めるため並び替えはアイコンだけ（選んだ順は押すと出る一覧で分かる） */
   .u-app .lhrow.lhlong .srt{width:40px;padding:0;justify-content:center}
   .u-app .lhrow.lhlong .srt svg{display:block}
@@ -334,7 +338,6 @@ html.fdopen{overflow:hidden}
 @media (max-width:430px){
   .lhrow1{gap:6px}
   .lhcnt{flex:none}
-  .lhd{font-size:19px}
 }
 .u-app .pgrid .pcell:nth-child(n){--rot:0deg}
 /* タブがまだ1つもないとき：＋に「今の条件をタブに」と添える */

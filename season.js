@@ -99,7 +99,7 @@ function ncNetsLoad(l) {
 function renderNextCour() {
   if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
   const c = ncCour();
-  const head = `<div class="whd"><div class="whd-t"><small>NEXT SEASON</small><h1>来クールの番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
+  const head = `<div class="whd"><div class="whd-t"><h1>来クールの番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
   const all = ncList();
   if (!all) return head + (alFailing() ? alFailHtml() : `<p class="empty">AniListから来クールの番組を読み込み中…</p>`);
   const kOf = k => all.filter(x => x.k === k && (wkx.hid || !x.hid));

@@ -812,7 +812,7 @@ function lhTopHtml(rows, n, gall = "") {
   const bar = dirty && !open
     ? `<div class="tdirty"><span><i class="vtdot"></i>「${esc(cur.name)}」の条件を変えています</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></div>`
     : "";
-  return `<div class="lhtop"><div class="lhrow1">${libHead()}${cnt}<span class="lhr">${tog}${vseg}</span></div>
+  return `<div class="lhtop"><div class="lhrow1${(MODE_NAME[state.mode] || "").length > 5 ? " lhlong" : ""}">${libHead()}${cnt}<span class="lhr">${tog}${vseg}</span></div>
     <div class="vtabs" role="group" aria-label="タブ（保存した検索）">${tabs}${
       cur
         ? `<button type="button" class="vt vtadd" data-tabadd="1" aria-label="タブを追加" title="今の条件で新しいタブ">${ICS.plus}</button><button type="button" class="vt vtedit" data-qedit="1" aria-label="タブを編集" title="タブの名前・並び・削除">${ICS.pen}</button>`

@@ -78,7 +78,7 @@ function closeDropdownOnOutsideClick(e) {
     saveUI();
   } else return false;
   render();
-  return !e.target.closest("header");
+  return true;
 }
 /* サブタイトル入力の小さな画面 */
 function onSubPopClick(e) {
