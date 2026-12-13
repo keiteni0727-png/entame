@@ -505,7 +505,13 @@ function setDTab(t) {
   if (tab === "info") tab = ["ep", "mu", "sr"].find(k => sh.querySelector(`.dtabs [data-dtab="${k}"]`)) || "mu";
   DTABS.forEach(k => sh.classList.toggle("t-" + k, k === tab));
   sh.querySelectorAll(".dtabs [data-dtab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.dtab === tab)));
-  sh.scrollTop = 0;
+  /* 画面は上へ戻さない。下へ送っていてタブが上に止まっているときだけ、選んだタブの中身の頭をタブの真下にそろえる */
+  const bar = sh.querySelector(`.dtabs [data-dtab="${tab}"]`)?.closest(".dtabs"),
+    body = bar?.nextElementSibling;
+  if (body) {
+    const gap = bar.getBoundingClientRect().bottom - body.getBoundingClientRect().top;
+    if (gap > 1) sh.scrollTop -= gap;
+  }
   /* 話数タブを選んだときは次に見る話まで送る（PCで開いたときに情報の代わりに話数タブになった場合は送らない） */
   if (tab === "ep" && t === "ep")
     requestAnimationFrame(() => {
