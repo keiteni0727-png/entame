@@ -60,6 +60,15 @@ function wnText(it, x) {
   const nb = x.ns ? `<button type="button" data-nosong="all">なし</button>` : x.n ? `<button type="button" data-nof="${x.n}">なし</button>` : "";
   return `<p>${esc(tx)}${go}${nb}</p>`;
 }
+/* 作品情報の各行のアイコン（時刻・期間・放送局・シリーズ・リンク） */
+const DI_SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const DI_IC = {
+  time: DI_SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  per: DI_SVG('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  st: DI_SVG('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 3l4 3 4-3"/>'),
+  ser: DI_SVG('<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
+  lnk: DI_SVG('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+};
 function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   const eps = episodes(it);
   const un = t => `<span class="unset">${t}</span>`;
@@ -83,7 +92,8 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   const tkMiss = (t, key, ks) => `<span class="tk-chip miss">${t}</span>${mk(key, ks)}`;
   const TIMEK = ["放送時間", "配信時間", "放送クール", "クールのずれ"];
   const rows = [];
-  const addRow = (lab, val) => rows.push(`<div class="dinfo-row"><span class="dinfo-k">${lab}</span><div class="dinfo-v">${val}</div></div>`);
+  /* 1行＝色つきの丸アイコン（ic＝種類）＋小さな項目名＋中身 */
+  const addRow = (lab, val, ic) => rows.push(`<div class="dinfo-row"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic]}</i><span class="dinfo-k">${lab}</span><div class="dinfo-v">${val}</div></div>`);
 
   /* 1. 放送日時・クール（文字サイズは統一・枠なしスッキリ） */
   if (!ns) {
@@ -91,9 +101,8 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
     const dowS = it.dow >= 0 ? `毎週 ${DOW[it.dow]}曜` : "";
     const big = it.time ? `<span class="di-time">${dowS ? `<span>${dowS}</span>` : ""}<b class="inum">${esc(it.time)}</b></span>` : "";
     const t = big || (nofHas(it, "time") ? `<span class="nosong">なし</span>` : `<span class="tk-chip miss">未設定</span>`);
-    const c = cour ? `<span class="di-cour">${esc(cour)}</span>` : "";
     const m2 = mk("r:時間", TIMEK);
-    addRow(tLab, `${t}${c}${m2}`);
+    addRow(tLab, `${t}${m2}`, "time");
   }
 
   /* 2. 放送期間（シンプルな文字表示のみ・放送中バッジなし） */
@@ -104,11 +113,11 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
     const pm = mk("r:期間", ["開始日", "公開日", "発売日", "放送日", ...(sp ? ["放送時間"] : [])]);
     /* TV SP：放送日の横に放送時間（1回だけの放送なので曜日はなし） */
     const spT = !sp ? "" : it.time ? ` <b class="inum">${esc(it.time)}</b>` : nofHas(it, "time") ? "" : ` <span class="tk-chip miss">時間 未設定</span>`;
-    if (!per) addRow(perLab, `${tkMiss("未設定", "r:期間0", [])}${pm}`);
+    if (!per) addRow(perLab, `${tkMiss("未設定", "r:期間0", [])}${pm}`, "per");
     else if (per.includes(" 〜 ")) {
       const [p1, p2] = per.split(" 〜 ");
-      addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(p1))}</b><span class="di-tilde">〜</span><b class="inum${p2 ? "" : " tk-open"}">${p2 ? esc(dd(p2)) : "未定"}</b></span>${pm}`);
-    } else addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(per))}</b>${spT}</span>${pm}`);
+      addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(p1))}</b><span class="di-tilde">〜</span><b class="inum${p2 ? "" : " tk-open"}">${p2 ? esc(dd(p2)) : "未定"}</b></span>${pm}`, "per");
+    } else addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(per))}</b>${spT}</span>${pm}`, "per");
   }
 
   /* 3. 放送局（TV / TV SP）・ドラマの放送枠 */
@@ -130,7 +139,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
             ? ""
             : tkMiss("枠 未設定", "r:放送枠", [])
         : "";
-    addRow("放送局", stHtml + slotHtml);
+    addRow("放送局", stHtml + slotHtml, "st");
   }
 
   /* 配信サイトの行は出さない（配信URLから決まる。上の「〇〇で見る」ボタンだけにする） */
@@ -144,19 +153,19 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
         : it.k === "d"
           ? ""
           : tkMiss("未設定", "r:シリーズ", []);
-    if (serHtml) addRow("シリーズ", serHtml);
+    if (serHtml) addRow("シリーズ", serHtml, "ser");
   }
 
   /* 6. 公式サイト・配信URLの要確認があるときだけ行を追加 */
   const missLnk = [];
   if (ms.some(x => x.k === "公式サイト")) missLnk.push(tkMiss("公式サイト 未設定", "r:公式サイト", ["公式サイト"]));
   if (ms.some(x => x.k === "配信URL" || x.k === "配信URLのずれ")) missLnk.push(tkMiss(`配信URL ${it.vurl ? "確認" : "未設定"}`, "r:配信URL", ["配信URL", "配信URLのずれ"]));
-  if (missLnk.length) addRow("リンク確認", missLnk.join(""));
+  if (missLnk.length) addRow("リンク確認", missLnk.join(""), "lnk");
 
-  /* 見出し行：枠なしスッキリ表示（● アニメ · TV、矢印・クリック編集なし）＋右端の編集ボタン */
+  /* 見出し行：大きなジャンル名＋放送形態の枠、右端にクール */
   const mlab = mediaLabOf(it);
   const kName = KIND_LAB[it.k] || "ドラマ";
-  const cat = `<span class="dcat"><span class="dcat-k k-${esc(it.k)}"><i></i>${esc(kName)}</span>${mlab ? `<span class="dcat-sep" aria-hidden="true">·</span><span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>`;
+  const cat = `<span class="dcat"><b class="dcat-k">${esc(kName)}</b>${mlab ? `<span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>${!ns && cour ? `<span class="di-cour">${esc(cour)}</span>` : ""}`;
   /* 配信・公式サイトのボタンは、カテゴリの行のすぐ下 */
   const bc = `<div class="icard ibc"><div class="ich">${cat}${typeof alStDetail === "function" ? alStDetail(it) : ""}</div>${lnk ? `<div class="dtbtns ilnk">${lnk}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
@@ -332,7 +341,7 @@ function renderDetail(it) {
   /* 配信・公式サイトのボタン（情報タブのカテゴリの行の下に出す） */
   /* 配信のボタンは配信サイトの色とロゴ（URLからサイトが分かればそのサイト、分からなければ配信サイトが1つのときはその色）。ロゴがないサイトは再生マーク */
   const vsite = Object.keys(VOD_COLOR).find(k => normVod(k) === vurlSite(it.vurl)) || vodName(it);
-  const lnk = [it.vurl ? `<a class="u-btn dtb vod${VOD_COLOR[vsite] ? " vc" : ""}"${vcStyle(vsite)} href="${esc(it.vurl)}" target="_blank" rel="noopener">${logoImg(vsite) ? `<span class="dtb-lg">${logoImg(vsite)}</span>` : IC_PLAY}<span>${esc(vodName(it))}で見る</span></a>` : "", it.url ? `<a class="u-btn dtb" href="${esc(it.url)}" target="_blank" rel="noopener"><span>公式サイト</span>${IC_EXT}</a>` : ""].join("");
+  const lnk = [it.vurl ? `<a class="u-btn dtb vod${VOD_COLOR[vsite] ? " vc" : ""}"${vcStyle(vsite)} href="${esc(it.vurl)}" target="_blank" rel="noopener">${logoImg(vsite) ? `<span class="dtb-lg">${logoImg(vsite)}</span>` : IC_PLAY}<span>${esc(vodName(it))}<span class="dtb-de">で見る</span></span></a>` : "", it.url ? `<a class="u-btn dtb" href="${esc(it.url)}" target="_blank" rel="noopener"><span>公式サイト</span>${IC_EXT}</a>` : ""].join("");
   const nv = navNeighbors(it.id),
     busy = !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
   const navB = (d, lab, ic) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${ic}</button>`;
@@ -344,7 +353,7 @@ function renderDetail(it) {
   const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
   const hasSr = !!cards.sr;
   const info = `${cards.bc}
-          <div class="links">${typeof alChkOpen === "function" ? `<button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認</button>` : ""}${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div>`;
+          <div class="links">${typeof alChkOpen === "function" ? `<button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認${IC_EXT}</button>` : ""}${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div>`;
   const note = `<div class="dnote-wrap">
         <div class="dtabs dnote-tabs" role="tablist">
           ${noEp ? "" : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
