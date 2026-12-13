@@ -1307,7 +1307,6 @@ const saveUI = () =>
     sort: state.sort,
     grp: state.grp,
     series: state.series,
-    bund: state.bund,
     fm: state.fm,
   });
 /* ---------- 作品のデータ：放送形態・主題歌・並び ---------- */

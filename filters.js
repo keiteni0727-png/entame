@@ -1,29 +1,8 @@
 /* ===================== 絞り込み（ライブラリ） =====================
    絞り込みボタンの列・下から出す選択肢・保存したフィルタと、その操作 */
 
-/* ---------- 絞り込み：画面幅に収まる1列のボタン。押すとその項目だけ下から出す ---------- */
-/* 絞り込みボタン（視聴ステータスは一覧の上の切り替え、種別は左のメニューで選ぶ） */
-const FTITLE = { st: "視聴ステータス", vod: "配信サイト", time: "時期", series: "シリーズ", sv: "保存したフィルタ", sort: "並び替え" };
 const SORT_IC =
   '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>';
-function fBtnLab(k) {
-  const many = (lab, l, one) => (!l.length ? [lab, false] : l.length === 1 ? [one(l[0]), true] : [`${lab} ${l.length}`, true]);
-  if (k === "vod") return state.vod ? [state.vod, true] : ["配信", false];
-  if (k === "time") return many("時期", [...state.cour, ...state.era], v => (/^\d{4}/.test(v) ? `${v.slice(2, 4)}年${v.slice(4)}` : v === ALLYEAR ? "通年" : v));
-  if (k === "series") return many("シリーズ", state.series, serLab);
-  if (k === "sv") {
-    const cur = svCur();
-    return cur ? ["★" + cur.name, true] : ["★保存", false];
-  }
-  return ["", state.sort !== "new" || state.grp !== "cour"];
-}
-function fPopHtml(body) {
-  const k = state.fOpen;
-  if (!body) return "";
-  /* 保存フィルタの編集中は、上の「完了」で編集を終える（完了ボタンは1つだけ） */
-  const done = k === "sv" && state.svMode === "edit" ? `<button type="button" class="u-btn sm pri" data-svcancel="1">完了</button>` : `<button type="button" class="u-btn sm" data-fpop="${k}">完了</button>`;
-  return `<div class="fpop-scrim"></div><div class="fsdrop fpop k-${k}" role="dialog" aria-label="${FTITLE[k]}"><div class="fpop-h"><b>${FTITLE[k]}</b>${done}</div>${body}</div>`;
-}
 function seriesCounts() {
   const cnt = { [SER_SINGLE]: 0, [SER_UNSET]: 0 };
   items.forEach(i => {
@@ -63,48 +42,6 @@ function seriesSugHtml(q) {
   }
   return `<span class="hint sershd">${nq ? `一致するシリーズ ${names.length}件` : `登録済みのシリーズ ${names.length}件（作品数の多い順）`}</span><div class="serbox">${names.map(btn).join("")}</div>`;
 }
-/* 絞り込みの中身：シリーズ */
-function seriesPanelHtml() {
-  const cnt = seriesCounts();
-  const spChip = (v, lab) => {
-    const on = state.series.includes(v);
-    return `<button type="button" ${on ? `aria-pressed="true" data-serdel="${v}"` : `data-seradd="${v}"`}>${lab}<small>${cnt[v] || 0}</small></button>`;
-  };
-  const named = state.series.filter(n => n !== SER_SINGLE && n !== SER_UNSET);
-  return `<div class="fgroup"><h5>シリーズ</h5>
-      <div class="chips" style="margin-bottom:8px">${spChip(SER_SINGLE, "単発")}${spChip(SER_UNSET, "未登録")}${named.map(n => `<button type="button" aria-pressed="true" data-serdel="${esc(n)}">${esc(n)}<small>${cnt[n] || 0}</small> ✕</button>`).join("")}</div>
-      <input class="u-input" id="seriesQ" type="search" autocomplete="off" placeholder="シリーズ名で検索" aria-label="シリーズを検索">
-      <div class="chips" id="serSug">${seriesSugHtml("")}</div></div>`;
-}
-/* 絞り込みの中身：時期（放送クール・放送年） */
-/* 放送クール・放送年の選択肢（要確認と同じボタンの並び。どちらも複数選べる） */
-const mpTile = (attr, val, on, label, n) =>
-  `<button type="button" class="u-chip mp-t${on ? " on" : ""}" ${attr}="${esc(val)}" aria-pressed="${on}"><span class="mp-l">${esc(label)}</span>${n != null ? `<span class="mp-n">${n}</span>` : ""}</button>`;
-const timeBase = () => items.filter(i => ofKind(i) && seriesOk(i) && typeOk(i));
-/* 放送クール：年を ‹ › で切り替えて季節を選ぶ。最初は選んでいるクールの年（なければ最新の年） */
-function courPanelHtml() {
-  const tb = timeBase();
-  const courYears = [...new Set(items.flatMap(i => coursOf(i)).filter(c => /^\d{4}/.test(c)).map(c => +c.slice(0, 4)))].sort((a, b) => b - a);
-  const picked = state.cour.filter(c => /^\d{4}/.test(c)).map(c => +c.slice(0, 4));
-  const cy = courYears.includes(state.courY) ? state.courY : picked.length ? Math.max(...picked) : courYears[0];
-  const yAll = SEASONS.every(se => state.cour.includes(cy + se));
-  return `<div class="mp-top one">${mpTile("data-cour", "すべて", !state.cour.length, "指定なし")}</div>
-    ${cy ? `<div class="mp-sec"><div class="mp-yr"><button type="button" class="u-btn icon sm mp-yb" data-couryb="1" data-cy="${cy}" aria-label="前の年" ${courYears.indexOf(cy) >= courYears.length - 1 ? "disabled" : ""}>‹</button><b>${cy}年</b><button type="button" class="u-btn icon sm mp-yb" data-couryb="-1" data-cy="${cy}" aria-label="次の年" ${courYears.indexOf(cy) <= 0 ? "disabled" : ""}>›</button><button type="button" class="u-chip mp-ya${yAll ? " on" : ""}" data-couryear="${cy}" aria-pressed="${yAll}">この年すべて</button></div>
-      <div class="mp-grid g4">${SEASONS.map(se => mpTile("data-cour", cy + se, state.cour.includes(cy + se), se, tb.filter(i => coursOf(i).includes(cy + se)).length)).join("")}</div></div>` : ""}
-    <div class="mp-sec"><div class="mp-grid g1">${mpTile("data-cour", ALLYEAR, state.cour.includes(ALLYEAR), "通年", tb.filter(i => coursOf(i).includes(ALLYEAR)).length)}</div></div>`;
-}
-/* 放送年：古い年は30作品くらいでまとめたもの（クール未設定の作品も） */
-function eraPanelHtml() {
-  const tb = timeBase();
-  const t = eras
-    .map(e => {
-      const n = tb.filter(e.test).length;
-      return n || state.era.includes(e.key) ? mpTile("data-era", e.key, state.era.includes(e.key), e.key, n) : "";
-    })
-    .join("");
-  return `<div class="mp-top one">${mpTile("data-era", "すべて", !state.era.length, "指定なし")}</div>${t ? `<div class="mp-sec"><div class="mp-grid g3">${t}</div></div>` : ""}`;
-}
-
 /* ---------- 保存したフィルタ（アニメ・ドラマで別々。マスタに保存するので端末をまたいで同じ） ---------- */
 const SVK = ["sf", "era", "type", "cour", "series"];
 const svKey = () => (state.mode === "m" || state.mode === "s" ? state.mode : curKind());
@@ -124,7 +61,6 @@ const sameSet = (a, b) => {
 /* 配信・未入力ありも保存する（前に保存したものは「なし」として扱う） */
 const SVS = { vod: "", missOnly: false, missKey: "" };
 const svMatch = f => SVK.every(k => sameSet(f[k], state[k])) && Object.keys(SVS).every(k => (f[k] ?? SVS[k]) === state[k]) && (f.sort || "new") === state.sort;
-const svCur = () => svList().find(svMatch);
 const svEmpty = () => SVK.every(k => !state[k].length) && Object.keys(SVS).every(k => state[k] === SVS[k]) && state.sort === "new";
 function svApply(f) {
   SVK.forEach(k => (state[k] = [...arrOf(f[k])]));
@@ -147,23 +83,6 @@ function svDesc(f) {
   if (f.missOnly) p.push(f.missKey ? `要確認：${f.missKey}` : "要確認あり");
   const so = f.sort && f.sort !== "new" ? (SORTS.find(x => x[0] === f.sort) || [, ""])[1] : "";
   return p.join("・") + (so ? `（${so}）` : "");
-}
-function svPanelHtml() {
-  const l = svList();
-  const cur = svCur();
-  const head = `<h5>保存済み</h5>`;
-  if (state.svMode === "new") {
-    const def = state.svName ?? svDesc(state).slice(0, 24);
-    return `<div class="fgroup">${head}<form id="svF" class="svform" autocomplete="off"><input id="svName" maxlength="30" placeholder="名前（例：今期の視聴中）" value="${esc(def)}" aria-label="フィルタの名前"><button type="submit" class="u-btn sm svbtn pri">保存</button><button type="button" class="u-btn sm svbtn" data-svcancel="1">やめる</button></form></div>`;
-  }
-  if (state.svMode === "edit" && l.length) {
-    return `<div class="fgroup">${head}<div class="svlist">${l
-      .map(
-        f => `<div class="svrow" data-sortrow data-svid="${esc(f.id)}">${GRIP("sv")}<input value="${esc(f.name)}" maxlength="30" data-svren="${esc(f.id)}" aria-label="名前を変更"><button type="button" class="u-btn sm svbtn" data-svover="${esc(f.id)}" ${svEmpty() || f === cur ? "disabled" : ""}>今の条件で上書き</button><button type="button" class="u-btn sm svbtn del" data-svdel="${esc(f.id)}">削除</button><p class="cond">${esc(svDesc(f) || "条件なし")}</p></div>`,
-      )
-      .join("")}<div class="done"><button type="button" class="u-btn sm svbtn" data-svcancel="1">完了</button></div></div></div>`;
-  }
-  return `<div class="fgroup">${head}<div class="chips">${l.map(f => `<button type="button" data-svapply="${esc(f.id)}" aria-pressed="${f === cur}">★ ${esc(f.name)}</button>`).join("")}${cur || svEmpty() ? "" : `<button type="button" class="u-chip add svadd" data-svnew="1">＋今の条件を保存</button>`}${l.length ? `<button type="button" class="u-btn sm txt svedit" data-svedit="1">編集</button>` : ""}</div>${!l.length && svEmpty() ? `<p class="svnone">保存したフィルタはまだありません。絞り込みか並び順を選ぶと、今の条件を保存できます</p>` : ""}</div>`;
 }
 function svSubmit() {
   const inp = $("#svName");
@@ -384,208 +303,12 @@ SORT_DONE.sv = (box, rows) => {
    一覧の上は「絞り込み 数」「★保存」「並び順」「検索」。YouTubeも同じ形（★保存はなし）。
    絞り込みを押すと、スマホは下から出るシート（下にスワイプで閉じる）、PCは右のパネル。
    項目を押すと選択肢が開く（スマホはシートの上に重ね、1つ選ぶと戻る。PCは項目のすぐ下） */
-const FSH_IC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
-const FQ_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-const FSH_CHEV = '<svg class="fsh-cv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-const FSH_BACK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>';
-/* 開いたときだけ動きを付ける（選ぶたびに描き直しても、シートが動いて揺れないように） */
-let fshShown = "",
-  fshSubShown = "";
 const FST_CHEV = '<svg class="fst-cv" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-const fStBtnHtml = (cur, attr, open) => {
-  const lab = cur ? stLabel(cur) : "すべて";
-  const cls = cur ? ` on s-${esc(cur)}` : "";
-  return `<button type="button" class="u-btn fb fst-b${cls}" ${attr} aria-expanded="${open}" aria-label="視聴ステータス：${esc(lab)}" title="視聴ステータス"><i class="fst-dot${cur ? ` s-${esc(cur)}` : ""}"></i><span class="v">${esc(lab)}</span>${FST_CHEV}</button>`;
-};
-/* 並び順のボタンに出す短い名前（長い名前はスマホで入りきらないため。ボタンの説明・選ぶ一覧は元の名前） */
-const SRT_SHORT = { "曜日・時間順": "時間順", 作品数の多い順: "作品数順", 新しい作品がある順: "新しい順", 未視聴が多い順: "未視聴順" };
-const srtShort = l => SRT_SHORT[l] || l;
-/* 共通の部品 */
-const fshBar = o =>
-  `<div class="fbar">
-    ${o.st || ""}
-    <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}" aria-label="絞り込み" title="絞り込み">${FSH_IC}<span class="fbl">絞り込み</span>${o.n ? `<b class="fsh-n">${o.n}</b>` : ""}</button>
-    <button type="button" class="u-btn fb srt${o.srtOn ? " on" : ""}" ${o.a.sort} aria-expanded="${o.srtOpen}" aria-label="並び順：${esc(o.srtLab)}" title="並び替え">${SORT_IC}<span class="fbl">${esc(srtShort(o.srtShort || o.srtLab))}</span></button>
-    <button type="button" class="u-btn fb fq" ${o.a.q}="1" aria-label="検索" title="検索">${FQ_IC}</button>
-    ${o.right ? `<span class="fbar-r">${o.right}</span>` : ""}
-  </div>`;
-const fshSearch = o =>
-  `<div class="ftools"><input class="u-input" id="${o.id}" type="search" enterkeyhint="search" autocomplete="off" placeholder="${o.ph}" value="${esc(o.q)}" aria-label="検索"><button type="button" class="u-btn txt fq-x" ${o.a}="0">キャンセル</button></div>`;
-/* 条件のラベル：2つまで出して、残りは「他○件」。押すと絞り込みシート */
-const fshSum = (conds, a) =>
-  conds.length
-    ? `<div class="fsum"><div class="fsum-l">${conds.slice(0, 2).map(t => `<button type="button" class="u-chip on fchip" ${a.sheet} title="${esc(t)}"><span>${esc(t)}</span></button>`).join("")}${conds.length > 2 ? `<button type="button" class="u-chip fmore" ${a.sheet}>他${conds.length - 2}件</button>` : ""}</div><button type="button" class="u-btn sm txt clear" ${a.reset}>解除</button></div>`
-    : "";
-/* 件数（「すべて開く・閉じる」と同じ行の左端） */
-const fshCount = (n, unit, q) => `<p class="count"><span class="cnt">${q ? `「${esc(q)}」` : ""}${n}${unit}</span></p>`;
-/* 選択肢の行（1つ選ぶ・選んだら戻る） */
-const fOpt = (attr, v, lab, on, n) =>
-  `<button type="button" class="dd-row${on ? " on" : ""}" role="option" aria-selected="${on}" ${attr}="${esc(v)}"><span class="dd-l">${lab}${n != null ? `<small>${n}</small>` : ""}</span>${on ? DD_CHECK : ""}</button>`;
-/* シート本体。rows＝[キー, 名前, 今の値, 開いているときの中身, 複数選べるか]
-   スマホ：項目を押すと、その選択肢の画面に切り替わる（‹ で戻る。下が見切れないように一覧と重ねない）
-   PC：横長にして、左に項目・右に選んだ項目の選択肢（開いていなければ最初の項目） */
-function fshShell(o) {
-  const first = fshShown !== o.id;
-  fshShown = o.id;
-  const pc = IS_PC();
-  const cur = o.sub || (pc ? o.rows[0][0] : "");
-  const subFirst = cur && fshSubShown !== cur;
-  fshSubShown = cur;
-  const rows = o.rows
-    .map(([k, lab, val]) => {
-      const on = val !== "すべて" && val !== "なし";
-      return `<button type="button" class="fsh-row${cur === k ? " cur" : ""}" ${o.a.sub}="${k}" aria-expanded="${cur === k}"><span class="fsh-k">${lab}</span><span class="fsh-v${on ? " on" : ""}">${esc(val)}</span>${FSH_CHEV}</button>`;
-    })
-    .join("");
-  const r = o.rows.find(x => x[0] === cur);
-  const pane = r
-    ? `<div class="fsh-sub${subFirst ? " in" : ""}" role="group" aria-label="${r[1]}"><div class="fsh-subh"><button type="button" class="u-btn icon sm txt fsh-back" ${o.a.sub}="" aria-label="戻る">${FSH_BACK}</button><b>${r[1]}</b><span class="fsh-hint">${r[4] === true || r[0] === "cour" || r[0] === "era" ? "複数選べます" : ""}</span></div><div class="fsh-subb${r[4] === "grid" ? " mpwrap" : r[4] ? " chipsmode" : " dd-list"}" role="${r[4] ? "group" : "listbox"}">${r[3]()}</div></div>`
-    : "";
-  return `<div class="fsh-scrim" ${o.a.close}></div><div class="fsh${o.sub ? " subopen" : ""}${first ? " in" : ""}" role="dialog" aria-label="絞り込み">
-    <div class="fsh-h"><b>絞り込み</b>${o.nConds ? `<button type="button" class="u-btn sm txt fsh-reset" ${o.a.reset}>リセット</button>` : ""}<button type="button" class="u-btn icon close fsh-x" ${o.a.close} aria-label="閉じる">✕</button></div>
-    <div class="fsh-body"><div class="fsh-rows">${rows}</div>${pane ? `<div class="fsh-pane">${pane}</div>` : ""}</div>
-    <div class="fsh-f"><button type="button" class="u-btn pri wide fsh-go" ${o.a.close}>${o.n}${o.unit}を表示</button></div>
-  </div>`;
-}
-const fshClosed = () => {
-  fshShown = "";
-  fshSubShown = "";
-  return "";
-};
-/* 要確認の選択肢：指定なし（絞らない）・要確認あり（全項目のどれか）・項目ごと（まとまりの見出しつき。0件の項目は出さない）
-   groups＝[[見出し, [項目…]]]、cnt＝項目ごとの件数、n＝要確認ありの件数 */
-function missPanel(attr, on, cur, cnt, n, groups) {
-  const tile = (v, lab, sel, c) =>
-    `<button type="button" class="u-chip mp-t${sel ? " on" : ""}" ${attr}="${esc(v)}" aria-pressed="${sel}"><span class="mp-l">${esc(lab)}</span>${c != null ? `<span class="mp-n">${c}</span>` : ""}</button>`;
-  return (
-    `<div class="mp-top">${tile("__off", "指定なし", !on)}${tile("", "全項目", on && !cur, n)}</div>` +
-    groups
-      .map(([h, ks]) => {
-        const l = ks.filter(k => cnt[k] || cur === k);
-        return l.length ? `<div class="mp-sec"><h6>${esc(h)}</h6><div class="mp-grid">${l.map(k => tile(k, k, on && cur === k, cnt[k] || 0)).join("")}</div></div>` : "";
-      })
-      .join("")
-  );
-}
-const missVal = (on, cur) => (on ? cur || "全項目" : "すべて");
 /* 選んだ値を missOnly・missKey に */
 const missSet = (st, v) => {
   st.missOnly = v !== "__off";
   st.missKey = v === "__off" ? "" : v;
 };
-/* ---------- アニメ・ドラマ・映画・バラエティ ---------- */
-const FA = { sheet: 'data-fsheet="1"', sort: 'data-fpop="sort"', q: "data-qtog", reset: 'data-unset="all"', close: 'data-fshclose="1"', sub: "data-fsub" };
-/* その条件だけ外したときの件数（選択肢の横の数字） */
-function fCountWithout(keys, fn) {
-  const keep = {};
-  keys.forEach(k => (keep[k] = state[k]));
-  keys.forEach(k => (state[k] = Array.isArray(state[k]) ? [] : typeof state[k] === "boolean" ? false : ""));
-  const l = filtered();
-  Object.assign(state, keep);
-  return fn ? l.filter(fn).length : l.length;
-}
-const courTxt = v => (/^\d{4}/.test(v) ? `${v.slice(0, 4)}年${v.slice(4)}` : v);
-/* 今かかっている条件（ラベル用）。並びは 視聴 → シリーズ → 配信 → 種別 → 時期 → 要確認 */
-function fConds() {
-  const c = [];
-  state.sf.forEach(v => c.push(stLabel(v)));
-  state.series.forEach(v => c.push(serLab(v)));
-  if (state.vod) c.push(splitV(state.vod).join("・"));
-  if (state.slot) c.push(splitV(state.slot).join("・"));
-  if (state.mode === "m" && state.sub !== "all") c.push(state.sub === "a" ? "アニメ映画" : "実写映画");
-  state.type.forEach(v => c.push(MEDIA_LAB[v] || v));
-  state.cour.forEach(v => c.push(courTxt(v)));
-  state.era.forEach(v => c.push(v));
-  if (state.missOnly) c.push(state.missKey ? `要確認：${state.missKey}` : "要確認あり");
-  return c;
-}
-function fBarHtml() {
-  const [, srtOn] = fBtnLab("sort");
-  const curSt = state.sf.length === 1 ? state.sf[0] : "";
-  return fshBar({
-    a: FA,
-    st: fStBtnHtml(curSt, 'data-fpop="st"', state.fOpen === "st"),
-    right: viewTog(state.view, "data-lview"),
-    n: fConds().length,
-    open: state.fOpen === "all",
-    srtOn,
-    srtOpen: state.fOpen === "sort",
-    srtLab: SORTS.find(x => x[0] === state.sort)[1],
-  });
-}
-const fSearchHtml = () => fshSearch({ id: "q", ph: "タイトルで検索", q: state.q, a: "data-qtog" });
-const fSumHtml = () => fshSum(fConds(), FA);
-function fSubBody(k) {
-  if (k === "st") {
-    const one = state.sf.length === 1 ? state.sf[0] : "";
-    return fOpt("data-stf", "", `<i class="fst-dot"></i>すべて`, !state.sf.length, fCountWithout(["sf"])) + STATUSES.map(v => fOpt("data-stf", v, `<i class="fst-dot s-${esc(v)}"></i>${stLabel(v)}`, one === v, fCountWithout(["sf"], i => i.s === v))).join("");
-  }
-  if (k === "type") {
-    if (state.mode === "m")
-      return [["all", "すべて"], ["a", "アニメ映画"], ["d", "実写映画"]]
-        .map(([v, l]) => {
-          const keep = state.sub;
-          state.sub = v;
-          const n = fCountWithout([]);
-          state.sub = keep;
-          return fOpt("data-fmk", v, l, state.sub === v, n);
-        })
-        .join("");
-    const one = state.type.length === 1 ? state.type[0] : "";
-    return fOpt("data-ftype", "", "すべて", !state.type.length, fCountWithout(["type"])) + MEDIA.map(([md, l]) => [md, l, fCountWithout(["type"], i => mediaOf(i).media === md)]).filter(([md, , n]) => n || one === md).map(([md, l, n]) => fOpt("data-ftype", md, esc(l), one === md, n)).join("");
-  }
-  if (k === "vod") {
-    const used = new Set(items.filter(ofKind).flatMap(vodsOf));
-    const l = [...new Set([...VOD_TOP, ...M("vods"), ...used])].filter(v => used.has(v) || v === state.vod);
-    return fOpt("data-fvod", "", "すべて", !state.vod, fCountWithout(["vod"])) + l.map(v => fOpt("data-fvod", v, `<i class="dd-dot"${vcStyle(v)}></i>${esc(v)}`, state.vod === v, fCountWithout(["vod"], i => vodsOf(i).includes(v)))).join("");
-  }
-  /* 放送枠（ドラマだけ）：使われている枠と設定の枠 */
-  if (k === "slot") {
-    const used = new Set(items.filter(ofKind).map(i => i.slot).filter(Boolean));
-    const l = M("slots").filter(v => used.has(v) || v === state.slot);
-    return fOpt("data-fslot", "", "すべて", !state.slot, fCountWithout(["slot"])) + l.map(v => fOpt("data-fslot", v, esc(v), state.slot === v, fCountWithout(["slot"], i => i.slot === v))).join("");
-  }
-  if (k === "cour") return courPanelHtml();
-  if (k === "era") return eraPanelHtml();
-  if (k === "series") return seriesPanelHtml();
-  if (k === "sv") return svPanelHtml();
-  if (k === "miss") {
-    const keep = [state.missOnly, state.missKey];
-    state.missOnly = false;
-    const mBase = filtered().map(i => missingOf(i, true));
-    [state.missOnly, state.missKey] = keep;
-    const cnt = {};
-    mBase.forEach(l => l.forEach(x => (cnt[x.k] = (cnt[x.k] || 0) + 1)));
-    const fo = new Set(MISS_CHECKS.filter(x => x.fo).map(x => x.k));
-    return missPanel("data-fmiss", state.missOnly, state.missKey, cnt, mBase.filter(l => l.some(x => !fo.has(x.k))).length, MISS_GROUPS);
-  }
-  return "";
-}
-function fSheetHtml() {
-  if (state.fOpen !== "all") return fshClosed();
-  const one = l => (l.length ? l.join("・") : "すべて");
-  const rows = [["st", "視聴ステータス", one(state.sf.map(stLabel))]];
-  if (state.mode === "a" || state.mode === "d") rows.push(["type", "放送形態", one(state.type.map(v => MEDIA_LAB[v] || v))]);
-  if (state.mode === "m") rows.push(["type", "アニメ／実写", { a: "アニメ映画", d: "実写映画" }[state.sub] || "すべて"]);
-  rows.push(["vod", "配信サイト", state.vod || "すべて"]);
-  if (state.mode === "d") rows.push(["slot", "放送枠", state.slot || "すべて"]);
-  rows.push(["cour", "放送クール", one(state.cour.map(courTxt)), , "grid"]);
-  rows.push(["era", "放送年", one(state.era), , "grid"]);
-  rows.push(["series", "シリーズ", one(state.series.map(serLab)), , true]);
-  rows.push(["miss", "要確認", missVal(state.missOnly, state.missKey), , "grid"]);
-  const curSv = svCur();
-  rows.push(["sv", "★ 保存した条件", curSv ? curSv.name : "なし", , "sv"]);
-  rows.forEach(r => (r[3] = () => fSubBody(r[0])));
-  return fshShell({
-    id: "lib",
-    a: FA,
-    rows,
-    sub: state.fSub,
-    nConds: fConds().length,
-    n: filtered().length,
-    unit: "件",
-  });
-}
 /* 開いた直後の指の離れで、下に出てきた選択肢を押してしまわないように少し待つ */
 let fSubOpenedAt = 0;
 function fPicked(set) {
@@ -683,14 +406,3 @@ function fshFocusQ(sel) {
   i.focus();
   i.setSelectionRange(i.value.length, i.value.length);
 }
-
-/* ---------- 並び替え：① 分け方 → ② その中の順番 の2段（全メニュー共通） ---------- */
-const sortSteps = steps =>
-  steps
-    .map(
-      st =>
-        `<div class="fgroup sstep"><h5>${st.h}</h5><div class="chips sortlist" role="radiogroup" aria-label="${st.h}">${st.opts
-          .map(([v, l]) => `<button type="button" role="radio" ${st.attr}="${v}" aria-checked="${st.cur === v}" aria-pressed="${st.cur === v}">${l}</button>`)
-          .join("")}</div></div>`,
-    )
-    .join("");

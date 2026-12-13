@@ -35,56 +35,10 @@
 .u-app .lhfb .lhsave{box-shadow:none;margin-left:auto;height:36px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--pop);color:var(--onpop);font-weight:900}
 /* 「表示」メニュー：アイコン付きの切り替えボタン */
 @media (hover:hover){.vm-seg:not(.on):hover{background:var(--u-soft);color:var(--u-ink)}}
-/* シリーズの行（リスト） */
-.row.srow{flex-direction:column}
-.sbtn{display:grid;grid-template-columns:40px minmax(0,1fr) auto 20px;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px 10px 12px;border:0;background:transparent;color:var(--u-ink);font:inherit;text-align:left;cursor:pointer}
-.srow.open>.sbtn{background:var(--pop2);border-bottom:2px solid var(--k)}
-.sic{position:relative;width:34px;height:40px}
-.sic i{position:absolute;inset:0;border:2px solid var(--k);border-radius:var(--r-s);background:var(--u-surface)}
-.sic i:nth-child(1){transform:translate(6px,-3px) rotate(8deg);background:var(--u-chip)}
-.sic i:nth-child(2){transform:translate(3px,-1px) rotate(4deg);background:var(--pop2)}
-.sic i:nth-child(3){background:var(--u-accent)}
-.sttl{display:flex;flex-direction:column;gap:5px;min-width:0}
-.sttl strong{font-size:var(--fs-l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.smeta{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);color:var(--u-sub);white-space:nowrap}
-.stag{flex:none;padding:1px 7px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-chip);color:var(--u-ink);font:700 var(--fs-xs)/var(--lh-b) var(--u-f)}
-.sbar{flex:0 1 120px;min-width:40px;height:9px;border:1px solid var(--k2);border-radius:var(--r-full);overflow:hidden;background:var(--u-bg)}
-.sbar span{display:block;height:100%;background:var(--u-accent)}
-.snow{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0;max-width:220px}
-.snow small{font-size:var(--fs-xs);color:var(--u-sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.schev{transition:transform .2s}
-.srow.open .schev{transform:rotate(180deg)}
-.skids{background:color-mix(in srgb,var(--u-chip) 40%,var(--u-surface))}
-.skids .row{border-top:1px solid var(--u-line)}
-.skids .row:first-child{border-top:0}
-.skids .slot{padding-left:28px}
-.row.dim,.pcell.dim{opacity:.5}
-/* シリーズのカード（グリッド） */
-.sgrid{grid-auto-flow:dense}
-/* 後ろに2枚重ねた形（枠ごと少し小さくずらして、隣や上で切れないように） */
-.scell{box-shadow:6px -4px 0 -2px var(--u-surface),6px -4px 0 0 var(--k),11px -8px 0 -2px var(--u-chip),11px -8px 0 0 var(--k)}
-.sbadge{display:flex;align-items:center;gap:6px;margin-top:-4px;font-size:var(--fs-xs);color:var(--u-sub);white-space:nowrap}
-.scell.open{outline:4px solid var(--pop);outline-offset:3px}
-.sstrip{grid-column:1/-1;padding:14px 16px 18px;border:2px solid var(--k);border-radius:var(--r-card);box-shadow:none;background:var(--pop2)}
-.sshead{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:var(--fs-s);color:var(--u-sub)}
-.sshead b{font:400 var(--fs-l) var(--fd);color:var(--u-ink)}
-.sshead .u-btn{margin-left:auto}
-.sstrip .pgrid{margin:0}
 /* 視聴ステータスのボタンは札に置き換え */
 .fwrap .fst-b{display:none}
-.row.srow{align-items:stretch}
-.skids{align-self:stretch;width:100%}
-.skids .row{width:100%}
-.row.srow{padding:0}
 /* ===== 札の編集 ===== */
 html.qeopen{overflow:hidden}
-/* スマホ：シリーズの行は「今の作品名」を出さず、名前と件数が切れないように */
-@media (max-width:600px){
-  .sbtn{grid-template-columns:36px minmax(0,1fr) auto 18px;gap:10px;padding:10px 10px 10px 10px}
-  .snow small{display:none}
-  .smeta{min-width:0}
-  .sbar{flex:1 1 32px;max-width:60px}
-}
 /* ===== ① ジャンルの見出し（今のジャンル名。押すとジャンルを選ぶメニュー）＋絞り込み・並び替えを1行に ===== */
 .u-app .lhrow{margin-top:10px}
 /* 画面の一番上の見出しの行は、番組表・ライブラリと同じ高さに（上に余白を足さない） */
@@ -298,7 +252,6 @@ html.fdopen{overflow:hidden}
 .vtabs .gall{display:inline-flex;align-items:center;gap:4px;height:40px;margin-left:auto;padding:0 12px 0 10px;border:2px solid var(--u-line);border-radius:var(--r-full);background:none;color:var(--u-sub);font:700 var(--fs-s)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap}
 .vtabs .gall svg{width:16px;height:16px}
 @media (hover:hover){.vtabs .gall:hover{border-color:var(--u-strong);color:var(--u-ink)}}
-.u-app .pgrid.sgrid{padding-top:16px;padding-right:16px}
 .lhsec{font:900 var(--fs-m)/var(--lh-h) var(--u-f);letter-spacing:.04em;color:var(--u-ink)}
 @media (max-width:600px){.vtabs .gall{width:40px;padding:0;justify-content:center}.vtabs .gall span{display:none}}
 /* ===== 8回目：タブのボタンは「次に見る」の種類のボタンと同じ大きさ・形 ===== */

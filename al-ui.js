@@ -1495,10 +1495,10 @@ function seriesCardHtml(it) {
   /* アプリの作品（同じシリーズ。シリーズがなければこの作品だけ） */
   const mine = ser ? items.filter(i => i.series === ser) : [];
   if (!mine.some(i => i.id === it.id)) mine.push(it);
-  /* シリーズ専用タブ：SERIESロゴは省き、見出し行にシリーズ名・「一覧で見る」・編集ボタンをそろえる */
+  /* シリーズ専用タブ：SERIESロゴは省き、見出し行にシリーズ名・「シリーズを見る」・編集ボタンをそろえる */
   const head = `<div class="ich">${
     ser ? `<b class="sern">${esc(ser)}</b>` : isSingle ? `<span class="di-single">単発</span>` : `<span class="tk-chip miss">シリーズ 未登録</span><button type="button" class="tk-yb" data-cardgo="fSeries">シリーズを登録</button>`
-  }${ser ? `<button type="button" class="u-btn sm iser-go" data-series="${esc(ser)}">一覧で見る</button>` : ""}</div><div class="sersub static"><span>${ser ? "シリーズの作品" : isSingle ? "単発作品" : "この作品"}</span><small>${mine.length}作品</small><span class="u-seg vtx" role="group" aria-label="AniListのつながり"><button type="button" data-seral="0" aria-pressed="${!serUI.al}">アプリ</button><button type="button" data-seral="1" aria-pressed="${serUI.al}">AniList</button></span></div>`;
+  }${ser ? `<button type="button" class="u-btn sm iser-go" data-series="${esc(ser)}">シリーズを見る</button>` : ""}</div><div class="sersub static"><span>${ser ? "シリーズの作品" : isSingle ? "単発作品" : "この作品"}</span><small>${mine.length}作品</small><span class="u-seg vtx" role="group" aria-label="AniListのつながり"><button type="button" data-seral="0" aria-pressed="${!serUI.al}">アプリ</button><button type="button" data-seral="1" aria-pressed="${serUI.al}">AniList</button></span></div>`;
   const rows = mine.map(i => ({ key: serKeyOf(i), html: serAppRow(i, it) }));
   /* AniList のつながり（未登録だけ。非表示にしたものは出さない） */
   let msg = "",

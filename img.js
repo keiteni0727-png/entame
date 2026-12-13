@@ -379,10 +379,14 @@ const gridMeta = it => {
 const gridCell = (it, attr = "data-id", ik = it) =>
   `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${(b => (b ? `<span class="pbot">${b}</span>` : ""))(gridTag(it, attr))}</span><span class="pttl jbr">${jbr(it.t || "（タイトルなし）")}</span>${attr === "data-id" ? gridMeta(it) : ""}</button>`;
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-lview],[data-yview]");
+  const b = e.target.closest && e.target.closest("[data-lview],[data-yview],[data-sview]");
   if (!b) return;
-  const v = b.dataset.lview || b.dataset.yview;
-  if (b.dataset.lview) {
+  const v = b.dataset.lview || b.dataset.yview || b.dataset.sview;
+  /* コレクションのシリーズ */
+  if (b.dataset.sview) {
+    lst.sr.view = v;
+    saveLists();
+  } else if (b.dataset.lview) {
     state.view = v;
     if (typeof saveUI === "function") saveUI();
   } else if (typeof ytSetView === "function") {

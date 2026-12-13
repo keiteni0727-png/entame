@@ -188,7 +188,7 @@ const CLICK_HANDLERS = [
   e => state.mode !== "yt" && runActions(SHEET_ACTIONS, e),
   onSubPopClick,
   e => state.mode === "yt" && runActions(YT_ACTIONS, e),
-  e => (state.mode === "sr" || state.mode === "mu") && runActions(LIST_ACTIONS, e),
+  e => (state.mode === "sr" || state.mode === "mu" || state.xser) && runActions(LIST_ACTIONS, e),
   e => state.mode === "nx" && runActions(NX_ACTIONS, e),
   e => state.mode === "tl" && runActions(TL_ACTIONS, e),
   e => runActions(ROW_ACTIONS, e),

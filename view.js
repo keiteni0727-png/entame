@@ -582,19 +582,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") vmenuClose();
 });
 /* 一覧の中身（見出しごと・シリーズをまとめる）は browse.js の groupedHtml */
-/* シリーズの一覧（xser）に並ぶ作品のid（閉じている見出し・件数の上限も外した、画面と同じ順）。xser でなければ null */
+/* シリーズの画面（xser）に並ぶ作品のid（画面と同じ古い順）。xser でなければ null */
 function xserAllIds() {
   if (!(state.xser && state.series.length && state.mode !== "w" && state.mode !== "yt")) return null;
-  const col = [...collapsed],
-    lim = state.limit;
-  collapsed.clear();
-  state.limit = Infinity;
-  try {
-    return [...groupedHtml(filtered()).matchAll(/data-id="([^"]+)"/g)].map(m => m[1]);
-  } finally {
-    col.forEach(k => collapsed.add(k));
-    state.limit = lim;
-  }
+  return serPageList(state.series[0]).map(i => i.id);
 }
 let loaded = false;
 /* 検索欄は作り直さない（作り直すと入力中の文字・日本語変換・カーソルが壊れるため） */
@@ -736,7 +727,7 @@ function render() {
   const mainEl = $("#main");
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
-  let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "nx" ? renderNext() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : state.mode === "tl" ? renderTimeline() : state.mode === "set" ? renderSettings() : renderList();
+  let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "nx" ? renderNext() : state.mode === "sr" ? (state.xser ? renderList() : renderSeries()) : state.mode === "mu" ? renderSongs() : state.mode === "tl" ? renderTimeline() : state.mode === "set" ? renderSettings() : renderList();
   setMain(libHeadPlace(vmenuPlace(body)));
   fdFit();
   navResync();
@@ -802,11 +793,13 @@ const go = () => {
 /* シリーズの作品一覧を開く（アニメ・ドラマ・映画・バラエティをまたいで出す）。g＝番組表・YouTubeから開いたときに使うメニュー */
 function showSeries(name, g) {
   const prevY = U.lockY ?? scrollY,
-    prevId = openId || "";
+    prevId = openId || "",
+    from = state.xser && xserBack ? xserBack.from : state.mode;
   close();
-  if (!["a", "d", "m", "s"].includes(state.mode)) setMode(g === "d" ? "d" : "a");
+  /* コレクションのシリーズから開いたときはコレクションのまま。ほかの画面からはライブラリへ */
+  if (!["a", "d", "m", "s", "sr"].includes(state.mode)) setMode(g === "d" ? "d" : "a");
   if (!state.xser)
-    xserBack = { mode: state.mode, st: Object.fromEntries([...FKEEP, "sort", "limit"].map(k => [k, Array.isArray(state[k]) ? [...state[k]] : state[k]])), col: [...collapsed], y: prevY, id: prevId };
+    xserBack = { from, mode: state.mode, st: Object.fromEntries([...FKEEP, "sort", "limit"].map(k => [k, Array.isArray(state[k]) ? [...state[k]] : state[k]])), col: [...collapsed], y: prevY, id: prevId };
   Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all", limit: 200 });
   go();
 }
