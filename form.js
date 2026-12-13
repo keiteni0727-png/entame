@@ -144,10 +144,10 @@ function formEpsHtml(f) {
     </div>
   </div>`;
 }
-/* 配信URLの下の説明：入れたURLから分かった配信サイト（そのボタンになる） */
+/* 配信URLの下の説明：入れたURLから分かった配信サイト（そのボタンになる）。空のときは何も出さない */
 const vurlHint = u => {
   const s = String(u || "").trim();
-  if (!s) return "Netflix・U-NEXT などの作品ページのURL。URLが取れないときはサイトの入口のURL（例：https://www.disneyplus.com）";
+  if (!s) return "";
   const n = vurlSiteName(s);
   return n ? `${logoImg(n)}<b>${esc(n)}</b> のボタンになります` : "どの配信サイトか分かりませんでした";
 };
@@ -209,7 +209,7 @@ function formHtml() {
       ${f.k === "d" ? `<div class="field" id="fSlot"><span>放送枠</span>${ddBtn("slot")}</div>` : ""}</div>`,
     /* 配信：配信サイトは入れず、配信URLから決める（URLの欄をいつも出し、分かったサイトを下に出す） */
     mvod: `<div class="field full fchk vurl-one"><label class="field" for="f-vurl"><span>配信URL</span></label><input id="f-vurl" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(f.vurl || "")}">${nofBox("vurl")}<small class="vurl-hint">${vurlHint(f.vurl)}</small></div>`,
-    from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日（第1話）", sp: "放送日" }[f.media] || "開始日（第1話）"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"><button type="button" class="dtcal" data-dtcal="f-from" aria-label="カレンダーから選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" class="dtpick" tabindex="-1" aria-hidden="true" data-dtfor="f-from"></span></label>`,
+    from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日<small class=\"fl-sub\">（第1話）</small>", sp: "放送日" }[f.media] || "開始日<small class=\"fl-sub\">（第1話）</small>"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"><button type="button" class="dtcal" data-dtcal="f-from" aria-label="カレンダーから選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" class="dtpick" tabindex="-1" aria-hidden="true" data-dtfor="f-from"></span></label>`,
     time:
       !hasAirT(f.media)
         ? ""
@@ -258,7 +258,7 @@ function formHtml() {
     <div class="ffoot">${f.only === "relb" && f.rbK !== "new" ? `<button type="button" class="u-btn sm txt danger delsm" id="rbDel" aria-label="この関連作品を削除">削除</button>` : ""}<button type="button" class="u-btn" data-back="1">キャンセル</button><button class="u-btn pri primary" type="submit">保存する</button></div></form>`;
   }
   /* 作品情報の入力：詳細と同じ色つきアイコンのタイルにまとめる（放送・期間・放送局・配信と公式サイト）。中が空のタイルは出さない */
-  const tile = (ic, h, body) => (body.replace(/<div class="frow3 full">\s*<\/div>/g, "").trim() ? `<div class="ftile"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic]}</i><div class="ftile-b"><b class="ftile-h">${h}</b><div class="fgrid">${body}</div></div></div>` : "");
+  const tile = (ic, h, body) => (body.replace(/<div class="frow3 full">\s*<\/div>/g, "").trim() ? `<div class="ftile ft-${ic}"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic]}</i><div class="ftile-b"><b class="ftile-h">${h}</b><div class="fgrid">${body}</div></div></div>` : "");
   const infoTiles = (P, f) =>
     `<div class="ftiles">${tile("time", f.media === "stream" ? "配信" : f.media === "movie" ? "公開" : "放送", P.mtype + P.time)}${tile("per", f.media === "movie" ? "公開日" : "期間", P.from + P.cours)}${tile("st", "放送局", P.mst)}${tile("lnk", "配信・公式サイト", P.mvod + P.vurl + P.url)}</div>`;
   /* 上：タイトル、その下にジャンル・ステータス（色付きの札。押すと選択肢が開く） */
