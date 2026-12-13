@@ -59,7 +59,8 @@ html.qeopen{overflow:hidden}
   /* 見出し（24px）と右のボタンを1行に収める：絞り込みボタンの ⌄ は出さない。それでも入らない長い名前は … で切る */
   .lhr{gap:6px}
   .lhr .lhtcv{display:none}
-  .lhlong .lhd .lhcv{display:none}
+  .lhlong .lhd:not(:has(.lhn-x)) .lhcv{display:none}
+  .lhlong .lhn-x{display:none}
   /* YouTube は名前が長いので、1行に収めるため並び替えはアイコンだけ（選んだ順は押すと出る一覧で分かる） */
   .u-app .lhrow.lhlong .srt{width:40px;padding:0;justify-content:center}
   .u-app .lhrow.lhlong .srt svg{display:block}

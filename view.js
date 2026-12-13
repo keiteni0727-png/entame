@@ -283,6 +283,8 @@ function weekDayTabs(g) {
 /* 番組表の見出し：ライブラリのジャンル名と同じく、押すと「今週の番組表／来クールの番組表」を選ぶメニュー（browse.js の gpRender）。
    メニューの「番組表」を番組表でもう一度押しても同じメニュー */
 const WK_NAME = { now: "今週の番組表", next: "来クールの番組表" };
+/* 見出しの文字：来クールはスマホで右のアニメ／ドラマと1行に収めるため「の番組表」を出さない（browse.css の .lhn-x） */
+const WK_LAB = { now: "今週の番組表", next: '来クール<span class="lhn-x">の番組表</span>' };
 const WK_IC = {
   now: '<rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/>',
   next: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5m-2-2 2 2-2 2"/>',
@@ -290,7 +292,7 @@ const WK_IC = {
 /* r：見出しの右に置くもの（来クールのアニメ／ドラマの切り替え） */
 const weekHead = (r = "") => {
   const c = wkx.cour === "next" ? "next" : "now";
-  return `<div class="lhrow solo${r ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_NAME[c]}</span>${GP_CV}</button>${r ? `<span class="lhr">${r}</span>` : ""}</div>`;
+  return `<div class="lhrow solo${r ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_LAB[c]}</span>${GP_CV}</button>${r ? `<span class="lhr">${r}</span>` : ""}</div>`;
 };
 /* カード1枚：時間（左の列）、ラベル（状態・ジャンル・配信サイト・放送局）、タイトル、その日の話、進み具合、視聴ボタン
    v＝"row"：スマホのタイムライン・PCの曜日の列の1件 ／ "hero"：放送中・次の放送を大きく（上に1枚） */
