@@ -45,7 +45,7 @@
       --fs-base 14 本文・ボタン・入力 / --fs-l 16 作品名・小見出し / --fs-xl 20 シート・詳細の見出し
       --fs-2xl 24 画面の見出し（番組表・ライブラリ…） / --fs-3xl 40 大きな数字の表示だけ
       PC（幅900px以上）は xs 13 / s 14 / m 15 / base 16 / l 17 / xl 22 / 2xl 30
-      来クール・今週の表（.nc-pc・.wk7p）と幅1280以上のライブラリのグリッドは1列が狭いので、PCでもスマホの大きさを使う
+      来クール・今週の表（.nc-pc・.wk7p）と列の多いライブラリのグリッドは1列が狭いので、PCでもスマホの大きさを使う
   ・文字の太さ：400 本文 / 700 ラベル・ボタン / 900 強調（Zen Kaku Gothic New は 400・700・900 だけ読み込む）。数字の Rubik は 800・900
       数字をそろえたい所は font-variant-numeric:tabular-nums（等幅の数字用の書体は使わない）
   ・行の高さ：--lh-1 1（1行のボタン・札） / --lh-h 1.3（見出し・タイトル） / --lh-b 1.55（本文）
@@ -1659,13 +1659,13 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .toslot{color:var(--drama)}
 /* ===== 作品の画像（img.js） ===== */
 /* 一覧：日付の右に縦長のサムネ（画像のない作品は灰色の枠） */
-.row.thr .slot{grid-template-columns:48px 40px minmax(0,1fr) auto!important;align-items:center}
+.row.thr .slot{grid-template-columns:48px 44px minmax(0,1fr) auto!important;align-items:center}
 .row.thr .time{align-self:start}
-.thb{display:block;width:40px;aspect-ratio:2/3;border-radius:var(--r-s);overflow:hidden;background:var(--u-chip)}
+.thb{display:block;width:44px;aspect-ratio:2/3;border-radius:var(--r-s);overflow:hidden;background:var(--u-chip)}
 .thb.none{background:var(--u-soft)}
 .thbi{display:block;width:100%;height:100%;object-fit:cover}
 .thbi:not([src]){visibility:hidden}
-@media (min-width:900px){.row.thr .slot{grid-template-columns:62px 44px minmax(0,1fr) auto!important}.thb{width:44px}}
+@media (min-width:900px){.row.thr .slot{grid-template-columns:62px 44px minmax(0,1fr) auto!important}}
 /* 画像を大きく表示 */
 .imgview{position:fixed;inset:0;z-index:60;background:rgba(6,8,12,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .ivbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
@@ -1734,21 +1734,28 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .vtog button{display:grid;place-items:center;width:32px;height:var(--h-chip);border:0;border-radius:calc(var(--r-m) - 2px);background:transparent;color:var(--u-sub);cursor:pointer;padding:0;position:relative}
 .vtog button svg{width:18px;height:18px}
 .vtog button[aria-pressed="true"]{background:var(--pop);color:var(--onpop);box-shadow:inset 0 0 0 2px var(--k)}
-/* グリッド：列の数は --gc（スマホ3・iPad縦5・PC6・PC幅1280以上は8で来クールの表と同じ大きさ・同じ小さめの文字。YouTubeは横長なので 2・3・4）。1作品を1つの枠にし、画像・タイトル・（アニメだけ）★点数と登録数を入れる。
+/* グリッド：列の数は --gc（スマホ3・幅600〜767は5・iPad縦（768〜899）は6・900〜1023は6・iPad横とPC（1024以上）は8。画像の幅はおよそ110〜120pxにそろう。6列・8列は来クールの表と同じ小さめの文字。YouTubeは横長なので 2・3・4）。1作品を1つの枠にし、画像・タイトル・（アニメだけ）★点数と登録数を入れる。
    同じ行の枠は高さをそろえる（grid の stretch）。左上の斜めのステータスのシールが枠の外にはみ出すので、内側に余白をとって外側を同じだけ戻す */
 /* 画面の外のグリッドを仮の高さ（content-visibility）にしない：描き直すたびにページの長さが変わり、iPhone では押すと画面が上へ飛ぶため */
 .pgrid{--gc:3;display:grid;grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:14px 10px;padding:10px 10px 12px;margin:-4px -6px -12px}
 .ygrid{--gc:2}
-@media (min-width:600px) and (max-width:899px){
+@media (min-width:600px) and (max-width:767px){
   .pgrid{--gc:5;gap:16px 12px}
+  .ygrid{--gc:3}
+}
+@media (min-width:768px) and (max-width:899px){
+  .pgrid{--gc:6;gap:16px 12px}
   .ygrid{--gc:3}
 }
 @media (min-width:900px){
   .pgrid{--gc:6;gap:20px 16px}
   .ygrid{--gc:4}
 }
-@media (min-width:1280px){
-  .pgrid:not(.ygrid){--gc:8;gap:20px 12px;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px}
+@media (min-width:1024px){
+  .pgrid:not(.ygrid){--gc:8;gap:20px 12px}
+}
+@media (min-width:768px) and (max-width:899px),(min-width:1024px){
+  .pgrid:not(.ygrid){--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px}
 }
 .pcell{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);text-align:left;font:inherit;color:var(--u-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* 枠の中は画像だけ：枠の線を使うので画像の線はなし */
@@ -1812,7 +1819,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .alx-res{display:grid;gap:6px;margin-top:8px;max-height:46vh;overflow:auto;overscroll-behavior:contain}
 @media (min-width:900px){.alx-res{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .alx-it{display:flex;gap:10px;align-items:center;padding:6px;border:1px solid var(--u-line);border-radius:var(--r-m);background:var(--u-surface);color:var(--u-ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
-.alx-im{flex:none;width:40px;aspect-ratio:2/3;border-radius:var(--r-s);overflow:hidden;background:var(--u-chip)}
+.alx-im{flex:none;width:44px;aspect-ratio:2/3;border-radius:var(--r-s);overflow:hidden;background:var(--u-chip)}
 .alx-im img{width:100%;height:100%;object-fit:cover;display:block}
 .alx-tx{display:grid;gap:1px;min-width:0}
 .alx-tx b{font-size:var(--fs-m);font-weight:700;line-height:var(--lh-h);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -2197,12 +2204,12 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .whd{align-items:flex-end}
   .wnow{margin:0 0 24px}
 }
-/* --- PC（幅1280px以上）の番組表：今日から7日分を7列の表に（view.js の weekTable）。それより狭いと1日ずつ（曜日タブ）。
+/* --- PC・iPad横（幅1024px以上）の番組表：今日から7日分を7列の表に（view.js の weekTable）。それより狭いと1日ずつ（曜日タブ）。
    今週の表（.wk7p）は横幅をライブラリと同じにし、来クールの表と同じ8列の幅（すき間12）に7日を並べる（右の1列は空く）。カードの大きさ・文字は来クールと同じ。
    カードはライブラリと同じ .pcell。番組表だけ：画像の下の文字の段に時刻と放送済みで見ていない話数（.k7b「未 N話」）・右上に NEXT／ON AIR・左上に見た話数／全話数（.k7n）。
    来クールの表（.nc-pc）も同じ横幅で、月〜日と未定の8列（カードは season.css の .ncg） --- */
 .wk7{display:none}
-@media (min-width:1280px){
+@media (min-width:1024px){
   .wk7{display:block;margin-top:16px}
   .wk7~.wday,#wkhd~.wtabs{display:none}
   /* 来クール・今週の表は1列が狭いので、PCでもスマホと同じ文字の大きさ（PCで大きくすると札や作品名が折り返す） */
@@ -2387,7 +2394,7 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
   .dpc .dnote-wrap{margin-top:20px}
 }
 @media (max-width:1023px){
-  .dmain.dpc{display:grid;grid-template-columns:clamp(104px,30%,180px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;grid-template-areas:"hd hd" "ti ti" "po in" "lk in" ". in" "nt nt";column-gap:12px;align-items:start}
+  .dmain.dpc{display:grid;grid-template-columns:clamp(110px,32%,180px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;grid-template-areas:"hd hd" "ti ti" "po in" "lk in" ". in" "nt nt";column-gap:12px;align-items:start}
   .dpc :is(.dside,.dbody){display:contents}
   .dpc .dhead{grid-area:hd}
   .dpc .dhx{grid-area:ti}

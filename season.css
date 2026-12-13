@@ -10,7 +10,7 @@
 .nc-t{display:flex;align-items:baseline;gap:6px;font-family:var(--fn);font-weight:900;font-size:var(--fs-l);line-height:var(--lh-1);color:var(--u-accent)}
 .nc-t.net{font-family:var(--u-f);font-size:var(--fs-m)}
 .nc-t small{font:700 var(--fs-xs)/var(--lh-1) var(--u-f);color:var(--u-sub)}
-.nc-i{position:relative;flex:none;width:44px;height:62px;border:2px solid var(--k);border-radius:var(--r-s);overflow:hidden;background:var(--u-soft)}
+.nc-i{position:relative;flex:none;width:44px;height:66px;border:2px solid var(--k);border-radius:var(--r-s);overflow:hidden;background:var(--u-soft)}
 .nc-i img{display:block;width:100%;height:100%;object-fit:cover}
 .nc-x{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 .nc-x b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--fd);font-weight:400;font-size:var(--fs-base);line-height:var(--lh-h);overflow-wrap:anywhere}
@@ -25,11 +25,10 @@
 .nc-day{margin-top:14px}
 .nc-list{display:grid;gap:12px;margin-top:8px}
 .nc-list .nc-c{margin:0;padding:10px;gap:10px}
-.nc-list .nc-i{width:56px;height:80px}
 .nc-list .nc-x b{font-size:var(--fs-base)}
 @media (min-width:600px){.nc-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 /* PC：月〜日と曜日未定の8列。横幅はライブラリと同じ。カードはライブラリのグリッドと同じ形（画像の下のほうに開始日・時刻とタイトル、左上に新作・続編の札、右上に登録済） */
-@media (min-width:1280px){
+@media (min-width:1024px){
   .nc-pc{display:block;margin-top:16px}
   .nc-ph{display:none}
   .nc-pc .k7g{grid-template-columns:repeat(8,minmax(0,1fr));gap:20px 12px;padding:0 10px;margin:0 -6px}
@@ -57,7 +56,7 @@
 .rc-host .aln-top{padding:0;border:0;gap:10px}
 .rc-host .aln-body{overflow:visible;padding:0 0 12px}
 .rc-host .alp{position:fixed;z-index:60}
-@media (min-width:1280px){.rc-host .aln-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1024px){.rc-host .aln-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ========== ③ 次に見る ========== */
 .nx-bar{flex-wrap:wrap;gap:10px 14px}
@@ -83,7 +82,7 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
 .nx-cl{display:grid;gap:10px}
 .nx-cc{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px dashed var(--u-strong);border-radius:var(--r-l);background:var(--u-surface)}
 .nx-ccm{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.nx-ccm .nx-im{width:40px;transform:none}
+.nx-ccm .nx-im{width:44px;transform:none}
 .nx-ccm .nx-tx small{font-size:var(--fs-xs);color:var(--u-sub)}
 .nx-add{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--pop);color:var(--onpop);box-shadow:none;font:900 var(--fs-s)/var(--lh-1) var(--u-f);white-space:nowrap;cursor:pointer}
 .nx-add svg{width:14px;height:14px}
@@ -161,9 +160,9 @@ html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radi
 /* ===== スマホ・iPad（幅899pxまで）の今週の番組表を小さいカードに（app.css より強く効くよう html body を付ける） ===== */
 @media (max-width:899px){
   /* --- 小さいカード。時刻はタイトルの上、「見た」は右に縦に並べる。配信サイトはロゴだけ --- */
-  html body .wline .wcard.v-tl{grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"img time foot" "img main foot";column-gap:10px;row-gap:2px;align-items:center;margin:0 0 8px;padding:8px 10px 8px 8px;border-radius:var(--r-l);box-shadow:none}
+  html body .wline .wcard.v-tl{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"img time foot" "img main foot";column-gap:10px;row-gap:2px;align-items:center;margin:0 0 8px;padding:8px 10px 8px 8px;border-radius:var(--r-l);box-shadow:none}
   html body .wline .v-tl .wc-time{font-size:var(--fs-m);line-height:var(--lh-1);align-self:end}
-  html body .wline .v-tl .wc-img{width:46px;border-radius:var(--r-s);align-self:center}
+  html body .wline .v-tl .wc-img{width:44px;border-radius:var(--r-s);align-self:center}
   html body .wline .v-tl .wc-img .wc-kind{display:none}
   html body .wline .v-tl .wc-main{align-self:start;gap:3px}
   html body .wline .v-tl .wc-ttl{font-size:var(--fs-base);line-height:var(--lh-h);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -197,7 +196,7 @@ html body main>.wtabs{margin-bottom:6px}
 .nc-top{display:flex;flex-direction:column;gap:8px}
 .nc-top .nc-tabs{margin:0}
 /* PC：7列の表の曜日の見出しを固定 */
-@media (min-width:1280px){
+@media (min-width:1024px){
   html body .k7g.k7hd{position:sticky;top:0;z-index:3;padding-top:8px;padding-bottom:8px;margin-top:-8px;background:var(--u-bg)}
 }
 
@@ -235,7 +234,7 @@ html body .sheet.form .ffoot{z-index:6}
 html body .nc-c.nc2{flex-direction:row;align-items:flex-start;gap:10px;margin-bottom:8px;padding:8px 10px;box-shadow:none}
 html body .nc-list{gap:8px}
 html body .nc-list .nc-c.nc2{margin:0;padding:8px 10px;gap:10px}
-html body .nc-c.nc2 .nc-i{width:44px;height:62px}
+html body .nc-c.nc2 .nc-i{width:44px;height:66px}
 html body .nc-c.nc2 .nc-x{gap:2px;flex:1}
 html body .nc-c.nc2 .nc-tr{gap:4px 6px}
 html body .nc-c.nc2 .nc-t{font-size:var(--fs-base);line-height:var(--lh-h)}
