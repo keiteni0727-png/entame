@@ -2007,7 +2007,8 @@ html[data-gsz="xs"] .pcell{gap:6px}
 .sersub>span:first-child,.sersub small{white-space:nowrap}
 .sersub .fic{margin-left:auto}
 /* アプリ／AniList の切り替え（リスト／グリッドの切り替えと同じ形の小さい版。文字のボタン）。たたむ矢印の左 */
-.sersub .vtx{margin-left:auto}
+.sersub .vtx{margin-left:auto;padding:2px}
+.sersub .vtx>button{height:22px;padding:0 10px;font-size:var(--fs-xs)}
 .sersub .vtx+.fic{margin-left:4px}
 .sermsg{margin:6px 0 2px;font-size:var(--fs-s);color:var(--u-sub);display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .sertl{position:relative;padding-left:20px}
