@@ -363,21 +363,18 @@ const gridEps = it => {
   const l = countable(episodes(it));
   return l.length ? `<span class="pseal k7n">${l.filter(e => e.w).length}/${l.length}話</span>` : "";
 };
-/* 画像の左下の札：作品は放送形態（TV・映画・OVAなど）、YouTubeは投稿者 */
+/* 画像の右上の札：作品は放送形態（TV・映画・OVAなど）、YouTubeは投稿者 */
 const gridTag = (it, attr) => {
-  if (attr === "data-yt") return it.a ? `<span class="ptag kind yauth">${esc(it.a)}</span>` : "";
+  if (attr === "data-yt") return it.a ? `<span class="ptr"><span class="ptag kind yauth">${esc(it.a)}</span></span>` : "";
   const l = attr === "data-id" && mediaLabOf(it);
-  return l ? `<span class="ptag mtag m-${l[1]}">${l[0]}</span>` : "";
+  return l ? `<span class="ptr"><span class="ptag mtag m-${l[1]}">${l[0]}</span></span>` : "";
 };
-/* グリッドの1作品：1つの枠に、画像・タイトル。アニメだけタイトルの下に AniList の★点数と登録数（取れていないときは「★—」）。
-   画像の左上に斜めのステータスのシール、左下に放送形態（YouTubeは投稿者）。同じ行の枠は高さをそろえ、点数の段は枠の下にそろえる */
-const gridMeta = it => {
-  if (it.k !== "a") return "";
-  const v = typeof alStOf === "function" ? alStOf(it) : null;
-  return `<span class="pmeta"><b${v && v[0] ? "" : ' class="none"'}>★${v && v[0] ? v[0] : "—"}</b>${v && v[1] ? `<small>${alPopFmt(v[1])}</small>` : ""}</span>`;
-};
+/* 画像の下のほうに重ねる文字（下を暗くして読みやすく）。top＝タイトルの上の行、bot＝タイトルの下の行 */
+const gridCap = (t, top = "", bot = "") => `<span class="pcap">${top}<span class="pttl jbr">${jbr(t)}</span>${bot}</span>`;
+/* グリッドの1作品：画像だけの枠。タイトルは画像の下のほうに重ねる。
+   画像の左上に斜めのステータスのシール、右上に放送形態（YouTubeは投稿者） */
 const gridCell = (it, attr = "data-id", ik = it) =>
-  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${(b => (b ? `<span class="pbot">${b}</span>` : ""))(gridTag(it, attr))}</span><span class="pttl jbr">${jbr(it.t || "（タイトルなし）")}</span>${attr === "data-id" ? gridMeta(it) : ""}</button>`;
+  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${gridCap(it.t || "（タイトルなし）")}</span></button>`;
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-lview],[data-yview],[data-sview]");
   if (!b) return;

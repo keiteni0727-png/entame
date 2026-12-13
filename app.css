@@ -1752,19 +1752,16 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .pgrid:not(.ygrid){--gc:8;gap:20px 12px;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px}
 }
 .pcell{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);text-align:left;font:inherit;color:var(--u-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* 枠の中の画像：枠の線を使うので画像の線はなし、上の角だけ丸める */
-.pcell .pimg{border:0;border-bottom:2px solid var(--k);border-radius:calc(var(--r-l) - 2px) calc(var(--r-l) - 2px) 0 0}
+/* 枠の中は画像だけ：枠の線を使うので画像の線はなし */
+.pcell .pimg{border:0;border-radius:calc(var(--r-l) - 2px)}
 .pimg{position:relative;display:block;aspect-ratio:2/3;border:2px solid var(--k);border-radius:var(--r-l);box-shadow:none;overflow:hidden;background:var(--u-soft)}
 .pimgi{display:block;width:100%;height:100%;object-fit:cover}
 .pimgi:not([src]){visibility:hidden}
 /* タイトルは途中で切らない（全部出す） */
 .pttl{font-family:var(--fd);font-weight:400;font-size:var(--fs-s);line-height:var(--lh-h);overflow-wrap:anywhere}
-.pcell .pttl{padding:6px 8px 8px}
-/* ★点数と登録数：枠の下にそろえる */
-.pmeta{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin-top:auto;padding:0 8px 8px;font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap}
-.pmeta b{color:var(--u-accent)}
-.pmeta b.none{color:var(--u-sub)}
-.pmeta small{font:inherit;font-weight:700;color:var(--u-sub)}
+/* 画像の下のほうに重ねる文字（タイトル・番組表の時刻・シリーズのバー）。下を暗くして、ライト・ダークどちらでも白い文字 */
+.pcap{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;flex-direction:column;gap:3px;padding:32px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.82) 55%);color:#fff;pointer-events:none}
+.pcr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .pseal{position:absolute;z-index:1;left:-6px;top:10px;transform:rotate(-8deg);padding:2px 8px;border:2px solid var(--k);border-radius:var(--r-s);font-size:var(--fs-xs);font-weight:900;line-height:var(--lh-h);white-space:nowrap;pointer-events:none;color:var(--onpop);background:#fff}
 /* 色は一覧の行・詳細のステータスと同じ（--st-*） */
 .pseal.s-未視聴{background:var(--st-want);color:#fff}
@@ -1774,7 +1771,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .pseal.s-見ない{background:var(--st-drop);color:#fff}
 /* 見た作品のバーと「見た数/作品数」（コレクションのシリーズのグリッド・リスト） */
 .pprog{display:flex;align-items:center;gap:6px}
-.pcell .pprog{margin-top:auto;padding:0 8px 8px}
+.pcap .pprog b{color:#fff}
 .pbar{flex:1;min-width:0;height:8px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-surface);overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--u-accent)}
 .pprog b{flex:none;font:800 var(--fs-xs)/var(--lh-1) var(--fn);color:var(--u-sub);font-variant-numeric:tabular-nums}
@@ -2193,7 +2190,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .wc-seal{position:absolute;z-index:2;top:-11px;right:-4px;transform:rotate(6deg);padding:2px 9px;border:2px solid var(--k);border-radius:var(--r-s);font-family:var(--fn);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:var(--lh-h);white-space:nowrap;pointer-events:none}
 .wc-seal.live{background:var(--u-live);color:#fff}
 .wc-seal.nx{background:var(--pop);color:var(--onpop)}
-.wc-seal.seen{background:var(--seen);color:var(--onpop)}
 /* 今の時刻の位置：「NOW 22:41」の札と横線 */
 .wnow{display:flex;align-items:center;gap:8px;margin:6px 0}
 .wnow b{flex:none;padding:2px 9px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--u-accent);color:#fff;font-family:var(--fn);font-weight:900;font-size:var(--fs-s);letter-spacing:.06em}
@@ -2204,7 +2200,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 }
 /* --- PC（幅1280px以上）の番組表：今日から7日分を7列の表に（view.js の weekTable）。それより狭いと1日ずつ（曜日タブ）。
    今週の表（.wk7p）は横幅をライブラリと同じにし、来クールの表と同じ8列の幅（すき間12）に7日を並べる（右の1列は空く）。カードの大きさ・文字は来クールと同じ。
-   カードはライブラリと同じ .pcell。番組表だけ：上の時刻・NEXT／ON AIR・左上に見た話数／全話数（.k7n）・左下に放送済みで見ていない話数（.k7b「未 N話」）。
+   カードはライブラリと同じ .pcell。番組表だけ：画像の下の文字の段に時刻と放送済みで見ていない話数（.k7b「未 N話」）・右上に NEXT／ON AIR・左上に見た話数／全話数（.k7n）。
    来クールの表（.nc-pc）も同じ横幅で、月〜日と未定の8列（カードは season.css の .ncg） --- */
 .wk7{display:none}
 @media (min-width:1280px){
@@ -2227,19 +2223,18 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   /* 今週の表 */
   .wk7p :is(.k7g,.k7mg){grid-template-columns:repeat(8,minmax(0,1fr));align-items:stretch;gap:24px 12px;padding:0 10px;margin-left:-6px;margin-right:-6px}
   .wk7p .k7col{display:contents}
-  .wk7p .k7e{align-self:start;margin-top:calc(var(--fs-l) * var(--lh-1) + 6px)} /* 上の時刻（.k7t）とすき間のぶん下げて、カードの上端にそろえる */
+  .wk7p .k7e{align-self:start}
   .wk7p .k7h{margin:0}
   .k7g.k7hd{row-gap:0;margin-bottom:16px}
   .wk7p .k7more{margin-top:32px}
   .wk7p .k7more .k7h{margin-bottom:16px}
   .k7c{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .k7c>.pcell{flex:1}
   .k7c.past{opacity:.6}
-  .k7t{font:900 var(--fs-l)/var(--lh-1) var(--fn);color:var(--u-accent);font-variant-numeric:tabular-nums}
-  .k7c.live .k7t{color:var(--u-live)}
+  /* 時刻：画像の下の文字の段（タイトルの上）。暗い背景の上なので黄色 */
+  .k7t{font:900 var(--fs-l)/var(--lh-1) var(--fn);color:var(--pop);font-variant-numeric:tabular-nums}
   .k7c.live .pcell{border-color:var(--u-live)}
   .k7p .wc-seal{top:-8px;right:-6px;z-index:2;font-size:var(--fs-xs);padding:1px 7px}
-  /* 左上：見た話数／全話数（ライブラリのステータスの札と同じ場所・形）。左下：放送済みで見ていない話数「未 N話」（ライブラリの放送形態の札と同じ場所） */
+  /* 左上：見た話数／全話数（ライブラリのステータスの札と同じ場所・形）。時刻の右：放送済みで見ていない話数「未 N話」 */
   .k7n{background:var(--u-surface);color:var(--u-ink)}
   .k7b{padding:1px 6px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-accent);color:var(--u-on);font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap}
 }
@@ -2279,8 +2274,8 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .sheet.form .hdrow h3,.ined .hdrow h3,.alchk .hdrow h3{font-family:var(--fd);font-weight:400}
 .ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn{border:2px solid var(--k);font-weight:900;box-shadow:none}
 .ffoot .u-btn:not(.pri),.alx-swap .u-btn{background:var(--u-surface);color:var(--u-ink)}
-/* グリッドの画像の左下の札（放送形態・YouTubeの投稿者） */
-.pbot{position:absolute;left:6px;right:6px;bottom:6px;z-index:1;display:flex;flex-wrap:wrap-reverse;align-items:flex-end;gap:4px;pointer-events:none}
+/* グリッドの画像の右上の札（放送形態・YouTubeの投稿者・来クールの登録済）。左上のシールとぶつからないよう幅は半分まで */
+.ptr{position:absolute;top:6px;right:6px;z-index:1;display:flex;justify-content:flex-end;max-width:50%;pointer-events:none}
 .ptag{margin:0;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--k2);pointer-events:none}
 /* --- 詳細の ON AIR・MUSIC・SERIES（チケットの形）：項目名は出さず、大きな数字と札で見せる。未入力は点線の札＋「!」 --- */
 .tk-when{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
@@ -2776,7 +2771,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .nensheet .nen-ul{padding:8px 0 0}
 @media (min-width:900px){.nen-ul{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.nensheet .nen-ul{grid-template-columns:1fr}}
 
-/* 登録済みのアニメの AniList の点数・リスト数（グリッド＝タイトルの下の .pmeta、リスト＝タイトルの下、詳細＝タイトルとボタンの下） */
+/* 登録済みのアニメの AniList の点数・リスト数（リスト＝タイトルの下、詳細＝タイトルとボタンの下。グリッドには出さない） */
 .ast-l{display:inline-flex;gap:4px;align-items:center;margin-right:2px;font:900 var(--fs-xs)/var(--lh-b) var(--u-f);color:var(--u-ink);white-space:nowrap}
 .ast-l b{padding:0 6px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--pop);color:var(--onpop)}
 .ast-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:900 var(--fs-s)/var(--lh-h) var(--u-f)}

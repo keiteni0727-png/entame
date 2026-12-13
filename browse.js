@@ -571,11 +571,11 @@ function renderSeries() {
   /* グリッド：ライブラリと同じ枠。シリーズは古い作品の画像・シリーズ名・見た作品のバーと「見た数/作品数」（見ないは数えない）、単発・未登録は作品の枠（★・登録数は出さない） */
   const grid = lst.sr.view === "grid";
   const gcardOf = x => {
-    if (x.type !== "ser") return gridCell(x.it).replace(/<span class="pmeta">[\s\S]*?<\/span>(?=<\/button>$)/, "");
+    if (x.type !== "ser") return gridCell(x.it);
     const tot = x.l.length - x.drop,
       pct = tot ? Math.round((x.done / tot) * 100) : 0;
     const rep = [...x.l].sort((a, b) => serKeyOf(a).localeCompare(serKeyOf(b)))[0];
-    return `<button type="button" class="pcell" data-seropen2="${esc(x.name)}"><span class="pimg">${posterTag(rep, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}</span><span class="pttl jbr">${jbr(x.name)}</span><span class="pprog"><span class="pbar"><i style="width:${pct}%"></i></span><b>${x.done}/${tot}<small>作品</small></b></span></button>`;
+    return `<button type="button" class="pcell" data-seropen2="${esc(x.name)}"><span class="pimg">${posterTag(rep, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridCap(x.name, "", `<span class="pprog"><span class="pbar"><i style="width:${pct}%"></i></span><b>${x.done}/${tot}<small>作品</small></b></span>`)}</span></button>`;
   };
   /* リスト：ライブラリの1行と同じ形（画像・タイトル・右に見た作品のバーと「見た数/作品数」。単発・未登録は右にステータス） */
   const rowOf = x => {
@@ -735,11 +735,11 @@ function lhTopHtml(rows, n, gall = "") {
     ? `<div class="tdirty"><span><i class="vtdot"></i>「${esc(cur.name)}」の条件を変えています</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></div>`
     : "";
   return `<div class="lhtop"><div class="lhrow1${(MODE_NAME[state.mode] || "").length > 5 ? " lhlong" : ""}">${libHead()}${cnt}<span class="lhr">${tog}${vseg}</span></div>
-    <div class="vtabs" role="group" aria-label="タブ（保存した検索）">${tabs}${
+    <div class="vtabs" role="group" aria-label="タブ（保存した検索）"><div class="vtscr">${tabs}${
       cur
         ? `<button type="button" class="vt vtadd" data-tabadd="1" aria-label="タブを追加" title="今の条件で新しいタブ">${ICS.plus}</button><button type="button" class="vt vtedit" data-qedit="1" aria-label="タブを編集" title="タブの名前・並び・削除">${ICS.pen}</button>`
         : `<button type="button" class="vt vtadd vtadd1" data-tabadd="1" title="今の条件をタブにして、あとで1回で呼び出せるようにする">${ICS.plus}<span>今の条件をタブに</span></button>`
-    }${gall}</div>${bar}</div>`;
+    }</div>${gall}</div>${bar}</div>`;
 }
 /* 保存していない変更：箱を開いているときは箱の下に出す（上の項目のボタンが動かないように） */
 const tdirtyIn = () => {

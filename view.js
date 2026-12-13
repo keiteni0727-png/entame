@@ -333,8 +333,8 @@ function weekCard(i, dayKey, isNext, onAir) {
   /* 番組表ではシリーズ・放送局は出さない。配信サイトの札だけ下の段に */
   const sites = [...new Set([...(m.media === "stream" ? m.plat : []), ...m.vods])].map(vlab).join("");
   const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
-  /* 右上の斜めのシール：放送中・次の放送・その日の話を見た */
-  const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : e && e.w ? `<span class="wc-seal seen">見た</span>` : "";
+  /* 右上の斜めのシール：放送中・次の放送（PCと同じ。「見た」は出さない） */
+  const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : "";
   /* 視聴ボタン：未視聴があれば「✓ ○話」（タイトルの幅を空けるため短く） */
   const CK = `<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const tick = back[0]
@@ -362,7 +362,7 @@ function weekCard(i, dayKey, isNext, onAir) {
 /* PC（幅1280px以上）の番組表：今日から7日分を7列の表に（1週間を一目で）。スマホ・iPad・狭いPCは1日ずつ（曜日タブ）。
    どちらも描いておき、どちらを出すかは画面の幅で CSS が決める（窓の幅を変えても描き直さずに切りかわる）。
    横幅はライブラリと同じで、7列はライブラリのグリッドの7列と重なる。カードもライブラリと同じ形（ポスター・タイトル・進み具合）。
-   番組表だけのもの：上の時刻、NEXT／ON AIR、放送済みで見ていない話数の札。ステータス・放送形態・★は出さない */
+   番組表だけのもの：画像の下の文字の段に時刻と放送済みで見ていない話数の札（タイトルの上）、右上に NEXT／ON AIR、左上に見た話数／全話数。ステータス・放送形態は出さない */
 function weekCell(x, i, isNext, onAir, past) {
   const dayKey = x.day ? dkey(x.day) : null;
   const e = weekEp(i, dayKey);
@@ -370,10 +370,10 @@ function weekCell(x, i, isNext, onAir, past) {
   const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
   const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : "";
   const nb = nextInfo(i).back.length;
-  const back = nb ? `<span class="pbot"><span class="k7b">未 ${nb}話</span></span>` : spUnseen(i) ? `<span class="pbot"><span class="k7b">未視聴</span></span>` : "";
+  const back = nb ? `<span class="k7b">未 ${nb}話</span>` : spUnseen(i) ? `<span class="k7b">未視聴</span>` : "";
   const img = posterTag(i, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`;
-  return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}"><span class="k7t">${time}</span>
-    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${gridEps(i)}<span class="pimg">${img}${back}</span><span class="pttl jbr">${jbr(i.t)}</span></button></div>`;
+  return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}">
+    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${gridEps(i)}<span class="pimg">${img}${gridCap(i.t, `<span class="pcr"><span class="k7t">${time}</span>${back}</span>`)}</span></button></div>`;
 }
 function weekTable(g, liveIds, nxId, nowMs) {
   const t0 = t0Today();

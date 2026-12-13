@@ -69,13 +69,13 @@ function ncCard(x) {
   return `<div class="nc-c nc2${x.own ? " own" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}" data-nc="info" role="button" tabindex="0" aria-label="「${esc(alTitle(m))}」のくわしい情報">
     ${alImg(m, "nc-i")}<span class="nc-x"><span class="nc-tr"><span class="nc-t${x.k === "d" ? " net" : ""}">${esc(top)}</span><span class="nc-tag${x.seq ? " seq" : m.score ? "" : " none"}">${esc(tag)}</span>${m.popularity ? `<span class="nc-pop">リスト${esc(alPopFmt(m.popularity))}</span>` : ""}${st}</span><b class="jbr">${jbr(alTitle(m))}</b>${sub.length ? `<small>${sub.map(t => `<span>${esc(t)}</span>`).join("")}</small>` : ""}</span></div>`;
 }
-/* PC の表のカード：ライブラリのグリッド（小）と同じ形。上に開始日と時刻、ポスターに新作・続編の札、下にタイトルだけ */
+/* PC の表のカード：ライブラリのグリッドと同じ形（画像だけの枠）。左上に新作・続編の札、右上に登録済、画像の下のほうに開始日・時刻とタイトル */
 function ncCell(x) {
   const m = x.m;
   const tag = x.seq ? x.seq.tag : "新作";
-  const st = x.own ? `<span class="ncg-st">登録済み</span>` : "";
+  const st = x.own ? `<span class="ptr"><span class="ncg-st">登録済</span></span>` : "";
   return `<div class="ncg${x.own ? " own" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}" data-nc="info" role="button" tabindex="0" aria-label="「${esc(alTitle(m))}」のくわしい情報">
-    <span class="ncg-w">${esc(ncStart(m))}${x.sl.hm ? `<b>${esc(x.sl.hm)}</b>` : ""}</span><span class="ncg-p"><span class="ncg-tag${x.seq ? " seq" : ""}">${esc(tag)}</span><span class="pimg">${alImg(m, "ncg-im")}${st}</span></span><span class="pttl jbr">${jbr(alTitle(m))}</span></div>`;
+    <span class="ncg-p"><span class="ncg-tag${x.seq ? " seq" : ""}">${esc(tag)}</span><span class="pimg">${alImg(m, "ncg-im")}${st}${gridCap(alTitle(m), `<span class="pcr ncg-w">${esc(ncStart(m))}${x.sl.hm ? `<b>${esc(x.sl.hm)}</b>` : ""}</span>`)}</span></span></div>`;
 }
 /* ドラマの放送局を TMDB に聞く（控えに残す）。届いたら描き直す */
 const ncNetBusy = new Set();
