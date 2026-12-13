@@ -1071,7 +1071,8 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .fdd-cv{flex:none;color:var(--u-sub);transition:transform .15s}
 .fdd[aria-expanded="true"] .fdd-cv{transform:rotate(180deg)}
 .fdd-c{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box;font-size:var(--fs-m);font-weight:700;padding:3px 10px;border-radius:var(--r-full);background:var(--u-soft);color:var(--u-ink);line-height:var(--lh-h)}
-.fdd-c:not(.vc){background:var(--u-surface);border:2px solid var(--k2);padding:2px 9px}
+/* 色のない値（放送局など）は、ほかの欄と同じただの文字（丸で囲まない） */
+.fdd-c:not(.vc){padding:0;border-radius:0;background:none;font-size:inherit}
 .fdd-c.vc{border-radius:var(--r-s);background:var(--vc);color:var(--vt)}
 .fdd-more{font-size:var(--fs-s);font-weight:400;color:var(--u-sub)}
 
@@ -1090,6 +1091,13 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .cours-l{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 /* ほかのクール：矢印だけのボタンを右端に置き、放送形態・放送局などの矢印と縦にそろえる */
 .dd-year{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;flex:none}
+/* ほかのクール：季節は4つを1行のボタンに（年は上で切り替え）。下の「2クール目」「通年」は低めの行 */
+.dd-seas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 10px 10px}
+#ddPop .dd-seas .dd-row{min-height:36px;justify-content:center;gap:4px;padding:0 4px;border:2px solid var(--u-line);border-radius:var(--r-m);font-weight:700}
+#ddPop .dd-seas .dd-row .dd-l{flex:none}
+#ddPop .dd-seas .dd-row.on{border-color:var(--u-accent)}
+#ddPop .dd-seas .dd-row svg{width:14px;height:14px}
+#ddPop .dd-seas~.dd-row{min-height:38px;font-size:var(--fs-m)}
 .dd-year b{font-family:var(--u-f);font-size:var(--fs-l);font-variant-numeric:tabular-nums}
 .dd-yb{width:38px;height:34px;border:1px solid var(--u-line);border-radius:var(--r-m);background:var(--u-bg);color:var(--u-ink);font-size:var(--fs-xl);line-height:var(--lh-1);cursor:pointer}
 .dd-yb:hover{background:var(--u-soft)}
