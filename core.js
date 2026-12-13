@@ -70,7 +70,7 @@ window.USync = (() => {
   /* 画面の上に出す帯（開き直すボタンつき）・下に出す小さな知らせ。どのアプリでも同じ見た目（色は端末の明暗に合わせる） */
   const DARK = matchMedia("(prefers-color-scheme: dark)");
   const boxCss = top =>
-    `position:fixed;left:50%;transform:translateX(-50%);${top ? "top:calc(10px + env(safe-area-inset-top,0px))" : "bottom:calc(84px + env(safe-area-inset-bottom,0px))"};z-index:2147483000;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);border-radius:12px;padding:8px 8px 8px 16px;font:13px/1.5 system-ui,-apple-system,"Hiragino Sans",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);background:${DARK.matches ? "#f2f2f4" : "#26262b"};color:${DARK.matches ? "#1c1c1e" : "#fff"}`;
+    `position:fixed;left:50%;transform:translateX(-50%);${top ? "top:calc(10px + env(safe-area-inset-top,0px))" : "bottom:calc(84px + env(safe-area-inset-bottom,0px))"};z-index:2147483000;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);border-radius:12px;padding:8px 8px 8px 16px;font:13px/1.5 system-ui,-apple-system,"Hiragino Sans",sans-serif;background:${DARK.matches ? "#f2f2f4" : "#26262b"};color:${DARK.matches ? "#1c1c1e" : "#fff"}`;
   const btnCss = "border:0;border-radius:8px;padding:6px 12px;font:700 12.5px/1.5 inherit;white-space:nowrap;cursor:pointer;background:#e8743b;color:#fff";
   function bar(id, top, text, label, onClick) {
     let el = document.getElementById(id);

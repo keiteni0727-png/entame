@@ -5,7 +5,7 @@
 .nc-seg [aria-pressed="true"] b{color:var(--onpop)}
 /* スマホ：見出し「来クールの番組表」と1行に収める */
 @media (max-width:420px){html body #wkhd .nc-seg{gap:4px}html body #wkhd .nc-seg button{padding:0 8px}}
-.nc-c{position:relative;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:8px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);box-shadow:2px 2px 0 var(--ks)}
+.nc-c{position:relative;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:8px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);box-shadow:none}
 .nc-c.own{border-color:var(--u-ok)}
 .nc-t{display:flex;align-items:baseline;gap:6px;font-family:var(--fn);font-weight:900;font-size:var(--fs-l);line-height:var(--lh-1);color:var(--u-accent)}
 .nc-t.net{font-family:var(--u-f);font-size:var(--fs-m)}
@@ -46,7 +46,7 @@
   .ncg-st{position:absolute;right:4px;bottom:4px;padding:1px 6px;border:1px solid var(--k);border-radius:var(--r-s);background:var(--u-ok);color:#fff;font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap}
   .ncg .pttl{font-size:var(--fs-s)}
   .ncg:focus-visible .pimg{outline:3px solid var(--u-accent);outline-offset:2px}
-  @media (hover:hover){.ncg:hover .pimg{box-shadow:4px 4px 0 var(--u-accent)}}
+  @media (hover:hover){.ncg:hover .pimg{border-color:var(--u-accent)}}
 }
 
 /* ========== ② コレクションの「おすすめ」 ========== */
@@ -73,7 +73,7 @@ html.th-d .nx-st.wk{background:var(--u-soft)}
 .nx-left{font-size:var(--fs-xs);font-weight:900;color:var(--u-accent)}
 .nx-wk{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:var(--h-s);margin-left:8px;padding:0 10px;border:2px solid var(--u-strong);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-sub);font:900 var(--fs-s)/var(--lh-1) var(--u-f);white-space:nowrap;cursor:pointer}
 .nx-wk svg{width:14px;height:14px}
-.nx-wk[aria-pressed="true"]{border-color:var(--k);background:var(--pop);color:var(--onpop);box-shadow:2px 2px 0 var(--ks)}
+.nx-wk[aria-pressed="true"]{border-color:var(--k);background:var(--pop);color:var(--onpop);box-shadow:none}
 .nxr.wk{background:linear-gradient(90deg,var(--pop2),var(--u-surface) 40%)}
 html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-surface) 40%)}
 .nx-cand{margin:22px 0 8px}
@@ -85,7 +85,7 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
 .nx-ccm{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .nx-ccm .nx-im{width:40px;transform:none}
 .nx-ccm .nx-tx small{font-size:var(--fs-xs);color:var(--u-sub)}
-.nx-add{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--pop);color:var(--onpop);box-shadow:2px 2px 0 var(--ks);font:900 var(--fs-s)/var(--lh-1) var(--u-f);white-space:nowrap;cursor:pointer}
+.nx-add{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--pop);color:var(--onpop);box-shadow:none;font:900 var(--fs-s)/var(--lh-1) var(--u-f);white-space:nowrap;cursor:pointer}
 .nx-add svg{width:14px;height:14px}
 @media (max-width:599px){
   .nx-add{padding:0 9px}
@@ -114,7 +114,7 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
 .alm-r dd{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}
 .alm-no{color:var(--u-sub);font-weight:400}
 .alm-msg{margin:0;font-size:var(--fs-s);color:var(--u-sub)}
-.alm-pv{display:flex;align-items:center;gap:12px;padding:6px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);color:var(--u-ink);font:900 var(--fs-m)/var(--lh-1) var(--u-f);text-decoration:none;box-shadow:2px 2px 0 var(--ks)}
+.alm-pv{display:flex;align-items:center;gap:12px;padding:6px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);color:var(--u-ink);font:900 var(--fs-m)/var(--lh-1) var(--u-f);text-decoration:none;box-shadow:none}
 .alm-th{position:relative;flex:none;display:grid;place-items:center;width:112px;aspect-ratio:16/9;border-radius:var(--r-m);overflow:hidden;background:#111}
 .alm-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .alm-th i{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r-full);background:rgba(229,34,26,.92);color:#fff;font-style:normal;font-size:var(--fs-base);padding-left:2px;box-sizing:border-box}
@@ -125,7 +125,7 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
 
 /* ========== スマホの今週の番組表（来クールと同じ形：時刻はカードの中、左の時刻と線の列はなくす、ポスターは小さめ） ========== */
 @media (max-width:899px){
-  html .wline .wcard.v-tl{grid-template-columns:60px minmax(0,1fr);grid-template-areas:"time time" "img body";column-gap:12px;row-gap:8px;margin:0 0 14px;padding:10px 10px 12px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);box-shadow:2px 2px 0 var(--ks)}
+  html .wline .wcard.v-tl{grid-template-columns:60px minmax(0,1fr);grid-template-areas:"time time" "img body";column-gap:12px;row-gap:8px;margin:0 0 14px;padding:10px 10px 12px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);box-shadow:none}
   html .wline .wcard.v-tl:last-of-type{padding-bottom:12px;margin-bottom:4px}
   html .wcard.v-tl::before,html .v-tl .wc-line{display:none}
   html .wline .v-tl:not(.live) .wc-time{color:var(--u-accent)}
@@ -161,7 +161,7 @@ html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radi
 /* ===== スマホ・iPad（幅899pxまで）の今週の番組表を小さいカードに（app.css より強く効くよう html body を付ける） ===== */
 @media (max-width:899px){
   /* --- 小さいカード。時刻はタイトルの上、「見た」は右に縦に並べる。配信サイトはロゴだけ --- */
-  html body .wline .wcard.v-tl{grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"img time foot" "img main foot";column-gap:10px;row-gap:2px;align-items:center;margin:0 0 8px;padding:8px 10px 8px 8px;border-radius:var(--r-l);box-shadow:2px 2px 0 var(--ks)}
+  html body .wline .wcard.v-tl{grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"img time foot" "img main foot";column-gap:10px;row-gap:2px;align-items:center;margin:0 0 8px;padding:8px 10px 8px 8px;border-radius:var(--r-l);box-shadow:none}
   html body .wline .v-tl .wc-time{font-size:var(--fs-m);line-height:var(--lh-1);align-self:end}
   html body .wline .v-tl .wc-img{width:46px;border-radius:var(--r-s);align-self:center}
   html body .wline .v-tl .wc-img .wc-kind{display:none}
@@ -221,7 +221,7 @@ html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs{box-s
 /* 下の枠の上の辺（線と右の角）は、スクロールの前からタブの段が描く（枠の本当の上の辺は見せない）。
    スクロールし始めに枠の線がタブの後ろへ動いたり、線が入れかわって2pxずれたりしないように。スクロールしたら中身をふわっと消す */
 html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote{border-top-color:transparent}
-html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{content:"";display:block;position:absolute;z-index:1;left:10px;right:10px;top:100%;height:22px;box-sizing:border-box;border:2px solid var(--k);border-bottom:0;border-radius:0 16px 0 0;background:linear-gradient(to left,#fffdf9 14px,transparent 14px);box-shadow:4px 4px 0 var(--ks);clip-path:inset(-4px -8px 0 -4px);pointer-events:none}
+html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{content:"";display:block;position:absolute;z-index:1;left:10px;right:10px;top:100%;height:22px;box-sizing:border-box;border:2px solid var(--k);border-bottom:0;border-radius:0 16px 0 0;background:linear-gradient(to left,#fffdf9 14px,transparent 14px);box-shadow:none;clip-path:inset(-4px -8px 0 -4px);pointer-events:none}
 html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(#fffdf9 40%,rgba(255,253,249,0))}
 html.th-d body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(to left,var(--u-surface) 14px,transparent 14px)}
 html.th-d body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(var(--u-surface) 40%,transparent)}
@@ -233,7 +233,7 @@ html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::before{conten
 /* 編集画面：下のキャンセル・保存の段を、入力欄の表より手前に（スクロールすると表がボタンの上にかぶっていたため） */
 html body .sheet.form .ffoot{z-index:6}
 /* 来クール：小さいカード（画像・時間・札・タイトル2行・開始日）。見る・見ないは押したときの小窓で */
-html body .nc-c.nc2{flex-direction:row;align-items:flex-start;gap:10px;margin-bottom:8px;padding:8px 10px;box-shadow:2px 2px 0 var(--ks)}
+html body .nc-c.nc2{flex-direction:row;align-items:flex-start;gap:10px;margin-bottom:8px;padding:8px 10px;box-shadow:none}
 html body .nc-list{gap:8px}
 html body .nc-list .nc-c.nc2{margin:0;padding:8px 10px;gap:10px}
 html body .nc-c.nc2 .nc-i{width:44px;height:62px}
@@ -250,7 +250,7 @@ html body .k7col .nc-c.nc2{padding:7px 8px;gap:7px}
 html body .k7col .nc-c.nc2 .nc-i{width:34px;height:48px;border-radius:var(--r-s)}
 html body .k7col .nc-c.nc2 .nc-x b{font-size:var(--fs-m)}
 /* 作品の詳細：上の部分をコンパクトに（ポスター・タイトルの字・ボタンを小さく） */
-html body .dhx .dtimg{width:84px;border-radius:var(--r-m);box-shadow:4px 4px 0 var(--ks)}
+html body .dhx .dtimg{width:84px;border-radius:var(--r-m);box-shadow:none}
 html body .dhrow{gap:14px}
 html body .dhx .dtc{gap:6px}
 html body .dhx .dtbtns{gap:6px}
@@ -260,7 +260,7 @@ html body .dhx:not(.yhx){padding-bottom:2px}
 }
 
 /* 新しい版のお知らせ（下のタブの上に出す） */
-.upd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u-toast-b,20px) + env(safe-area-inset-bottom,0px));z-index:69;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);padding:7px 7px 7px 16px;border-radius:var(--r-l);background:var(--u-ink);color:var(--u-surface);font:700 var(--fs-m)/var(--lh-h) var(--u-f);box-shadow:var(--u-shadow)}
+.upd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u-toast-b,20px) + env(safe-area-inset-bottom,0px));z-index:69;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);padding:7px 7px 7px 16px;border-radius:var(--r-l);background:var(--u-ink);color:var(--u-surface);font:700 var(--fs-m)/var(--lh-h) var(--u-f);box-shadow:none}
 .upd-bar button{border:0;border-radius:var(--r-m);background:var(--pop);color:var(--onpop);font:700 var(--fs-m)/var(--lh-1) var(--u-f);padding:9px 14px;cursor:pointer;white-space:nowrap}
 .upd-bar .upd-x{background:transparent;color:inherit;opacity:.7;padding:9px 8px;font-size:var(--fs-l)}
 @media (min-width:900px){.upd-bar{font-size:var(--fs-m)}.upd-bar button{font-size:var(--fs-s)}}
