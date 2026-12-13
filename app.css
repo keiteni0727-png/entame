@@ -2365,27 +2365,40 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
 .sheet.t-ep .dpane.dp-info,.sheet.t-ep .dp-mu,.sheet.t-ep .dp-sr,
 .sheet.t-mu .dpane.dp-info,.sheet.t-mu .dp-ep,.sheet.t-mu .dp-sr,
 .sheet.t-sr .dpane.dp-info,.sheet.t-sr .dp-ep,.sheet.t-sr .dp-mu{display:none}
-/* --- PC（幅1024px以上）の作品詳細：2列。左に縦の画像（スクロールしても付いてくる）・ステータス・配信と公式サイト、
-   右に見出し・作品情報（.dinfo。タブの外でいつも見える）・タブ（話数・主題歌・シリーズ）。編集中も同じ並び --- */
+/* --- 作品詳細：左に縦の画像と配信・公式サイト、右に見出し・作品情報（.dinfo。タブの外でいつも見える）。ステータスは上の段。
+   PC（幅1024px以上）は2列で、タブ（話数・主題歌・シリーズ）も右の列。左の列はスクロールしても付いてくる。
+   それより狭いときは、タイトルの下に画像（その下に配信・公式サイト）と作品情報を横に並べ、タブはその下に幅いっぱい。編集中も同じ並び --- */
+.dposter{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:2/3;padding:0;border:2px solid var(--k);border-radius:var(--r-l);overflow:hidden;background:var(--u-soft);color:var(--u-sub);font:700 var(--fs-s)/var(--lh-h) var(--u-f);cursor:pointer}
+.dposter.none{border-style:dashed;border-color:var(--u-strong)}
+.dposter>svg{width:32px;height:32px}
+.dposti{display:block;width:100%;height:100%;object-fit:cover}
+.dside-lk{flex-direction:column;gap:8px;margin:0}
+.dside-lk .dtb{justify-content:center;width:100%}
+.dimgchg{width:100%}
+.dpc .dbody{min-width:0}
+.sheet:not(.form) .dpc .dhead{margin:0}
+.sheet .dinfo.dnote{display:flex;flex-direction:column;padding:0;border:0;border-radius:0;background:none}
+.dinfo .fsec{margin:0}
 @media (min-width:1024px){
   .sheet:not(.form){max-width:1040px}
   .dmain.dpc{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
   .dside{position:sticky;top:14px;display:flex;flex-direction:column;gap:12px;padding-top:14px}
-  .dposter{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:2/3;padding:0;border:2px solid var(--k);border-radius:var(--r-l);overflow:hidden;background:var(--u-soft);color:var(--u-sub);font:700 var(--fs-s)/var(--lh-h) var(--u-f);cursor:pointer}
-  .dposter.none{border-style:dashed;border-color:var(--u-strong)}
-  .dposter>svg{width:32px;height:32px}
-  .dposti{display:block;width:100%;height:100%;object-fit:cover}
-  .dside .dmeta{margin:0}
-  .dside .stw,.dside .dst{width:100%}
-  .dside .dst{justify-content:center}
-  .dside-lk{flex-direction:column;gap:8px;margin:0}
-  .dside-lk .dtb{justify-content:center;width:100%}
-  .dimgchg{width:100%}
-  .dpc .dbody{min-width:0}
-  .sheet:not(.form) .dpc .dhead{margin:0}
-  .dinfo.dnote{margin-top:12px;border-radius:var(--r-l)}
-  .dinfo .fsec{margin:0}
+  .dinfo.dnote{margin-top:16px}
   .dpc .dnote-wrap{margin-top:20px}
+}
+@media (max-width:1023px){
+  .dmain.dpc{display:grid;grid-template-columns:clamp(104px,30%,180px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;grid-template-areas:"hd hd" "ti ti" "po in" "lk in" ". in" "nt nt";column-gap:12px;align-items:start}
+  .dpc :is(.dside,.dbody){display:contents}
+  .dpc .dhead{grid-area:hd}
+  .dpc .dhx{grid-area:ti}
+  .dpc .dposter{grid-area:po}
+  .dpc .dside-lk{grid-area:lk;margin-top:10px}
+  .dpc .dinfo{grid-area:in;align-self:stretch}
+  .dpc .dnote-wrap{grid-area:nt;margin-top:18px}
+  .dpc.dedit{grid-template-rows:auto auto auto;grid-template-areas:"hd hd" "po ch" "fm fm"}
+  .dpc.dedit .dimgchg{grid-area:ch;align-self:start;justify-self:start;width:auto;margin-top:8px}
+  .dpc.dedit #formIn{grid-area:fm}
+  .dpc.dedit .dposter{margin-top:8px}
 }
 /* 全体の編集中：上の段に「編集中」とキャンセル・保存する。貼り付けは話数の編集の操作の右端 */
 .dedrow{justify-content:flex-end;gap:8px}
@@ -2427,24 +2440,31 @@ html.th-d .dnote{background-color:var(--u-surface)}
 .dnote .ep-ich .hpaste{margin-left:auto;flex:none}
 .dnote .ep-ich .hpaste+.iedit{margin-left:0}
 
-/* 作品情報：枠なしスッキリカテゴリ表示（● アニメ · TV、押せない純粋表示） */
-.dcat{display:inline-flex;align-items:center;gap:7px;min-height:28px;font-size:var(--fs-m);font-weight:900;line-height:var(--lh-1)}
-.dcat-k{display:inline-flex;align-items:center;gap:6px}
-.dcat-k i{width:9px;height:9px;border-radius:var(--r-full);background:var(--drama)}
-.dcat-k.k-a{color:var(--anime)}.dcat-k.k-a i{background:var(--anime)}
-.dcat-k.k-d{color:var(--drama)}.dcat-k.k-d i{background:var(--drama)}
-.dcat-k.k-f{color:var(--movie)}.dcat-k.k-f i{background:var(--movie)}
-.dcat-k.k-r{color:var(--reality)}.dcat-k.k-r i{background:var(--reality)}
-.dcat-sep{color:var(--u-strong);font-weight:700}
-.dcat-m{color:var(--u-sub);font-weight:900}
-
-/* 作品情報：枠なしスッキリ縦リスト（文字サイズは var(--fs-base) で統一） */
+/* 作品情報：見出しは大きなジャンル名＋放送形態の枠（下に太い線）、右端にクール。
+   各行は色つきの丸アイコン＋小さな項目名＋中身（点線で区切る）。PCは行を横に並べる */
+.dinfo .ich{gap:8px;min-height:0;margin:0 0 4px;padding:0 0 10px;border-bottom:2px solid var(--u-ink)}
+.dcat{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.dcat-k{font-family:var(--fd);font-weight:400;font-size:24px;line-height:1;color:var(--u-ink);white-space:nowrap}
+.dcat-m{padding:2px 7px;border:2px solid var(--u-ink);border-radius:7px;font-size:var(--fs-s);font-weight:900;line-height:var(--lh-h);color:var(--u-ink);white-space:nowrap}
+.dinfo .ich .di-cour{margin-left:auto;flex:none}
 .dinfo-list{display:flex;flex-direction:column}
-.dinfo-row{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--u-soft)}
-.dinfo-row:first-child{border-top:0;padding-top:2px}
-.dinfo-row:last-child{padding-bottom:2px}
-.dinfo-k{font-size:var(--fs-s);font-weight:700;color:var(--u-sub);white-space:nowrap}
-.dinfo-v{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;font-size:var(--fs-base)}
+.dinfo-row{display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-areas:"ic k" "ic v";align-items:center;column-gap:10px;row-gap:1px;padding:8px 0;border-top:1px dashed var(--u-line)}
+.dinfo-row:first-child{border-top:0}
+.dinfo-ic{grid-area:ic;display:grid;place-items:center;width:32px;height:32px;border-radius:11px;background:var(--u-sub);color:#fff}
+.dinfo-ic svg{width:17px;height:17px}
+.dinfo-ic.ic-time{background:#ff5a1f}
+.dinfo-ic.ic-per{background:#7a5cff}
+.dinfo-ic.ic-st{background:#14a37f}
+.dinfo-ic.ic-ser{background:#2f86d6}
+.dinfo-ic.ic-lnk{background:#d6447a}
+.dinfo-k{grid-area:k;font-size:var(--fs-xs);font-weight:800;color:var(--u-sub);white-space:nowrap}
+.dinfo-v{grid-area:v;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;font-size:var(--fs-base)}
+@media (min-width:1024px){
+  .dinfo-list{flex-direction:row}
+  .dinfo-row{flex:1;min-width:0;padding:10px 14px 10px 0}
+  .dinfo-row+.dinfo-row{padding-left:14px;border-top:0;border-left:1px dashed var(--u-line)}
+  .dinfo .links{padding-top:6px}
+}
 .di-time{display:inline-flex;align-items:baseline;gap:6px;font-size:var(--fs-base);font-weight:900;color:var(--u-ink)}
 .di-cour{display:inline-flex;align-items:center;padding:2px 9px;border-radius:var(--r-full);background:var(--pop2);color:var(--u-warn);font-size:var(--fs-xs);font-weight:900;line-height:var(--lh-h)}
 html.th-d .di-cour{background:rgba(255,210,63,.18);color:var(--pop)}
@@ -2458,6 +2478,9 @@ html.th-d .di-cour{background:rgba(255,210,63,.18);color:var(--pop)}
 
 .dnote .dp-info{padding-top:0!important}
 .dnote .links{margin-top:10px;padding-top:12px;border-top:1px dashed var(--u-line)}
+#sheetIn .dinfo .links{gap:6px 14px;margin-top:auto;padding-top:6px;border-top:0}
+.dinfo .dlb{display:inline-flex;align-items:center;gap:4px;min-height:0;padding:0;border:0;background:none;color:var(--u-sub);font-size:var(--fs-xs);font-weight:800}
+.dinfo .dlb svg{width:12px;height:12px}
 .dnote .sersub.static{cursor:default}
 /* シリーズ：上の見出しの点線と「シリーズの作品」の線が二重にならないように（点線だけ残す） */
 .dnote .ich+.sersub{margin-top:0;padding-top:0;border-top:0}
@@ -2523,6 +2546,8 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 #layer>.sheet.form.ined.inpop .ffoot{position:sticky;bottom:0;background:var(--u-bg);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));margin-top:14px}
 
 @media (max-width:430px){
+  .dpc .dside-lk .dtb-de{display:none}
+  .dinfo-row{padding:7px 0}
   .dnote-tabs.dtabs{gap:3px}
   .dnote-tabs.dtabs button{height:32px;padding:0 10px;font-size:var(--fs-s)}
   .sheet.t-info .dnote-tabs [data-dtab="info"],
@@ -2531,9 +2556,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
   .sheet.t-sr .dnote-tabs [data-dtab="sr"],
   .fnote-tabs.dtabs button[aria-selected="true"]{height:34px}
   .dnote{padding:12px 12px 14px}
-  .dinfo-row{grid-template-columns:68px minmax(0,1fr);gap:8px;padding:8px 0}
-  .dinfo-row:first-child{padding-top:2px}
-  .dinfo-row:last-child{padding-bottom:2px}
   .dnote .ich .iser-go{padding:0 8px;font-size:var(--fs-xs)}
 }
 

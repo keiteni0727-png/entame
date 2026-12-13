@@ -268,26 +268,23 @@ function formHtml() {
   const head = `<div class="fhead"><input id="f-t" class="ftitle" autocomplete="off" placeholder="タイトル" aria-label="タイトル" value="${esc(f.t)}">
     <div class="fchips"><button type="button" class="u-chip fchip ${ck[2]}" data-fx="kind" aria-expanded="${f.fx === "kind"}" aria-label="ジャンル：${ck[1]}">${ck[1]}${DD_CHEV}</button><button type="button" class="u-chip fchip s-${esc(f.s)}" data-fx="status" aria-expanded="${f.fx === "status"}" aria-label="ステータス：${esc(stLabel(f.s))}">${esc(stLabel(f.s))}${DD_CHEV}</button></div>
     ${f.fx === "kind" ? `<div class="u-seg segc fxopt" role="group" aria-label="ジャンル">${seg("data-fk", KINDS, f.k)}</div>` : ""}${f.fx === "status" ? `<div class="u-seg segc fxopt fxst" role="group" aria-label="ステータス">${seg("data-fs", STATUSES.map(x => [x, stLabel(x), "s-" + x]), f.s)}</div>` : ""}</div>`;
-  /* 作品の詳細の中での全体の編集（詳細と同じ並び）：タイトル・ジャンル・ステータス、作品情報（PCはタブの外・スマホは情報タブ）、
+  /* 作品の詳細の中での全体の編集（詳細と同じ並び）：タイトル・ジャンル・ステータス、作品情報（タブの外）、
      話数（話数の編集。貼り付けもここ）・主題歌・シリーズのタブ、いちばん下に削除。保存・キャンセルは詳細の上の段 */
   if (f.full) {
     const it = items.find(x => x.id === f.id);
-    const pc = typeof DPC !== "undefined" && DPC.matches;
     const info = `<div class="fsec ftbl"><div class="fgrid">${P.mtype + P.mst + P.from + P.time + P.cours + P.mvod + P.vurl + P.url}</div></div>`;
     const mu = `<div class="fnote-mu">${sgNoneBox() ? `<div class="fnote-top">${sgNoneBox()}</div>` : ""}<div class="fgrid">${P.songs}</div><div class="links"><button type="button" class="u-chip add epadd" data-relbadd="1">＋ 関連作品を追加</button></div></div>`;
     const ep = `<div id="epArea">${!it ? "" : subPaste ? subPasteHtml(it) : arcEdit ? arcEditHtml() : slotEdit ? slotEditHtml(it) : epEdit ? epEditorHtml(it) : ""}</div>`;
     const epCnt = epEdit ? epEdit.list.length : 0;
     return `<form id="titleF"${upcoming(f) ? ' class="fup"' : ""} novalidate>${head}
-    ${pc ? `<div class="dinfo dp-info">${info}</div>` : ""}
+    <div class="dinfo dp-info">${info}</div>
     <div class="dnote-wrap">
       <div class="dtabs dnote-tabs" role="tablist">
-        ${pc ? "" : `<button type="button" role="tab" data-dtab="info">情報</button>`}
         <button type="button" role="tab" data-dtab="ep">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>
         <button type="button" role="tab" data-dtab="mu">主題歌${ta.length ? ` <small>${ta.length}</small>` : ""}${MS.songs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
         <button type="button" role="tab" data-dtab="sr">シリーズ${f.series ? ` <small>✓</small>` : (f.noF || []).includes("ser") ? ` <small>単発</small>` : ""}</button>
       </div>
       <div class="dnote">
-        ${pc ? "" : `<div class="dpane dp-info">${info}</div>`}
         <div class="dpane dp-ep">${ep}</div>
         <div class="dpane dp-mu">${mu}</div>
         <div class="dpane dp-sr"><div class="fsec ftbl"><div class="fgrid">${P.series}</div></div></div>
