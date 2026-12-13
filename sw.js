@@ -51,6 +51,8 @@ self.addEventListener("fetch", e => {
   const put = res => { if (res && (res.ok || res.type === "opaque")) { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); } return res; };
   const cacheFirst = () => caches.match(r).then(hit => hit || fetch(r).then(put));
   if (lib) return e.respondWith(cacheFirst());
+  /* テスト環境のファイル（test/ の中。版の ?v= が付かない）：毎回サーバーに確認する（控えを先に使うと、前の版の部品がまざって動かなくなるため） */
+  if (u.pathname.includes("/test/")) return e.respondWith(fetch(r, { cache: "no-cache" }).then(put).catch(() => caches.match(r, { ignoreSearch: true })));
   /* 入口のページ：毎回サーバーに確認（つながらなければ控え） */
   if (r.mode === "navigate" || u.pathname.endsWith("/") || u.pathname.endsWith("/index.html"))
     return e.respondWith(fetch(r.url, { cache: "no-cache", credentials: "same-origin" }).then(put).catch(() => caches.match(r, { ignoreSearch: true }).then(hit => hit || caches.match("./"))));
