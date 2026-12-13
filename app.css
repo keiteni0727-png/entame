@@ -2452,7 +2452,7 @@ html.th-d .dnote{background-color:var(--u-surface)}
    各行は色つきの丸アイコン＋小さな項目名＋中身（点線で区切る）。PCは行を横に並べる */
 .dinfo .ich{flex-wrap:wrap;gap:6px 8px;min-height:0;margin:0 0 4px;padding:0 0 10px;border-bottom:2px solid var(--u-ink)}
 .dcat{display:inline-flex;align-items:center;gap:8px;min-width:0}
-.dcat-k{font-family:var(--fd);font-weight:400;font-size:24px;line-height:1;color:var(--u-ink);white-space:nowrap}
+.dcat-k{font-family:var(--fd);font-weight:400;font-size:var(--fs-l);line-height:1;color:var(--u-ink);white-space:nowrap}
 .dcat-m{padding:2px 7px;border:2px solid var(--u-ink);border-radius:7px;font-size:var(--fs-s);font-weight:900;line-height:var(--lh-h);color:var(--u-ink);white-space:nowrap}
 .dinfo .ich .di-cour{margin-left:auto;flex:none}
 .dinfo-list{display:flex;flex-direction:column}
