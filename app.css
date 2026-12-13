@@ -2449,7 +2449,7 @@ html.th-d .dnote{background-color:var(--u-surface)}
 
 /* 作品情報：見出しは大きなジャンル名＋放送形態の枠（下に太い線）、右端にクール。
    各行は色つきの丸アイコン＋小さな項目名＋中身（点線で区切る）。PCは行を横に並べる */
-.dinfo .ich{gap:8px;min-height:0;margin:0 0 4px;padding:0 0 10px;border-bottom:2px solid var(--u-ink)}
+.dinfo .ich{flex-wrap:wrap;gap:6px 8px;min-height:0;margin:0 0 4px;padding:0 0 10px;border-bottom:2px solid var(--u-ink)}
 .dcat{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .dcat-k{font-family:var(--fd);font-weight:400;font-size:24px;line-height:1;color:var(--u-ink);white-space:nowrap}
 .dcat-m{padding:2px 7px;border:2px solid var(--u-ink);border-radius:7px;font-size:var(--fs-s);font-weight:900;line-height:var(--lh-h);color:var(--u-ink);white-space:nowrap}
@@ -2468,7 +2468,8 @@ html.th-d .dnote{background-color:var(--u-surface)}
 .dinfo-v{grid-area:v;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;font-size:var(--fs-base)}
 @media (min-width:1024px){
   .dinfo-list{flex-direction:row}
-  .dinfo-row{flex:1;min-width:0;padding:10px 14px 10px 0}
+  .dinfo-row{flex:1;min-width:0;align-content:start;padding:10px 14px 10px 0}
+  .dinfo-ic{align-self:start}
   .dinfo-row+.dinfo-row{padding-left:14px;border-top:0;border-left:1px dashed var(--u-line)}
   .dinfo .links{padding-top:6px}
 }
@@ -2846,7 +2847,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 /* サブタイトル未定：行の高さをそろえるため、薄く1行出す */
 .tl.future .tlt.tlmiss,.tl .tlt.tlmiss{opacity:.7}
 /* 作品情報：カテゴリの行の右に ★ とリスト数 */
-.dnote .ibc .ich .ast-d{margin-left:auto;flex-wrap:nowrap;white-space:nowrap}
+.dnote .ibc .ich .ast-d{flex-wrap:nowrap;white-space:nowrap}
 .dnote .ibc .ich .ast-d b{transform:none}
 /* 作品情報：「AniListで確認」は小さな文字リンクに（話数を追加のボタンはそのまま） */
 .dnote .dp-info .links{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px;padding-top:8px}
