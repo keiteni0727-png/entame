@@ -352,6 +352,7 @@ function renderDetail(it) {
 }
 /* 詳細のアラート：ふだんは1行に畳み、開くと項目ボタン。ボタンを押すとその項目だけの編集画面へ */
 /* 中身を描き直すとき、変わったところだけを書き換える（話のチェックなどで全体を作り直すと、画像の読み直しで画面がちらつくため） */
+const MORPH_KEEP = /^(src|data-ok|data-iw|aria-selected)$/;
 function morphHtml(el, html) {
   const t = document.createElement("template");
   t.innerHTML = html;
@@ -369,7 +370,10 @@ function morphNode(a, b) {
   /* 入力欄は打ちかけの値が残らないよう、前と同じく作り直す。
      変わった話の行も行ごと差し替える（Safariで丸の色が塗り直されず、押した枠も残るため） */
   if (a.nodeType !== 1 || a.nodeName !== b.nodeName || /^(INPUT|TEXTAREA|SELECT)$/.test(a.nodeName) || /^epr-/.test(a.id)) return a.replaceWith(b);
-  [...a.attributes].forEach(({ name }) => b.hasAttribute(name) || a.removeAttribute(name));
+  /* 画像は、別の画像になったときだけ作り直す */
+  if (a.nodeName === "IMG" && (a.dataset.img !== b.dataset.img || a.dataset.iv !== b.dataset.iv)) return a.replaceWith(b);
+  /* 描いたあとで付く印（読み込んだ画像の src・読み込みの印、詳細のタブの選択）は残す。消すと画像が読み直しになり、ちらつくため */
+  [...a.attributes].forEach(({ name }) => b.hasAttribute(name) || MORPH_KEEP.test(name) || a.removeAttribute(name));
   [...b.attributes].forEach(({ name, value }) => a.getAttribute(name) === value || a.setAttribute(name, value));
   morphKids(a, b);
 }

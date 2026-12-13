@@ -1476,7 +1476,11 @@ function updateSaveNote() {
   const h = saveNoteHtml();
   ["#saveNote", "#sbSave"].forEach(q => {
     const n = $(q);
-    if (n) n.innerHTML = h;
+    /* 中身が同じなら書き換えない（_h は view.js の putNav と同じ控え） */
+    if (n && n._h !== h) {
+      n._h = h;
+      n.innerHTML = h;
+    }
   });
 }
 function removeDoc(col, id) {

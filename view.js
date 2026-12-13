@@ -29,11 +29,17 @@ function rememberNav() {
   ls.set("adb.v3.navLast", navLast);
 }
 const navBtn = (g, cls) => `<button type="button" class="${cls}" data-nav="${g}"${NAV_OF(state.mode) === g ? ' aria-current="page"' : ""} title="${NAV_NAME[g]}">${NAV_IC[g].replace("<svg ", '<svg aria-hidden="true" ')}<span>${NAV_NAME[g]}</span></button>`;
+/* ドック・レールは中身が前と同じなら書き換えない（話のチェックなどのたびに作り直すと、詳細を開いている間もドックがちらつくため） */
+const putNav = (el, h) => {
+  if (el._h === h) return;
+  el._h = h;
+  el.innerHTML = h;
+};
 /* スマホ：画面から浮いたドック。今夜・ライブラリ・真ん中に＋（追加）・コレクション・設定 */
 function renderBnav() {
   const nav = $("#bnav");
   if (!nav) return;
-  nav.innerHTML = `${navBtn("w", "dk-it")}${navBtn("lib", "dk-it")}<button type="button" class="dk-add" id="bnAdd" aria-label="追加">${NAV_IC.add}</button>${navBtn("col", "dk-it")}<button type="button" class="dk-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button>`;
+  putNav(nav, `${navBtn("w", "dk-it")}${navBtn("lib", "dk-it")}<button type="button" class="dk-add" id="bnAdd" aria-label="追加">${NAV_IC.add}</button>${navBtn("col", "dk-it")}<button type="button" class="dk-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button>`);
 }
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
@@ -52,10 +58,12 @@ const LIB_IC = {
 function renderSidebar() {
   const sb = $("#sb");
   if (!sb) return;
-  sb.innerHTML = `<svg class="sb-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--u-accent)"/><rect x="7" y="9" width="18" height="12.5" rx="2.5" fill="#fff"/><path d="M14.2 12.3v6l5-3z" fill="var(--u-accent)"/><rect x="11.5" y="23.5" width="9" height="1.8" rx=".9" fill="#fff"/></svg>
+  putNav(sb, `<svg class="sb-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--u-accent)"/><rect x="7" y="9" width="18" height="12.5" rx="2.5" fill="#fff"/><path d="M14.2 12.3v6l5-3z" fill="var(--u-accent)"/><rect x="11.5" y="23.5" width="9" height="1.8" rx=".9" fill="#fff"/></svg>
     <button type="button" class="sb-add" id="sbAdd" aria-label="追加" title="追加">${NAV_IC.add}</button>
     ${["w", "lib", "col"].map(g => navBtn(g, "sb-it")).join("")}
-    <div class="sb-foot"><button type="button" class="sb-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button><div class="sb-st" id="sbSave">${saveNoteHtml()}</div></div>`;
+    <div class="sb-foot"><button type="button" class="sb-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button><div class="sb-st" id="sbSave"></div></div>`);
+  /* 保存の状態は変わりやすいので、そこだけ書き換える */
+  putNav($("#sbSave"), saveNoteHtml());
 }
 /* 映画タブ：アニメ・ドラマの「種別＝映画」をまとめて出す（データは1件のまま、アニメ／ドラマ側にも出る） */
 /* バラエティタブ：ジャンル「バラエティ」（k="r"、恋愛リアリティなど）だけ。配信オリジナルのアニメ・ドラマはそれぞれの側で放送形態「配信」として出る */
