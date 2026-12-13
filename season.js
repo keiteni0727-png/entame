@@ -187,17 +187,18 @@ CLICK_HANDLERS.unshift(ncClick);
 
 /* ========== ② コレクションの「おすすめ」：続編・今期・名作（前の新作チェックの3つの一覧を、画面として出す） ==========
    中身は前の新作チェックと同じ部品（alCard・recRowHtml など）。描き直しは画面ごと（render）にして、画像は使い回す */
+/* [種類, 名前, スマホで見出しの横に収める短い名前] */
 const RC_VIEWS = [
-  ["seq", "続編・新シーズン"],
-  ["up", "今期の話題作"],
-  ["rec", "名作"],
+  ["seq", "続編・新シーズン", "続編"],
+  ["up", "今期の話題作", "話題作"],
+  ["rec", "名作", "名作"],
 ];
 const rcOn = () => state.mode === "rc";
 function renderRc() {
   if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
   if (alView() === "up") alTab = "now";
   const v = alView();
-  const seg = `<div class="u-seg aln-mode rc-mode" role="tablist" aria-label="おすすめの一覧">${RC_VIEWS.map(([k, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${k}" aria-selected="${v === k}">${t}</button>`).join("")}</div>`;
+  const seg = `<div class="u-seg aln-mode rc-mode" role="tablist" aria-label="おすすめの一覧">${RC_VIEWS.map(([k, t, sh]) => `<button type="button" role="tab" data-alnote="view" data-alview="${k}" aria-selected="${v === k}" aria-label="${t}"><span class="rc-l">${t}</span><span class="rc-s" aria-hidden="true">${sh}</span></button>`).join("")}</div>`;
   let host;
   if (alRecOn()) {
     if (!rec || rec.key !== recKey() || (rec.at && !recFresh(rec) && !rec.busy)) recReset();
@@ -221,7 +222,7 @@ function renderRc() {
       <div class="aln-body">${body}</div><div class="aln-popwrap">${pop ? alPopHtml(pop) : ""}</div></div>`;
     setTimeout(() => alNetsLoad(l.filter(x => alFold.get(`seq:${x.tab}`) !== false)), 0);
   }
-  return `<div class="rc-page">${seg}${host}</div>`;
+  return `<div class="rc-top">${seg}</div><div class="rc-page">${host}</div>`;
 }
 
 /* ========== 小窓：原作・制作会社・PV（AniList のアニメ。来クール・続編・今期・名作の小窓で共通） ==========
@@ -322,10 +323,10 @@ function ncPopClose() {
    ・番組表（今週）：曜日のタブ。PC は7列の表の曜日の見出し
    ・来クール：アニメ／ドラマの切り替えと曜日のタブ。PC は曜日の見出し
    ・ライブラリ（アニメ・ドラマ・映画・バラエティ・YouTube）・シリーズ・主題歌：上の「名前・件数・検索・表示」とタブ。グループの見出しはその下に
-   ・次に見る：種類の切り替えと「今週見るだけ」
-   ・おすすめ：続編・新シーズン／今期の話題作／名作の切り替え
+   ・次に見る：種類の切り替え
+   ・おすすめ：見出しと、その右の続編・新シーズン／今期の話題作／名作の切り替え
    固定した部分の高さを --stk に入れて、グループの見出しをその真下に止める。少しでも下にスクロールしたら下に線を出す */
-const STK_SEL = "main>.lhtop, main>.wtabs, main>.nx-bar, .rc-page>.rc-mode, .nc-ph>.nc-top";
+const STK_SEL = "main>.lhtop, main>.wtabs, main>.nx-bar, main>.rc-top, .nc-ph>.nc-top";
 function stkUpd() {
   const el = document.querySelector(STK_SEL);
   const h = el && getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0;

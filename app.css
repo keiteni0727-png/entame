@@ -79,7 +79,7 @@
 /* 文字の上下の真ん中合わせ：Zen Kaku Gothic New は字が少し下に寄って見える（大きさの約0.1倍）。
    ボタン・札・切り替え・曜日の文字は、下の余白を字の大きさの0.12倍だけ足して真ん中に見えるようにする。
    場所ごとの padding の指定に消されないよう、ここだけ !important。図だけのボタン（‹ › など）は図が真ん中なので足さない */
-:is(.u-btn,.u-chip,.u-seg>button,.pill.dst,.vt,.gall,.nx-wk,.sgtab,.tk-chip,.aln-seg button,.nx-seg button,.fdp,.lhtog,.fsh-go,.qebtn,.fd-go):not(:has(>svg:only-child)){padding-bottom:.12em!important}
+:is(.u-btn,.u-chip,.u-seg>button,.pill.dst,.vt,.gall,.sgtab,.tk-chip,.aln-seg button,.nx-seg button,.fdp,.lhtog,.fsh-go,.qebtn,.fd-go):not(:has(>svg:only-child)){padding-bottom:.12em!important}
 .u-btn:disabled{opacity:.4;cursor:default}
 @media (hover:hover){.u-btn:not(:disabled):not(.pri):not(.txt):hover{border-color:var(--u-accent)}.u-btn.txt:hover{color:var(--u-ink)}}
 

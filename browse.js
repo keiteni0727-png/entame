@@ -1016,6 +1016,8 @@ function libHeadPlace(body) {
   if (g === "w" || g === "set" || state.xser || body.includes('class="lhtop"')) return body;
   if (body.includes('<div class="fbar">')) return body.replace('<div class="fbar">', `<div class="fbar lhrow${MODE_NAME[state.mode].length > 5 ? " lhlong" : ""}">${libHead()}<span class="lhsp"></span>`);
   if (body.includes('<div class="nx-bar">')) return body.replace('<div class="nx-bar">', `<div class="nx-bar lhrow">${libHead()}`);
+  /* おすすめ：見出しの右に一覧の切り替え */
+  if (body.includes('<div class="rc-top">')) return body.replace('<div class="rc-top">', `<div class="rc-top lhrow">${libHead()}`);
   /* 検索中は見出しを出さない（検索欄を作り直さないため） */
   if (/^\s*<div class="ftools">/.test(body)) return body;
   return `<div class="lhrow solo">${libHead()}</div>` + body;
