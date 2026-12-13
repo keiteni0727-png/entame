@@ -686,7 +686,7 @@ function alNotesCalc() {
 /* 番組表の上の札：未登録の続編の件数 */
 /* 番組表の見出しの右：今週／来クールの切り替え（前の「新作チェック」の札の場所） */
 function alNoteBtn() {
-  return `<span class="nc-sw" role="group" aria-label="表示する番組表">${[
+  return `<span class="u-seg nc-sw" role="group" aria-label="表示する番組表">${[
     ["now", "今週"],
     ["next", "来クール"],
   ]
@@ -795,7 +795,7 @@ const alRecOn = () => alView() === "rec" || (alView() === "up" && alTab === "now
 /* お知らせのデータが届いたとき：控えから出す一覧を開いているときだけ描き直す */
 const alNotesRedraw = () => $(".alsheet") && !alRecOn() && alOpenNotes();
 const alModeSeg = () =>
-  `<div class="aln-mode" role="tablist" aria-label="表示する一覧">${AL_VIEWS.map(([v, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${v}" aria-selected="${alView() === v}">${t}</button>`).join("")}</div>`;
+  `<div class="u-seg aln-mode" role="tablist" aria-label="表示する一覧">${AL_VIEWS.map(([v, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${v}" aria-selected="${alView() === v}">${t}</button>`).join("")}</div>`;
 const alSec = (h, n, body, sub) => `<section class="aln-sec"><div class="aln-h"><h4>${h}</h4>${n == null ? "" : `<b>${n}</b>`}${sub ? `<small>${sub}</small>` : ""}</div>${body}</section>`;
 /* 種類・登録済みの切り替えを当てた一覧 */
 const alShown = () => alNotes().filter(x => (alUI.kind === "all" || x.k === alUI.kind) && !(alUI.hideOwn && x.own));
@@ -1558,7 +1558,7 @@ function seriesCardHtml(it) {
   /* シリーズ専用タブ：SERIESロゴは省き、見出し行にシリーズ名・「一覧で見る」・編集ボタンをそろえる */
   const head = `<div class="ich">${
     ser ? `<b class="sern">${esc(ser)}</b>` : isSingle ? `<span class="di-single">単発</span>` : `<span class="tk-chip miss">シリーズ 未登録</span><button type="button" class="tk-yb" data-cardgo="fSeries">シリーズを登録</button>`
-  }${ser ? `<button type="button" class="u-btn sm iser-go" data-series="${esc(ser)}">一覧で見る</button>` : ""}</div><div class="sersub static"><span>${ser ? "シリーズの作品" : isSingle ? "単発作品" : "この作品"}</span><small>${mine.length}作品</small><span class="vtog vtx" role="group" aria-label="AniListのつながり"><button type="button" data-sertog="0" aria-pressed="${!serUI.al}">アプリ</button><button type="button" data-sertog="1" aria-pressed="${serUI.al}">AniList</button></span></div>`;
+  }${ser ? `<button type="button" class="u-btn sm iser-go" data-series="${esc(ser)}">一覧で見る</button>` : ""}</div><div class="sersub static"><span>${ser ? "シリーズの作品" : isSingle ? "単発作品" : "この作品"}</span><small>${mine.length}作品</small><span class="u-seg vtx" role="group" aria-label="AniListのつながり"><button type="button" data-sertog="0" aria-pressed="${!serUI.al}">アプリ</button><button type="button" data-sertog="1" aria-pressed="${serUI.al}">AniList</button></span></div>`;
   const rows = mine.map(i => ({ key: serKeyOf(i), html: serAppRow(i, it) }));
   /* AniList のつながり（未登録だけ。非表示にしたものは出さない） */
   let msg = "",
