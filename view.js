@@ -110,7 +110,6 @@ function periodOf(it) {
 
 setInterval(() => {
   const c = $("#wkhd");
-  document.querySelectorAll(".wnowT").forEach(nt => (nt.textContent = hmNow()));
   /* 放送が終わった番組を翌週へ移すため、並びが変わるときだけ描き直す */
   if (c && state.mode === "w" && !$("#layer").innerHTML) {
     const old = weekSig;
@@ -293,8 +292,6 @@ const weekHead = (r = "") => {
   const c = wkx.cour === "next" ? "next" : "now";
   return `<div class="lhrow solo${r ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_NAME[c]}</span>${GP_CV}</button>${r ? `<span class="lhr">${r}</span>` : ""}</div>`;
 };
-/* NOW の時刻：0〜5時は番組の時刻と同じく「24:30」の書き方 */
-const hmNow = () => (d => `${d.getHours() + (d.getHours() < DAY_CUT_H ? 24 : 0)}:${String(d.getMinutes()).padStart(2, "0")}`)(new Date());
 /* カード1枚：時間（左の列）、ラベル（状態・ジャンル・配信サイト・放送局）、タイトル、その日の話、進み具合、視聴ボタン
    v＝"row"：スマホのタイムライン・PCの曜日の列の1件 ／ "hero"：放送中・次の放送を大きく（上に1枚） */
 function weekEp(i, dayKey) {
@@ -375,6 +372,43 @@ function weekCell(x, i, isNext, onAir, past) {
   return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}">
     <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${gridEps(i)}<span class="pimg">${img}${gridCap(i.t, `<span class="pcr"><span class="k7t">${time}</span>${back}</span>`)}</span></button></div>`;
 }
+/* スマホの3日ずつの表：ページごとの最初の日（今日から何日目か）と、矢印のアイコン */
+const K3_START = [0, 3, 4];
+const K3_IC = {
+  l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+  r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+};
+let wk3p = 0;
+/* ページを変える：描き直さず、表の data-p と上の日付・矢印だけ変える */
+function wk3Go(d) {
+  const t = document.querySelector(".wk7p");
+  const p = Math.max(0, Math.min(2, wk3p + d));
+  if (!t || p === wk3p) return;
+  wk3p = p;
+  t.dataset.p = p;
+  t.querySelector(".k7rng").textContent = (t.dataset.rng || "").split("|")[p] || "";
+  t.querySelector('[data-k3="-1"]').disabled = !p;
+  t.querySelector('[data-k3="1"]').disabled = p >= 2;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-k3]");
+  if (b) wk3Go(+b.dataset.k3);
+});
+/* 左右にスワイプ（指で横に大きく動かしたとき）でも次・前の3日 */
+let wk3x = null;
+document.addEventListener("touchstart", e => (wk3x = e.target.closest && e.target.closest(".wk7p") && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null), { passive: true });
+document.addEventListener(
+  "touchend",
+  e => {
+    if (!wk3x) return;
+    const t = e.changedTouches[0],
+      dx = t.clientX - wk3x[0],
+      dy = t.clientY - wk3x[1];
+    wk3x = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) wk3Go(dx < 0 ? 1 : -1);
+  },
+  { passive: true },
+);
 function weekTable(g, liveIds, nxId, nowMs) {
   const t0 = t0Today();
   const days = g.filter(x => x.day && x.day.getTime() < t0 + 7 * 86400e3);
@@ -388,14 +422,18 @@ function weekTable(g, liveIds, nxId, nowMs) {
   const heads = days
     .map(x => {
       const today = x.k === String(t0);
-      return `<h2 class="k7h${today ? " today" : ""}"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>`;
+      return `<h2 class="k7h k7d${days.indexOf(x)}${today ? " today" : ""}"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>`;
     })
     .join("");
   /* 列（曜日）の中身は表の升目に直接置き、同じ段のカードは高さをそろえる（.k7col は display:contents）。c列目・r段目を指定する */
   const at = (c, r) => `style="grid-column:${c + 1};grid-row:${r + 1}" `;
-  const cols = days.map((x, c) => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map((i, r) => cell(x)(i).replace('<div class="k7c', `<div ${at(c, r)}class="k7c`)).join("") : `<p ${at(c, 0)}class="k7e">放送なし</p>`}</section>`).join("");
+  const cols = days.map((x, c) => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map((i, r) => cell(x)(i).replace('<div class="k7c', `<div ${at(c, r)}class="k7d${c} k7c`)).join("") : `<p ${at(c, 0)}class="k7d${c} k7e">放送なし</p>`}</section>`).join("");
   const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
-  return `<div class="wk7 wk7p"><div class="k7g k7hd">${heads}</div><div class="k7g">${cols}</div>${more}</div>`;
+  /* スマホは3日ずつ：上に「‹ 12/13〜12/15 ›」。ページ（wk3p）は 0：今日から、1：4日目から、2：5日目から（最後の3日） */
+  const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const rng = K3_START.map(s => days[s] && `${md(days[s].day)}〜${md(days[Math.min(s + 2, days.length - 1)].day)}`).join("|");
+  const nav = `<div class="k7nav"><button type="button" data-k3="-1" aria-label="前の3日"${wk3p ? "" : " disabled"}>${K3_IC.l}</button><b class="k7rng">${rng.split("|")[wk3p] || ""}</b><button type="button" data-k3="1" aria-label="次の3日"${wk3p < 2 ? "" : " disabled"}>${K3_IC.r}</button></div>`;
+  return `<div class="wk7 wk7p" data-p="${wk3p}" data-rng="${rng}"><div class="k7top">${nav}<div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div>${more}</div>`;
 }
 function renderWeek() {
   /* 右上の切り替えで「来クール」を選んでいるときは来クールの番組表（season.js） */
@@ -424,7 +462,7 @@ function renderWeek() {
     return weekCard(i, x.day ? dkey(x.day) : null, key === nxId, liveIds.has(key));
   };
   const cur = weekCur(g);
-  /* 今日を出しているときだけ、今の時刻の位置に「NOW」の札と横線（その時刻より後に始まる最初の作品の前） */
+  /* 今の時刻が次の作品の始まりを過ぎたら描き直す（表の「放送済み」を薄くするため） */
   const isToday = cur.day && cur.k === String(t0Today());
   const nowAt = isToday ? (k => (k < 0 ? cur.list.length : k))(cur.list.findIndex(i => hasT(i) && startOf(cur, i) > nowMs)) : -1;
   weekSig = g.map(x => x.k + ":" + x.list.map(i => i.id).join(",")).join("|") + "#" + [...liveIds].join(",") + "#" + nxId + "#" + nowAt;
@@ -437,9 +475,7 @@ function renderWeek() {
   const tabs = `<div class="wtabs" role="tablist" aria-label="曜日">${weekDayTabs(g)
     .map(([v, on, html]) => `<button type="button" role="tab" data-tb="${esc(v)}" aria-selected="${on}">${html}</button>`)
     .join("")}</div>`;
-  const now = `<p class="wnow"><b>NOW <span class="wnowT">${hmNow()}</span></b></p>`;
   const rows = cur.list.map(i => card(cur, i));
-  if (nowAt >= 0) rows.splice(nowAt, 0, now);
   return wrap(
     `${tabs}${weekTable(g, liveIds, nxId, nowMs)}<section class="wday"><div class="wdayhd"><h2>${dayName(cur)}</h2>${cur.day ? `<span>${cur.day.getMonth() + 1}/${cur.day.getDate()}（${DOW[(cur.day.getDay() + 6) % 7]}）</span>` : `<span>曜日が決まっていない作品</span>`}<small>${cur.list.length}本</small></div>${cur.list.length ? `<div class="wline">${rows.join("")}</div>` : `<p class="empty">この日の放送はありません</p>`}</section>`,
   );

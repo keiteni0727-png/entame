@@ -188,10 +188,8 @@ html body main>.wtabs{margin-bottom:6px}
 /* 来クール：スマホ・iPad は切り替えを固定の箱の中に（元の場所のものは隠す）。PC は元のまま */
 .nc-top{display:flex;flex-direction:column;gap:8px}
 .nc-top .nc-tabs{margin:0}
-/* PC：7列の表の曜日の見出しを固定 */
-@media (min-width:1024px){
-  html body .k7g.k7hd{position:sticky;top:0;z-index:3;padding-top:8px;padding-bottom:8px;margin-top:-8px;background:var(--u-bg)}
-}
+/* 7列（スマホは3日）の表の曜日の見出しを固定 */
+html body :is(.wk7p>.k7top,.nc-pc .k7g.k7hd){position:sticky;top:0;z-index:3;padding-top:8px;padding-bottom:8px;margin-top:-8px;background:var(--u-bg)}
 
 /* 番組表の見出し（押すと今週／来クールを選ぶ）：上で止まる前は、下の曜日タブの背景に下側が隠れないよう手前に出す */
 html:not(.stk-on) body main>#wkhd{position:relative;z-index:5}
