@@ -2227,7 +2227,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   /* 今週の表 */
   .wk7p :is(.k7g,.k7mg){grid-template-columns:repeat(8,minmax(0,1fr));align-items:stretch;gap:24px 12px;padding:0 10px;margin-left:-6px;margin-right:-6px}
   .wk7p .k7col{display:contents}
-  .wk7p .k7e{align-self:start}
+  .wk7p .k7e{align-self:start;margin-top:calc(var(--fs-l) * var(--lh-1) + 6px)} /* 上の時刻（.k7t）とすき間のぶん下げて、カードの上端にそろえる */
   .wk7p .k7h{margin:0}
   .k7g.k7hd{row-gap:0;margin-bottom:16px}
   .wk7p .k7more{margin-top:32px}
