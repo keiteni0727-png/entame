@@ -34,7 +34,7 @@
   .nc-ph{display:none}
   .nc-pc .k7g{grid-template-columns:repeat(8,minmax(0,1fr));gap:20px 12px;padding:0 10px;margin:0 -6px}
   .nc-col{display:flex;flex-direction:column;gap:20px}
-  .nc-col .k7h{margin:0;padding:6px 8px}
+  .nc-pc .k7h{margin:0;padding:6px 8px}
   .ncg{display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .ncg-w{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;color:var(--u-sub);font:700 var(--fs-xs)/var(--lh-h) var(--u-f);font-variant-numeric:tabular-nums}
   .ncg-w b{font:900 var(--fs-base)/var(--lh-1) var(--fn);color:var(--u-accent)}
@@ -198,8 +198,7 @@ html body main>.wtabs{margin-bottom:6px}
 .nc-top .nc-tabs{margin:0}
 /* PC：7列の表の曜日の見出しを固定 */
 @media (min-width:1280px){
-  html body .k7col>.k7h{position:sticky;top:8px;z-index:3}
-  html body .k7col>.k7h::before{content:"";position:absolute;left:-8px;right:-8px;top:-12px;height:10px;background:var(--u-bg)}
+  html body .k7g.k7hd{position:sticky;top:0;z-index:3;padding-top:8px;padding-bottom:8px;margin-top:-8px;background:var(--u-bg)}
 }
 
 /* 番組表の見出し（押すと今週／来クールを選ぶ）：上で止まる前は、下の曜日タブの背景に下側が隠れないよう手前に出す */

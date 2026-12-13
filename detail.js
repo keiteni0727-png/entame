@@ -658,9 +658,10 @@ const DETAIL_ACTIONS = [
   ["[data-relopen]", el => openDetail(el.dataset.relopen)],
   /* SERIES：アプリだけ／AniListのつながりも出す（切り替え） */
   [
-    "[data-sertog]",
+    /* ライブラリのシリーズ束の開閉（data-sertog）とは別の印にする（あちらは押した時点で横取りするため） */
+    "[data-seral]",
     el => {
-      serUI.al = el.dataset.sertog === "1";
+      serUI.al = el.dataset.seral === "1";
       saveSerUI();
       refreshSheet();
     },

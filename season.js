@@ -121,8 +121,11 @@ function renderNextCour() {
   const tbd = by(-1);
   const cnt = x => x.l.length;
   /* PC：月〜日と曜日未定の8列（横幅はライブラリと同じ） */
-  const col = (t, cl, n, lab) => `<section class="k7col nc-col" aria-label="${lab}"><h2 class="k7h"><b>${t}</b>${n ? `<i>${n}本</i>` : ""}</h2>${cl.length ? cl.map(ncCell).join("") : `<p class="k7e">なし</p>`}</section>`;
-  const cols = days.map(x => col(x.t, x.l, cnt(x), `${x.t}曜日`)).join("") + col("未定", tbd, tbd.length, "曜日・時間未定");
+  /* 曜日の見出しは1つの行にまとめて上で止める（今週の表と同じ） */
+  const hd = (t, n) => `<h2 class="k7h"><b>${t}</b>${n ? `<i>${n}本</i>` : ""}</h2>`;
+  const col = (cl, lab) => `<section class="k7col nc-col" aria-label="${lab}">${cl.length ? cl.map(ncCell).join("") : `<p class="k7e">なし</p>`}</section>`;
+  const heads = days.map(x => hd(x.t, cnt(x))).join("") + hd("未定", tbd.length);
+  const cols = days.map(x => col(x.l, `${x.t}曜日`)).join("") + col(tbd, "曜日・時間未定");
   /* スマホ・iPad：曜日のタブ（nc-top）を上に固定。その下にその曜日の一覧 */
   const tabsL = [...days.map(x => [String(x.d), x.t, cnt(x)]), ...(tbd.length ? [["-1", "未定", tbd.length]] : [])];
   const today = String((new Date().getDay() + 6) % 7);
@@ -131,7 +134,7 @@ function renderNextCour() {
   const curL = cur === "-1" ? tbd : by(+cur);
   const ph = `<div class="nc-top">${tabs}</div><section class="nc-day"><div class="wdayhd"><h2>${cur === "-1" ? "曜日・時間未定" : `${DOW[+cur]}曜日`}</h2><small>${curL.length}本</small></div>${curL.length ? `<div class="nc-list">${curL.map(ncCard).join("")}</div>` : `<p class="empty">この曜日に始まる番組はありません</p>`}</section>`;
   setTimeout(() => ncNetsLoad(l), 0);
-  return head + `<div class="nc-popwrap">${ncPopHtml()}</div><div class="nc-pc"><div class="wk7"><div class="k7g">${cols}</div></div></div><div class="nc-ph">${ph}</div>`;
+  return head + `<div class="nc-popwrap">${ncPopHtml()}</div><div class="nc-pc"><div class="wk7"><div class="k7g k7hd">${heads}</div><div class="k7g">${cols}</div></div></div><div class="nc-ph">${ph}</div>`;
 }
 function ncHide(id, on) {
   const rest = (master.alHide || []).filter(v => String(v) !== String(id));
