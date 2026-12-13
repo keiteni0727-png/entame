@@ -538,6 +538,8 @@ ADS.sr = mkAD({
   q: () => lui.q,
   setQ: v => (lui.q = v),
   qid: "lq",
+  view: () => (lst.sr.view === "grid" ? "grid" : "list"),
+  vattr: "data-sview",
   qph: "シリーズ名で検索",
   unit: "件",
   srch: { cat: "大分類で探す" },
@@ -582,11 +584,21 @@ function renderSeries() {
     return `<button type="button" class="srcard srcard-sin" data-id="${esc(it.id)}"><span class="srt1"><b>${esc(it.t)}</b><span class="kind ${x.main}">${KIND_LAB[it.k] || "ドラマ"}</span><span class="pill s-${esc(st)}">${esc(stLabel(st))}</span></span></button>`;
   };
   const cardOf = x => (x.type === "ser" ? card(x) : singleCard(x));
+  /* グリッド：ライブラリと同じ枠。シリーズは古い作品の画像・シリーズ名・見た作品のバーと「見た数/作品数」（見ないは数えない）、単発・未登録は作品の枠（★・登録数は出さない） */
+  const grid = lst.sr.view === "grid";
+  const gcardOf = x => {
+    if (x.type !== "ser") return gridCell(x.it).replace(/<span class="pmeta">[\s\S]*?<\/span>(?=<\/button>$)/, "");
+    const tot = x.l.length - x.drop,
+      pct = tot ? Math.round((x.done / tot) * 100) : 0;
+    const rep = [...x.l].sort((a, b) => serKeyOf(a).localeCompare(serKeyOf(b)))[0];
+    return `<button type="button" class="pcell" data-seropen2="${esc(x.name)}"><span class="pimg">${posterTag(rep, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}</span><span class="pttl jbr">${jbr(x.name)}</span><span class="pprog"><span class="pbar"><i style="width:${pct}%"></i></span><b>${x.done}/${tot}<small>作品</small></b></span></button>`;
+  };
+  const wrap = l => (grid ? `<div class="pgrid">${l.map(gcardOf).join("")}</div>` : `<div class="srlist">${l.map(cardOf).join("")}</div>`);
   const shown = list.slice(0, state.limit);
-  const sec = (lab, l, all, unit) => (l.length ? `<section class="mugrp"><h3 class="muh">${esc(lab)}<small>${all.length}${unit}</small></h3><div class="srlist">${l.map(cardOf).join("")}</div></section>` : "");
+  const sec = (lab, l, all, unit) => (l.length ? `<section class="mugrp"><h3 class="muh">${esc(lab)}<small>${all.length}${unit}</small></h3>${wrap(l)}</section>` : "");
   const typeSecs = (l, all, flat) => {
     const types = [...new Set(all.map(x => x.type))];
-    if (flat && types.length === 1) return `<div class="srlist">${l.map(cardOf).join("")}</div>`;
+    if (flat && types.length === 1) return wrap(l);
     return [
       ["ser", flat ? "シリーズ" : "", "シリーズ"],
       ["single", "単発作品", "作品"],
@@ -595,7 +607,7 @@ function renderSeries() {
       .map(([t, lab, unit]) => {
         const a = l.filter(x => x.type === t);
         if (!a.length) return "";
-        return lab ? sec(lab, a, all.filter(x => x.type === t), unit) : `<div class="srlist">${a.map(cardOf).join("")}</div>`;
+        return lab ? sec(lab, a, all.filter(x => x.type === t), unit) : wrap(a);
       })
       .join("");
   };

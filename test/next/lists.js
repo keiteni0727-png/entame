@@ -5,7 +5,7 @@ const lst = Object.assign(
   { sr: { kind: "all", cat: "all", g: "all", prog: "all", sort: "count", grp: "none" }, mu: { t: "all", dl: "all", k: "all", grp: "ar", ord: "old" } },
   ls.get("adb.v3.lists") || {},
 );
-lst.sr = Object.assign({ kind: "all", cat: "all", g: "all", prog: "all", sort: "count", grp: "none" }, lst.sr);
+lst.sr = Object.assign({ kind: "all", cat: "all", g: "all", prog: "all", sort: "count", grp: "none", view: "list" }, lst.sr);
 lst.mu = Object.assign({ t: "all", dl: "all", k: "all", grp: "ar", ord: "old" }, lst.mu);
 const lui = { q: "", qOpen: false, fp: "", fSub: "" }; // 端末に覚えない
 const saveLists = () => ls.set("adb.v3.lists", { sr: lst.sr, mu: lst.mu });

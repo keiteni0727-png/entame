@@ -1783,6 +1783,12 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .pseal.s-視聴中{background:var(--st-now);color:#fff}
 .pseal.s-視聴済み{background:var(--st-done);color:#fff}
 .pseal.s-見ない{background:var(--st-drop);color:#fff}
+/* 見た作品のバーと「見た数/作品数」（コレクションのシリーズのグリッド） */
+.pprog{display:flex;align-items:center;gap:6px;margin-top:auto;padding:0 8px 8px}
+.pbar{flex:1;min-width:0;height:8px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-surface);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--u-accent)}
+.pprog b{flex:none;font:800 var(--fs-xs)/var(--lh-1) var(--fn);color:var(--u-sub);font-variant-numeric:tabular-nums}
+.pprog b small{margin-left:1px;font:700 var(--fs-xs) var(--u-f)}
 @media (hover:hover){.pcell:hover{border-color:var(--u-accent)}}
 .pcell:active .pimg{opacity:.85}
 .cgroup .pgrid{margin-top:-4px}
