@@ -220,17 +220,8 @@ function formHtml() {
       !hasCour(f.media)
         ? ""
         : `<div class="field full${fm("cours")}"><span>放送クール</span>
-        <div class="cours" id="coursBox"><div class="cours-l">${f.cours.includes(ALLYEAR) ? `<span class="tag static">通年</span>` : ""}${dyn.map(c => `<button type="button" class="u-chip tag" data-courdel="${c}" aria-label="${courLabel(c)}を外す">${courLabel(c)}</button>`).join("")}${!f.cours.length ? `<span class="none">未選択</span>` : ""}
+        <div class="cours" id="coursBox"><div class="cours-l">${f.cours.includes(ALLYEAR) ? `<button type="button" class="u-chip tag" data-courall="1" aria-label="通年を外す">通年</button>` : ""}${dyn.map(c => `<button type="button" class="u-chip tag" data-courdel="${c}" aria-label="${courLabel(c)}を外す">${courLabel(c)}</button>`).join("")}${!f.cours.length ? `<span class="none">未選択</span>` : ""}
           ${sug && !f.cours.includes(sug) && !f.cours.includes(ALLYEAR) ? `<button type="button" class="u-chip add sugbtn" data-courkey="${sug}">＋ ${courLabel(sug)}</button>` : ""}
-          ${(() => {
-            /* 2クール目以降：選んだ最後のクールの次をワンタップで */
-            const last = dyn.filter(c => /^\d{4}/.test(c)).sort().pop();
-            if (!last || f.cours.includes(ALLYEAR)) return "";
-            const si = SEASONS.indexOf(last.slice(4)),
-              nx = si === 3 ? `${+last.slice(0, 4) + 1}${SEASONS[0]}` : `${last.slice(0, 4)}${SEASONS[si + 1]}`;
-            return f.cours.includes(nx) ? "" : `<button type="button" class="u-chip add sugbtn" data-courkey="${nx}">＋ ${courLabel(nx)}</button>`;
-          })()}
-          <button type="button" class="u-chip ${f.cours.includes(ALLYEAR) ? "on" : "add"} sugbtn" data-courall="1" aria-pressed="${f.cours.includes(ALLYEAR)}">${f.cours.includes(ALLYEAR) ? "✓ 通年" : "＋ 通年"}</button>
           </div>
           <button type="button" class="fdd cour-dd" data-fdd="cour" aria-haspopup="listbox" aria-expanded="${ddOpen === "cour"}" aria-label="ほかのクールを選ぶ">${DD_CHEV}</button></div>${nofBox("cours")}</div>`,
     songs: `<div class="field full"><div class="sglist" id="sgList">${songRowsHtml()}</div></div>`,

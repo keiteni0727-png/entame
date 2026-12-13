@@ -32,10 +32,15 @@ function ddRows(k, q = "") {
     `<button type="button" class="dd-row${on ? " on" : ""}" role="option" aria-selected="${on}" data-ddpick="${esc(v)}">${extra}<span class="dd-l">${lab}</span>${on ? DD_CHECK : ""}</button>`;
   const none = on => `<button type="button" class="dd-row none${on ? " on" : ""}" role="option" aria-selected="${on}" data-ddnone="1"><span class="dd-l">${DD_NONE[k]}</span>${on ? DD_CHECK : ""}</button>`;
   if (k === "media") return ddMedia().map(([v, l]) => row(v, esc(l), form.media === v)).join("");
-  /* ほかのクール：上で年を切り替え、季節を選ぶと追加（付いているものを選ぶと外す） */
+  /* ほかのクール：上で年を切り替え、季節を選ぶと追加（付いているものを選ぶと外す）。下に「＋次のクール（2クール目）」と「通年」（めったに使わないので、ここだけに置く） */
   if (k === "cour") {
     const y = form.cy;
-    return `<div class="dd-year"><button type="button" class="dd-yb" data-ddcy="-1" aria-label="前の年">‹</button><b>${y}年</b><button type="button" class="dd-yb" data-ddcy="1" aria-label="次の年">›</button></div>${SEASONS.map(x => row(x, `${y}年${x}`, form.cours.includes(`${y}${x}`))).join("")}`;
+    /* 2クール目：付いている最後のクールの次を、下（通年の上）にワンタップで（前は編集画面の札だった） */
+    const last = form.cours.filter(c => /^\d{4}/.test(c)).sort().pop();
+    const si = last ? SEASONS.indexOf(last.slice(4)) : -1;
+    const nx = si < 0 || form.cours.includes(ALLYEAR) ? "" : si === 3 ? `${+last.slice(0, 4) + 1}${SEASONS[0]}` : `${last.slice(0, 4)}${SEASONS[si + 1]}`;
+    const nxRow = nx && !form.cours.includes(nx) ? row(`@${nx}`, `＋ ${courLabel(nx)}（続けて2クール目）`, false) : "";
+    return `<div class="dd-year"><button type="button" class="dd-yb" data-ddcy="-1" aria-label="前の年">‹</button><b>${y}年</b><button type="button" class="dd-yb" data-ddcy="1" aria-label="次の年">›</button></div><div class="dd-seas">${SEASONS.map(x => row(x, x, form.cours.includes(`${y}${x}`)).replace('role="option"', `role="option" aria-label="${y}年${x}"`)).join("")}</div>${nxRow}${row(ALLYEAR, "通年", form.cours.includes(ALLYEAR))}`;
   }
   if (k === "ser") {
     const grp = serGroup(form.k);
@@ -100,7 +105,8 @@ function openDD(k, btn) {
       b = box.querySelector(".dd-box");
     const w = Math.min(Math.max(r.width, 300), 420);
     b.style.width = w + "px";
-    b.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+    /* クールの ▾ は小さな右端のボタンなので、一覧の右端をボタンの右端にそろえる（右へはみ出さない） */
+    b.style.left = Math.max(8, Math.min(k === "cour" ? r.right - w : r.left, innerWidth - w - 8)) + "px";
     const below = innerHeight - r.bottom - 12,
       above = r.top - 12;
     if (below >= 260 || below >= above) {
@@ -133,8 +139,13 @@ function ddPick(v, none) {
   if (!k || !form) return closeDD();
   readForm();
   if (k === "media") form.media = v;
-  else if (k === "cour") {
-    const key = `${form.cy}${v}`;
+  else if (k === "cour" && v === ALLYEAR) {
+    /* 通年：付け外し（ほかのクールはそのまま） */
+    const on = form.cours.includes(ALLYEAR);
+    form.cours = form.cours.filter(c => c !== ALLYEAR);
+    if (!on) form.cours.unshift(ALLYEAR);
+  } else if (k === "cour") {
+    const key = v.startsWith("@") ? v.slice(1) : `${form.cy}${v}`;
     form.cours = form.cours.includes(key) ? form.cours.filter(c => c !== key) : [...form.cours.filter(c => c !== ALLYEAR), key].sort();
   } else if (k === "ser" || k === "slot") {
     /* シリーズ・放送枠の「なし」も印（noF の ser / slot）を付けて、未選択と分ける */
