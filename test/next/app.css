@@ -2478,9 +2478,6 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
   .ftile :is(.fgrid,.frow3)>.field{--fl:60px;column-gap:8px}
   .ftile .field>.nofl{flex-direction:column;gap:1px;font-size:var(--fs-xs)}
   .ftile .field:has(>.nofl input:checked)>.nofl{flex-direction:row;gap:5px}
-  /* 放送クール：候補の札（＋次のクール）を小さくして、付いているクールと1行に収める */
-  .ftile .cours .sugbtn{height:24px;padding:0 8px;font-size:var(--fs-xs)}
-  .ftile .cours-l{gap:4px 6px}
   /* 放送形態と時間は、名前を上にして2つ横に */
   .ft-time .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
   .ft-time .fgrid>.field:not(.full),.ft-time .frow3>.field{grid-template-columns:minmax(0,1fr) auto;column-gap:6px}
