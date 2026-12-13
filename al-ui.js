@@ -337,7 +337,7 @@ function alChkHtml() {
   const cur = it[S.idKey],
     relink = alC.step === "cmp" && !!cur && String(cur) !== String(alC.m.id);
   return `<div class="scrim alc-scrim" data-alc="back"></div><div class="sheet alchk" role="dialog" aria-modal="true" aria-label="${N}で確認"><div class="wrap">
-    <div class="hdrow"><h3><small>${esc(it.t)}</small>${N}で確認</h3><button class="u-btn icon sm soft close" type="button" data-alc="back" aria-label="戻る">✕</button></div>
+    <div class="hdrow"><h3><small>${esc(it.t)}</small>${N}で確認</h3><button class="u-btn icon close" type="button" data-alc="back" aria-label="戻る">✕</button></div>
     ${alC.err ? `<p class="alx-msg err">${esc(alC.err)}</p>` : ""}${body}
     ${alC.step === "cmp" ? `<div class="ffoot"><button type="button" class="u-btn" data-alc="back">キャンセル</button><button type="button" class="u-btn pri primary" data-alc="apply"${n || !cur || relink ? "" : " disabled"}>${n ? `${n}項目を更新する` : relink ? "つなぎ直す" : cur ? "更新なし" : "つなぐだけ"}</button></div>` : ""}</div></div>`;
 }
@@ -686,7 +686,7 @@ function alNotesCalc() {
 /* 番組表の上の札：未登録の続編の件数 */
 /* 番組表の見出しの右：今週／来クールの切り替え（前の「新作チェック」の札の場所） */
 function alNoteBtn() {
-  return `<span class="nc-sw" role="group" aria-label="表示する番組表">${[
+  return `<span class="u-seg nc-sw" role="group" aria-label="表示する番組表">${[
     ["now", "今週"],
     ["next", "来クール"],
   ]
@@ -744,7 +744,7 @@ function alPopHtml(x) {
   return `<div class="alp" data-alid="${esc(m.id)}" data-alk="${x.k}"><div class="alp-scrim" data-alnote="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
       <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${alTagHtml(x, "alp-tag")}<b class="jbr">${jbr(alTitle(m))}</b>${alSmall(x, true)}${alMeta(x, 3, 3)}</div>
-        <button class="u-btn icon sm soft alp-x" type="button" data-alnote="pclose" aria-label="閉じる">✕</button></div>
+        <button class="u-btn icon close alp-x" type="button" data-alnote="pclose" aria-label="閉じる">✕</button></div>
       ${ov}
       ${x.k === "a" || (x.k === "d" && typeof TM !== "undefined" && TM.hasKey()) ? alMoreHtml(x.m.id) : ""}
       <div class="alp-btns">${x.own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alnote="add">登録する</button>`}<button type="button" class="alp-hide" data-alnote="hide">非表示</button></div>
@@ -795,7 +795,7 @@ const alRecOn = () => alView() === "rec" || (alView() === "up" && alTab === "now
 /* お知らせのデータが届いたとき：控えから出す一覧を開いているときだけ描き直す */
 const alNotesRedraw = () => $(".alsheet") && !alRecOn() && alOpenNotes();
 const alModeSeg = () =>
-  `<div class="aln-mode" role="tablist" aria-label="表示する一覧">${AL_VIEWS.map(([v, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${v}" aria-selected="${alView() === v}">${t}</button>`).join("")}</div>`;
+  `<div class="u-seg aln-mode" role="tablist" aria-label="表示する一覧">${AL_VIEWS.map(([v, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${v}" aria-selected="${alView() === v}">${t}</button>`).join("")}</div>`;
 const alSec = (h, n, body, sub) => `<section class="aln-sec"><div class="aln-h"><h4>${h}</h4>${n == null ? "" : `<b>${n}</b>`}${sub ? `<small>${sub}</small>` : ""}</div>${body}</section>`;
 /* 種類・登録済みの切り替えを当てた一覧 */
 const alShown = () => alNotes().filter(x => (alUI.kind === "all" || x.k === alUI.kind) && !(alUI.hideOwn && x.own));
@@ -804,7 +804,7 @@ const alUpTabs = () => {
   const n = alShown().filter(x => !x.seq).length;
   return `<div class="aln-tabs" role="tablist" aria-label="これから">${[["now", "放送中", null], ["soon", "これから始まる", n]].map(([v, t, c]) => `<button type="button" role="tab" data-alnote="tab" data-altab="${v}" aria-selected="${(alTab === "now" ? "now" : "soon") === v}">${t}${c == null ? "" : `<b>${c}</b>`}</button>`).join("")}</div>`;
 };
-const alTopRow = () => `<div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>`;
+const alTopRow = () => `<div class="hdrow">${alModeSeg()}<button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>`;
 /* 月ごとの一覧（続編・これから始まる）：始まるのが近い月から（時期未定は最後）。見出しを押すと折りたたむ。
    最初は、続編はすべて開き、これから始まるは一番近い月だけ開く（数が多いため。たたんだ月のカードは描かない） */
 const alMonLab = t => (t === "tbd" ? "時期未定" : `${+t.slice(5)}月`);
@@ -1160,7 +1160,7 @@ function recPopHtml() {
   return `<div class="alp" data-alid="${m.id}"><div class="alp-scrim" data-alrec="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
       <div class="alp-hd">${recImg(m, "alc-im alp-im")}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recSmall(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
-        <button class="u-btn icon sm soft alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
+        <button class="u-btn icon close alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
       ${alMoreHtml(recPop)}
       <div class="alp-btns">${own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alrec="add">登録する</button>`}<button type="button" class="alp-hide" data-alrec="hide">非表示</button></div>
     </div></div>`;
@@ -1558,7 +1558,7 @@ function seriesCardHtml(it) {
   /* シリーズ専用タブ：SERIESロゴは省き、見出し行にシリーズ名・「一覧で見る」・編集ボタンをそろえる */
   const head = `<div class="ich">${
     ser ? `<b class="sern">${esc(ser)}</b>` : isSingle ? `<span class="di-single">単発</span>` : `<span class="tk-chip miss">シリーズ 未登録</span><button type="button" class="tk-yb" data-cardgo="fSeries">シリーズを登録</button>`
-  }${ser ? `<button type="button" class="u-btn sm iser-go" data-series="${esc(ser)}">一覧で見る</button>` : ""}</div><div class="sersub static"><span>${ser ? "シリーズの作品" : isSingle ? "単発作品" : "この作品"}</span><small>${mine.length}作品</small><span class="vtog vtx" role="group" aria-label="AniListのつながり"><button type="button" data-sertog="0" aria-pressed="${!serUI.al}">アプリ</button><button type="button" data-sertog="1" aria-pressed="${serUI.al}">AniList</button></span></div>`;
+  }${ser ? `<button type="button" class="u-btn sm iser-go" data-series="${esc(ser)}">一覧で見る</button>` : ""}</div><div class="sersub static"><span>${ser ? "シリーズの作品" : isSingle ? "単発作品" : "この作品"}</span><small>${mine.length}作品</small><span class="u-seg vtx" role="group" aria-label="AniListのつながり"><button type="button" data-sertog="0" aria-pressed="${!serUI.al}">アプリ</button><button type="button" data-sertog="1" aria-pressed="${serUI.al}">AniList</button></span></div>`;
   const rows = mine.map(i => ({ key: serKeyOf(i), html: serAppRow(i, it) }));
   /* AniList のつながり（未登録だけ。非表示にしたものは出さない） */
   let msg = "",

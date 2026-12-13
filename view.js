@@ -7,7 +7,7 @@ const EMO = { キヨ: "🐱", 牛沢: "🐮", レトルト: "🦀" };
    画面は今までどおり state.mode で切り替え、メニューはそのまとまり（NAV_OF）で見せる ---------- */
 const LIB_MODES = ["a", "d", "m", "s", "yt"];
 const COL_MODES = ["nx", "rc", "sr", "mu"];
-const NAV_OF = m => (LIB_MODES.includes(m) ? "lib" : COL_MODES.includes(m) ? "col" : "w");
+const NAV_OF = m => (LIB_MODES.includes(m) ? "lib" : COL_MODES.includes(m) ? "col" : m === "set" ? "set" : "w");
 const NAV_NAME = { w: "番組表", lib: "ライブラリ", col: "コレクション" };
 const NAV_IC = {
   w: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/></svg>',
@@ -24,7 +24,7 @@ if (!LIB_MODES.includes(navLast.lib)) navLast.lib = "a"; // 次に見るはコ�
 if (state.mode === "tl") state.mode = "sr";
 function rememberNav() {
   const g = NAV_OF(state.mode);
-  if (g === "w" || navLast[g] === state.mode) return;
+  if (g === "w" || g === "set" || navLast[g] === state.mode) return;
   navLast[g] = state.mode;
   ls.set("adb.v3.navLast", navLast);
 }
@@ -33,7 +33,7 @@ const navBtn = (g, cls) => `<button type="button" class="${cls}" data-nav="${g}"
 function renderBnav() {
   const nav = $("#bnav");
   if (!nav) return;
-  nav.innerHTML = `${navBtn("w", "dk-it")}${navBtn("lib", "dk-it")}<button type="button" class="dk-add" id="bnAdd" aria-label="追加">${NAV_IC.add}</button>${navBtn("col", "dk-it")}<button type="button" class="dk-it" data-gear="1" title="設定">${NAV_IC.gear}<span>設定</span></button>`;
+  nav.innerHTML = `${navBtn("w", "dk-it")}${navBtn("lib", "dk-it")}<button type="button" class="dk-add" id="bnAdd" aria-label="追加">${NAV_IC.add}</button>${navBtn("col", "dk-it")}<button type="button" class="dk-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button>`;
 }
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
@@ -55,7 +55,7 @@ function renderSidebar() {
   sb.innerHTML = `<svg class="sb-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--u-accent)"/><rect x="7" y="9" width="18" height="12.5" rx="2.5" fill="#fff"/><path d="M14.2 12.3v6l5-3z" fill="var(--u-accent)"/><rect x="11.5" y="23.5" width="9" height="1.8" rx=".9" fill="#fff"/></svg>
     <button type="button" class="sb-add" id="sbAdd" aria-label="追加" title="追加">${NAV_IC.add}</button>
     ${["w", "lib", "col"].map(g => navBtn(g, "sb-it")).join("")}
-    <div class="sb-foot"><button type="button" class="sb-it" data-gear="1" title="設定">${NAV_IC.gear}<span>設定</span></button><div class="sb-st" id="sbSave">${saveNoteHtml()}</div></div>`;
+    <div class="sb-foot"><button type="button" class="sb-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button><div class="sb-st" id="sbSave">${saveNoteHtml()}</div></div>`;
 }
 /* 映画タブ：アニメ・ドラマの「種別＝映画」をまとめて出す（データは1件のまま、アニメ／ドラマ側にも出る） */
 /* バラエティタブ：ジャンル「バラエティ」（k="r"、恋愛リアリティなど）だけ。配信オリジナルのアニメ・ドラマはそれぞれの側で放送形態「配信」として出る */
@@ -419,8 +419,8 @@ function renderWeek() {
   const isToday = cur.day && cur.k === String(t0Today());
   const nowAt = isToday ? (k => (k < 0 ? cur.list.length : k))(cur.list.findIndex(i => hasT(i) && startOf(cur, i) > nowMs)) : -1;
   weekSig = g.map(x => x.k + ":" + x.list.map(i => i.id).join(",")).join("|") + "#" + [...liveIds].join(",") + "#" + nxId + "#" + nowAt;
-  /* 見出し（THIS WEEK・今週の番組表）の行の右端に、今週／来クールの切り替え。その下に1日のタイムライン（PC・スマホ共通） */
-  const head = `<div class="whd"><div class="whd-t"><small>THIS WEEK</small><h1>今週の番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
+  /* 見出し（今週の番組表）の行の右端に、今週／来クールの切り替え。その下に1日のタイムライン（PC・スマホ共通） */
+  const head = `<div class="whd"><div class="whd-t"><h1>今週の番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
   const wrap = body => head + body;
   if (!g.some(x => x.list.length)) {
     return wrap(`<p class="empty">放送中の視聴中の作品はありません。アニメ・ドラマのライブラリで作品を開き「視聴中」にすると、放送期間中はここに曜日ごとに並びます。</p>`);
@@ -597,9 +597,7 @@ function placeFsh() {
   const b = document.querySelector(".fsh-b");
   if (!b) return;
   const r = b.getBoundingClientRect();
-  const hd = document.querySelector("header");
-  const minTop = (hd ? hd.getBoundingClientRect().bottom : 0) + 6;
-  let top = Math.max(minTop, r.bottom + 6);
+  let top = Math.max(6, r.bottom + 6);
   if (IS_PC()) {
     const want = 560;
     if (innerHeight - 16 - top < 360) top = Math.max(minTop, innerHeight - 16 - want);
@@ -714,10 +712,6 @@ function render() {
   const al = ytAuthors();
   /* YouTubeは最初「すべて」。投稿者は絞り込みで選ぶ（消えた投稿者が選ばれたままなら「すべて」に戻す） */
   if (yst.author !== "すべて" && !al.includes(yst.author)) yst.author = "すべて";
-  const hc = $("#hcur");
-  if (hc)
-    hc.innerHTML =
-      `<span class="mic nav" aria-hidden="true">${NAV_IC[NAV_OF(state.mode)]}</span><span class="hname">${NAV_NAME[NAV_OF(state.mode)]}</span>`;
   rememberNav();
   renderSidebar();
   renderBnav();
@@ -729,7 +723,7 @@ function render() {
   const mainEl = $("#main");
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
-  let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "nx" ? renderNext() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : state.mode === "tl" ? renderTimeline() : renderList();
+  let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "nx" ? renderNext() : state.mode === "sr" ? renderSeries() : state.mode === "mu" ? renderSongs() : state.mode === "tl" ? renderTimeline() : state.mode === "set" ? renderSettings() : renderList();
   setMain(libHeadPlace(vmenuPlace(body)));
   fdFit();
   navResync();
@@ -758,9 +752,6 @@ function render() {
   placeFsh();
   if (typeof markStuck === "function") markStuck();
   saveUI();
-  const hd = document.querySelector("header");
-  /* 上の帯の高さ（スマホは帯を出さないので 0） */
-  if (hd) document.documentElement.style.setProperty("--hdh", hd.offsetHeight + "px");
 }
 /* 画面の切り替え：左メニュー（番組表・アニメ…）を選ぶ。絞り込みとシリーズは外す */
 /* 絞り込みはメニューごとに別々に覚える（アニメの条件はアニメだけ。メニューを移っても引き継がない） */
@@ -769,7 +760,7 @@ const FEMPTY = { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot:
 function setMode(m) {
   if (state.mode === m) return;
   Object.assign(lui, { q: "", qOpen: false, fp: "", fSub: "" });
-  if (!state.xser && !["w", "nx", "yt", "sr", "mu", "tl"].includes(state.mode)) state.fm[state.mode] = Object.fromEntries(FKEEP.map(k => [k, state[k]]));
+  if (!state.xser && !["w", "nx", "yt", "sr", "mu", "tl", "set"].includes(state.mode)) state.fm[state.mode] = Object.fromEntries(FKEEP.map(k => [k, state[k]]));
   const saved = state.fm[m] || {};
   Object.assign(state, FEMPTY, Object.fromEntries(FKEEP.filter(k => k in saved).map(k => [k, Array.isArray(saved[k]) ? [...saved[k]] : saved[k]])));
   state.mode = m;
@@ -780,7 +771,7 @@ function setMode(m) {
   state.qOpen = false;
   state.q = "";
   if (m === "tl") tlJump = true;
-  if (!["w", "nx", "yt", "sr", "mu", "tl"].includes(m)) {
+  if (!["w", "nx", "yt", "sr", "mu", "tl", "set"].includes(m)) {
     if (m === "m" || m === "s") state.type = [];
     state.limit = 200;
   }

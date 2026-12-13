@@ -253,7 +253,7 @@ function formHtml() {
       f.only === "onair"
         ? `<div class="fsec ftbl"><div class="fgrid">${P.mtype + P.mst + P.from + P.time + P.cours + P.mvod + P.vurl + P.series + P.url}</div></div>`
         : `<div class="fgrid only">${keys.map(k => P[k]).join("")}</div>`;
-    return `<div class="hdrow"><h3 class="onlyh"><small>${esc(f.t)}</small>${lab}を編集</h3>${sgNone}<button class="u-btn icon sm soft close" type="button" data-back="1" aria-label="戻る">✕</button></div>
+    return `<div class="hdrow"><h3 class="onlyh"><small>${esc(f.t)}</small>${lab}を編集</h3>${sgNone}<button class="u-btn icon close" type="button" data-back="1" aria-label="戻る">✕</button></div>
     <form id="titleF"${upcoming(f) ? ' class="fup"' : ""} novalidate>${body}
     <div class="ffoot">${f.only === "relb" && f.rbK !== "new" ? `<button type="button" class="u-btn sm txt danger delsm" id="rbDel" aria-label="この関連作品を削除">削除</button>` : ""}<button type="button" class="u-btn" data-back="1">キャンセル</button><button class="u-btn pri primary" type="submit">保存する</button></div></form>`;
   }
@@ -268,7 +268,7 @@ function formHtml() {
   const head = `<div class="fhead"><input id="f-t" class="ftitle" autocomplete="off" placeholder="タイトル" aria-label="タイトル" value="${esc(f.t)}">
     <div class="fchips"><button type="button" class="u-chip fchip ${ck[2]}" data-fx="kind" aria-expanded="${f.fx === "kind"}" aria-label="ジャンル：${ck[1]}">${ck[1]}${DD_CHEV}</button><button type="button" class="u-chip fchip s-${esc(f.s)}" data-fx="status" aria-expanded="${f.fx === "status"}" aria-label="ステータス：${esc(stLabel(f.s))}">${esc(stLabel(f.s))}${DD_CHEV}</button></div>
     ${f.fx === "kind" ? `<div class="u-seg segc fxopt" role="group" aria-label="ジャンル">${seg("data-fk", KINDS, f.k)}</div>` : ""}${f.fx === "status" ? `<div class="u-seg segc fxopt fxst" role="group" aria-label="ステータス">${seg("data-fs", STATUSES.map(x => [x, stLabel(x), "s-" + x]), f.s)}</div>` : ""}</div>`;
-  return `<div class="hdrow"><h3>${f.id ? "作品を編集" : "作品を追加"}</h3><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
+  return `<div class="hdrow"><h3>${f.id ? "作品を編集" : "作品を追加"}</h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>
     ${typeof alBoxHtml === "function" ? alBoxHtml() : ""}
     <form id="titleF"${(c => (c.length ? ` class="${c.join(" ")}"` : ""))([upcoming(f) && "fup", !f.id && "fnew"].filter(Boolean))} novalidate>
     ${head}

@@ -392,7 +392,6 @@ SORT_DONE.sv = (box, rows) => {
    一覧の上は「絞り込み 数」「★保存」「並び順」「検索」。YouTubeも同じ形（★保存はなし）。
    絞り込みを押すと、スマホは下から出るシート（下にスワイプで閉じる）、PCは右のパネル。
    項目を押すと選択肢が開く（スマホはシートの上に重ね、1つ選ぶと戻る。PCは項目のすぐ下） */
-const FSH_X = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const FSH_IC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
 const FQ_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 const FSH_CHEV = '<svg class="fsh-cv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -451,7 +450,7 @@ function fshShell(o) {
     ? `<div class="fsh-sub${subFirst ? " in" : ""}" role="group" aria-label="${r[1]}"><div class="fsh-subh"><button type="button" class="u-btn icon sm txt fsh-back" ${o.a.sub}="" aria-label="戻る">${FSH_BACK}</button><b>${r[1]}</b><span class="fsh-hint">${r[4] === true || r[0] === "cour" || r[0] === "era" ? "複数選べます" : ""}</span></div><div class="fsh-subb${r[4] === "grid" ? " mpwrap" : r[4] ? " chipsmode" : " dd-list"}" role="${r[4] ? "group" : "listbox"}">${r[3]()}</div></div>`
     : "";
   return `<div class="fsh-scrim" ${o.a.close}></div><div class="fsh${o.sub ? " subopen" : ""}${first ? " in" : ""}" role="dialog" aria-label="絞り込み">
-    <div class="fsh-h"><b>絞り込み</b>${o.nConds ? `<button type="button" class="u-btn sm txt fsh-reset" ${o.a.reset}>リセット</button>` : ""}<button type="button" class="u-btn icon sm soft fsh-x" ${o.a.close} aria-label="閉じる">${FSH_X}</button></div>
+    <div class="fsh-h"><b>絞り込み</b>${o.nConds ? `<button type="button" class="u-btn sm txt fsh-reset" ${o.a.reset}>リセット</button>` : ""}<button type="button" class="u-btn icon close fsh-x" ${o.a.close} aria-label="閉じる">✕</button></div>
     <div class="fsh-body"><div class="fsh-rows">${rows}</div>${pane ? `<div class="fsh-pane">${pane}</div>` : ""}</div>
     <div class="fsh-f"><button type="button" class="u-btn pri wide fsh-go" ${o.a.close}>${o.n}${o.unit}を表示</button></div>
   </div>`;

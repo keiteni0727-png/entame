@@ -99,7 +99,7 @@ function ncNetsLoad(l) {
 function renderNextCour() {
   if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
   const c = ncCour();
-  const head = `<div class="whd"><div class="whd-t"><small>NEXT SEASON</small><h1>来クールの番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
+  const head = `<div class="whd"><div class="whd-t"><h1>来クールの番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
   const all = ncList();
   if (!all) return head + (alFailing() ? alFailHtml() : `<p class="empty">AniListから来クールの番組を読み込み中…</p>`);
   const kOf = k => all.filter(x => x.k === k && (wkx.hid || !x.hid));
@@ -205,7 +205,7 @@ function renderRc() {
   if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
   if (alView() === "up") alTab = "now";
   const v = alView();
-  const seg = `<div class="aln-mode rc-mode" role="tablist" aria-label="おすすめの一覧">${RC_VIEWS.map(([k, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${k}" aria-selected="${v === k}">${t}</button>`).join("")}</div>`;
+  const seg = `<div class="u-seg aln-mode rc-mode" role="tablist" aria-label="おすすめの一覧">${RC_VIEWS.map(([k, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${k}" aria-selected="${v === k}">${t}</button>`).join("")}</div>`;
   let host;
   if (alRecOn()) {
     if (!rec || rec.key !== recKey() || (rec.at && !recFresh(rec) && !rec.busy)) recReset();
