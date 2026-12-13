@@ -45,7 +45,7 @@
       --fs-base 14 本文・ボタン・入力 / --fs-l 16 作品名・小見出し / --fs-xl 20 シート・詳細の見出し
       --fs-2xl 24 画面の見出し（番組表・ライブラリ…） / --fs-3xl 40 大きな数字の表示だけ
       PC（幅900px以上）は xs 13 / s 14 / m 15 / base 16 / l 17 / xl 22 / 2xl 30
-      来クールの7列の表（.nc-pc .k7g）だけは1列が狭いので、PCでもスマホの大きさを使う
+      来クール・今週の表（.nc-pc・.wk7p）と幅1280以上のライブラリのグリッドは1列が狭いので、PCでもスマホの大きさを使う
   ・文字の太さ：400 本文 / 700 ラベル・ボタン / 900 強調（Zen Kaku Gothic New は 400・700・900 だけ読み込む）。数字の Rubik は 800・900
       数字をそろえたい所は font-variant-numeric:tabular-nums（等幅の数字用の書体は使わない）
   ・行の高さ：--lh-1 1（1行のボタン・札） / --lh-h 1.3（見出し・タイトル） / --lh-b 1.55（本文）
@@ -1735,7 +1735,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .vtog button{display:grid;place-items:center;width:32px;height:var(--h-chip);border:0;border-radius:calc(var(--r-m) - 2px);background:transparent;color:var(--u-sub);cursor:pointer;padding:0;position:relative}
 .vtog button svg{width:18px;height:18px}
 .vtog button[aria-pressed="true"]{background:var(--pop);color:var(--onpop);box-shadow:inset 0 0 0 2px var(--k)}
-/* グリッド：列の数は --gc（スマホ3・iPad縦5・PC6。YouTubeは横長なので 2・3・4）。1作品を1つの枠にし、画像・タイトル・（アニメだけ）★点数と登録数を入れる。
+/* グリッド：列の数は --gc（スマホ3・iPad縦5・PC6・PC幅1280以上は8で来クールの表と同じ大きさ・同じ小さめの文字。YouTubeは横長なので 2・3・4）。1作品を1つの枠にし、画像・タイトル・（アニメだけ）★点数と登録数を入れる。
    同じ行の枠は高さをそろえる（grid の stretch）。左上の斜めのステータスのシールが枠の外にはみ出すので、内側に余白をとって外側を同じだけ戻す */
 /* 画面の外のグリッドを仮の高さ（content-visibility）にしない：描き直すたびにページの長さが変わり、iPhone では押すと画面が上へ飛ぶため */
 .pgrid{--gc:3;display:grid;grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:14px 10px;padding:10px 10px 12px;margin:-4px -6px -12px}
@@ -1747,6 +1747,9 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 @media (min-width:900px){
   .pgrid{--gc:6;gap:20px 16px}
   .ygrid{--gc:4}
+}
+@media (min-width:1280px){
+  .pgrid:not(.ygrid){--gc:8;gap:20px 12px;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px}
 }
 .pcell{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);text-align:left;font:inherit;color:var(--u-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* 枠の中の画像：枠の線を使うので画像の線はなし、上の角だけ丸める */
@@ -2200,15 +2203,15 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .wnow{margin:0 0 24px}
 }
 /* --- PC（幅1280px以上）の番組表：今日から7日分を7列の表に（view.js の weekTable）。それより狭いと1日ずつ（曜日タブ）。
-   今週の表（.wk7p）は横幅をライブラリと同じにし、7列をライブラリのグリッドの7列（.pgrid の --gc:7・すき間20）に重ねる。
+   今週の表（.wk7p）は横幅をライブラリと同じにし、来クールの表と同じ8列の幅（すき間12）に7日を並べる（右の1列は空く）。カードの大きさ・文字は来クールと同じ。
    カードはライブラリと同じ .pcell。番組表だけ：上の時刻・NEXT／ON AIR・左上に見た話数／全話数（.k7n）・左下に放送済みで見ていない話数（.k7b「未 N話」）。
    来クールの表（.nc-pc）も同じ横幅で、月〜日と未定の8列（カードは season.css の .ncg） --- */
 .wk7{display:none}
 @media (min-width:1280px){
   .wk7{display:block;margin-top:16px}
   .wk7~.wday,#wkhd~.wtabs{display:none}
-  /* 来クールの7列の表は1列が狭いので、PCでもスマホと同じ文字の大きさ（PCで大きくすると札や作品名が折り返す） */
-  .nc-pc .k7g{--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px}
+  /* 来クール・今週の表は1列が狭いので、PCでもスマホと同じ文字の大きさ（PCで大きくすると札や作品名が折り返す） */
+  :is(.nc-pc .k7g,.wk7p .k7g,.wk7p .k7mg){--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px}
   .k7g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:start}
   .k7col{min-width:0}
   .k7h{display:flex;align-items:baseline;gap:6px;margin:0 0 12px;padding:6px 10px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--u-surface);font-size:var(--fs-s);font-weight:700;white-space:nowrap}
@@ -2222,7 +2225,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .k7more .k7h{display:inline-flex;min-width:180px}
   .k7mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:start}
   /* 今週の表 */
-  .wk7p :is(.k7g,.k7mg){align-items:stretch;gap:24px 20px;padding:0 10px;margin-left:-6px;margin-right:-6px}
+  .wk7p :is(.k7g,.k7mg){grid-template-columns:repeat(8,minmax(0,1fr));align-items:stretch;gap:24px 12px;padding:0 10px;margin-left:-6px;margin-right:-6px}
   .wk7p .k7col{display:contents}
   .wk7p .k7e{align-self:start}
   .wk7p .k7h{margin:0}
