@@ -351,6 +351,27 @@ function renderDetail(it) {
     })()}</div>`;
 }
 /* 詳細のアラート：ふだんは1行に畳み、開くと項目ボタン。ボタンを押すとその項目だけの編集画面へ */
+/* 中身を描き直すとき、変わったところだけを書き換える（話のチェックなどで全体を作り直すと、画像の読み直しで画面がちらつくため） */
+function morphHtml(el, html) {
+  const t = document.createElement("template");
+  t.innerHTML = html;
+  morphKids(el, t.content);
+}
+function morphKids(a, b) {
+  const an = [...a.childNodes],
+    bn = [...b.childNodes];
+  if (an.length !== bn.length) return a.replaceChildren(...bn);
+  an.forEach((x, i) => morphNode(x, bn[i]));
+}
+function morphNode(a, b) {
+  if (a.isEqualNode(b)) return;
+  if (a.nodeType === 3 && b.nodeType === 3) return void (a.nodeValue = b.nodeValue);
+  /* 入力欄は打ちかけの値が残らないよう、前と同じく作り直す */
+  if (a.nodeType !== 1 || a.nodeName !== b.nodeName || /^(INPUT|TEXTAREA|SELECT)$/.test(a.nodeName)) return a.replaceWith(b);
+  [...a.attributes].forEach(({ name }) => b.hasAttribute(name) || a.removeAttribute(name));
+  [...b.attributes].forEach(({ name, value }) => a.getAttribute(name) === value || a.setAttribute(name, value));
+  morphKids(a, b);
+}
 function refreshSheet() {
   if (form && form.inline) return;
   const it = items.find(x => x.id === openId);
@@ -362,7 +383,7 @@ function refreshSheet() {
   const sh = $("#layer .sheet");
   const pos = [el, sh].map(x => x && [x.scrollTop, x.scrollLeft]);
   const inner = [".gw", ".sp-list"].map(c => el.querySelector(c)).map((x, i) => x && [[".gw", ".sp-list"][i], x.scrollTop, x.scrollLeft]).filter(Boolean);
-  el.innerHTML = renderDetail(it);
+  morphHtml(el, renderDetail(it));
   syncDhh();
   [el, sh].forEach((x, i) => x && pos[i] && ((x.scrollTop = pos[i][0]), (x.scrollLeft = pos[i][1])));
   inner.forEach(([c, t, l]) => {

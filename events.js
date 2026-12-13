@@ -27,7 +27,7 @@ const NAV_ACTIONS = [
       /* 今のメニューをもう一度押したら先頭へ */
       if (!wasX && NAV_OF(state.mode) === g) return scrollTo({ top: 0, behavior: "smooth" });
       setMode(g === "w" ? "w" : navLast[g]);
-      goVT();
+      go();
     },
   ],
   /* ライブラリ・コレクションの上のタブ（アニメ・ドラマ…／シリーズ・主題歌） */
@@ -38,7 +38,7 @@ const NAV_ACTIONS = [
       const wasX = leaveXser();
       if (!wasX && state.mode === m) return scrollTo({ top: 0, behavior: "smooth" });
       setMode(m);
-      goVT();
+      go();
     },
   ],
   /* 見出しの開閉・すべて開く／閉じる */
@@ -97,18 +97,16 @@ const ROW_ACTIONS = [
       const l = episodes(it);
       const i = l.findIndex(x => !done(x) && aired(x));
       if (i < 0) return;
-      /* チェックの弾みを見せてから保存する（保存すると番組表が描き直されて、ボタンが作り直されるため） */
+      /* 押したら色を変えてすぐ保存（2回押しで2話進まないよう、押したボタンは印を付けて受け付けない） */
       if (el.classList.contains("is-chk")) return;
       el.classList.add("is-chk");
-      setTimeout(() => {
-        const old = [[i, l[i].w, l[i].wt]],
-          prevS = it.s;
-        l[i].w = true;
-        l[i].wt = Date.now();
-        /* 押し間違えても戻せるように、通知に「元に戻す」を付ける */
-        saveWatch(it, l, [i], `${it.t.slice(0, 14)} ${l[i].n}を視聴済みにしました`, false, () => undoWatch(it.id, old, prevS));
-        askSub(it, i);
-      }, REDUCE_MOTION() ? 0 : 300);
+      const old = [[i, l[i].w, l[i].wt]],
+        prevS = it.s;
+      l[i].w = true;
+      l[i].wt = Date.now();
+      /* 押し間違えても戻せるように、通知に「元に戻す」を付ける */
+      saveWatch(it, l, [i], `${it.t.slice(0, 14)} ${l[i].n}を視聴済みにしました`, false, () => undoWatch(it.id, old, prevS));
+      askSub(it, i);
     },
   ],
   [

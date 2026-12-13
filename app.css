@@ -1361,10 +1361,6 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
   .fsh.subopen .fsh-subb{flex:1;min-height:0;padding-bottom:4px;max-height:none;overflow:visible;overscroll-behavior:auto}
 }
 /* ドラマの次の話：「見た」があるので「未視聴」の印は出さない（日付を1行に収める） */
-/* スマホ：作品・YouTubeの詳細を開いている間は、通知を詳細の枠の下（画面のいちばん下の空き）に出す */
-@media (max-width:600px){
-  body:has(#layer .sheet:not(.form)){--u-toast-b:12px}
-}
 /* 話数の欄：数字以外の話数（OVA・総集編など）が入っている話は赤枠 */
 .er input.epbad,.e1 input.epbad{border-color:var(--u-danger)}
 .er input.epbad::placeholder,.e1 input.epbad::placeholder{color:var(--u-danger);opacity:.7}
@@ -2538,24 +2534,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 :where(button:not(:disabled):not(.nx-h),a.u-btn,[role="button"],summary):active{translate:2px 2px}
 :is(.u-app .sb-add,.u-app .dk-add,.fpop-h .u-btn,.wtabs button,.fsh-go,.srcard,.wc-tick,.wt-al,.aln-tabs button,.alc,.alp-add,:is(.dhx,.ilnk) .dtb.vod,.sheet:not(.form) .u-btn.sm,.fbar .u-btn,.u-chip.mudl,.setpage .u-btn,.u-btn.close,.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn,.tk-yb,.ep-empty-btns .u-btn,.fep-add .u-btn,.sgtab.on,.nen-b,.nen-more,.chips button):not(:disabled):active{box-shadow:0 0 0 var(--ks)}
 
-/* 03. いいねアニメ（DL済・★保存の弾け演出） */
-@keyframes likeBurst{
-  0%{transform:scale(1)}
-  35%{transform:scale(1.22) rotate(-5deg)}
-  68%{transform:scale(.94) rotate(2deg)}
-  100%{transform:scale(1) rotate(0)}
-}
-@keyframes likeRing{
-  0%{transform:scale(.7);opacity:.9}
-  100%{transform:scale(1.85);opacity:0}
-}
-.u-chip.mudl{position:relative}
-.u-chip.mudl.is-burst,.is-burst{animation:likeBurst .42s cubic-bezier(.2,.9,.3,1.2)}
-.u-chip.mudl.is-burst::after{
-  content:"";position:absolute;inset:-3px;border-radius:var(--r-full);
-  border:2px solid var(--u-accent);pointer-events:none;animation:likeRing .45s ease-out forwards;
-}
-
 /* 04. プログレスリング（シリーズ達成率の円形リング） */
 .srcard-row{display:flex;align-items:center;gap:12px}
 .srcard-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -2567,20 +2545,8 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .sring b{position:absolute;font-family:var(--fn);font-size:var(--fs-xs);font-weight:900;color:var(--u-ink);letter-spacing:-.02em}
 .sring.done b{color:var(--u-ok)}
 
-/* 05. チェックアニメ（話数タブのチェック・番組表の「見た」ボタンの描画＆弾み） */
-@keyframes chkPop{
-  0%{transform:scale(.72)}
-  55%{transform:scale(1.24)}
-  100%{transform:scale(1)}
-}
-@keyframes chkDraw{
-  0%{stroke-dashoffset:18}
-  100%{stroke-dashoffset:0}
-}
-.tl.seen .tld{animation:chkPop .32s cubic-bezier(.2,1.1,.3,1)}
-.tl.seen .tld svg path{stroke-dasharray:18;stroke-dashoffset:0;animation:chkDraw .28s ease-out .04s both}
-.wc-tick.is-chk{animation:chkPop .32s cubic-bezier(.2,1.1,.3,1);background:var(--seen)}
-.wc-tick.is-chk .ck path{stroke-dasharray:18;animation:chkDraw .28s ease-out .04s both}
+/* 05. 番組表の「見た」ボタン：押したら色だけ変わる（弾み・線を描く動きはなし） */
+.wc-tick.is-chk{background:var(--seen)}
 
 /* 08. スケルトンスクリーン（起動時の骨組み＆画像読み込み中のきらめき。画像のきらめきは3回で止める：読み込めない画像でずっと動かないように） */
 @keyframes skelShimmer{
@@ -2603,16 +2569,10 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
   background-size:200% 100%;animation:skelShimmer 1.4s ease-in-out 3;
 }
 
-/* 09. トースト通知（下からポヨンと出るバウンス演出） */
-@keyframes toastPop{
-  0%{opacity:0;transform:translate(-50%,16px) scale(.92)}
-  65%{opacity:1;transform:translate(-50%,-3px) scale(1.02)}
-  100%{opacity:1;transform:translate(-50%,0) scale(1)}
-}
-.u-toast{
-  border:2px solid var(--k);box-shadow:2px 2px 0 var(--ks);
-  animation:toastPop .28s cubic-bezier(.2,1.1,.3,1) both;
-}
+/* 09. トースト通知（動きはなし。そのまま出す） */
+.u-toast{border:2px solid var(--k);box-shadow:2px 2px 0 var(--ks)}
+/* スマホ・iPad：通知は画面の上に出す（下だとメニューや詳細の下のボタンに重なるため） */
+@media (max-width:899px){.u-toast{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto}}
 
 /* 13. 通知バッジ（絞り込みの件数が変わったときだけポヨンと弾む） */
 @keyframes badgePop{
@@ -2622,13 +2582,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 }
 .fsh-n.pop{animation:badgePop .3s cubic-bezier(.2,1.2,.3,1) both}
 
-/* 画面の切り替え（View Transitions）：前の画面がすっと消えて、新しい画面が少し下からふわっと出る。左のメニュー・下のメニュー・上の帯は動かさない */
-::view-transition-old(root){animation:vtOut .14s ease-in both}
-::view-transition-new(root){animation:vtIn .24s cubic-bezier(.2,.8,.2,1) both}
-@keyframes vtOut{to{opacity:0}}
-@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
-#sb{view-transition-name:rail}
-#bnav{view-transition-name:dock}
 /* モーション軽減設定（iPhoneの「視差効果を減らす」など）：すべての動きを止める */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

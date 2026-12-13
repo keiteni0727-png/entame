@@ -57,15 +57,6 @@ const LIST_ACTIONS = [
       const songs = songsOf(it).map((x, i) => (i === +k ? { ...x, dl: !x.dl } : x));
       const turnedOn = songs[+k].dl;
       saveTitle(id, { songs }, turnedOn ? "DL済みにしました" : "未DLに戻しました");
-      if (turnedOn) {
-        requestAnimationFrame(() => {
-          const btn = document.querySelector(`[data-mudl="${CSS.escape(key)}"]`);
-          if (btn) {
-            btn.classList.add("is-burst");
-            setTimeout(() => btn.classList.remove("is-burst"), 480);
-          }
-        });
-      }
     },
   ],
 ];

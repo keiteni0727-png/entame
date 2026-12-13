@@ -1173,7 +1173,7 @@ document.addEventListener(
       if (!wasX && state.mode === d.gpm) return scrollTo({ top: 0, behavior: "smooth" });
       lhOpen = false;
       setMode(d.gpm);
-      return goVT();
+      return go();
     }
     if (d.gpw) {
       gpClose();
@@ -1181,7 +1181,7 @@ document.addEventListener(
       if (!wasX && wkx.cour === d.gpw) return scrollTo({ top: 0, behavior: "smooth" });
       wkx.cour = d.gpw;
       wkxSave();
-      return goVT();
+      return go();
     }
     if (d.gpick) return gpk ? gpClose() : gpOpen("head");
     /* メニューの「番組表」「ライブラリ」「コレクション」：ほかの画面からなら前に見ていたもの（ジャンル・今週／来クール）を開くだけ。もう一度押すと選ぶメニュー */
@@ -1193,7 +1193,7 @@ document.addEventListener(
     if (wasX || NAV_OF(state.mode) !== g) {
       lhOpen = false;
       setMode(g === "w" ? "w" : navLast[g]);
-      goVT();
+      go();
     } else gpOpen("nav", g);
   },
   true,
