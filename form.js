@@ -257,6 +257,10 @@ function formHtml() {
     <form id="titleF"${upcoming(f) ? ' class="fup"' : ""} novalidate>${body}
     <div class="ffoot">${f.only === "relb" && f.rbK !== "new" ? `<button type="button" class="u-btn sm txt danger delsm" id="rbDel" aria-label="この関連作品を削除">削除</button>` : ""}<button type="button" class="u-btn" data-back="1">キャンセル</button><button class="u-btn pri primary" type="submit">保存する</button></div></form>`;
   }
+  /* 作品情報の入力：詳細と同じ色つきアイコンのタイルにまとめる（放送・期間・放送局・配信と公式サイト）。中が空のタイルは出さない */
+  const tile = (ic, h, body) => (body.replace(/<div class="frow3 full">\s*<\/div>/g, "").trim() ? `<div class="ftile"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic]}</i><div class="ftile-b"><b class="ftile-h">${h}</b><div class="fgrid">${body}</div></div></div>` : "");
+  const infoTiles = (P, f) =>
+    `<div class="ftiles">${tile("time", f.media === "stream" ? "配信" : f.media === "movie" ? "公開" : "放送", P.mtype + P.time)}${tile("per", f.media === "movie" ? "公開日" : "期間", P.from + P.cours)}${tile("st", "放送局", P.mst)}${tile("lnk", "配信・公式サイト", P.mvod + P.vurl + P.url)}</div>`;
   /* 上：タイトル、その下にジャンル・ステータス（色付きの札。押すと選択肢が開く） */
   const KINDS = [
     ["a", "アニメ", "ka"],
@@ -272,7 +276,7 @@ function formHtml() {
      話数（話数の編集。貼り付けもここ）・主題歌・シリーズのタブ、いちばん下に削除。保存・キャンセルは詳細の上の段 */
   if (f.full) {
     const it = items.find(x => x.id === f.id);
-    const info = `<div class="fsec ftbl"><div class="fgrid">${P.mtype + P.mst + P.from + P.time + P.cours + P.mvod + P.vurl + P.url}</div></div>`;
+    const info = infoTiles(P, f);
     const mu = `<div class="fnote-mu">${sgNoneBox() ? `<div class="fnote-top">${sgNoneBox()}</div>` : ""}<div class="fgrid">${P.songs}</div><div class="links"><button type="button" class="u-chip add epadd" data-relbadd="1">＋ 関連作品を追加</button></div></div>`;
     const ep = `<div id="epArea">${!it ? "" : subPaste ? subPasteHtml(it) : arcEdit ? arcEditHtml() : slotEdit ? slotEditHtml(it) : epEdit ? epEditorHtml(it) : ""}</div>`;
     const epCnt = epEdit ? epEdit.list.length : 0;
@@ -308,7 +312,7 @@ function formHtml() {
             ? `<div class="fnote-mu">${sgNoneBox() ? `<div class="fnote-top">${sgNoneBox()}</div>` : ""}<div class="fgrid">${P.songs}</div>${f.id ? `<div class="links"><button type="button" class="u-chip add epadd" data-relbadd="1">＋ 関連作品を追加</button></div>` : ""}</div>`
             : ftab === "sr"
               ? `<div class="fsec ftbl"><div class="fgrid">${P.series}</div></div>`
-              : `<div class="fsec ftbl"><div class="fgrid">${P.mtype + P.mst + P.from + P.time + P.cours + P.mvod + P.vurl + P.url}</div></div>`;
+              : infoTiles(P, f);
       return `<div class="dnote-wrap fnote-wrap">
         <div class="dtabs dnote-tabs fnote-tabs" role="tablist">
           <button type="button" role="tab" data-ftab="info" aria-selected="${ftab === "info"}">作品情報</button>

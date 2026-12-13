@@ -1540,10 +1540,13 @@ select#arcJump{cursor:pointer;-webkit-appearance:none!important;appearance:none!
 }
 /* ===== 作品の編集：タイトル・ジャンルとステータスの札・表の形の段 ===== */
 .fhead{display:grid;gap:8px;margin:4px 0 10px}
-.ftitle{width:100%;height:var(--h-in);box-sizing:border-box;border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-m);padding:0 12px;font:inherit;font-size:var(--fs-l);font-weight:700}
-.fchips{display:flex;gap:6px;flex-wrap:wrap}
+/* 追加・編集の上：タイトルは下に点線だけの大きな文字、その下にジャンル（大きな文字）とステータス（右端の札）、下に太い線（詳細の見出しと同じ形） */
+.ftitle{width:100%;height:auto;box-sizing:border-box;border:0;border-bottom:2px dashed var(--u-strong);background:none;color:var(--u-ink);border-radius:0;padding:4px 0 6px;font:inherit;font-size:var(--fs-xl,20px);font-weight:900}
+.ftitle:focus{outline:none;border-bottom-color:var(--u-accent)}
+.fchips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--u-ink)}
+.fhead .fchip[data-fx="kind"]{--chip-bg:transparent;--chip-fg:var(--u-ink);max-width:none;padding:0 4px 0 0;border:0;font-family:var(--fd);font-weight:400;font-size:var(--fs-l)}
+.fhead .fchip[data-fx="status"]{margin-left:auto}
 .fhead .fchip{--chip-fg:#fff}
-.fhead .fchip.ka{--chip-bg:var(--anime)}.fhead .fchip.kd{--chip-bg:var(--drama)}.fhead .fchip.kf{--chip-bg:var(--movie)}.fhead .fchip.kr{--chip-bg:var(--stream)}
 .fhead .fchip.s-未視聴{--chip-bg:var(--st-want)}.fhead .fchip.s-次に見る{--chip-bg:var(--st-next);--chip-fg:var(--onpop)}.fhead .fchip.s-視聴中{--chip-bg:var(--st-now)}.fhead .fchip.s-視聴済み{--chip-bg:var(--st-done)}.fhead .fchip.s-見ない{--chip-bg:var(--st-drop)}
 .fchip .fdd-cv{width:14px;height:14px;color:inherit;opacity:.85}
 .fchip[aria-expanded="true"] .fdd-cv{transform:rotate(180deg)}
@@ -2414,6 +2417,16 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
 .dedb{margin-right:auto;padding:4px 12px;border-radius:var(--r-full);background:var(--pop);color:var(--onpop);font-size:var(--fs-s);font-weight:900}
 .edacts .edpaste{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .dfull .fhead{margin-top:8px}
+/* 追加・編集の作品情報：詳細と同じ色つきアイコンのタイル（放送・期間・放送局・配信と公式サイト） */
+.ftiles{display:flex;flex-direction:column;gap:8px}
+.ftile{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;padding:12px;border-radius:16px;background:var(--u-chip)}
+.ftile .dinfo-ic{grid-area:auto}
+.ftile-b{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ftile-h{display:flex;align-items:center;min-height:32px;font-size:var(--fs-s);font-weight:900;color:var(--u-ink)}
+.ftile .fgrid{gap:10px;margin:0}
+.ftile .field>span,.ftile .field>label>span{font-size:var(--fs-xs)}
+.ftile :is(input:not([type=checkbox]),.fdd){background:var(--u-surface)}
+.fnote .ftiles,.dinfo .ftiles{margin:0}
 
 .dnote-wrap{margin-top:12px}
 /* 左右に10pxはみ出して背景を広げる（スクロールしたとき、下の枠の影が右からのぞかないように） */
