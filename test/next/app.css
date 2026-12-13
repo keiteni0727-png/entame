@@ -2426,10 +2426,38 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
 .ftile-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ftile .fgrid{gap:8px;margin:0}
 .ftile .field>span,.ftile .field>label>span{font-size:var(--fs-xs)}
-/* 短い項目（放送形態・時間・開始日など）は、名前と入力欄を1行に */
-.ftile .field:not(.full):has(>input,>.fdd,>.dtw){grid-template-columns:max-content minmax(0,1fr) auto;align-items:center;column-gap:12px}
-.ftile .field:not(.full):has(>input,>.fdd,>.dtw)>:is(span:first-child,label.field){grid-column:1;white-space:nowrap}
-.ftile .field:not(.full):has(>.nofl input:checked)>.nofl{grid-column:2;justify-self:start}
+/* 項目は「名前｜入力欄｜なし」の1行。説明（配信URLのサイト名）は入力欄の下。広い画面は短い項目（放送形態と時間・放送局と放送枠）を2つ横に */
+.ftile .fgrid{grid-template-columns:minmax(0,1fr)}
+.ftile .frow3{display:contents}
+.ftile :is(.fgrid,.frow3)>.field{--fl:62px;display:grid;grid-template-columns:var(--fl) minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:4px;margin:0}
+.ftile :is(.fgrid,.frow3)>.field>*{order:0;grid-column:2}
+.ftile :is(.fgrid,.frow3)>.field>:is(span:first-child,label.field:first-child){grid-column:1;grid-row:1;line-height:var(--lh-h);white-space:nowrap}
+.ftile :is(.fgrid,.frow3)>.field>.nofl{grid-column:3;grid-row:1}
+.ftile :is(.fgrid,.frow3)>.field:has(>.nofl input:checked)>.nofl{grid-column:2;justify-self:start}
+.ftile .vurl-hint{grid-column:2/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftile .fl-sub{display:block;font-size:.9em;font-weight:700}
+.ftile .vurl-hint:empty{display:none}
+@media (max-width:599px){
+  /* スマホ：入力欄を広く。アイコンを小さく、「なし」は四角の下に字 */
+  .ftile{grid-template-columns:26px minmax(0,1fr);column-gap:8px;padding:10px}
+  .ftile .dinfo-ic{width:26px;height:26px;border-radius:9px}
+  .ftile .dinfo-ic svg{width:15px;height:15px}
+  .ftile :is(.fgrid,.frow3)>.field{--fl:60px;column-gap:8px}
+  .ftile .field>.nofl{flex-direction:column;gap:1px;font-size:var(--fs-xs)}
+  .ftile .field:has(>.nofl input:checked)>.nofl{flex-direction:row;gap:5px}
+  /* 放送形態と時間は、名前を上にして2つ横に */
+  .ft-time .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  .ft-time .fgrid>.field:not(.full),.ft-time .frow3>.field{grid-template-columns:minmax(0,1fr) auto;column-gap:6px}
+  .ft-time :is(.fgrid,.frow3)>.field>*{grid-column:1;grid-row:2}
+  .ft-time :is(.fgrid,.frow3)>.field>:is(span:first-child,label.field:first-child){grid-column:1/-1;grid-row:1}
+  .ft-time :is(.fgrid,.frow3)>.field>.nofl{grid-column:2;grid-row:2}
+  .ft-time :is(.fgrid,.frow3)>.field:has(>.nofl input:checked)>.nofl{grid-column:1}
+}
+@media (min-width:600px){
+  .ftile :is(.fgrid,.frow3)>.field{--fl:76px}
+  .ftile .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .ftile .fgrid>.field.full,.ftile .fgrid>.field:only-child{grid-column:1/-1}
+}
 .ftile :is(input:not([type=checkbox]),.fdd){background:var(--u-surface)}
 .fnote .ftiles,.dinfo .ftiles{margin:0}
 
