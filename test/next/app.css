@@ -2051,10 +2051,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .sled .slsug p{margin:0 0 6px}
 .edacts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .edact{flex:none}
-/* 話数の編集の「その他」など：開くボタンの矢印は下向き（開いているときは上向き）。右向きだと別の画面へ移るように見えるため */
-.edact .chev{display:inline-grid;place-items:center;margin-right:-4px}
-.edact .chev>.fic,.edact[aria-expanded="true"] .chev>.fic{width:12px;height:12px;transform:rotate(90deg);transition:transform .15s}
-.edact[aria-expanded="true"] .chev>.fic{transform:rotate(-90deg)}
 .hpaste{width:var(--h-s);padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center}
 .edpan{flex-basis:100%;display:flex;flex-direction:column;gap:4px;padding:4px 0 4px 10px;border-left:2px solid var(--u-line);margin-left:4px}
 .edaddb{margin:10px 0 14px;display:flex;gap:8px;align-items:center}
@@ -2088,7 +2084,8 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* 選択リスト：最後の項目が枠の下端に張り付かないよう下に余白 */
 :is(#pkPop,#ddPop).popmode .dd-list{padding-bottom:6px}
 /* 放送クール：矢印ボタンはほかの入力欄と同じ高さで中央に（縦に伸びない） */
-.fdd.cour-dd{flex:none;width:auto;justify-content:flex-end;padding-left:10px;align-self:center;height:var(--h-in)}
+/* ほかのクール（候補にないクール・通年）を選ぶ ▾：めったに使わないので枠なしの小さな矢印だけ */
+.cours .fdd.cour-dd{flex:none;width:auto;justify-content:center;align-self:center;height:28px;min-height:28px;padding:0 4px;border:0;background:transparent;color:var(--u-sub)}
 /* 放送クール（スマホ幅）：項目名を上に、操作を下の段に広く取る（チップが欄に収まる） */
 @media (max-width:699px){
   .ftbl .fgrid>.field:has(>.cours),.ftbl .frow3>.field:has(>.cours){grid-template-columns:minmax(0,1fr) auto}
@@ -2481,12 +2478,9 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
   .ftile :is(.fgrid,.frow3)>.field{--fl:60px;column-gap:8px}
   .ftile .field>.nofl{flex-direction:column;gap:1px;font-size:var(--fs-xs)}
   .ftile .field:has(>.nofl input:checked)>.nofl{flex-direction:row;gap:5px}
-  /* 放送クールは名前を上にして、クールの札を横いっぱいに（札が縦に積まれないように） */
-  .ftile :is(.fgrid,.frow3)>.field:has(>.cours){grid-template-columns:minmax(0,1fr) auto}
-  .ftile :is(.fgrid,.frow3)>.field:has(>.cours)>span:first-child{grid-column:1/-1}
-  .ftile :is(.fgrid,.frow3)>.field:has(>.cours)>.cours{grid-column:1;grid-row:2}
-  .ftile :is(.fgrid,.frow3)>.field:has(>.cours)>.nofl{grid-column:2;grid-row:2}
-  .ftile .fdd.cour-dd{height:30px;padding:0 6px}
+  /* 放送クール：候補の札（＋次のクール）を小さくして、付いているクールと1行に収める */
+  .ftile .cours .sugbtn{height:24px;padding:0 8px;font-size:var(--fs-xs)}
+  .ftile .cours-l{gap:4px 6px}
   /* 放送形態と時間は、名前を上にして2つ横に */
   .ft-time .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
   .ft-time .fgrid>.field:not(.full),.ft-time .frow3>.field{grid-template-columns:minmax(0,1fr) auto;column-gap:6px}
