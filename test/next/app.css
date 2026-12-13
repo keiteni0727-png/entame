@@ -284,7 +284,8 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
 /* ボタンの大きさ・形は共通部品（u-btn）。枠線だけのボタンは、下の色を透かす */
 /* 詳細・編集画面のシート（画面の真ん中に出す・カードと同じ太枠で統一） */
 .sheet,.sheet.form{top:50%;bottom:auto;left:50%;right:auto;width:calc(100% - 24px);max-width:720px;transform:translate(-50%,-50%);max-height:calc(100% - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding-bottom:0;animation:none;border:2px solid var(--k);border-radius:var(--r-card);box-shadow:none}
-.sheet:not(.form){max-width:660px;background:var(--u-bg)}
+/* 作品詳細は上をそろえて出す（真ん中にそろえると、タブを切り替えて中身の高さが変わるたびに全体が上下に動くため） */
+.sheet:not(.form){top:calc(24px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:660px;background:var(--u-bg)}
 .fgrid{display:grid;gap:10px;margin-top:6px}
 .field{display:grid;gap:4px;min-width:0;align-content:start}
 .field>span{font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
