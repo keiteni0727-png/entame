@@ -358,23 +358,10 @@ const VIEW_IC = {
 /* グリッド／リストの切り替え：ツールバー右端の「表示」メニューの中に入れる（view.js の vmenuHtml が印から作る） */
 const viewTog = (cur, attr) => `<span class="vtog" data-attr="${attr}" data-cur="${cur === "grid" ? "grid" : "list"}"></span>`;
 const gridSeal = (it, attr) => (s => (s ? `<span class="pseal s-${esc(s)}">${esc(stLabel(s))}</span>` : ""))(attr === "data-yt" ? ytSt(it) || UNSEEN : attr === "data-id" ? it.s : "");
-/* 番組表のカードの進み具合（ライブラリのグリッドには出さない） */
-const gridProg = (it, attr) => {
-  if (attr !== "data-id") return "";
+/* 番組表のカードの左上の札：見た話数／全話数（話数のない作品は出さない） */
+const gridEps = it => {
   const l = countable(episodes(it));
-  /* 映画は進み具合の代わりに公開日（見たら「見た」） */
-  if (!l.length && mediaOf(it).media === "movie") {
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(it.from || ""));
-    const t = it.s === "視聴済み" ? "✓ 見た" : m ? `${m[1]}/${+m[2]}/${+m[3]} 公開` : "公開日未定";
-    return `<span class="pprog pdate"><b class="inum">${t}</b></span>`;
-  }
-  /* 話数のない作品（1話だけの作品など）は、視聴済みなら 1/1、それ以外は 0/1 */
-  if (!l.length) {
-    const d = it.s === "視聴済み" ? 1 : 0;
-    return `<span class="pprog"><span class="pbar"><i style="width:${d * 100}%"></i></span><b class="inum">${d}/1</b></span>`;
-  }
-  const w = l.filter(e => e.w).length;
-  return `<span class="pprog"><span class="pbar"><i style="width:${Math.round((w / l.length) * 100)}%"></i></span><b class="inum">${w}/${l.length}</b></span>`;
+  return l.length ? `<span class="pseal k7n">${l.filter(e => e.w).length}/${l.length}話</span>` : "";
 };
 /* 画像の左下の札：作品は放送形態（TV・映画・OVAなど）、YouTubeは投稿者 */
 const gridTag = (it, attr) => {

@@ -299,8 +299,6 @@ html.fdopen{overflow:hidden}
 .vtabs .gall svg{width:16px;height:16px}
 @media (hover:hover){.vtabs .gall:hover{border-color:var(--u-strong);color:var(--u-ink)}}
 .u-app .pgrid.sgrid{padding-top:16px;padding-right:16px}
-/* 進み具合の単位（話・作品） */
-.pprog .inum small{margin-left:1px;font:700 var(--fs-xs) var(--u-f);color:var(--u-sub)}
 .lhsec{font:900 var(--fs-m)/var(--lh-h) var(--u-f);letter-spacing:.04em;color:var(--u-ink)}
 @media (max-width:600px){.vtabs .gall{width:40px;padding:0;justify-content:center}.vtabs .gall span{display:none}}
 /* ===== 8回目：タブのボタンは「次に見る」の種類のボタンと同じ大きさ・形 ===== */

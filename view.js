@@ -362,11 +362,10 @@ function weekCell(x, i, isNext, onAir, past) {
   const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
   const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : "";
   const nb = nextInfo(i).back.length;
-  const back = nb ? `<span class="k7b">未視聴 ${nb}話分</span>` : spUnseen(i) ? `<span class="k7b">未視聴</span>` : "";
-  const nextEp = e && !e.w && !aired(e) ? `<small class="k7s">次回 ${esc(e.n)}</small>` : "";
+  const back = nb ? `<span class="pbot"><span class="k7b">未 ${nb}話</span></span>` : spUnseen(i) ? `<span class="pbot"><span class="k7b">未視聴</span></span>` : "";
   const img = posterTag(i, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`;
   return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}"><span class="k7t">${time}</span>
-    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${back}<span class="pimg">${img}</span><span class="pttl jbr">${jbr(i.t)}</span>${gridProg(i, "data-id").replace(/(<b class="inum">\d+\/\d+)(<\/b>)/, "$1<small>話</small>$2")}${nextEp}</button></div>`;
+    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${gridEps(i)}<span class="pimg">${img}${back}</span><span class="pttl jbr">${jbr(i.t)}</span></button></div>`;
 }
 function weekTable(g, liveIds, nxId, nowMs) {
   const t0 = t0Today();
@@ -384,7 +383,9 @@ function weekTable(g, liveIds, nxId, nowMs) {
       return `<h2 class="k7h${today ? " today" : ""}"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>`;
     })
     .join("");
-  const cols = days.map(x => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map(cell(x)).join("") : `<p class="k7e">放送なし</p>`}</section>`).join("");
+  /* 列（曜日）の中身は表の升目に直接置き、同じ段のカードは高さをそろえる（.k7col は display:contents）。c列目・r段目を指定する */
+  const at = (c, r) => `style="grid-column:${c + 1};grid-row:${r + 1}" `;
+  const cols = days.map((x, c) => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map((i, r) => cell(x)(i).replace('<div class="k7c', `<div ${at(c, r)}class="k7c`)).join("") : `<p ${at(c, 0)}class="k7e">放送なし</p>`}</section>`).join("");
   const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
   return `<div class="wk7 wk7p"><div class="k7g k7hd">${heads}</div><div class="k7g">${cols}</div>${more}</div>`;
 }

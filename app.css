@@ -1783,11 +1783,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .pseal.s-視聴中{background:var(--st-now);color:#fff}
 .pseal.s-視聴済み{background:var(--st-done);color:#fff}
 .pseal.s-見ない{background:var(--st-drop);color:#fff}
-/* 進み具合（番組表のカードだけ） */
-.pprog{display:flex;align-items:center;gap:6px;margin-top:auto;padding:0 8px 8px}
-.pbar{flex:1;min-width:0;height:8px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-surface);overflow:hidden}
-.pbar i{display:block;height:100%;background:var(--u-accent)}
-.pprog b{flex:none;font-family:var(--fn);font-weight:800;font-size:var(--fs-xs);color:var(--u-sub)}
 @media (hover:hover){.pcell:hover{border-color:var(--u-accent)}}
 .pcell:active .pimg{opacity:.85}
 .cgroup .pgrid{margin-top:-4px}
@@ -2195,7 +2190,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 }
 /* --- PC（幅1280px以上）の番組表：今日から7日分を7列の表に（view.js の weekTable）。それより狭いと1日ずつ（曜日タブ）。
    今週の表（.wk7p）は横幅をライブラリと同じにし、7列をライブラリのグリッドの7列（.pgrid の --gc:7・すき間20）に重ねる。
-   カードはライブラリと同じ .pcell。番組表だけ：上の時刻・NEXT／ON AIR・放送済みで見ていない話数の札（.k7b）。
+   カードはライブラリと同じ .pcell。番組表だけ：上の時刻・NEXT／ON AIR・左上に見た話数／全話数（.k7n）・左下に放送済みで見ていない話数（.k7b「未 N話」）。
    来クールの表（.nc-pc）も同じ横幅で、月〜日と未定の8列（カードは season.css の .ncg） --- */
 .wk7{display:none}
 @media (min-width:1280px){
@@ -2216,21 +2211,23 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .k7more .k7h{display:inline-flex;min-width:180px}
   .k7mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:start}
   /* 今週の表 */
-  .wk7p :is(.k7g,.k7mg){gap:28px 20px;padding:0 10px;margin-left:-6px;margin-right:-6px}
-  .wk7p .k7col{display:flex;flex-direction:column;gap:24px}
+  .wk7p :is(.k7g,.k7mg){align-items:stretch;gap:24px 20px;padding:0 10px;margin-left:-6px;margin-right:-6px}
+  .wk7p .k7col{display:contents}
+  .wk7p .k7e{align-self:start}
   .wk7p .k7h{margin:0}
   .k7g.k7hd{row-gap:0;margin-bottom:16px}
   .wk7p .k7more{margin-top:32px}
   .wk7p .k7more .k7h{margin-bottom:16px}
   .k7c{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .k7c>.pcell{flex:1}
   .k7c.past{opacity:.6}
   .k7t{font:900 var(--fs-l)/var(--lh-1) var(--fn);color:var(--u-accent);font-variant-numeric:tabular-nums}
   .k7c.live .k7t{color:var(--u-live)}
   .k7c.live .pcell{border-color:var(--u-live)}
   .k7p .wc-seal{top:-8px;right:-6px;z-index:2;font-size:var(--fs-xs);padding:1px 7px}
-  /* 放送済みで見ていない話数：ライブラリのステータスの札と同じ場所・形 */
-  .k7b{position:absolute;z-index:1;left:-6px;top:10px;transform:rotate(-8deg);padding:2px 8px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--u-accent);color:var(--u-on);font-size:var(--fs-xs);font-weight:900;line-height:var(--lh-h);white-space:nowrap;pointer-events:none}
-  .k7s{margin-top:-4px;padding:0 8px 8px;color:var(--u-sub);font-size:var(--fs-xs);font-weight:700}
+  /* 左上：見た話数／全話数（ライブラリのステータスの札と同じ場所・形）。左下：放送済みで見ていない話数「未 N話」（ライブラリの放送形態の札と同じ場所） */
+  .k7n{background:var(--u-surface);color:var(--u-ink)}
+  .k7b{padding:1px 6px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-accent);color:var(--u-on);font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap}
 }
 /* --- YouTubeの詳細の見出し：上に少し傾けた横長の画像（太枠＋影）、その下にラベル・タイトル・YouTubeで見る／まとめ動画 --- */
 .yhx .yimg{display:block;width:calc(100% - 8px);aspect-ratio:16/9;margin:6px 0 16px 4px;padding:0;border:2px solid var(--k);border-radius:var(--r-l);box-shadow:none;overflow:hidden;background:var(--u-soft);transform:rotate(-1.5deg);cursor:zoom-in}
