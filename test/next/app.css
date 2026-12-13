@@ -2538,22 +2538,14 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 /* 05. 番組表の「見た」ボタン：押したら色だけ変わる（弾み・線を描く動きはなし） */
 .wc-tick.is-chk{background:var(--seen)}
 
-/* 08. スケルトンスクリーン（起動時の骨組み＆画像読み込み中のきらめき。画像のきらめきは3回で止める：読み込めない画像でずっと動かないように） */
+/* 08. 起動時の読み込み画面（アイコンと「読み込み中」だけ。アイコンがゆっくり明滅するだけの軽い動き）と、画像の読み込み中のきらめき（3回で止める） */
 @keyframes skelShimmer{
   0%{background-position:-200% 0}
   100%{background-position:200% 0}
 }
-.skel-wrap{padding:10px 0 24px;display:flex;flex-direction:column;gap:12px}
-.skel-bone{
-  background:linear-gradient(90deg,var(--u-soft) 25%,var(--u-surface) 50%,var(--u-soft) 75%);
-  background-size:200% 100%;animation:skelShimmer 1.3s ease-in-out infinite;border-radius:var(--r-m);
-}
-.skel-head{display:flex;gap:10px;align-items:center}
-.skel-bar{display:flex;gap:6px;align-items:center}
-.skel-card{
-  display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--u-line);
-  border-radius:var(--r-l);background:var(--u-surface);
-}
+@keyframes ldPulse{50%{opacity:.45}}
+.skel-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:60vh;color:var(--u-sub);font:700 var(--fs-m)/var(--lh-1) var(--u-f)}
+.skel-wrap img{width:72px;height:72px;border:2px solid var(--k);border-radius:var(--r-card);box-shadow:4px 4px 0 var(--ks);animation:ldPulse 1.6s ease-in-out infinite}
 .pimg:has(.pimgi:not([src])),.thb:has(img:not([src])){
   background:linear-gradient(90deg,var(--u-soft) 25%,var(--u-surface) 50%,var(--u-soft) 75%);
   background-size:200% 100%;animation:skelShimmer 1.4s ease-in-out 3;
