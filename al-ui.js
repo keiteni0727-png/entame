@@ -605,7 +605,6 @@ async function alRefresh(force) {
   alFeedBusy = false;
   /* 来クール・おすすめを開いていれば描き直す（つながらなかったときも「もう一度」を出すため） */
   if ((al || !alFeed) && ((state.mode === "w" && wkx.cour === "next") || rcOn())) render();
-  else if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
   alNotesRedraw();
 }
 /* AniList につながらなかった（控えもない）ときの表示 */
@@ -682,16 +681,6 @@ function alNotesCalc() {
     Object.assign(x.seq, { tag: movie ? "劇場版" : tag, why: movie ? "映画" : why });
   });
   return out.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.r - b.r));
-}
-/* 番組表の上の札：未登録の続編の件数 */
-/* 番組表の見出しの右：今週／来クールの切り替え（前の「新作チェック」の札の場所） */
-function alNoteBtn() {
-  return `<span class="u-seg nc-sw" role="group" aria-label="表示する番組表">${[
-    ["now", "今週"],
-    ["next", "来クール"],
-  ]
-    .map(([v, t]) => `<button type="button" data-wkc="${v}" aria-pressed="${wkx.cour === v}">${t}</button>`)
-    .join("")}</span>`;
 }
 const AL_DOW = "日月火水木金土";
 /* 開始日：12/5（金）〜／1月中／2027年春／未定。short＝ポスターの下の短い形（12/5・1月） */
@@ -970,7 +959,6 @@ const AL_NOTE_ACTIONS = [
       saveMaster();
       alPop = "";
       alOpenNotes();
-      if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
       toast("この作品を非表示にしました（もう出しません）");
     },
   ],
@@ -1351,7 +1339,6 @@ const AL_REC_ACTIONS = [
       recStore();
       recDrawPop();
       recDrawList();
-      if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
       toast("この作品を非表示にしました（もう出しません）");
     },
   ],

@@ -73,6 +73,14 @@ function ncCard(x) {
   return `<div class="nc-c nc2${x.own ? " own" : ""}${x.hid ? " hid" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}" data-nc="info" role="button" tabindex="0" aria-label="「${esc(alTitle(m))}」のくわしい情報">
     ${alImg(m, "nc-i")}<span class="nc-x"><span class="nc-tr"><span class="nc-t${x.k === "d" ? " net" : ""}">${esc(top)}</span><span class="nc-tag${x.seq ? " seq" : m.score ? "" : " none"}">${esc(tag)}</span>${m.popularity ? `<span class="nc-pop">リスト${esc(alPopFmt(m.popularity))}</span>` : ""}${st}</span><b class="jbr">${jbr(alTitle(m))}</b>${sub.length ? `<small>${sub.map(t => `<span>${esc(t)}</span>`).join("")}</small>` : ""}</span></div>`;
 }
+/* PC の表のカード：ライブラリのグリッド（小）と同じ形。上に開始日と時刻、ポスターに新作・続編の札、下にタイトルだけ */
+function ncCell(x) {
+  const m = x.m;
+  const tag = x.seq ? x.seq.tag : "新作";
+  const st = x.own ? `<span class="ncg-st own">登録済み</span>` : x.hid ? `<span class="ncg-st">見ない</span>` : "";
+  return `<div class="ncg${x.own ? " own" : ""}${x.hid ? " hid" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}" data-nc="info" role="button" tabindex="0" aria-label="「${esc(alTitle(m))}」のくわしい情報">
+    <span class="ncg-w">${esc(ncStart(m))}${x.sl.hm ? `<b>${esc(x.sl.hm)}</b>` : ""}</span><span class="ncg-p"><span class="ncg-tag${x.seq ? " seq" : ""}">${esc(tag)}</span><span class="pimg">${alImg(m, "ncg-im")}${st}</span></span><span class="pttl jbr">${jbr(alTitle(m))}</span></div>`;
+}
 /* ドラマの放送局を TMDB に聞く（控えに残す）。届いたら描き直す */
 const ncNetBusy = new Set();
 function ncNetsLoad(l) {
@@ -99,7 +107,7 @@ function ncNetsLoad(l) {
 function renderNextCour() {
   if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
   const c = ncCour();
-  const head = `<div class="whd"><div class="whd-t"><h1>来クールの番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
+  const head = weekHead();
   const all = ncList();
   if (!all) return head + (alFailing() ? alFailHtml() : `<p class="empty">AniListから来クールの番組を読み込み中…</p>`);
   const kOf = k => all.filter(x => x.k === k && (wkx.hid || !x.hid));
@@ -119,9 +127,9 @@ function renderNextCour() {
   const days = DOW.map((t, d) => ({ d, t, l: by(d) }));
   const tbd = by(-1);
   const cnt = x => x.l.filter(y => !y.hid).length;
-  /* PC：月〜日の7列＋曜日未定 */
-  const cols = days.map(x => `<section class="k7col nc-col" aria-label="${x.t}曜日"><h2 class="k7h"><b>${x.t}</b>${cnt(x) ? `<i>${cnt(x)}本</i>` : ""}</h2>${x.l.length ? x.l.map(ncCard).join("") : `<p class="k7e">なし</p>`}</section>`).join("");
-  const more = tbd.length ? `<section class="k7more nc-more"><h2 class="k7h"><b>曜日・時間未定</b><i>${tbd.filter(y => !y.hid).length}本</i></h2><div class="k7mg">${tbd.map(ncCard).join("")}</div></section>` : "";
+  /* PC：月〜日と曜日未定の8列（横幅はライブラリと同じ） */
+  const col = (t, cl, n, lab) => `<section class="k7col nc-col" aria-label="${lab}"><h2 class="k7h"><b>${t}</b>${n ? `<i>${n}本</i>` : ""}</h2>${cl.length ? cl.map(ncCell).join("") : `<p class="k7e">なし</p>`}</section>`;
+  const cols = days.map(x => col(x.t, x.l, cnt(x), `${x.t}曜日`)).join("") + col("未定", tbd, tbd.filter(y => !y.hid).length, "曜日・時間未定");
   /* スマホ・iPad：アニメ／ドラマの切り替えと曜日のタブを1つの箱（nc-top）にまとめて上に固定。その下にその曜日の一覧 */
   const tabsL = [...days.map(x => [String(x.d), x.t, cnt(x)]), ...(tbd.length ? [["-1", "未定", tbd.filter(y => !y.hid).length]] : [])];
   const today = String((new Date().getDay() + 6) % 7);
@@ -130,7 +138,7 @@ function renderNextCour() {
   const curL = cur === "-1" ? tbd : by(+cur);
   const ph = `<div class="nc-top">${bar}${tabs}</div><section class="nc-day"><div class="wdayhd"><h2>${cur === "-1" ? "曜日・時間未定" : `${DOW[+cur]}曜日`}</h2><small>${curL.filter(y => !y.hid).length}本</small></div>${curL.length ? `<div class="nc-list">${curL.map(ncCard).join("")}</div>` : `<p class="empty">この曜日に始まる番組はありません</p>`}</section>`;
   setTimeout(() => ncNetsLoad(l), 0);
-  return head + bar + note + `<div class="nc-popwrap">${ncPopHtml()}</div><div class="nc-pc"><div class="wk7"><div class="k7g">${cols}</div>${more}</div></div><div class="nc-ph">${ph}</div>`;
+  return head + bar + note + `<div class="nc-popwrap">${ncPopHtml()}</div><div class="nc-pc"><div class="wk7"><div class="k7g">${cols}</div></div></div><div class="nc-ph">${ph}</div>`;
 }
 function ncHide(id, on) {
   const rest = (master.alHide || []).filter(v => String(v) !== String(id));
@@ -139,18 +147,10 @@ function ncHide(id, on) {
   render();
 }
 function ncClick(e) {
-  const t = e.target.closest && e.target.closest("[data-wkc],[data-nck],[data-ncd],[data-nchid],[data-nc]");
+  const t = e.target.closest && e.target.closest("[data-nck],[data-ncd],[data-nchid],[data-nc]");
   if (t && t.dataset.nc === "info" && e.target.closest("a")) return false;
   if (!t) return false;
   const d = t.dataset;
-  if (d.wkc) {
-    if (wkx.cour !== d.wkc) {
-      wkx.cour = d.wkc;
-      wkxSave();
-      goVT();
-    }
-    return true;
-  }
   if (d.nck) {
     wkx.k = d.nck;
     wkxSave();
@@ -323,7 +323,7 @@ function ncPopClose() {
   const id = ncPopId;
   ncPopId = "";
   ncDrawPop();
-  $(`.nc-c[data-alid="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  [...document.querySelectorAll(`[data-alid="${CSS.escape(id)}"][data-nc]`)].find(e => e.offsetParent)?.focus({ preventScroll: true });
 }
 
 /* 下にスクロールしても、各画面の上の操作部分を固定する（見た目は season.css）
