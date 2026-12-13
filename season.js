@@ -165,7 +165,9 @@ function ncClick(e) {
   const x = (ncList() || []).find(n => String(n.m.id) === id);
   if (d.nc === "info") return ncPopOpen(id), true;
   if (d.nc === "pclose") return ncPopClose(), true;
+  /* 見る・見ない：小窓は閉じる（「見る」は追加画面の上に小窓が残っていたため、ここで消す） */
   ncPopId = "";
+  ncDrawPop();
   if (d.nc === "add") {
     /* 見る：AniList（ドラマは TMDB）の情報を入れた追加画面を、ステータス「視聴中」で開く */
     openForm(null);
