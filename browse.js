@@ -1102,7 +1102,7 @@ const vmRestyle = body =>
 function libHeadPlace(body) {
   body = vmRestyle(body);
   const g = NAV_OF(state.mode);
-  if (g === "w" || state.xser || body.includes('class="lhtop"')) return body;
+  if (g === "w" || g === "set" || state.xser || body.includes('class="lhtop"')) return body;
   if (body.includes('<div class="fbar">')) return body.replace('<div class="fbar">', `<div class="fbar lhrow${MODE_NAME[state.mode].length > 5 ? " lhlong" : ""}">${libHead()}<span class="lhsp"></span>`);
   if (body.includes('<div class="nx-bar">')) return body.replace('<div class="nx-bar">', `<div class="nx-bar lhrow">${libHead()}`);
   /* 検索中は見出しを出さない（検索欄を作り直さないため） */

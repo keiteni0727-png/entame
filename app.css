@@ -55,7 +55,9 @@
   ・枠の太さ：押せる物（ボタン・入力欄・プルダウン・切り替え）とカードは 2px / 区切り線・表示だけの札は 1px
   ・影：「押せる」「浮いている」の印。ボタン・表の中の小さいカードは 2px 2px 0、カード・シート・メニューは 4px 4px 0。
       札・シール・見出し・数字の箱・シートの中の囲みには付けない。ぼかした影は使わない
-  ・切り替え（2〜4択）は .u-seg の1種類。ボタンの文字は上下・左右の真ん中に置く */
+  ・切り替え（2〜4択）は .u-seg の1種類。ボタンの文字は上下・左右の真ん中に置く
+  ・画面（番組表・ライブラリ・コレクション・設定）の見出しは、main の一番上・高さ --h-l の行の真ん中（.whd h1 と .lhd）。どの画面も同じ高さに出る
+  ・設定はポップアップにせず、ほかと同じ1つの画面（state.mode = "set"）。メニュー（スマホのドック・PCのレール）は詳細・編集を開いていても隠さない */
 
 /* ----- ボタン：.u-btn ＝ 枠線（ふつうの操作）。形は4つだけ -----
   .pri 塗り（その画面の主な操作。1画面に1つが目安） / （なし）枠線 / .txt 文字だけ（取り消し・補助） / .icon 丸い記号ボタン（✕・‹ ›・＋など）
@@ -592,7 +594,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .ep.next{background:color-mix(in srgb,var(--st-now) 13%,transparent)}
 .ep.next .epn{color:var(--st-now)}
 @media (max-width:600px){
-  .sheet:not(.form){border-radius:var(--r-l);width:calc(100% - 20px);top:calc(56px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 56px - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  .sheet:not(.form){border-radius:var(--r-l);width:calc(100% - 20px);top:calc(56px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 56px - 12px - env(safe-area-inset-top,0px))}
   .sheet:not(.form) .wrap{padding-left:16px;padding-right:16px}
   .sheet:not(.form) .dhead{padding:12px 16px 0}
   .sheet:not(.form) h3{margin:2px 0 4px;font-size:var(--fs-xl)}
@@ -647,7 +649,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .ttl .next{font-size:var(--fs-m)}
 }
 /* 設定（マスタ） */
-.sheet.setsheet{max-width:640px;height:min(640px,calc(100% - 48px));display:flex;flex-direction:column;overflow:hidden;background:var(--u-bg)}
 
 .mqbox{padding-block:0;margin-bottom:8px}
 .mqbox .u-input{flex:1;min-width:0}
@@ -665,7 +666,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .srow .sname:hover{text-decoration:underline}
 .srow .mren{flex:1;min-width:0}
 .srow.zero .sname,.srow.zero .mcnt{color:var(--u-sub);opacity:.6}
-@media (min-width:900px){.slist{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet.setsheet:has(.slist){max-width:900px}}
+@media (min-width:900px){.slist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:899px){.sseg{flex:none}}
 .mname{border:0;background:none;text-align:left;font:inherit;font-size:var(--fs-base);font-weight:700;color:var(--u-ink);padding:4px 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mren{border:2px solid var(--u-ink);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-m);padding:5px 8px;font:inherit;font-size:var(--fs-base);min-width:0}
@@ -890,13 +891,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .bkconf .armed{background:var(--u-accent);border-color:var(--u-accent);color:var(--u-on)}
 .bkdata .bkhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .bkdata .bkhd .bkrow{margin:0 0 0 auto}
-.setsheet .mlist{flex:1;max-height:none;min-height:180px}
-.setsheet>.wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:16px;width:100%;overflow-y:auto}
-.setsheet>.wrap>*:not(.mlist){flex:none}
 
 /* ゴミ箱 */
 .trash .trn{font-size:var(--fs-s);color:var(--u-sub)}
 .trlist{display:grid;gap:6px;margin-top:8px;max-height:280px;overflow-y:auto}
+.setpage .trlist{max-height:none;overflow:visible}
 .trrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--u-line);border-radius:var(--r-m);padding:8px 10px;background:var(--u-bg)}
 .trrow .trt{flex:1;min-width:140px;display:grid;gap:2px}
 .trrow .trt b{font-size:var(--fs-base);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1209,11 +1208,18 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 /* 件数と表示切替の行 */
 .count{font-size:var(--fs-s);color:var(--u-sub);display:flex;align-items:center;gap:10px;margin:8px 0 2px}
 .count .cnt{font-family:var(--u-f);color:var(--u-sub);font-size:var(--fs-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-variant-numeric:tabular-nums}
-/* 詳細・編集を開いている間はドックを隠す */
-body:has(#layer .sheet) .tbwrap{display:none}
-/* スマホの編集画面・設定：上は iPhone が上端をぼかす所をよけて少し下から、下は押して閉じられる余白を残す */
+/* 詳細・編集を開いていてもドック（メニュー）は出したまま。スマホでは #layer・#alLayer をシートの基準の箱にして、
+   シートがドックの上の範囲に収まるようにする（top:50% や max-height:100% がドックを除いた高さで計算される）。暗い幕だけドックの下まで広げる */
 @media (max-width:899px){
-  .sheet.form{top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 108px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  :root{--dockh:calc(var(--tbh) + var(--u-navb) + 8px)}
+  #layer:not(:empty),#alLayer:not(:empty){position:fixed;inset:0 0 var(--dockh) 0;z-index:21;transform:translateZ(0)}
+  #alLayer:not(:empty){z-index:22}
+  :is(#layer,#alLayer)>.scrim{bottom:calc(-1 * var(--dockh))}
+  #layer .sheet.form:has(.fnote-wrap){--fh-max:calc(100% - 46px - env(safe-area-inset-top,0px))}
+}
+/* スマホの編集画面：上は iPhone が上端をぼかす所をよけて少し下から、下はドックの上まで */
+@media (max-width:899px){
+  .sheet.form{top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 46px - env(safe-area-inset-top,0px))}
   html:has(.fpop-scrim),html:has(.fpop-scrim) body{overflow:hidden}
 }
 .fsh-subb.chipsmode .fgroup:only-child>h5{display:none}
@@ -1268,9 +1274,12 @@ button.setrow:hover{background:var(--u-soft)}
 .setcv{flex:none;color:var(--u-sub)}
 .setrow.danger,.setrow.danger .seti{color:var(--u-danger)}
 .setthm3{margin-left:auto}
-.sethd{display:flex;align-items:center;gap:6px}
+.whd.sethd{gap:6px}
 .setback{margin-left:-8px}
-.sethd h3{flex:1}
+/* 設定の画面：番組表・ライブラリと同じ1つの画面。見出しは .whd（画面の見出し） */
+.setpage .mlist{max-height:none}
+/* 選択肢の一覧のあとの「追加」の欄は、画面の下（スマホはドックの上）に止めておく */
+.setpage .sernew.madd2{position:sticky;bottom:var(--dockh,0px);z-index:3;margin-top:0;padding-top:10px;background:var(--u-bg)}
 .srlist{display:grid;gap:8px;margin-top:4px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){.srlist{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
 .srcard{display:flex;gap:7px;border:2px solid var(--k);background:var(--u-surface);border-radius:var(--r-card);box-shadow:4px 4px 0 var(--ks);flex-direction:column;width:100%;text-align:left;color:var(--u-ink);padding:11px 12px;font:inherit;cursor:pointer;min-width:0;box-sizing:border-box}
@@ -2194,10 +2203,11 @@ html[data-gsz="xs"] .pcell{gap:6px}
   .gtabs [aria-selected="true"] b{font-size:var(--fs-xl)}
 }
 /* --- 番組表：上の見出し。スマホは「今夜の番組表」1行だけ（中身をすぐ見せる）。新作チェックの札は同じ行の右端。PCは小さな TONIGHT ＋大きな見出し --- */
-.whd{display:flex;align-items:center;gap:10px;padding-top:6px}
+/* 画面の見出し（番組表・ライブラリ・コレクション）は、どの画面も main の一番上・高さ --h-l の行の真ん中に置く（.lhd と同じ） */
+.whd{display:flex;align-items:center;gap:10px}
 .whd-t{flex:1 1 auto;min-width:0}
 .whd-al{flex:none;margin:0 0 2px auto}
-.whd h1{margin:0;font-family:var(--fd);font-weight:400;font-size:var(--fs-2xl);line-height:var(--lh-h);white-space:nowrap}
+.whd h1{display:flex;align-items:center;min-height:var(--h-l);margin:0;font-family:var(--fd);font-weight:400;font-size:var(--fs-2xl);line-height:var(--lh-h);white-space:nowrap}
 /* カードの右上に斜めに貼ったシール（ON AIR・NEXT・見た） */
 .wc-seal{position:absolute;z-index:2;top:-11px;right:-4px;transform:rotate(6deg);padding:2px 9px;border:2px solid var(--k);border-radius:var(--r-s);font-family:var(--fn);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:var(--lh-h);white-space:nowrap;pointer-events:none}
 .wc-seal.live{background:var(--u-live);color:#fff}
@@ -2265,9 +2275,8 @@ html[data-gsz="xs"] .pcell{gap:6px}
 /* 主題歌の「DL」：小さなステッカーのボタン */
 .u-chip.mudl{border:2px solid var(--k);box-shadow:2px 2px 0 var(--ks);font-weight:900}
 /* --- 設定：地はクリーム色、見出しは Mochiy、ボタンはステッカー、テーマは溝＋黄色の札 --- */
-.setsheet h3{font-family:var(--fd);font-weight:400}
-.setsheet .u-btn:not(.txt){border:2px solid var(--k);font-weight:900;box-shadow:2px 2px 0 var(--ks)}
-.setsheet .u-btn:not(.txt):not(.pri){background:var(--u-surface);color:var(--u-ink)}
+.setpage .u-btn:not(.txt){border:2px solid var(--k);font-weight:900;box-shadow:2px 2px 0 var(--ks)}
+.setpage .u-btn:not(.txt):not(.pri){background:var(--u-surface);color:var(--u-ink)}
 /* スマホの編集画面：項目名の列を少し細くして、入力欄（配信サイトの札など）が切れないように */
 @media (max-width:430px){
   .ftbl .fgrid>.field,.ftbl .frow3>.field{grid-template-columns:100px minmax(0,1fr)}
@@ -2528,7 +2537,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 /* 01. ボタンを押すと沈む（全部のボタンで同じ動き）：押している間だけ右下に2pxずれる。ずらした影（ステッカーの影）があるボタンは影も消えて、紙が押し込まれたように見せる */
 :where(button:not(:disabled),a.u-btn,[role="button"],summary){transition:translate .08s ease-out,box-shadow .08s ease-out}
 :where(button:not(:disabled):not(.nx-h),a.u-btn,[role="button"],summary):active{translate:2px 2px}
-:is(.u-app .sb-add,.u-app .dk-add,.fpop-h .u-btn,.wtabs button,.fsh-go,.srcard,.wc-tick,.wt-al,.aln-tabs button,.alc,.alp-add,:is(.dhx,.ilnk) .dtb.vod,.sheet:not(.form) .u-btn.sm,.fbar .u-btn,.u-chip.mudl,.setsheet .u-btn,.u-btn.close,.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn,.tk-yb,.ep-empty-btns .u-btn,.fep-add .u-btn,.sgtab.on,.nen-b,.nen-more,.chips button):not(:disabled):active{box-shadow:0 0 0 var(--ks)}
+:is(.u-app .sb-add,.u-app .dk-add,.fpop-h .u-btn,.wtabs button,.fsh-go,.srcard,.wc-tick,.wt-al,.aln-tabs button,.alc,.alp-add,:is(.dhx,.ilnk) .dtb.vod,.sheet:not(.form) .u-btn.sm,.fbar .u-btn,.u-chip.mudl,.setpage .u-btn,.u-btn.close,.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn,.tk-yb,.ep-empty-btns .u-btn,.fep-add .u-btn,.sgtab.on,.nen-b,.nen-more,.chips button):not(:disabled):active{box-shadow:0 0 0 var(--ks)}
 
 /* 03. いいねアニメ（DL済・★保存の弾け演出） */
 @keyframes likeBurst{
@@ -2741,8 +2750,8 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .seracc-n{flex:none;font-family:var(--u-f);font-size:var(--fs-xs);font-weight:700;color:var(--u-sub);font-variant-numeric:tabular-nums}
 .seracc .serbox{padding:8px 2px 2px}
 .dd-l em.dd-cat{background:var(--pop2);color:var(--u-ink);border:1px solid var(--u-strong)}
-.setsheet .sernew.madd2{align-items:center;padding-bottom:14px}
-.setsheet .sernew.madd2 button{height:var(--h-in)}
+.setpage .sernew.madd2{align-items:center;padding-bottom:14px}
+.setpage .sernew.madd2 button{height:var(--h-in)}
 
 /* 丸枠モーダル・リストのスクロールバーが角丸からはみ出さないよう細身＆上下余白付きに統一 */
 .sheet,.mlist,.fsh-body,.fsh-pane,.dd-list,.sp-list,.serbox{

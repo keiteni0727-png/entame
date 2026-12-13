@@ -728,11 +728,12 @@ document.addEventListener("pointerdown", e => {
 document.addEventListener("pointermove", e => {
   if (!gDrag) return;
   const { row, box, sc } = gDrag;
-  if (sc) {
+  if (sc && sc.scrollHeight > sc.clientHeight + 1) {
     const r = sc.getBoundingClientRect();
     if (e.clientY < r.top + 40) sc.scrollTop -= 8;
     else if (e.clientY > r.bottom - 40) sc.scrollTop += 8;
-  }
+  } else if (e.clientY < 60) scrollBy(0, -8);
+  else if (e.clientY > innerHeight - 100) scrollBy(0, 8);
   const rows = [...box.children].filter(x => x.matches("[data-sortrow]") && x !== row);
   const next = rows.find(x => {
     const b = x.getBoundingClientRect();
