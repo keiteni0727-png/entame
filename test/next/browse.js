@@ -571,11 +571,11 @@ function renderSeries() {
   /* グリッド：ライブラリと同じ枠。シリーズは古い作品の画像・シリーズ名・見た作品のバーと「見た数/作品数」（見ないは数えない）、単発・未登録は作品の枠（★・登録数は出さない） */
   const grid = lst.sr.view === "grid";
   const gcardOf = x => {
-    if (x.type !== "ser") return gridCell(x.it).replace(/<span class="pmeta">[\s\S]*?<\/span>(?=<\/button>$)/, "");
+    if (x.type !== "ser") return gridCell(x.it);
     const tot = x.l.length - x.drop,
       pct = tot ? Math.round((x.done / tot) * 100) : 0;
     const rep = [...x.l].sort((a, b) => serKeyOf(a).localeCompare(serKeyOf(b)))[0];
-    return `<button type="button" class="pcell" data-seropen2="${esc(x.name)}"><span class="pimg">${posterTag(rep, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}</span><span class="pttl jbr">${jbr(x.name)}</span><span class="pprog"><span class="pbar"><i style="width:${pct}%"></i></span><b>${x.done}/${tot}<small>作品</small></b></span></button>`;
+    return `<button type="button" class="pcell" data-seropen2="${esc(x.name)}"><span class="pimg">${posterTag(rep, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridCap(x.name, "", `<span class="pprog"><span class="pbar"><i style="width:${pct}%"></i></span><b>${x.done}/${tot}<small>作品</small></b></span>`)}</span></button>`;
   };
   /* リスト：ライブラリの1行と同じ形（画像・タイトル・右に見た作品のバーと「見た数/作品数」。単発・未登録は右にステータス） */
   const rowOf = x => {
