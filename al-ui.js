@@ -1423,11 +1423,6 @@ const alStOf = i => {
   const v = alSt.m[String(i.al)];
   return v && (v[0] || v[1]) ? v : null;
 };
-/* グリッド：ポスターの右下に星だけ */
-const alStGrid = i => {
-  const v = alStOf(i);
-  return v && v[0] ? `<span class="ast-g" aria-label="AniListのスコア${v[0]}">★${v[0]}</span>` : "";
-};
 /* リスト：タイトルの下に星と人数 */
 const alStList = i => {
   const v = alStOf(i);

@@ -355,23 +355,11 @@ const VIEW_IC = {
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3" rx=".6"/><rect x="3.5" y="10.5" width="3" height="3" rx=".6"/><rect x="3.5" y="16.5" width="3" height="3" rx=".6"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>',
 };
-/* グリッドの大きさ（大 m／中 s／小 xs の3つ）。グリッド表示中にグリッドのボタンをもう一度押すと切り替わる。この端末だけ・全メニュー共通 */
-const K_GSZ = "adb.v3.gsz";
-const GSZ = ["m", "s", "xs"],
-  GSZ_L = { m: "大", s: "中", xs: "小" };
-const gsz = () => (GSZ.includes(ls.get(K_GSZ)) ? ls.get(K_GSZ) : "m");
-const gszApply = () => (document.documentElement.dataset.gsz = gsz());
-gszApply();
 /* グリッド／リストの切り替え：ツールバー右端の「表示」メニューの中に入れる（view.js の vmenuHtml が印から作る） */
 const viewTog = (cur, attr) => `<span class="vtog" data-attr="${attr}" data-cur="${cur === "grid" ? "grid" : "list"}"></span>`;
-/* グリッドの1マス：太枠と影の縦長の画像（1枚ずつ少し傾ける）とタイトル。左上に斜めのステータスのシール、左下に放送形態（YouTubeは投稿者）、下に進み具合 */
 const gridSeal = (it, attr) => (s => (s ? `<span class="pseal s-${esc(s)}">${esc(stLabel(s))}</span>` : ""))(attr === "data-yt" ? ytSt(it) || UNSEEN : attr === "data-id" ? it.s : "");
+/* 番組表のカードの進み具合（ライブラリのグリッドには出さない） */
 const gridProg = (it, attr) => {
-  if (attr === "data-yt") {
-    const n = +it.n || 0,
-      w = Math.min(n, +it.pw || 0);
-    return n ? `<span class="pprog"><span class="pbar"><i style="width:${Math.round((w / n) * 100)}%"></i></span><b class="inum">${w}/${n}本</b></span>` : "";
-  }
   if (attr !== "data-id") return "";
   const l = countable(episodes(it));
   /* 映画は進み具合の代わりに公開日（見たら「見た」） */
@@ -394,17 +382,19 @@ const gridTag = (it, attr) => {
   const l = attr === "data-id" && mediaLabOf(it);
   return l ? `<span class="ptag mtag m-${l[1]}">${l[0]}</span>` : "";
 };
+/* グリッドの1作品：1つの枠に、画像・タイトル。アニメだけタイトルの下に AniList の★点数と登録数（取れていないときは「★—」）。
+   画像の左上に斜めのステータスのシール、左下に放送形態（YouTubeは投稿者）。同じ行の枠は高さをそろえ、点数の段は枠の下にそろえる */
+const gridMeta = it => {
+  if (it.k !== "a") return "";
+  const v = typeof alStOf === "function" ? alStOf(it) : null;
+  return `<span class="pmeta"><b${v && v[0] ? "" : ' class="none"'}>★${v && v[0] ? v[0] : "—"}</b>${v && v[1] ? `<small>${alPopFmt(v[1])}</small>` : ""}</span>`;
+};
 const gridCell = (it, attr = "data-id", ik = it) =>
-  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${(b => (b ? `<span class="pbot">${b}</span>` : ""))(gridTag(it, attr) + (attr === "data-id" && typeof alStGrid === "function" ? alStGrid(it) : ""))}</span><span class="pttl jbr">${jbr(it.t || "（タイトルなし）")}</span>${gridProg(it, attr)}</button>`;
+  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${(b => (b ? `<span class="pbot">${b}</span>` : ""))(gridTag(it, attr))}</span><span class="pttl jbr">${jbr(it.t || "（タイトルなし）")}</span>${attr === "data-id" ? gridMeta(it) : ""}</button>`;
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-lview],[data-yview]");
   if (!b) return;
   const v = b.dataset.lview || b.dataset.yview;
-  /* グリッドの大きさ（表示メニューの「グリッド ふつう／小さめ」） */
-  if (b.dataset.gsz && GSZ.includes(b.dataset.gsz)) {
-    ls.set(K_GSZ, b.dataset.gsz);
-    gszApply();
-  }
   if (b.dataset.lview) {
     state.view = v;
     if (typeof saveUI === "function") saveUI();

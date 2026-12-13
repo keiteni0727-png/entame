@@ -521,7 +521,7 @@ const bulkBtns = keys => {
   const allClosed = keys.every(k => collapsed.has(k));
   return `<span class="gbulk" data-keys="${esc(JSON.stringify(keys))}" data-all="${allClosed ? "closed" : keys.every(k => !collapsed.has(k)) ? "open" : ""}"></span>`;
 };
-/* ツールバー右端の「表示」メニュー（今の表示のアイコン＋▾）。中にグリッド（ふつう・小さめ）／リストと、見出しのすべて開く／閉じる。
+/* ツールバー右端の「表示」メニュー（今の表示のアイコン＋▾）。中にグリッド／リストと、見出しのすべて開く／閉じる。
    描いた中身の印（viewTog の .vtog、bulkBtns の .gbulk）から作り、.fbar-r（なければ .fbar の末尾）に置く。選ぶと描き直して閉じる */
 const VM_CHECK = '<svg class="vm-ck" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function vmenuPlace(body) {
@@ -534,7 +534,7 @@ function vmenuPlace(body) {
   let menu = "";
   if (vt) {
     const [, a, cur] = vt;
-    menu += `<p class="vm-h">表示</p>${row(`${a}="grid" data-gsz="m"`, "グリッド（ふつう）", cur === "grid" && gsz() === "m")}${row(`${a}="grid" data-gsz="s"`, "グリッド（小さめ）", cur === "grid" && gsz() === "s")}${row(`${a}="grid" data-gsz="xs"`, "グリッド（小）", cur === "grid" && gsz() === "xs")}${row(`${a}="list"`, "リスト", cur === "list")}`;
+    menu += `<p class="vm-h">表示</p>${row(`${a}="grid"`, "グリッド", cur === "grid")}${row(`${a}="list"`, "リスト", cur === "list")}`;
   }
   if (gb) {
     const [, keys, all] = gb;

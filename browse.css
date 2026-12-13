@@ -61,9 +61,10 @@
 .row.dim,.pcell.dim{opacity:.5}
 /* シリーズのカード（グリッド） */
 .sgrid{grid-auto-flow:dense}
-.scell .pimg{box-shadow:9px -5px 0 -2px var(--u-surface),9px -5px 0 0 var(--k),16px -10px 0 -2px var(--u-chip),16px -10px 0 0 var(--k)}
+/* 後ろに2枚重ねた形（枠ごと少し小さくずらして、隣や上で切れないように） */
+.scell{box-shadow:6px -4px 0 -2px var(--u-surface),6px -4px 0 0 var(--k),11px -8px 0 -2px var(--u-chip),11px -8px 0 0 var(--k)}
 .sbadge{display:flex;align-items:center;gap:6px;margin-top:-4px;font-size:var(--fs-xs);color:var(--u-sub);white-space:nowrap}
-.scell.open .pimg{outline:4px solid var(--pop);outline-offset:3px}
+.scell.open{outline:4px solid var(--pop);outline-offset:3px}
 .sstrip{grid-column:1/-1;padding:14px 16px 18px;border:2px solid var(--k);border-radius:var(--r-card);box-shadow:none;background:var(--pop2)}
 .sshead{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:var(--fs-s);color:var(--u-sub)}
 .sshead b{font:400 var(--fs-l) var(--fd);color:var(--u-ink)}
@@ -297,10 +298,6 @@ html.fdopen{overflow:hidden}
 .vtabs .gall{display:inline-flex;align-items:center;gap:4px;height:40px;margin-left:auto;padding:0 12px 0 10px;border:2px solid var(--u-line);border-radius:var(--r-full);background:none;color:var(--u-sub);font:700 var(--fs-s)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap}
 .vtabs .gall svg{width:16px;height:16px}
 @media (hover:hover){.vtabs .gall:hover{border-color:var(--u-strong);color:var(--u-ink)}}
-/* グリッド：ポスターはまっすぐにそろえる */
-.u-app .pgrid .pcell{--rot:0deg}
-/* シリーズの後ろのポスター：少し小さくずらして、隣や上で切れないように */
-.u-app .scell .pimg{box-shadow:6px -4px 0 -2px var(--u-surface),6px -4px 0 0 var(--k),11px -8px 0 -2px var(--u-chip),11px -8px 0 0 var(--k)}
 .u-app .pgrid.sgrid{padding-top:16px;padding-right:16px}
 /* 進み具合の単位（話・作品） */
 .pprog .inum small{margin-left:1px;font:700 var(--fs-xs) var(--u-f);color:var(--u-sub)}
@@ -335,7 +332,6 @@ html.fdopen{overflow:hidden}
   .lhrow1{gap:6px}
   .lhcnt{flex:none}
 }
-.u-app .pgrid .pcell:nth-child(n){--rot:0deg}
 /* タブがまだ1つもないとき：＋に「今の条件をタブに」と添える */
 .vt.vtadd.vtadd1{width:auto;gap:4px;padding:0 12px 0 9px;color:var(--u-sub)}
 @media (min-width:1000px){.vt.vtadd.vtadd1{width:auto;padding:0 14px 0 10px}}

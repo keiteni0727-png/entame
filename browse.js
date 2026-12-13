@@ -77,24 +77,18 @@ function serRow(name, shown, fset) {
     <span class="sttl"><strong>${esc(name)}</strong><span class="smeta">${m.n}作品・視聴済 ${m.d}<span class="sbar"><span style="width:${m.pct}%"></span></span></span></span>
     <span class="snow">${stPill(rep)}<small>${esc(rep.t.replace(name, "").trim() || rep.t)}</small></span>${SCHEV}</button>${kids}</div>`;
 }
-/* グリッドの1作品：映画の公開日は出さない。進み具合は「話」を付けて、シリーズの「作品」と見分ける */
-const gcell = it =>
-  gridCell(it)
-    .replace(/<span class="pprog pdate">[\s\S]*?<\/span>(?=<\/button>$)/, "")
-    .replace(/(<b class="inum">\d+\/\d+)(<\/b>)/, "$1<small>話</small>$2");
 function serCell(name, shown, fset) {
   const all = serAll(name),
     m = serMeta(all),
     rep = serRep(name, shown),
     open = serOpen.has(name);
-  const c = gcell(rep)
+  const c = gridCell(rep)
     .replace(/^<button type="button" class="pcell/, `<button type="button" aria-expanded="${open}" class="pcell scell${open ? " open" : ""}`)
     .replace(/data-id="[^"]*"/, `data-sertog="${esc(name)}"`)
     .replace(/<span class="pttl jbr">[\s\S]*?<\/span>/, `<span class="pttl jbr">${esc(name)}</span>`)
-    .replace(/<span class="pprog">[\s\S]*<\/button>$/, "</button>")
-    .replace(/<\/button>$/, `<span class="pprog"><span class="pbar"><i style="width:${m.pct}%"></i></span><b class="inum">${m.d}/${m.n}<small>作品</small></b></span></button>`);
+    .replace(/<span class="pmeta">[\s\S]*?<\/span>(?=<\/button>$)/, "");
   const strip = open
-    ? `<div class="sstrip"><div class="sshead"><b>${esc(name)}</b><span>${m.n}作品・視聴済 ${m.d}</span><button type="button" class="u-btn sm" data-sertog="${esc(name)}">閉じる</button></div><div class="pgrid">${all.map(i => gcell(i).replace('class="pcell', `class="pcell${fset.has(i.id) ? "" : " dim"}`)).join("")}</div></div>`
+    ? `<div class="sstrip"><div class="sshead"><b>${esc(name)}</b><span>${m.n}作品・視聴済 ${m.d}</span><button type="button" class="u-btn sm" data-sertog="${esc(name)}">閉じる</button></div><div class="pgrid">${all.map(i => gridCell(i).replace('class="pcell', `class="pcell${fset.has(i.id) ? "" : " dim"}`)).join("")}</div></div>`
     : "";
   return c + strip;
 }
@@ -145,7 +139,7 @@ function groupedHtml(list) {
     });
     return out;
   };
-  const unitHtml = u => (u.ser ? (grid ? serCell(u.ser, members[u.ser], fset) : serRow(u.ser, members[u.ser], fset)) : grid ? gcell(u.it) : slotRow(u.it));
+  const unitHtml = u => (u.ser ? (grid ? serCell(u.ser, members[u.ser], fset) : serRow(u.ser, members[u.ser], fset)) : grid ? gridCell(u.it) : slotRow(u.it));
   const box = us => (grid ? `<div class="pgrid sgrid">${us.map(unitHtml).join("")}</div>` : `<div class="slots">${us.map(unitHtml).join("")}</div>`);
   let budget = state.limit,
     out = "",
@@ -802,13 +796,9 @@ function lhTopHtml(rows, n, gall = "") {
   const tabs = tabsOf()
     .map(t => `<button type="button" class="vt${t.id === cur.id ? " on" : ""}" data-vt="${esc(t.id)}" aria-pressed="${t.id === cur.id}" title="${esc(tabDesc(t.f))}"><span>${esc(t.name)}</span>${t.id === cur.id ? `<i class="vtdot${dirty ? "" : " off"}"${dirty ? ' aria-label="変更あり"' : ""}></i>` : ""}</button>`)
     .join("");
-  /* グリッドを選んでいるときにもう一度押すと、大→中→小→大と切り替わる */
   const g = ad.view && ad.view() === "grid",
-    gs = gsz(),
     va = ad.vattr;
-  const gn = { m: "s", s: "xs", xs: "m" }[gs] || "m";
-  const glab = g ? `グリッド（${GSZ_L[gs]}・押すと${GSZ_L[gn]}）` : "グリッド";
-  const vseg = !va ? "" : `<span class="vseg" role="group" aria-label="表示"><button type="button" class="vsg${g ? " on" : ""}" ${va}="grid" data-gsz="${g ? gn : gs}" aria-pressed="${g}" aria-label="${glab}" title="${glab}">${VM_IC[gs] || VM_IC.m}</button><button type="button" class="vsg${g ? "" : " on"}" data-lview="list" aria-pressed="${!g}" aria-label="リスト" title="リスト">${VM_IC.l}</button></span>`.replace('data-lview="list"', `${va}="list"`);
+  const vseg = !va ? "" : `<span class="vseg" role="group" aria-label="表示"><button type="button" class="vsg${g ? " on" : ""}" ${va}="grid" aria-pressed="${g}" aria-label="グリッド" title="グリッド">${VM_IC.m}</button><button type="button" class="vsg${g ? "" : " on"}" ${va}="list" aria-pressed="${!g}" aria-label="リスト" title="リスト">${VM_IC.l}</button></span>`;
   const bar = dirty && !open
     ? `<div class="tdirty"><span><i class="vtdot"></i>「${esc(cur.name)}」の条件を変えています</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></div>`
     : "";
@@ -1085,11 +1075,9 @@ const libHead = () =>
 /* 「表示」メニュー：グリッド・リストと見出しの開閉を、アイコン付きの切り替えボタンに */
 const VM_IC = {
   m: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
-  s: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/><rect x="4" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/><rect x="16" y="16" width="4" height="4" rx="1"/></svg>',
   l: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>',
-  xs: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="3" height="3" rx=".7"/><rect x="8.5" y="4" width="3" height="3" rx=".7"/><rect x="13" y="4" width="3" height="3" rx=".7"/><rect x="17.5" y="4" width="3" height="3" rx=".7"/><rect x="4" y="8.5" width="3" height="3" rx=".7"/><rect x="8.5" y="8.5" width="3" height="3" rx=".7"/><rect x="13" y="8.5" width="3" height="3" rx=".7"/><rect x="17.5" y="8.5" width="3" height="3" rx=".7"/><rect x="4" y="13" width="3" height="3" rx=".7"/><rect x="8.5" y="13" width="3" height="3" rx=".7"/><rect x="13" y="13" width="3" height="3" rx=".7"/><rect x="17.5" y="13" width="3" height="3" rx=".7"/><rect x="4" y="17.5" width="3" height="3" rx=".7"/><rect x="8.5" y="17.5" width="3" height="3" rx=".7"/><rect x="13" y="17.5" width="3" height="3" rx=".7"/><rect x="17.5" y="17.5" width="3" height="3" rx=".7"/></svg>',
 };
-const VM_LAB = { "グリッド（ふつう）": ["大", VM_IC.m], "グリッド（小さめ）": ["中", VM_IC.s], "グリッド（小）": ["小", VM_IC.xs], リスト: ["リスト", VM_IC.l], すべて開く: ["すべて開く", GALL_OPEN_IC], すべて閉じる: ["すべて閉じる", GALL_CLOSE_IC] };
+const VM_LAB = { グリッド: ["グリッド", VM_IC.m], リスト: ["リスト", VM_IC.l], すべて開く: ["すべて開く", GALL_OPEN_IC], すべて閉じる: ["すべて閉じる", GALL_CLOSE_IC] };
 const vmRestyle = body =>
   body
     .replace(/<button type="button" class="vm-row( on)?" role="menuitemradio" aria-checked="(true|false)" ([^>]*)><span>([^<]*)<\/span>(?:<svg[\s\S]*?<\/svg>)?<\/button>/g, (m, on, ck, at, lab) => {
