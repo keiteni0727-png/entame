@@ -2414,7 +2414,8 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
 .dside-lk .dtb{justify-content:center;width:100%}
 .dimgchg{width:100%}
 .dpc .dbody{min-width:0}
-.sheet:not(.form) .dpc .dhead{margin:0}
+/* 2列の形では上の段（ステータス・前後・編集・閉じる）を本文の幅にそろえる（左右の余白を足さない） */
+.sheet:not(.form) .dpc .dhead{margin:0;padding-left:0;padding-right:0}
 .sheet .dinfo.dnote{display:flex;flex-direction:column;padding:0;border:0;border-radius:0;background:none}
 .dinfo .fsec{margin:0}
 @media (min-width:1024px){
