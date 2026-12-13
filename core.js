@@ -1750,11 +1750,16 @@ function dsSync(name, snapC, onErr, cb) {
     const t = _u && _u.toMillis ? _u.toMillis() : 0;
     if (t > c.at) c.at = t;
   };
-  const emit = fromCache => cb({ map: { ...c.raw }, fromCache });
+  let lastFrom;
+  const emit = fromCache => ((lastFrom = fromCache), cb({ map: { ...c.raw }, fromCache }));
   const watch = () =>
     db.collection(name).watch(
       Math.max(0, c.at - DS_BACK),
       s => {
+        /* 変わった文書がなく、最新かどうかも変わらない知らせは無視する。
+           この端末で保存した直後は _u が未定で条件から外れ（removed は捨てる）、変わった文書なしの知らせが来る。
+           そのとき控え（c.raw）をそのまま渡すと、保存前の中身で画面が一瞬もとに戻る（話のチェックの2回目からのちらつき） */
+        if (!s.changes.length && s.fromCache === lastFrom) return;
         s.changes.forEach(x => put(x.id, x.data));
         if (s.changes.length) dsSaveSoon();
         emit(s.fromCache);
