@@ -702,6 +702,7 @@ function leaveXser() {
   xserId = "";
   return true;
 }
+let mainStale = false;
 function render() {
   /* 配信サイトは配信URLから決める（前の形で入れた配信サイトも、URLにそろえる） */
   items.forEach(vodSync);
@@ -717,6 +718,9 @@ function render() {
   renderBnav();
   document.documentElement.classList.toggle("fshopen", state.mode === "yt" ? yst.fp === "all" : state.mode === "sr" || state.mode === "mu" ? lui.fp === "all" : state.fOpen === "all");
   if (!loaded) return;
+  /* 作品の詳細を開いている間は、後ろの一覧は描き直さず、閉じたときに描く（PCでは後ろが見えていて、話のチェックのたびに画面全体がちらつくため） */
+  if (openId && $("#sheetIn")) return void (mainStale = true);
+  mainStale = false;
   /* 登録済みのアニメの AniList の点数・リスト数（1週間に1回。新しく登録した作品の分はすぐ） */
   if (typeof alStatsRefresh === "function" && isSynced()) setTimeout(() => alStatsRefresh(), 0);
   const y = U.lockY ?? scrollY;
