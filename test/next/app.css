@@ -2892,27 +2892,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .dnote .dp-info .links{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px;padding-top:8px}
 .dnote .dp-info .links:empty{display:none}
 .dnote .dp-info [data-alcheck]{height:auto;min-height:0;padding:4px 2px;border:0;background:none;color:var(--u-sub);font-size:var(--fs-xs);font-weight:900;text-decoration:underline;text-underline-offset:3px}
-/* 上の帯：AniList の横長の画像を、上の段（前後・編集・✕）からタブまでの後ろ全体に敷く。
-   層は上の部分（.dhx・止まる）の中に置くので、スクロールしても上の部分といっしょに止まり、下の中身がタブの後ろに透けない */
-.dbg{position:absolute;z-index:-1;left:0;right:0;top:calc(-1 * var(--dtx,0px));bottom:calc(-1 * var(--dtt,0px));overflow:hidden;pointer-events:none;background:var(--u-bg)}
-.dbg .dbgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
-.dbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 10%,transparent) 0%,transparent 30%,color-mix(in srgb,var(--u-bg) 55%,transparent) 70%,color-mix(in srgb,var(--u-bg) 85%,transparent) 100%)}
-/* AniList のバナー（約4.7:1）：拡大して切らず、横幅いっぱいにそのままの比率で上に置き、下の端を地の色へ溶かす */
-.dbg.al .dbgi{top:var(--dtx,0px);bottom:auto;height:auto;aspect-ratio:1900/400;-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
-/* AniList のバナーは上の段の下、タイトルの後ろに置く（タイトルが帯の高さの真ん中に来るように、上の余白を合わせる） */
-.sheet:not(.form) .dhx.has-bnr:has(.dbg.al):not(.yhx){margin-top:0;padding-top:0;container-type:inline-size}
-.sheet:not(.form) .dhx.has-bnr:has(.dbg.al):not(.yhx) .dhrow{display:flex;align-items:center;min-height:calc((100cqw + 32px) / 4.75)}
-.sheet:not(.form) .dhx.has-bnr:has(.dbg.al):not(.yhx) .dtc{padding-top:0}
-/* バナーの上は暗くしない（上の段のボタンは、すりガラスで読める） */
-.dbg.al::after{display:none}
-/* TMDB の背景画像（16:9）：上寄りを見せる（人物の顔が切れにくいように） */
-.dbg.tm .dbgi{object-position:50% 20%}
-.sheet:not(.form) .dhx.has-bnr:not(.yhx){background:transparent;box-shadow:none;padding-top:34px}
-.sheet:not(.form):has(.dhx.has-bnr) .dnote-tabs.dtabs{background:transparent}
-.sheet:has(.dhx.has-bnr) .dhx h3{text-shadow:0 1px 2px var(--u-bg),0 2px 10px var(--u-bg)}
-/* 帯の上：選んでいないタブと上の段のボタンは、すりガラスにして読めるように */
-:where(.sheet:has(.dhx.has-bnr)) .dnote-tabs.dtabs button{background:color-mix(in srgb,var(--u-chip) 62%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.sheet:has(.dhx.has-bnr) .dhead .u-btn:not(.pill){background:color-mix(in srgb,var(--u-surface) 70%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .dnote .tl .tlt.tlmiss{font-weight:400}
 /* 作品の詳細：上はタイトルだけ（縦の画像は出さない）。配信・公式サイトのボタンは情報タブの中で横に並べる */
 .dnote .ilnk{flex-direction:row;gap:8px;margin:0 0 12px}

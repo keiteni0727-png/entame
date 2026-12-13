@@ -1438,52 +1438,10 @@ const alStDetail = i => {
   const v = alStOf(i);
   return v ? `<div class="ast-d">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>リスト ${alPopFmt(v[1])}</span>` : ""}</div>` : "";
 };
-/* 詳細の上の帯：横長の画像。作品を開いたときに1回だけ聞き、この端末に覚える（ない作品は "" を覚える）。
-   AniList とつながっている作品（アニメ）：AniList のバナー（bannerImage、細長い帯。タイトルの後ろに置く）。
-   TMDB とつながっている作品：TMDB の背景画像（backdrop_path、16:9。上の段からタブまで全体に敷く）。
-   覚えるキー：AniList は作品番号（数字）、TMDB は「tm:tv:123」 */
-const K_BNR = "entame.al.bnr.v1";
-const alBnr = ls.get(K_BNR) || {};
-const alBnrBusy = new Set(),
-  alBnrFail = new Set(); // 聞けなかったキー（アプリを開いている間は次の候補へ）
-const bnrKeysOf = it => {
-  if (!it) return [];
-  const tmOk = typeof TM === "object" && TM.hasKey();
-  if (it.al) return [String(it.al)];
-  return it.tm && tmOk ? ["tm:" + it.tm] : [];
-};
-async function alBnrLoad(it, k) {
-  if (alBnrBusy.has(k) || k in alBnr) return;
-  alBnrBusy.add(k);
-  try {
-    if (k.startsWith("tm:")) alBnr[k] = await TM.backdrop(it.tm);
-    else {
-      const d = await AL.gql("query($id:Int){Media(id:$id){bannerImage}}", { id: +it.al });
-      alBnr[k] = (d.Media && d.Media.bannerImage) || "";
-    }
-    ls.set(K_BNR, alBnr);
-  } catch (e) {
-    console.warn(k.startsWith("tm") ? "TMDB" : "AniList", e);
-    alBnrFail.add(k);
-  } finally {
-    alBnrBusy.delete(k);
-  }
-  const cur = openId && items.find(x => x.id === openId);
-  if (cur && bnrKeysOf(cur).includes(k)) refreshSheet();
-}
-/* まだ聞いていなければ、聞いている間は何も出さない */
-const alBnrOf = it => {
-  for (const k of bnrKeysOf(it)) {
-    if (alBnrFail.has(k)) continue;
-    if (!(k in alBnr)) {
-      alBnrLoad(it, k);
-      return "";
-    }
-    /* 前に w780 で覚えた TMDB の画像は w1280 で出す（PC で引き伸ばされてぼやけないように） */
-    if (alBnr[k]) return alBnr[k].replace("image.tmdb.org/t/p/w780/", "image.tmdb.org/t/p/w1280/");
-  }
-  return "";
-};
+/* 前に使っていた「詳細の上の帯（横長の画像）」の控えを消す（機能はやめた） */
+try {
+  localStorage.removeItem("entame.al.bnr.v1");
+} catch (e) {}
 /* 設定の「連携」：最後に確認した時刻 */
 const alStSetRow = () =>
   `<div class="setrow static">${setIc("star")}<span class="setl">AniList<small class="setsm">点数・リスト数（週1回）：${alSt.at ? `${esc(fmtAt(alSt.at))}に確認` : "未確認"}</small></span></div>`;
