@@ -165,14 +165,6 @@ function svPanelHtml() {
   }
   return `<div class="fgroup">${head}<div class="chips">${l.map(f => `<button type="button" data-svapply="${esc(f.id)}" aria-pressed="${f === cur}">★ ${esc(f.name)}</button>`).join("")}${cur || svEmpty() ? "" : `<button type="button" class="u-chip add svadd" data-svnew="1">＋今の条件を保存</button>`}${l.length ? `<button type="button" class="u-btn sm txt svedit" data-svedit="1">編集</button>` : ""}</div>${!l.length && svEmpty() ? `<p class="svnone">保存したフィルタはまだありません。絞り込みか並び順を選ぶと、今の条件を保存できます</p>` : ""}</div>`;
 }
-/* 絞り込みの件数バッジ：件数が変わったときだけ弾ませる（描き直すたびに弾むと目障りなため） */
-const fshNSeen = {};
-const fshPop = n => {
-  const k = state.mode,
-    pop = k in fshNSeen && fshNSeen[k] !== n;
-  fshNSeen[k] = n;
-  return pop ? " pop" : "";
-};
 function svSubmit() {
   const inp = $("#svName");
   const name = (inp ? inp.value : "").trim();
@@ -412,7 +404,7 @@ const srtShort = l => SRT_SHORT[l] || l;
 const fshBar = o =>
   `<div class="fbar">
     ${o.st || ""}
-    <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}" aria-label="絞り込み" title="絞り込み">${FSH_IC}<span class="fbl">絞り込み</span>${o.n ? `<b class="fsh-n${fshPop(o.n)}">${o.n}</b>` : ""}</button>
+    <button type="button" class="u-btn fb fsh-b${o.n ? " on" : ""}" ${o.a.sheet} aria-haspopup="dialog" aria-expanded="${o.open}" aria-label="絞り込み" title="絞り込み">${FSH_IC}<span class="fbl">絞り込み</span>${o.n ? `<b class="fsh-n">${o.n}</b>` : ""}</button>
     <button type="button" class="u-btn fb srt${o.srtOn ? " on" : ""}" ${o.a.sort} aria-expanded="${o.srtOpen}" aria-label="並び順：${esc(o.srtLab)}" title="並び替え">${SORT_IC}<span class="fbl">${esc(srtShort(o.srtShort || o.srtLab))}</span></button>
     <button type="button" class="u-btn fb fq" ${o.a.q}="1" aria-label="検索" title="検索">${FQ_IC}</button>
     ${o.right ? `<span class="fbar-r">${o.right}</span>` : ""}
