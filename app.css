@@ -2244,7 +2244,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .wk7p .k7e{align-self:start}
 .wk7p .k7h{margin:0}
 .k7g.k7hd{row-gap:0}
-.wk7p>.k7top,.nc-pc .k7g.k7hd{margin-bottom:16px}
+.wk7p>.k7top,.nc-pc .k7top{margin-bottom:16px}
 .wk7p .k7more{margin-top:32px}
 .wk7p .k7more .k7h{margin-bottom:16px}
 .k7c{display:flex;flex-direction:column;gap:6px;min-width:0}

@@ -380,17 +380,25 @@ const K3_IC = {
   l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
   r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
 };
-let wk3p = 0;
+/* ページ（0〜2）は表ごとに覚える：w＝今週、n＝来クール */
+const K3P = { w: 0, n: 0 };
 /* ページを変える：描き直さず、表の data-p と上の日付・矢印だけ変える */
 function wk3Go(d) {
-  const t = document.querySelector(".wk7p");
-  const p = Math.max(0, Math.min(2, wk3p + d));
-  if (!t || p === wk3p) return;
-  wk3p = p;
+  const t = document.querySelector("[data-k3k]");
+  if (!t) return;
+  const k = t.dataset.k3k;
+  const p = Math.max(0, Math.min(2, K3P[k] + d));
+  if (p === K3P[k]) return;
+  K3P[k] = p;
   t.dataset.p = p;
   t.querySelector(".k7rng").textContent = (t.dataset.rng || "").split("|")[p] || "";
   t.querySelector('[data-k3="-1"]').disabled = !p;
   t.querySelector('[data-k3="1"]').disabled = p >= 2;
+}
+/* 表の上の「‹ 範囲 ›」 */
+function k3Nav(k, rng, unit) {
+  const p = K3P[k];
+  return `<div class="k7nav"><button type="button" data-k3="-1" aria-label="前の${unit}"${p ? "" : " disabled"}>${K3_IC.l}</button><b class="k7rng">${rng.split("|")[p] || ""}</b><button type="button" data-k3="1" aria-label="次の${unit}"${p < 2 ? "" : " disabled"}>${K3_IC.r}</button></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-k3]");
@@ -398,7 +406,7 @@ document.addEventListener("click", e => {
 });
 /* 左右にスワイプ（指で横に大きく動かしたとき）でも次・前の3日 */
 let wk3x = null;
-document.addEventListener("touchstart", e => (wk3x = e.target.closest && e.target.closest(".wk7p") && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null), { passive: true });
+document.addEventListener("touchstart", e => (wk3x = e.target.closest && e.target.closest("[data-k3k]") && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null), { passive: true });
 document.addEventListener(
   "touchend",
   e => {
@@ -431,11 +439,11 @@ function weekTable(g, liveIds, nxId, nowMs) {
   const at = (c, r) => `style="grid-column:${c + 1};grid-row:${r + 1}" `;
   const cols = days.map((x, c) => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map((i, r) => cell(x)(i).replace('<div class="k7c', `<div ${at(c, r)}class="k7d${c} k7c`)).join("") : `<p ${at(c, 0)}class="k7d${c} k7e">放送なし</p>`}</section>`).join("");
   const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
-  /* スマホは3日ずつ：上に「‹ 12/13〜12/15 ›」。ページ（wk3p）は 0：今日から、1：4日目から、2：5日目から（最後の3日） */
+  /* スマホは3日ずつ：上に「‹ 12/13〜12/15 ›」。ページ（K3P.w）は 0：今日から、1：4日目から、2：5日目から（最後の3日） */
   const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
   const rng = K3_START.map(s => days[s] && `${md(days[s].day)}〜${md(days[Math.min(s + 2, days.length - 1)].day)}`).join("|");
-  const nav = `<div class="k7nav"><button type="button" data-k3="-1" aria-label="前の3日"${wk3p ? "" : " disabled"}>${K3_IC.l}</button><b class="k7rng">${rng.split("|")[wk3p] || ""}</b><button type="button" data-k3="1" aria-label="次の3日"${wk3p < 2 ? "" : " disabled"}>${K3_IC.r}</button></div>`;
-  return `<div class="wk7 wk7p" data-p="${wk3p}" data-rng="${rng}"><div class="k7top">${nav}<div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div>${more}</div>`;
+  const nav = k3Nav("w", rng, "3日");
+  return `<div class="wk7 wk7p" data-k3k="w" data-p="${K3P.w}" data-rng="${rng}"><div class="k7top">${nav}<div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div>${more}</div>`;
 }
 function renderWeek() {
   /* 右上の切り替えで「来クール」を選んでいるときは来クールの番組表（season.js） */
