@@ -62,6 +62,8 @@
 .u-btn.icon{width:var(--h-m);padding:0;border-radius:var(--r-full);font-size:var(--fs-l)}
 .u-btn.icon.sm{width:var(--h-s)}
 .u-btn.icon.soft{border-color:transparent;background:var(--u-chip);color:var(--u-sub)}
+/* ✕（シート・絞り込み・選択の一覧・小さな画面を閉じる）：どこでも同じ形。中身は文字の ✕ */
+.u-btn.icon.close{flex:none;width:var(--h-s);height:var(--h-s);border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink);font-size:var(--fs-l);font-weight:900;box-shadow:2px 2px 0 var(--ks)}
 .u-btn svg{width:1.15em;height:1.15em;flex:none}
 .u-btn:disabled{opacity:.4;cursor:default}
 @media (hover:hover){.u-btn:not(:disabled):not(.pri):not(.txt):hover{border-color:var(--u-accent)}.u-btn.txt:hover{color:var(--u-ink)}}
@@ -1161,8 +1163,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 /* 絞り込みシート：スマホは下から、PCは右のパネル */
 .fsh-scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4)}
 .fsh{position:fixed;left:0;right:0;bottom:0;z-index:61;display:flex;flex-direction:column;max-height:86vh;background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-l) var(--r-l) 0 0;border-top:1px solid var(--u-line);box-shadow:0 -8px 30px rgba(0,0,0,.2);padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden}
-.dd-x{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:var(--u-soft);color:var(--u-sub);display:grid;place-items:center;padding:0;cursor:pointer;font-size:var(--fs-l)}
-.fsh-x{flex:none;border:2px solid var(--k)!important;background:var(--u-surface)!important;color:var(--u-ink)!important;box-shadow:2px 2px 0 var(--ks)}
 .fsh-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 0 6px}
 .fsh-row{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px 0 18px;border:0;background:none;color:var(--u-ink);font:inherit;font-size:var(--fs-l);text-align:left;cursor:pointer}
 .fsh-row:hover,.fsh-row:focus-visible{background:var(--u-soft);outline:none}
@@ -2274,7 +2274,6 @@ html[data-gsz="xs"] .pcell{gap:6px}
 /* --- 作品・YouTubeの追加と編集の画面：地はクリーム色、見出しは Mochiy、✕・下のボタンはステッカー（詳細の中で開く編集も同じボタン） --- */
 .sheet.form:has(#titleF,#ytF),.sheet.form:has(#titleF,#ytF) .ffoot{background:var(--u-bg)}
 .sheet.form .hdrow h3,.ined .hdrow h3,.alchk .hdrow h3{font-family:var(--fd);font-weight:400}
-.sheet.form .u-btn.icon.sm.close{border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink);box-shadow:2px 2px 0 var(--ks)}
 .ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn{border:2px solid var(--k);font-weight:900;box-shadow:2px 2px 0 var(--ks)}
 .ffoot .u-btn:not(.pri),.alx-swap .u-btn{background:var(--u-surface);color:var(--u-ink)}
 /* グリッドの画像の左下の札（放送形態・YouTubeの投稿者） */
@@ -2519,7 +2518,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 /* 01. ボタンを押すと沈む（全部のボタンで同じ動き）：押している間だけ右下に2pxずれる。ずらした影（ステッカーの影）があるボタンは影も消えて、紙が押し込まれたように見せる */
 :where(button:not(:disabled),a.u-btn,[role="button"],summary){transition:translate .08s ease-out,box-shadow .08s ease-out}
 :where(button:not(:disabled):not(.nx-h),a.u-btn,[role="button"],summary):active{translate:2px 2px}
-:is(.u-app .sb-add,.u-app .dk-add,.fpop-h .u-btn,.wtabs button,.fsh-x,.fsh-go,.srcard,.wc-tick,.wt-al,.aln-tabs button,.alc,.alp-add,:is(.dhx,.ilnk) .dtb.vod,.sheet:not(.form) .u-btn.sm,.fbar .u-btn,.u-chip.mudl,.setsheet .u-btn,.sheet.form .u-btn.icon.sm.close,.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn,.tk-yb,.ep-empty-btns .u-btn,.fep-add .u-btn,.sgtab.on,.nen-b,.nen-more,.chips button):not(:disabled):active{box-shadow:0 0 0 var(--ks)}
+:is(.u-app .sb-add,.u-app .dk-add,.fpop-h .u-btn,.wtabs button,.fsh-go,.srcard,.wc-tick,.wt-al,.aln-tabs button,.alc,.alp-add,:is(.dhx,.ilnk) .dtb.vod,.sheet:not(.form) .u-btn.sm,.fbar .u-btn,.u-chip.mudl,.setsheet .u-btn,.u-btn.close,.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn,.tk-yb,.ep-empty-btns .u-btn,.fep-add .u-btn,.sgtab.on,.nen-b,.nen-more,.chips button):not(:disabled):active{box-shadow:0 0 0 var(--ks)}
 
 /* 03. いいねアニメ（DL済・★保存の弾け演出） */
 @keyframes likeBurst{

@@ -57,7 +57,7 @@ function ytDetailHtml(x) {
     busy = !!(yform && yform.inline);
   const navB = (d, lab) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${CHEV(d)}</button>`;
   const lnk = [x.pl ? `<a class="u-btn dtb vod vc" style="--vc:var(--yt);--vt:#fff" href="${esc(x.pl)}" target="_blank" rel="noopener">${IC_PLAY}<span>YouTubeで見る</span></a>` : "", x.sm ? `<a class="u-btn dtb" href="${esc(x.sm)}" target="_blank" rel="noopener"><span>まとめ動画</span>${IC_EXT}</a>` : ""].join("");
-  return `<div class="dhead ydhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}</span>${navB(-1, "前の作品")}${navB(1, "次の作品")}<button type="button" class="u-btn sm" id="ytEdit" aria-label="再生リストを編集">編集</button><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
+  return `<div class="dhead ydhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}</span>${navB(-1, "前の作品")}${navB(1, "次の作品")}<button type="button" class="u-btn sm" id="ytEdit" aria-label="再生リストを編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
     <div class="dtit dhx yhx">${ytHeroHtml(x)}<div class="dtc"><h3 class="jbr">${jbr(x.t)}<button type="button" class="tcopy" id="ytCopy" aria-label="タイトルをコピー" title="タイトルをコピー"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></h3>${lnk ? `<div class="dtbtns">${lnk}</div>` : ""}</div></div>
     <div class="ydbody">${info}${prog}
     <div class="links">${ytImgAddChip(x)}<button type="button" class="u-btn sm txt danger delsm" id="ytDel">削除</button></div></div>`;
@@ -160,12 +160,12 @@ function ytFormHtml() {
   };
   if (f.only && ONLY_Y[f.only]) {
     const [lab, keys] = ONLY_Y[f.only];
-    return `<div class="hdrow"><h3 class="onlyh"><small>${esc(f.t)}</small>${lab}を編集</h3><button class="u-btn icon sm soft close" type="button" data-back="1" aria-label="戻る">✕</button></div>
+    return `<div class="hdrow"><h3 class="onlyh"><small>${esc(f.t)}</small>${lab}を編集</h3><button class="u-btn icon close" type="button" data-back="1" aria-label="戻る">✕</button></div>
       <form id="ytF" novalidate><div class="fgrid only">${keys.map(k => P[k]).join("")}</div>
       <div class="ffoot"><button type="button" class="u-btn" data-back="1">キャンセル</button><button class="u-btn pri primary" type="submit">保存する</button></div></form>`;
   }
   const sec = (t, b) => `<section class="fsec"><h4>${t}</h4><div class="fgrid">${b}</div></section>`;
-  return `<div class="hdrow"><h3>再生リストを${f.id ? "編集" : "追加"}</h3><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
+  return `<div class="hdrow"><h3>再生リストを${f.id ? "編集" : "追加"}</h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>
     <form id="ytF" novalidate>
     ${sec("基本情報", P.title + P.author + P.genre + P.status)}
     ${sec("動画の情報", P.up + P.n + P.dur)}

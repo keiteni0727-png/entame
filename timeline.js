@@ -186,7 +186,7 @@ function tlMoreOpen(key) {
   const l = col.l.filter(x => x.a0 <= n && x.b0 >= n);
   const name = tlLast.pc ? tlShort(c) : c;
   $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="sheet nensheet" role="dialog" aria-modal="true" aria-label="${Math.floor(n / 4)}年${SEASONS[n % 4]}の${esc(name)}"><div class="wrap">
-    <div class="hdrow"><h3>${Math.floor(n / 4)}年${SEASONS[n % 4]}・${esc(name)}<small>${l.length}作品</small></h3><button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>
+    <div class="hdrow"><h3>${Math.floor(n / 4)}年${SEASONS[n % 4]}・${esc(name)}<small>${l.length}作品</small></h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>
     <div class="nen-ul">${l.map(x => `<button type="button" class="nen-li" data-id="${esc(x.i.id)}"><span class="nen-lim">${posterTag(x.i, "s", "nen-imi")}</span><span class="nen-ltx"><b>${esc(x.i.t || "（タイトルなし）")}</b><small>${esc([MEDIA_LAB[mediaOf(x.i).media], mediaOf(x.i).stations[0] || mediaOf(x.i).plat[0], x.b0 > x.a0 ? `${x.b0 - x.a0 + 1}クール` : ""].filter(Boolean).join("・"))}</small></span></button>`).join("")}</div></div></div>`;
 }
 const TL_ACTIONS = [

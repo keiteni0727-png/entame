@@ -337,7 +337,7 @@ function alChkHtml() {
   const cur = it[S.idKey],
     relink = alC.step === "cmp" && !!cur && String(cur) !== String(alC.m.id);
   return `<div class="scrim alc-scrim" data-alc="back"></div><div class="sheet alchk" role="dialog" aria-modal="true" aria-label="${N}で確認"><div class="wrap">
-    <div class="hdrow"><h3><small>${esc(it.t)}</small>${N}で確認</h3><button class="u-btn icon sm soft close" type="button" data-alc="back" aria-label="戻る">✕</button></div>
+    <div class="hdrow"><h3><small>${esc(it.t)}</small>${N}で確認</h3><button class="u-btn icon close" type="button" data-alc="back" aria-label="戻る">✕</button></div>
     ${alC.err ? `<p class="alx-msg err">${esc(alC.err)}</p>` : ""}${body}
     ${alC.step === "cmp" ? `<div class="ffoot"><button type="button" class="u-btn" data-alc="back">キャンセル</button><button type="button" class="u-btn pri primary" data-alc="apply"${n || !cur || relink ? "" : " disabled"}>${n ? `${n}項目を更新する` : relink ? "つなぎ直す" : cur ? "更新なし" : "つなぐだけ"}</button></div>` : ""}</div></div>`;
 }
@@ -744,7 +744,7 @@ function alPopHtml(x) {
   return `<div class="alp" data-alid="${esc(m.id)}" data-alk="${x.k}"><div class="alp-scrim" data-alnote="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
       <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${alTagHtml(x, "alp-tag")}<b class="jbr">${jbr(alTitle(m))}</b>${alSmall(x, true)}${alMeta(x, 3, 3)}</div>
-        <button class="u-btn icon sm soft alp-x" type="button" data-alnote="pclose" aria-label="閉じる">✕</button></div>
+        <button class="u-btn icon close alp-x" type="button" data-alnote="pclose" aria-label="閉じる">✕</button></div>
       ${ov}
       ${x.k === "a" || (x.k === "d" && typeof TM !== "undefined" && TM.hasKey()) ? alMoreHtml(x.m.id) : ""}
       <div class="alp-btns">${x.own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alnote="add">登録する</button>`}<button type="button" class="alp-hide" data-alnote="hide">非表示</button></div>
@@ -804,7 +804,7 @@ const alUpTabs = () => {
   const n = alShown().filter(x => !x.seq).length;
   return `<div class="aln-tabs" role="tablist" aria-label="これから">${[["now", "放送中", null], ["soon", "これから始まる", n]].map(([v, t, c]) => `<button type="button" role="tab" data-alnote="tab" data-altab="${v}" aria-selected="${(alTab === "now" ? "now" : "soon") === v}">${t}${c == null ? "" : `<b>${c}</b>`}</button>`).join("")}</div>`;
 };
-const alTopRow = () => `<div class="hdrow">${alModeSeg()}<button class="u-btn icon sm soft close" type="button" data-close aria-label="閉じる">✕</button></div>`;
+const alTopRow = () => `<div class="hdrow">${alModeSeg()}<button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>`;
 /* 月ごとの一覧（続編・これから始まる）：始まるのが近い月から（時期未定は最後）。見出しを押すと折りたたむ。
    最初は、続編はすべて開き、これから始まるは一番近い月だけ開く（数が多いため。たたんだ月のカードは描かない） */
 const alMonLab = t => (t === "tbd" ? "時期未定" : `${+t.slice(5)}月`);
@@ -1160,7 +1160,7 @@ function recPopHtml() {
   return `<div class="alp" data-alid="${m.id}"><div class="alp-scrim" data-alrec="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
       <div class="alp-hd">${recImg(m, "alc-im alp-im")}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recSmall(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
-        <button class="u-btn icon sm soft alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
+        <button class="u-btn icon close alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
       ${alMoreHtml(recPop)}
       <div class="alp-btns">${own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alrec="add">登録する</button>`}<button type="button" class="alp-hide" data-alrec="hide">非表示</button></div>
     </div></div>`;
