@@ -101,8 +101,7 @@ function periodOf(it) {
 }
 
 setInterval(() => {
-  const c = $("#clock");
-  if (c) c.innerHTML = weekTopHtml();
+  const c = $("#wkhd");
   document.querySelectorAll(".wnowT").forEach(nt => (nt.textContent = hmNow()));
   /* 放送が終わった番組を翌週へ移すため、並びが変わるときだけ描き直す */
   if (c && state.mode === "w" && !$("#layer").innerHTML) {
@@ -274,7 +273,17 @@ function weekDayTabs(g) {
   });
 }
 /* 番組表の札：新作・続編のお知らせ */
-const weekTopHtml = () => (typeof alNoteBtn === "function" ? alNoteBtn() : "");
+/* 番組表の見出し：ライブラリのジャンル名と同じく、押すと「今週の番組表／来クールの番組表」を選ぶメニュー（browse.js の gpRender）。
+   メニューの「番組表」を番組表でもう一度押しても同じメニュー */
+const WK_NAME = { now: "今週の番組表", next: "来クールの番組表" };
+const WK_IC = {
+  now: '<rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/>',
+  next: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5m-2-2 2 2-2 2"/>',
+};
+const weekHead = () => {
+  const c = wkx.cour === "next" ? "next" : "now";
+  return `<div class="lhrow solo" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_NAME[c]}</span>${GP_CV}</button></div>`;
+};
 /* NOW の時刻：0〜5時は番組の時刻と同じく「24:30」の書き方 */
 const hmNow = () => (d => `${d.getHours() + (d.getHours() < DAY_CUT_H ? 24 : 0)}:${String(d.getMinutes()).padStart(2, "0")}`)(new Date());
 /* カード1枚：時間（左の列）、ラベル（状態・ジャンル・配信サイト・放送局）、タイトル、その日の話、進み具合、視聴ボタン
@@ -408,7 +417,7 @@ function renderWeek() {
   const nowAt = isToday ? (k => (k < 0 ? cur.list.length : k))(cur.list.findIndex(i => hasT(i) && startOf(cur, i) > nowMs)) : -1;
   weekSig = g.map(x => x.k + ":" + x.list.map(i => i.id).join(",")).join("|") + "#" + [...liveIds].join(",") + "#" + nxId + "#" + nowAt;
   /* 見出し（今週の番組表）の行の右端に、今週／来クールの切り替え。その下に1日のタイムライン（PC・スマホ共通） */
-  const head = `<div class="whd"><div class="whd-t"><h1>今週の番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
+  const head = weekHead();
   const wrap = body => head + body;
   if (!g.some(x => x.list.length)) {
     return wrap(`<p class="empty">放送中の視聴中の作品はありません。アニメ・ドラマのライブラリで作品を開き「視聴中」にすると、放送期間中はここに曜日ごとに並びます。</p>`);

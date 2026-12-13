@@ -2206,7 +2206,6 @@ html[data-gsz="xs"] .pcell{gap:6px}
 /* 画面の見出し（番組表・ライブラリ・コレクション）は、どの画面も main の一番上・高さ --h-l の行の真ん中に置く（.lhd と同じ） */
 .whd{display:flex;align-items:center;gap:10px}
 .whd-t{flex:1 1 auto;min-width:0}
-.whd-al{flex:none;margin:0 0 2px auto}
 .whd h1{display:flex;align-items:center;min-height:var(--h-l);margin:0;font-family:var(--fd);font-weight:400;font-size:var(--fs-2xl);line-height:var(--lh-h);white-space:nowrap}
 /* カードの右上に斜めに貼ったシール（ON AIR・NEXT・見た） */
 .wc-seal{position:absolute;z-index:2;top:-11px;right:-4px;transform:rotate(6deg);padding:2px 9px;border:2px solid var(--k);border-radius:var(--r-s);font-family:var(--fn);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:var(--lh-h);white-space:nowrap;pointer-events:none}
@@ -2224,12 +2223,11 @@ html[data-gsz="xs"] .pcell{gap:6px}
 /* --- PC（幅1280px以上）の番組表：今日から7日分を7列の表に（view.js の weekTable）。それより狭いと1日ずつ（曜日タブ）。
    今週の表（.wk7p）は横幅をライブラリと同じにし、7列をライブラリのグリッドの7列（.pgrid の --gc:7・すき間20）に重ねる。
    カードはライブラリと同じ .pcell。番組表だけ：上の時刻・NEXT／ON AIR・放送済みで見ていない話数の札（.k7b）。
-   来クールの表（.nc-pc）は1列に情報が多いので、今まで通り横いっぱい --- */
+   来クールの表（.nc-pc）も同じ横幅で、月〜日と未定の8列（カードは season.css の .ncg） --- */
 .wk7{display:none}
 @media (min-width:1280px){
-  body:has(.nc-pc) #main{max-width:none}
   .wk7{display:block;margin-top:16px}
-  .wk7~.wday,.whd~.wtabs{display:none}
+  .wk7~.wday,#wkhd~.wtabs{display:none}
   /* 来クールの7列の表は1列が狭いので、PCでもスマホと同じ文字の大きさ（PCで大きくすると札や作品名が折り返す） */
   .nc-pc .k7g{--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px}
   .k7g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:start}
