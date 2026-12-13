@@ -377,14 +377,16 @@ function weekTable(g, liveIds, nxId, nowMs) {
     const st = x.day && mins(i.time) < 9999 ? x.day.getTime() + mins(i.time) * 60000 : null;
     return weekCell(x, i, key === nxId, liveIds.has(key), st != null && x.k === String(t0) && st + airLen(i) * 60000 <= nowMs && !liveIds.has(key));
   };
-  const cols = days
+  /* 曜日の見出しは1つの行にまとめて上で止める（列ごとだと、短い列の見出しだけ先に流れてしまうため） */
+  const heads = days
     .map(x => {
       const today = x.k === String(t0);
-      return `<section class="k7col${today ? " today" : ""}" aria-label="${dayName(x)}"><h2 class="k7h"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>${x.list.length ? x.list.map(cell(x)).join("") : `<p class="k7e">放送なし</p>`}</section>`;
+      return `<h2 class="k7h${today ? " today" : ""}"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>`;
     })
     .join("");
+  const cols = days.map(x => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map(cell(x)).join("") : `<p class="k7e">放送なし</p>`}</section>`).join("");
   const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
-  return `<div class="wk7 wk7p"><div class="k7g">${cols}</div>${more}</div>`;
+  return `<div class="wk7 wk7p"><div class="k7g k7hd">${heads}</div><div class="k7g">${cols}</div>${more}</div>`;
 }
 function renderWeek() {
   /* 右上の切り替えで「来クール」を選んでいるときは来クールの番組表（season.js） */
