@@ -2390,7 +2390,8 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
 @media (min-width:1024px){
   .sheet:not(.form){max-width:1040px}
   .dmain.dpc{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
-  .dside{position:sticky;top:14px;display:flex;flex-direction:column;gap:12px;padding-top:14px}
+  /* top は0（14にすると、中身が長いときだけ止まる位置まで下がり、タブで中身の高さが変わると画像が上下に動くため） */
+  .dside{position:sticky;top:0;display:flex;flex-direction:column;gap:12px;padding-top:14px}
   .dinfo.dnote{margin-top:16px}
   .dpc .dnote-wrap{margin-top:20px}
 }
