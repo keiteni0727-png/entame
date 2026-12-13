@@ -647,10 +647,14 @@ U.applyTheme();
     document.querySelectorAll(".u-toast").forEach(e => e.remove());
   };
   U.toast = (msg, { html = false, undo = null, ms } = {}) => {
-    U.toastClose();
-    const el = document.createElement("div");
+    clearTimeout(toastT);
+    /* 出ている通知があれば、それを使って中身だけ替える（消して出し直すと、続けて押したときに iPhone などで画面がちらつくため） */
+    const old = document.querySelectorAll(".u-toast");
+    old.forEach((e, i) => i && e.remove());
+    const el = old[0] || document.createElement("div");
     el.className = "u-toast" + (undo ? " undo" : "");
     el.setAttribute("role", "status");
+    el.replaceChildren();
     const sp = document.createElement("span");
     if (html) sp.innerHTML = msg;
     else sp.textContent = msg;
@@ -666,7 +670,7 @@ U.applyTheme();
       };
       el.append(b);
     }
-    document.body.appendChild(el);
+    if (!el.isConnected) document.body.appendChild(el);
     const len = (html ? sp.textContent : msg).length;
     toastT = setTimeout(U.toastClose, ms ?? (undo ? 8000 : Math.min(6000, Math.max(2500, len * 90))));
   };
