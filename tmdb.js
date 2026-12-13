@@ -196,13 +196,5 @@
     });
   }
 
-  /* 詳細の上の帯：横長の背景画像（backdrop_path、16:9）。シーズンの番号付き（tv:123:2）は作品全体の画像を使う。ないときは "" */
-  async function backdrop(id) {
-    const [type, n] = String(id || "").split(":");
-    if (!(type === "tv" || type === "movie") || !n) return "";
-    const x = await get(`/${type}/${n}`);
-    return x && x.backdrop_path ? `${IMG}w1280${x.backdrop_path}` : "";
-  }
-
-  globalThis.TM = { search, detail, splitSeason, upcoming, backdrop, hasKey: () => !!key() };
+  globalThis.TM = { search, detail, splitSeason, upcoming, hasKey: () => !!key() };
 })();
