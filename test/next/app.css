@@ -1233,17 +1233,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 }
 
 /* ===== シリーズ ===== */
-.srt1{display:flex;align-items:center;gap:6px;min-width:0}
-.srt1 b{font-family:var(--fd);font-weight:400;font-size:var(--fs-base);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.srt1 .kind{flex:none}
-.srt1 small{margin-left:auto;flex:none;color:var(--u-sub);font-family:var(--u-f);font-size:var(--fs-s);font-variant-numeric:tabular-nums}
-.srbar{height:10px;box-sizing:border-box;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-surface);overflow:hidden}
-.srbar i{display:block;height:100%;background:var(--u-accent)}
-.srmini{display:flex;gap:5px;flex-wrap:wrap}
-.srmini span{font-size:var(--fs-xs);font-weight:700;padding:1px 8px;border:1px solid var(--k2);border-radius:var(--r-full);background:var(--u-soft);color:var(--u-sub)}
-.srmini .w{background:color-mix(in srgb,var(--st-done) 18%,transparent);color:var(--st-done)}
-.srmini .c{background:color-mix(in srgb,var(--st-now) 18%,transparent);color:var(--st-now)}
-.srmini .n{background:color-mix(in srgb,var(--st-want) 18%,transparent);color:var(--st-want)}
 /* ===== 主題歌 ===== */
 .mugrp{margin-top:12px}
 .muh{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-family:var(--fd);font-weight:400;font-size:var(--fs-l)}
@@ -1277,9 +1266,6 @@ button.setrow:hover{background:var(--u-soft)}
 .setpage .mlist{max-height:none}
 /* 選択肢の一覧のあとの「追加」の欄は、画面の下（スマホはドックの上）に止めておく */
 .setpage .sernew.madd2{position:sticky;bottom:var(--dockh,0px);z-index:3;margin-top:0;padding-top:10px;background:var(--u-bg)}
-.srlist{display:grid;gap:8px;margin-top:4px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:900px){.srlist{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
-.srcard{display:flex;gap:7px;border:2px solid var(--k);background:var(--u-surface);border-radius:var(--r-card);box-shadow:none;flex-direction:column;width:100%;text-align:left;color:var(--u-ink);padding:11px 12px;font:inherit;cursor:pointer;min-width:0;box-sizing:border-box}
 .mic.sr{color:#4fb3d9}.mic.mu{color:#e46fa5}
 
 /* --- 2026-11-17 午前の手直し --- */
@@ -1783,12 +1769,20 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .pseal.s-視聴中{background:var(--st-now);color:#fff}
 .pseal.s-視聴済み{background:var(--st-done);color:#fff}
 .pseal.s-見ない{background:var(--st-drop);color:#fff}
-/* 見た作品のバーと「見た数/作品数」（コレクションのシリーズのグリッド） */
-.pprog{display:flex;align-items:center;gap:6px;margin-top:auto;padding:0 8px 8px}
+/* 見た作品のバーと「見た数/作品数」（コレクションのシリーズのグリッド・リスト） */
+.pprog{display:flex;align-items:center;gap:6px}
+.pcell .pprog{margin-top:auto;padding:0 8px 8px}
 .pbar{flex:1;min-width:0;height:8px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-surface);overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--u-accent)}
 .pprog b{flex:none;font:800 var(--fs-xs)/var(--lh-1) var(--fn);color:var(--u-sub);font-variant-numeric:tabular-nums}
 .pprog b small{margin-left:1px;font:700 var(--fs-xs) var(--u-f)}
+/* コレクションのシリーズのリスト：ライブラリの1行と同じ形（左の日付の列はなし。画像・タイトル・右にバーかステータス） */
+.srrow .slot{grid-template-columns:40px minmax(0,1fr) auto;align-items:center}
+.srrow .pprog{width:128px}
+.srrow .pprog b{min-width:5.4em;text-align:right}
+.srrow .pill{font-size:var(--fs-xs);padding:2px 9px;white-space:nowrap}
+@media (min-width:900px){.srrow .slot{grid-template-columns:44px minmax(0,1fr) auto}.srrow .pprog{width:180px}}
+@media (max-width:599px){.srrow .pprog{width:96px}}
 @media (hover:hover){.pcell:hover{border-color:var(--u-accent)}}
 .pcell:active .pimg{opacity:.85}
 .cgroup .pgrid{margin-top:-4px}
@@ -2520,15 +2514,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 /* ===== 小さな部品（シリーズの達成率の円・読み込み中の骨組み・通知）。動きの演出は入れない（読み込み中のきらめきだけ） ===== */
 
 /* 04. プログレスリング（シリーズ達成率の円形リング） */
-.srcard-row{display:flex;align-items:center;gap:12px}
-.srcard-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.sring{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center}
-.sring svg{width:44px;height:44px;transform:rotate(-90deg)}
-.sring .sring-bg{fill:none;stroke:var(--u-chip);stroke-width:4.5}
-.sring .sring-fg{fill:none;stroke:var(--u-accent);stroke-width:4.5;stroke-linecap:round}
-.sring.done .sring-fg{stroke:var(--u-ok)}
-.sring b{position:absolute;font-family:var(--fn);font-size:var(--fs-xs);font-weight:900;color:var(--u-ink);letter-spacing:-.02em}
-.sring.done b{color:var(--u-ok)}
 
 /* 05. 番組表の「見た」ボタン：押したら色だけ変わる（弾み・線を描く動きはなし） */
 .wc-tick.is-chk{background:var(--seen)}
@@ -2619,7 +2604,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 }
 .fser-single.on{background:var(--pop)!important;color:var(--onpop)!important}
 .di-single{display:inline-flex;align-items:center;padding:2px 10px;border-radius:var(--r-full);background:var(--u-chip);color:var(--u-ink);font-size:var(--fs-s);font-weight:900}
-.srcard-sin .srt1 .pill{margin-left:auto;flex:none;font-size:var(--fs-xs);padding:2px 9px}
 
 /* 絞り込みシート（放送クール・放送年・要確認）：下枠はみ出し解消＆ボタンデザイン統一 */
 .fsh .mp-t{height:auto!important;min-height:36px;padding:6px 10px;border-radius:var(--r-m)!important;gap:4px;line-height:var(--lh-h)}
