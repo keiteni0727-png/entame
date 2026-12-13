@@ -285,8 +285,9 @@ function fitTitleMeasure(h) {
 addEventListener("resize", () => syncDhh());
 /* 書体の読み込みが終わったら、タイトルの大きさを合わせ直す（読み込み前の書体で測るとずれるため） */
 if (document.fonts) document.fonts.ready.then(() => syncDhh());
-/* 作品詳細は2列：左に縦の画像・ステータス・配信と公式サイト、右に情報とタブ（話数・主題歌・シリーズ）。
-   PC（幅1024px以上）は左の列がスクロールしても付いてくる。それより狭いときはタイトルの下に画像とステータス・ボタンを横に並べる */
+/* 作品詳細：左に縦の画像と配信・公式サイト、右に情報。ステータスは上の段（前後の矢印の左）。
+   PC（幅1024px以上）は2列で、タブ（話数・主題歌・シリーズ）も右の列、左の列はスクロールしても付いてくる。
+   それより狭いときは画像と情報を横に並べ、タブはその下に幅いっぱい */
 /* 左の列の縦の画像：あれば押すと大きく表示（変更・外すはそこから）、なければ押すと追加 */
 const dPoster = it =>
   it.img
@@ -336,7 +337,7 @@ function renderDetail(it) {
     busy = !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
   const navB = (d, lab, ic) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${ic}</button>`;
   const stRow = `<span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>`;
-  const hdr = `<div class="dhead"><div class="hdrow dnavrow"><div class="hdrow">${navB(-1, "前の作品", CHEV(-1))}${navB(1, "次の作品", CHEV(1))}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
+  const hdr = `<div class="dhead"><div class="hdrow dnavrow"><div class="hdrow">${stRow}${navB(-1, "前の作品", CHEV(-1))}${navB(1, "次の作品", CHEV(1))}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
     <div class="dtit dhx"><div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3></div></div></div>`;
   /* 配信・公式サイトは左の列（情報の中には出さない） */
   const cards = infoCards(it, { md, ns, mv, cs, songRows, lnk: "" });
@@ -357,7 +358,7 @@ function renderDetail(it) {
           ${hasSr ? `<div class="dpane dp-sr">${cards.sr}</div>` : ""}
         </div>
       </div>`;
-  return `<div class="dmain dpc"><aside class="dside">${dPoster(it)}${stRow}${lnk ? `<div class="dtbtns dside-lk">${lnk}</div>` : ""}</aside>
+  return `<div class="dmain dpc"><aside class="dside">${dPoster(it)}${lnk ? `<div class="dtbtns dside-lk">${lnk}</div>` : ""}</aside>
     <div class="dbody">${hdr}<div class="dnote dinfo dp-info">${info}</div>${note}</div></div>`;
 }
 /* 全体の編集中の画面：表示と同じ並び（PCは左に画像、右に作品情報とタブ）。上に「編集中」とキャンセル・保存 */

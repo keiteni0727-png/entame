@@ -2365,18 +2365,15 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
 .sheet.t-ep .dpane.dp-info,.sheet.t-ep .dp-mu,.sheet.t-ep .dp-sr,
 .sheet.t-mu .dpane.dp-info,.sheet.t-mu .dp-ep,.sheet.t-mu .dp-sr,
 .sheet.t-sr .dpane.dp-info,.sheet.t-sr .dp-ep,.sheet.t-sr .dp-mu{display:none}
-/* --- 作品詳細：左に縦の画像・ステータス・配信と公式サイト、右に見出し・作品情報（.dinfo。タブの外でいつも見える）・
-   タブ（話数・主題歌・シリーズ）。編集中も同じ並び。PC（幅1024px以上）は2列で左の列がスクロールしても付いてくる。
-   それより狭いときは上の段・タイトルの下に、画像（小さめ）とステータス・ボタンを横に並べる --- */
+/* --- 作品詳細：左に縦の画像と配信・公式サイト、右に見出し・作品情報（.dinfo。タブの外でいつも見える）。ステータスは上の段。
+   PC（幅1024px以上）は2列で、タブ（話数・主題歌・シリーズ）も右の列。左の列はスクロールしても付いてくる。
+   それより狭いときは、タイトルの下に画像（その下に配信・公式サイト）と作品情報を横に並べ、タブはその下に幅いっぱい。編集中も同じ並び --- */
 .dposter{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:2/3;padding:0;border:2px solid var(--k);border-radius:var(--r-l);overflow:hidden;background:var(--u-soft);color:var(--u-sub);font:700 var(--fs-s)/var(--lh-h) var(--u-f);cursor:pointer}
 .dposter.none{border-style:dashed;border-color:var(--u-strong)}
 .dposter>svg{width:32px;height:32px}
 .dposti{display:block;width:100%;height:100%;object-fit:cover}
-.dside .dmeta{margin:0}
-.dside .stw,.dside .dst{width:100%}
-.dside .dst{justify-content:center}
 .dside-lk{flex-direction:column;gap:8px;margin:0}
-.dside-lk .dtb{justify-content:center;width:100%}
+.dside-lk .dtb{justify-content:center;width:100%;height:auto;min-height:var(--h-s);padding:5px 8px;white-space:normal;line-height:var(--lh-h);text-align:center}
 .dimgchg{width:100%}
 .dpc .dbody{min-width:0}
 .sheet:not(.form) .dpc .dhead{margin:0}
@@ -2390,14 +2387,13 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
   .dpc .dnote-wrap{margin-top:20px}
 }
 @media (max-width:1023px){
-  .dmain.dpc{display:grid;grid-template-columns:clamp(96px,26%,150px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto auto;grid-template-areas:"hd hd" "ti ti" "po st" "po lk" "po ." "in in" "nt nt";column-gap:14px;align-items:start}
+  .dmain.dpc{display:grid;grid-template-columns:clamp(104px,30%,180px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;grid-template-areas:"hd hd" "ti ti" "po in" "lk in" ". in" "nt nt";column-gap:12px;align-items:start}
   .dpc :is(.dside,.dbody){display:contents}
   .dpc .dhead{grid-area:hd}
   .dpc .dhx{grid-area:ti}
   .dpc .dposter{grid-area:po}
-  .dpc .dside>.dmeta{grid-area:st}
   .dpc .dside-lk{grid-area:lk;margin-top:10px}
-  .dpc .dinfo{grid-area:in;margin-top:14px}
+  .dpc .dinfo{grid-area:in}
   .dpc .dnote-wrap{grid-area:nt;margin-top:18px}
   .dpc.dedit{grid-template-rows:auto auto auto;grid-template-areas:"hd hd" "po ch" "fm fm"}
   .dpc.dedit .dimgchg{grid-area:ch;align-self:start;justify-self:start;width:auto;margin-top:8px}
@@ -2548,7 +2544,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
   .sheet.t-sr .dnote-tabs [data-dtab="sr"],
   .fnote-tabs.dtabs button[aria-selected="true"]{height:34px}
   .dnote{padding:12px 12px 14px}
-  .dinfo-row{grid-template-columns:68px minmax(0,1fr);gap:8px;padding:8px 0}
+  .dinfo-row{grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 0}
   .dinfo-row:first-child{padding-top:2px}
   .dinfo-row:last-child{padding-bottom:2px}
   .dnote .ich .iser-go{padding:0 8px;font-size:var(--fs-xs)}
