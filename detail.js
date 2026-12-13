@@ -366,8 +366,9 @@ function morphKids(a, b) {
 function morphNode(a, b) {
   if (a.isEqualNode(b)) return;
   if (a.nodeType === 3 && b.nodeType === 3) return void (a.nodeValue = b.nodeValue);
-  /* 入力欄は打ちかけの値が残らないよう、前と同じく作り直す */
-  if (a.nodeType !== 1 || a.nodeName !== b.nodeName || /^(INPUT|TEXTAREA|SELECT)$/.test(a.nodeName)) return a.replaceWith(b);
+  /* 入力欄は打ちかけの値が残らないよう、前と同じく作り直す。
+     変わった話の行も行ごと差し替える（Safariで丸の色が塗り直されず、押した枠も残るため） */
+  if (a.nodeType !== 1 || a.nodeName !== b.nodeName || /^(INPUT|TEXTAREA|SELECT)$/.test(a.nodeName) || /^epr-/.test(a.id)) return a.replaceWith(b);
   [...a.attributes].forEach(({ name }) => b.hasAttribute(name) || a.removeAttribute(name));
   [...b.attributes].forEach(({ name, value }) => a.getAttribute(name) === value || a.setAttribute(name, value));
   morphKids(a, b);
