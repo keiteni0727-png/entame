@@ -2211,13 +2211,15 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .k7more .k7h{display:inline-flex;min-width:180px}
   .k7mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:start}
   /* 今週の表 */
-  .wk7p :is(.k7g,.k7mg){gap:28px 20px;padding:0 10px;margin-left:-6px;margin-right:-6px}
-  .wk7p .k7col{display:flex;flex-direction:column;gap:24px}
+  .wk7p :is(.k7g,.k7mg){align-items:stretch;gap:24px 20px;padding:0 10px;margin-left:-6px;margin-right:-6px}
+  .wk7p .k7col{display:contents}
+  .wk7p .k7e{align-self:start}
   .wk7p .k7h{margin:0}
   .k7g.k7hd{row-gap:0;margin-bottom:16px}
   .wk7p .k7more{margin-top:32px}
   .wk7p .k7more .k7h{margin-bottom:16px}
   .k7c{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .k7c>.pcell{flex:1}
   .k7c.past{opacity:.6}
   .k7t{font:900 var(--fs-l)/var(--lh-1) var(--fn);color:var(--u-accent);font-variant-numeric:tabular-nums}
   .k7c.live .k7t{color:var(--u-live)}
