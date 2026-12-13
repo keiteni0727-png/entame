@@ -500,7 +500,7 @@ function openSettings(page = "") {
   if ($("#layer").innerHTML) close();
   if (state.mode !== "set") {
     setMode("set");
-    goVT();
+    go();
   } else go();
 }
 /* 設定の画面の中身（render から呼ぶ） */

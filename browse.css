@@ -324,12 +324,6 @@ html.fdopen{overflow:hidden}
   .vt{padding:0 14px;font-size:var(--fs-m)}
   .vt.vtadd,.vt.vtedit{width:var(--h-s);padding:0}
 }
-/* 画面の切り替え：前の画面が消えてから新しい画面を出す（2つの画面が重なって見えないように）。メニューは切り替えの動きをしない */
-::view-transition-old(root){animation:vtOut .1s ease-in both!important}
-::view-transition-new(root){animation:vtIn .2s .08s cubic-bezier(.2,.8,.2,1) both!important}
-::view-transition-group(dock),::view-transition-group(rail),::view-transition-group(hdr){animation:none!important}
-::view-transition-old(dock),::view-transition-old(rail),::view-transition-old(hdr){display:none!important}
-::view-transition-new(dock),::view-transition-new(rail),::view-transition-new(hdr){animation:none!important}
 /* 箱の中の欄は、上の［絞り込み・検索］［グリッド｜リスト］と同じ高さ（40） */
 .fdf{height:40px}
 .fdc{height:28px}

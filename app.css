@@ -236,7 +236,6 @@ main{padding-top:24px;padding-bottom:20px}
 .sheet h3{font-family:var(--u-f);font-weight:700;font-size:var(--fs-xl);line-height:var(--lh-h);margin:4px 0 6px;text-wrap:balance}
 .tcopy{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin:-4px 0 0 6px;width:var(--h-s);height:var(--h-s);border:0;border-radius:var(--r-m);background:transparent;color:var(--u-sub);cursor:pointer}
 .tcopy:hover{background:var(--u-chip)}
-.tcopy:active{transform:scale(.92)}
 .sheet h4{font-size:var(--fs-m);margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sheet h4 small{color:var(--u-sub);font-weight:400}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:14px 0}
@@ -412,7 +411,6 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .gtog{display:flex;gap:6px;border:0;background:transparent;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;align-items:center}
 .gtog .chev{display:inline-grid;place-items:center;width:var(--h-chip);height:var(--h-chip);flex:none;border:2px solid var(--k2);background:var(--u-surface);border-radius:var(--r-m);font-size:var(--fs-xs);color:var(--u-ink);transition:transform .15s}
 .gtog[aria-expanded="false"] .chev{background:var(--u-chip)}
-.gtog:active .chev{transform:scale(.92)}
 .ghd{display:flex;gap:8px;margin:0 0 6px;font-family:var(--u-f);font-weight:700;font-size:var(--fs-l);letter-spacing:.02em;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stk,0px));z-index:2;background:var(--u-bg);padding-block:6px;align-items:center}
 .gbulk{display:inline-flex;align-items:center;gap:6px;margin:0;flex:none}
 /* 削除ボタン・YouTubeの詳細 */
@@ -1235,7 +1233,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 }
 
 /* ===== シリーズ ===== */
-.srcard:active{transform:scale(.99)}
 .srt1{display:flex;align-items:center;gap:6px;min-width:0}
 .srt1 b{font-family:var(--fd);font-weight:400;font-size:var(--fs-base);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srt1 .kind{flex:none}
@@ -1361,10 +1358,6 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
   .fsh.subopen .fsh-subb{flex:1;min-height:0;padding-bottom:4px;max-height:none;overflow:visible;overscroll-behavior:auto}
 }
 /* ドラマの次の話：「見た」があるので「未視聴」の印は出さない（日付を1行に収める） */
-/* スマホ：作品・YouTubeの詳細を開いている間は、通知を詳細の枠の下（画面のいちばん下の空き）に出す */
-@media (max-width:600px){
-  body:has(#layer .sheet:not(.form)){--u-toast-b:12px}
-}
 /* 話数の欄：数字以外の話数（OVA・総集編など）が入っている話は赤枠 */
 .er input.epbad,.e1 input.epbad{border-color:var(--u-danger)}
 .er input.epbad::placeholder,.e1 input.epbad::placeholder{color:var(--u-danger);opacity:.7}
@@ -1384,8 +1377,6 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 .tl.next .tld{width:22px;height:22px;border-width:2.5px;background:var(--pop);border-color:var(--k);box-shadow:0 0 0 4px rgba(255,210,63,.45)}
 .tl.sp .tld{border-radius:var(--r-s);transform:rotate(45deg)}
 .tl.sp .tld svg{transform:rotate(-45deg)}
-.tlm:active .tld{transform:scale(.88)}
-.tl.sp .tlm:active .tld{transform:rotate(45deg) scale(.88)}
 .tlb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:9px 6px 9px 10px;margin:3px 0;border-radius:var(--r-m)}
 .tl.next .tlb{background:var(--pop2)}
 .tlmeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:var(--fs-s);color:var(--u-sub)}
@@ -1908,7 +1899,6 @@ html[data-gsz="xs"] .pcell{gap:6px}
 .alc-when{font:800 var(--fs-xs)/var(--lh-b) var(--fn);white-space:nowrap}
 .al-own{flex:none;display:inline-block;padding:4px 6px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--seen);color:var(--onpop);font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap}
 @media (hover:hover){.alc:hover{border-color:var(--u-accent)}}
-.alc:active{translate:2px 2px}
 /* 作品の概要の小窓（お知らせの上に重ねる）：ポスター・タイトル・札・あらすじ・登録する／非表示 */
 .alp{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:16px}
 .alp-scrim{position:absolute;inset:0;background:var(--u-scrim)}
@@ -2532,29 +2522,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
   .dnote .ich .iser-go{padding:0 8px;font-size:var(--fs-xs)}
 }
 
-/* ===== マイクロインタラクション（小さな動き） ===== */
-/* 01. ボタンを押すと沈む（全部のボタンで同じ動き）：押している間だけ右下に2pxずれる。ずらした影（ステッカーの影）があるボタンは影も消えて、紙が押し込まれたように見せる */
-:where(button:not(:disabled),a.u-btn,[role="button"],summary){transition:translate .08s ease-out,box-shadow .08s ease-out}
-:where(button:not(:disabled):not(.nx-h),a.u-btn,[role="button"],summary):active{translate:2px 2px}
-:is(.u-app .sb-add,.u-app .dk-add,.fpop-h .u-btn,.wtabs button,.fsh-go,.srcard,.wc-tick,.wt-al,.aln-tabs button,.alc,.alp-add,:is(.dhx,.ilnk) .dtb.vod,.sheet:not(.form) .u-btn.sm,.fbar .u-btn,.u-chip.mudl,.setpage .u-btn,.u-btn.close,.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn,.tk-yb,.ep-empty-btns .u-btn,.fep-add .u-btn,.sgtab.on,.nen-b,.nen-more,.chips button):not(:disabled):active{box-shadow:0 0 0 var(--ks)}
-
-/* 03. いいねアニメ（DL済・★保存の弾け演出） */
-@keyframes likeBurst{
-  0%{transform:scale(1)}
-  35%{transform:scale(1.22) rotate(-5deg)}
-  68%{transform:scale(.94) rotate(2deg)}
-  100%{transform:scale(1) rotate(0)}
-}
-@keyframes likeRing{
-  0%{transform:scale(.7);opacity:.9}
-  100%{transform:scale(1.85);opacity:0}
-}
-.u-chip.mudl{position:relative}
-.u-chip.mudl.is-burst,.is-burst{animation:likeBurst .42s cubic-bezier(.2,.9,.3,1.2)}
-.u-chip.mudl.is-burst::after{
-  content:"";position:absolute;inset:-3px;border-radius:var(--r-full);
-  border:2px solid var(--u-accent);pointer-events:none;animation:likeRing .45s ease-out forwards;
-}
+/* ===== 小さな部品（シリーズの達成率の円・読み込み中の骨組み・通知）。動きの演出は入れない（読み込み中のきらめきだけ） ===== */
 
 /* 04. プログレスリング（シリーズ達成率の円形リング） */
 .srcard-row{display:flex;align-items:center;gap:12px}
@@ -2562,73 +2530,33 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .sring{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center}
 .sring svg{width:44px;height:44px;transform:rotate(-90deg)}
 .sring .sring-bg{fill:none;stroke:var(--u-chip);stroke-width:4.5}
-.sring .sring-fg{fill:none;stroke:var(--u-accent);stroke-width:4.5;stroke-linecap:round;transition:stroke-dashoffset .55s cubic-bezier(.2,.8,.2,1)}
+.sring .sring-fg{fill:none;stroke:var(--u-accent);stroke-width:4.5;stroke-linecap:round}
 .sring.done .sring-fg{stroke:var(--u-ok)}
 .sring b{position:absolute;font-family:var(--fn);font-size:var(--fs-xs);font-weight:900;color:var(--u-ink);letter-spacing:-.02em}
 .sring.done b{color:var(--u-ok)}
 
-/* 05. チェックアニメ（話数タブのチェック・番組表の「見た」ボタンの描画＆弾み） */
-@keyframes chkPop{
-  0%{transform:scale(.72)}
-  55%{transform:scale(1.24)}
-  100%{transform:scale(1)}
-}
-@keyframes chkDraw{
-  0%{stroke-dashoffset:18}
-  100%{stroke-dashoffset:0}
-}
-.tl.seen .tld{animation:chkPop .32s cubic-bezier(.2,1.1,.3,1)}
-.tl.seen .tld svg path{stroke-dasharray:18;stroke-dashoffset:0;animation:chkDraw .28s ease-out .04s both}
-.wc-tick.is-chk{animation:chkPop .32s cubic-bezier(.2,1.1,.3,1);background:var(--seen)}
-.wc-tick.is-chk .ck path{stroke-dasharray:18;animation:chkDraw .28s ease-out .04s both}
+/* 05. 番組表の「見た」ボタン：押したら色だけ変わる（弾み・線を描く動きはなし） */
+.wc-tick.is-chk{background:var(--seen)}
 
-/* 08. スケルトンスクリーン（起動時の骨組み＆画像読み込み中のきらめき。画像のきらめきは3回で止める：読み込めない画像でずっと動かないように） */
+/* 08. 起動時の読み込み画面（アイコンと「読み込み中」だけ。アイコンがゆっくり明滅するだけの軽い動き）と、画像の読み込み中のきらめき（3回で止める） */
 @keyframes skelShimmer{
   0%{background-position:-200% 0}
   100%{background-position:200% 0}
 }
-.skel-wrap{padding:10px 0 24px;display:flex;flex-direction:column;gap:12px}
-.skel-bone{
-  background:linear-gradient(90deg,var(--u-soft) 25%,var(--u-surface) 50%,var(--u-soft) 75%);
-  background-size:200% 100%;animation:skelShimmer 1.3s ease-in-out infinite;border-radius:var(--r-m);
-}
-.skel-head{display:flex;gap:10px;align-items:center}
-.skel-bar{display:flex;gap:6px;align-items:center}
-.skel-card{
-  display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--u-line);
-  border-radius:var(--r-l);background:var(--u-surface);
-}
+@keyframes ldPulse{50%{opacity:.45}}
+.skel-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:60vh;color:var(--u-sub);font:700 var(--fs-m)/var(--lh-1) var(--u-f)}
+.skel-wrap img{width:72px;height:72px;border:2px solid var(--k);border-radius:var(--r-card);box-shadow:4px 4px 0 var(--ks);animation:ldPulse 1.6s ease-in-out infinite}
 .pimg:has(.pimgi:not([src])),.thb:has(img:not([src])){
   background:linear-gradient(90deg,var(--u-soft) 25%,var(--u-surface) 50%,var(--u-soft) 75%);
   background-size:200% 100%;animation:skelShimmer 1.4s ease-in-out 3;
 }
 
-/* 09. トースト通知（下からポヨンと出るバウンス演出） */
-@keyframes toastPop{
-  0%{opacity:0;transform:translate(-50%,16px) scale(.92)}
-  65%{opacity:1;transform:translate(-50%,-3px) scale(1.02)}
-  100%{opacity:1;transform:translate(-50%,0) scale(1)}
-}
-.u-toast{
-  border:2px solid var(--k);box-shadow:2px 2px 0 var(--ks);
-  animation:toastPop .28s cubic-bezier(.2,1.1,.3,1) both;
-}
+/* 09. トースト通知（動きはなし。そのまま出す） */
+.u-toast{border:2px solid var(--k);box-shadow:2px 2px 0 var(--ks)}
+/* スマホ・iPad：通知は画面の上に出す（下だとメニューや詳細の下のボタンに重なるため） */
+@media (max-width:899px){.u-toast{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto}}
 
-/* 13. 通知バッジ（絞り込みの件数が変わったときだけポヨンと弾む） */
-@keyframes badgePop{
-  0%{transform:scale(.4)}
-  60%{transform:scale(1.22)}
-  100%{transform:scale(1)}
-}
-.fsh-n.pop{animation:badgePop .3s cubic-bezier(.2,1.2,.3,1) both}
 
-/* 画面の切り替え（View Transitions）：前の画面がすっと消えて、新しい画面が少し下からふわっと出る。左のメニュー・下のメニュー・上の帯は動かさない */
-::view-transition-old(root){animation:vtOut .14s ease-in both}
-::view-transition-new(root){animation:vtIn .24s cubic-bezier(.2,.8,.2,1) both}
-@keyframes vtOut{to{opacity:0}}
-@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
-#sb{view-transition-name:rail}
-#bnav{view-transition-name:dock}
 /* モーション軽減設定（iPhoneの「視差効果を減らす」など）：すべての動きを止める */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -2649,7 +2577,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .sgtab.on.t-ed{background:var(--sg-ed)}
 .sgtab.on.t-th{background:var(--sg-th)}
 .sgtab.on.t-in{background:var(--sg-in)}
-.sgtab:active{transform:translate(1px,1px)}
 
 .sgc-list{display:flex;flex-direction:column}
 .sgc-item{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important}
