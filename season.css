@@ -1,13 +1,11 @@
 /* 番組表・おすすめ・次に見る（season.js の見た目）。browse.css・app.css より前に読む（あとの app.css に負けないところは指定を強めてある） */
 /* ========== ① 来クールの番組表 ========== */
-.nc-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
 .nc-seg button{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 14px;font-size:var(--fs-m)}
 .nc-seg button b{font:900 var(--fs-m)/var(--lh-1) var(--fn);color:var(--u-accent)}
 .nc-seg [aria-pressed="true"] b{color:var(--onpop)}
-.nc-hidt{margin-left:0}
-.nc-note{margin:10px 0 12px;font-size:var(--fs-xs);line-height:var(--lh-b);color:var(--u-sub)}
+/* スマホ：見出し「来クールの番組表」と1行に収める */
+@media (max-width:420px){html body #wkhd .nc-seg{gap:4px}html body #wkhd .nc-seg button{padding:0 8px}}
 .nc-c{position:relative;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:8px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);box-shadow:2px 2px 0 var(--ks)}
-.nc-c.hid{opacity:.55;box-shadow:none;border-style:dashed}
 .nc-c.own{border-color:var(--u-ok)}
 .nc-t{display:flex;align-items:baseline;gap:6px;font-family:var(--fn);font-weight:900;font-size:var(--fs-l);line-height:var(--lh-1);color:var(--u-accent)}
 .nc-t.net{font-family:var(--u-f);font-size:var(--fs-m)}
@@ -30,11 +28,25 @@
 .nc-list .nc-i{width:56px;height:80px}
 .nc-list .nc-x b{font-size:var(--fs-base)}
 @media (min-width:600px){.nc-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+/* PC：月〜日と曜日未定の8列。横幅はライブラリと同じ。カードはライブラリのグリッドの形を小さく（上に開始日と時刻、ポスターに新作・続編の札、下にタイトル） */
 @media (min-width:1280px){
   .nc-pc{display:block;margin-top:16px}
   .nc-ph{display:none}
-  .nc-col .k7h{margin-bottom:12px}
-  .nc-more .k7mg .nc-c{margin:0}
+  .nc-pc .k7g{grid-template-columns:repeat(8,minmax(0,1fr));gap:20px 12px;padding:0 10px;margin:0 -6px}
+  .nc-col{display:flex;flex-direction:column;gap:20px}
+  .nc-col .k7h{margin:0;padding:6px 8px}
+  .ncg{display:flex;flex-direction:column;gap:6px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ncg-w{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;color:var(--u-sub);font:700 var(--fs-xs)/var(--lh-h) var(--u-f);font-variant-numeric:tabular-nums}
+  .ncg-w b{font:900 var(--fs-base)/var(--lh-1) var(--fn);color:var(--u-accent)}
+  .ncg-p{position:relative;display:block}
+  .ncg-im{display:block;width:100%;height:100%}
+  .ncg-im img{display:block;width:100%;height:100%;object-fit:cover}
+  .ncg-tag{position:absolute;z-index:1;left:-5px;top:8px;transform:rotate(-8deg);padding:1px 6px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap;pointer-events:none}
+  .ncg-tag.seq{background:var(--u-accent);color:var(--u-on)}
+  .ncg-st{position:absolute;right:4px;bottom:4px;padding:1px 6px;border:1px solid var(--k);border-radius:var(--r-s);background:var(--u-ok);color:#fff;font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap}
+  .ncg .pttl{font-size:var(--fs-s)}
+  .ncg:focus-visible .pimg{outline:3px solid var(--u-accent);outline-offset:2px}
+  @media (hover:hover){.ncg:hover .pimg{box-shadow:4px 4px 0 var(--u-accent)}}
 }
 
 /* ========== ② コレクションの「おすすめ」 ========== */
@@ -87,7 +99,7 @@ html.th-d .nxr.wk{background:linear-gradient(90deg,rgba(255,210,63,.14),var(--u-
   .nx-add{margin-left:auto}
 }
 /* 修正：本番の app.css のあとでも効くように */
-.nx-bar .nx-wkf,.nc-bar .nc-hidt{margin-left:0}
+.nx-bar .nx-wkf{margin-left:0}
 .nc-tr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .nc-pop{font:900 var(--fs-xs)/var(--lh-h) var(--u-f);color:var(--u-accent)}
 .rc-host .aln-top:empty{display:none}
@@ -183,18 +195,16 @@ html body .muh{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stk
 html body main>.wtabs{margin-bottom:6px}
 /* 来クール：スマホ・iPad は切り替えを固定の箱の中に（元の場所のものは隠す）。PC は元のまま */
 .nc-top{display:flex;flex-direction:column;gap:8px}
-.nc-top .nc-bar{margin:0}
 .nc-top .nc-tabs{margin:0}
-@media (max-width:1279px){html body main>.nc-bar{display:none}}
 /* PC：7列の表の曜日の見出しを固定 */
 @media (min-width:1280px){
   html body .k7col>.k7h{position:sticky;top:8px;z-index:3}
   html body .k7col>.k7h::before{content:"";position:absolute;left:-8px;right:-8px;top:-12px;height:10px;background:var(--u-bg)}
 }
 
-/* 番組表の見出し（今週／来クールのボタン）：上で止まる前は、下の曜日タブの背景に下側が隠れないよう手前に出す */
-html:not(.stk-on) body main>.whd{position:relative;z-index:5}
-html body main>.whd{margin-bottom:8px}
+/* 番組表の見出し（押すと今週／来クールを選ぶ）：上で止まる前は、下の曜日タブの背景に下側が隠れないよう手前に出す */
+html:not(.stk-on) body main>#wkhd{position:relative;z-index:5}
+html body main>#wkhd{margin-bottom:8px}
 
 /* ===== 作品の詳細で（2026-12-12 本番へ）、上（ポスター・タイトル・ボタン・タブ）を残す ===== */
 html body .sheet:not(.form) .dhx:not(.yhx){position:sticky;top:var(--dtx,0px);z-index:3;background:var(--u-bg)}
@@ -239,11 +249,6 @@ html body .nc-st.own{background:var(--u-ok2);color:var(--u-ok)}
 html body .k7col .nc-c.nc2{padding:7px 8px;gap:7px}
 html body .k7col .nc-c.nc2 .nc-i{width:34px;height:48px;border-radius:var(--r-s)}
 html body .k7col .nc-c.nc2 .nc-x b{font-size:var(--fs-m)}
-/* 上の部分：「見ないも出す」は小さく右に。説明文との間を詰める */
-html body .nc-bar{flex-wrap:nowrap}
-html body .nc-bar .nc-hidt{margin-left:auto;height:28px;font-size:var(--fs-xs)}
-html body .nc-bar .nc-hidt b{margin-left:2px;font-family:var(--fn);font-weight:800}
-html body .nc-bar .nc-hidt::before{width:16px;height:16px}
 /* 作品の詳細：上の部分をコンパクトに（ポスター・タイトルの字・ボタンを小さく） */
 html body .dhx .dtimg{width:84px;border-radius:var(--r-m);box-shadow:4px 4px 0 var(--ks)}
 html body .dhrow{gap:14px}

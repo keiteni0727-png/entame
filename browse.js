@@ -1124,7 +1124,10 @@ function gpRender() {
   const row = m =>
     `<button type="button" class="gprow${state.mode === m ? " on" : ""}" role="menuitemradio" aria-checked="${state.mode === m}" data-gpm="${m}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${GP_IC[m]}</svg><span class="gpn">${MODE_NAME[m]}</span><b class="gpc">${modeCount(m).toLocaleString()}</b>${state.mode === m ? GP_CK : '<i class="gpck"></i>'}</button>`;
   /* コレクション：次に見る・おすすめ ／ シリーズ・主題歌 */
-  const inner = gpk.g === "col" ? `${["nx", "rc"].map(row).join("")}<div class="gp-sep"></div>${["sr", "mu"].map(row).join("")}` : LIB_MODES.map(row).join("");
+  /* 番組表：今週・来クール */
+  const wrow = v =>
+    `<button type="button" class="gprow${wkx.cour === v ? " on" : ""}" role="menuitemradio" aria-checked="${wkx.cour === v}" data-gpw="${v}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[v]}</svg><span class="gpn">${v === "now" ? "今週" : "来クール"}</span><b class="gpc">${(n => (n == null ? "" : n.toLocaleString()))(v === "now" ? weekPool().length : ncList() && ncList().length)}</b>${wkx.cour === v ? GP_CK : '<i class="gpck"></i>'}</button>`;
+  const inner = gpk.g === "w" ? ["now", "next"].map(wrow).join("") : gpk.g === "col" ? `${["nx", "rc"].map(row).join("")}<div class="gp-sep"></div>${["sr", "mu"].map(row).join("")}` : LIB_MODES.map(row).join("");
   box.innerHTML = `<div class="gp-bg" data-gpclose="1"></div><div class="gp" role="menu" aria-label="${NAV_NAME[gpk.g]}"><p class="gp-h">${NAV_NAME[gpk.g]}</p>${inner}</div>`;
   const gp = box.querySelector(".gp");
   const anc = gpk.from === "head" ? document.querySelector("#main .lhd") : document.querySelector(`${IS_PC() ? "#sb" : "#bnav"} [data-nav="${gpk.g}"]`);
@@ -1158,7 +1161,7 @@ addEventListener("scroll", () => gpk && gpk.from === "head" && gpClose(), { pass
 document.addEventListener(
   "click",
   e => {
-    const t = e.target.closest && e.target.closest('[data-nav="lib"],[data-nav="col"],[data-gpick],[data-gpm],[data-gpclose]');
+    const t = e.target.closest && e.target.closest('[data-nav="w"],[data-nav="lib"],[data-nav="col"],[data-gpick],[data-gpm],[data-gpw],[data-gpclose]');
     if (!t) return;
     e.stopPropagation();
     e.preventDefault();
@@ -1172,8 +1175,16 @@ document.addEventListener(
       setMode(d.gpm);
       return goVT();
     }
+    if (d.gpw) {
+      gpClose();
+      const wasX = leaveXser();
+      if (!wasX && wkx.cour === d.gpw) return scrollTo({ top: 0, behavior: "smooth" });
+      wkx.cour = d.gpw;
+      wkxSave();
+      return goVT();
+    }
     if (d.gpick) return gpk ? gpClose() : gpOpen("head");
-    /* メニューの「ライブラリ」「コレクション」：ほかの画面からなら前に見ていたジャンルを開くだけ。もう一度押すとジャンルを選ぶメニュー */
+    /* メニューの「番組表」「ライブラリ」「コレクション」：ほかの画面からなら前に見ていたもの（ジャンル・今週／来クール）を開くだけ。もう一度押すと選ぶメニュー */
     if (gpk) return gpClose();
     const g = d.nav;
     if ($("#layer").innerHTML) close();
@@ -1181,7 +1192,7 @@ document.addEventListener(
     const wasX = leaveXser();
     if (wasX || NAV_OF(state.mode) !== g) {
       lhOpen = false;
-      setMode(navLast[g]);
+      setMode(g === "w" ? "w" : navLast[g]);
       goVT();
     } else gpOpen("nav", g);
   },

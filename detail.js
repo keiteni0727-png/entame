@@ -241,9 +241,6 @@ function syncDhh() {
   if (!hx) return;
   if (!sh.scrollTop) sh.style.setProperty("--dtx", Math.round(hx.getBoundingClientRect().top - sh.getBoundingClientRect().top - sh.clientTop) + "px");
   sh.style.setProperty("--dth", hx.offsetHeight + "px");
-  /* タブの段の高さ（上の部分のぼかし背景をタブの下まで伸ばすため） */
-  const tb = sh.querySelector(".dnote-tabs");
-  if (tb) sh.style.setProperty("--dtt", tb.offsetHeight + "px");
 }
 /* 詳細のタイトルが長いとき：3行を超えたら文字を小さくして2行に収める。15px より小さくなるなら、13px までで3行に収める。
    言葉の切れ目だけでは入らないときは、言葉の途中でも折り返して（.jbrx）3行に詰める。それでも入りきらないときは 13px の3行で切る
@@ -322,8 +319,6 @@ function renderDetail(it) {
   /* ステータスの要確認：ラベルの横に「!」、補足は上の段の下に出す */
   const stMs = upcoming(it) ? [] : missingOf(it).filter(x => x.k === "ステータス" || x.k === "ステータスのずれ");
   const epMs = missingOf(it).some(x => ["サブタイトル", "話数の表記", "話数の抜け", "話数の重複", "日付の確認", "未チェックの話"].includes(x.k));
-  /* 上の帯：AniList の横長の画像（バナー）。縦の画像は一覧だけで使い、詳細には出さない */
-  const bnr = typeof alBnrOf === "function" ? alBnrOf(it) : "";
   /* 配信・公式サイトのボタン（情報タブのカテゴリの行の下に出す） */
   /* 配信のボタンは配信サイトの色とロゴ（URLからサイトが分かればそのサイト、分からなければ配信サイトが1つのときはその色）。ロゴがないサイトは再生マーク */
   const vsite = Object.keys(VOD_COLOR).find(k => normVod(k) === vurlSite(it.vurl)) || vodName(it);
@@ -332,7 +327,7 @@ function renderDetail(it) {
     busy = !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
   const navB = (d, lab, ic) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${ic}</button>`;
   return `<div class="dmain"><div class="dhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>${navB(-1, "前の作品", CHEV(-1))}${navB(1, "次の作品", CHEV(1))}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
-    <div class="dtit dhx${bnr ? " has-bnr" : ""}">${bnr ? `<div class="dbg ${bnr.includes("image.tmdb.org") ? "tm" : "al"}" aria-hidden="true"><img class="dbgi" alt="" decoding="async" src="${esc(bnr)}"></div>` : ""}<div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3></div></div></div>
+    <div class="dtit dhx"><div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3></div></div></div>
     ${(() => {
       const cards = infoCards(it, { md, ns, mv, cs, songRows, lnk });
       const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
@@ -616,7 +611,6 @@ const DETAIL_ACTIONS = [
         master.alHide = l;
         saveMaster();
         refreshSheet();
-        if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
       };
       /* 行だけ消す（全体を描き直すとスクロール位置がずれて画面が動くため。元に戻すときは描き直して行を戻す） */
       master.alHide = [...new Set([...prev, id])];
@@ -624,7 +618,6 @@ const DETAIL_ACTIONS = [
       const row = el.closest(".serit");
       if (row) row.remove();
       else refreshSheet();
-      if (state.mode === "w" && $("#clock")) $("#clock").innerHTML = weekTopHtml();
       toastUndo(`「${el.dataset.altitle}」を表示しないようにしました（新作・続編のお知らせにも出しません）`, () => set(prev));
     },
   ],

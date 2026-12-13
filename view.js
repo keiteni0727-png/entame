@@ -101,8 +101,7 @@ function periodOf(it) {
 }
 
 setInterval(() => {
-  const c = $("#clock");
-  if (c) c.innerHTML = weekTopHtml();
+  const c = $("#wkhd");
   document.querySelectorAll(".wnowT").forEach(nt => (nt.textContent = hmNow()));
   /* 放送が終わった番組を翌週へ移すため、並びが変わるときだけ描き直す */
   if (c && state.mode === "w" && !$("#layer").innerHTML) {
@@ -274,7 +273,18 @@ function weekDayTabs(g) {
   });
 }
 /* 番組表の札：新作・続編のお知らせ */
-const weekTopHtml = () => (typeof alNoteBtn === "function" ? alNoteBtn() : "");
+/* 番組表の見出し：ライブラリのジャンル名と同じく、押すと「今週の番組表／来クールの番組表」を選ぶメニュー（browse.js の gpRender）。
+   メニューの「番組表」を番組表でもう一度押しても同じメニュー */
+const WK_NAME = { now: "今週の番組表", next: "来クールの番組表" };
+const WK_IC = {
+  now: '<rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/>',
+  next: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5m-2-2 2 2-2 2"/>',
+};
+/* r：見出しの右に置くもの（来クールのアニメ／ドラマの切り替え） */
+const weekHead = (r = "") => {
+  const c = wkx.cour === "next" ? "next" : "now";
+  return `<div class="lhrow solo${r ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_NAME[c]}</span>${GP_CV}</button>${r ? `<span class="lhr">${r}</span>` : ""}</div>`;
+};
 /* NOW の時刻：0〜5時は番組の時刻と同じく「24:30」の書き方 */
 const hmNow = () => (d => `${d.getHours() + (d.getHours() < DAY_CUT_H ? 24 : 0)}:${String(d.getMinutes()).padStart(2, "0")}`)(new Date());
 /* カード1枚：時間（左の列）、ラベル（状態・ジャンル・配信サイト・放送局）、タイトル、その日の話、進み具合、視聴ボタン
@@ -342,27 +352,21 @@ function weekCard(i, dayKey, isNext, onAir) {
   </div>`;
 }
 /* PC（幅1280px以上）の番組表：今日から7日分を7列の表に（1週間を一目で）。スマホ・iPad・狭いPCは1日ずつ（曜日タブ）。
-   どちらも描いておき、どちらを出すかは画面の幅で CSS が決める（窓の幅を変えても描き直さずに切りかわる） */
+   どちらも描いておき、どちらを出すかは画面の幅で CSS が決める（窓の幅を変えても描き直さずに切りかわる）。
+   横幅はライブラリと同じで、7列はライブラリのグリッドの7列と重なる。カードもライブラリと同じ形（ポスター・タイトル・進み具合）。
+   番組表だけのもの：上の時刻、NEXT／ON AIR、放送済みで見ていない話数の札。ステータス・放送形態・★は出さない */
 function weekCell(x, i, isNext, onAir, past) {
-  const eps = episodes(i);
-  const { back } = nextInfo(i);
-  const w = countable(eps).filter(e => e.w).length,
-    wn = countable(eps).length;
   const dayKey = x.day ? dkey(x.day) : null;
   const e = weekEp(i, dayKey);
   const m = mediaOf(i);
   const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
-  const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : e && e.w ? `<span class="wc-seal seen">見た</span>` : "";
-  const epN = back[0] ? esc(epVal(back[0].n) ? epVal(back[0].n) + "話" : back[0].n) : "";
-  const tick = back[0]
-    ? `<button type="button" class="u-btn pri wc-tick k7tick" data-tick="${i.id}" aria-label="${esc(i.t)} ${epN}を視聴済にする">${epN}を見た</button>`
-    : spUnseen(i)
-      ? `<button type="button" class="u-btn pri wc-tick k7tick" data-spdone="${i.id}" aria-label="${esc(i.t)}を視聴済にする">見た</button>`
-      : "";
-  const sub = [eps.length ? `${w}/${wn}話` : "", e && !e.w && !aired(e) ? `次回 ${esc(e.n)}` : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("");
-  const img = posterTag(i, "s", "k7imgi") || `<span class="wc-noimg">${IMG_ICON}</span>`;
-  return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}">${seal}
-    <button type="button" class="k7main" data-id="${i.id}"><span class="k7t">${time}</span><span class="k7r"><span class="k7i">${img}</span><span class="k7x"><b class="jbr">${jbr(i.t)}</b>${sub ? `<small>${sub}</small>` : ""}</span></span></button>${tick}</div>`;
+  const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : "";
+  const nb = nextInfo(i).back.length;
+  const back = nb ? `<span class="k7b">未視聴 ${nb}話分</span>` : spUnseen(i) ? `<span class="k7b">未視聴</span>` : "";
+  const nextEp = e && !e.w && !aired(e) ? `<small class="k7s">次回 ${esc(e.n)}</small>` : "";
+  const img = posterTag(i, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`;
+  return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}"><span class="k7t">${time}</span>
+    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${back}<span class="pimg">${img}</span><span class="pttl jbr">${jbr(i.t)}</span>${gridProg(i, "data-id").replace(/(<b class="inum">\d+\/\d+)(<\/b>)/, "$1<small>話</small>$2")}${nextEp}</button></div>`;
 }
 function weekTable(g, liveIds, nxId, nowMs) {
   const t0 = t0Today();
@@ -373,20 +377,14 @@ function weekTable(g, liveIds, nxId, nowMs) {
     const st = x.day && mins(i.time) < 9999 ? x.day.getTime() + mins(i.time) * 60000 : null;
     return weekCell(x, i, key === nxId, liveIds.has(key), st != null && x.k === String(t0) && st + airLen(i) * 60000 <= nowMs && !liveIds.has(key));
   };
-  const now = `<p class="wnow k7now"><b>NOW <span class="wnowT">${hmNow()}</span></b></p>`;
   const cols = days
     .map(x => {
       const today = x.k === String(t0);
-      const cards = x.list.map(cell(x));
-      if (today) {
-        const k = x.list.findIndex(i => mins(i.time) < 9999 && x.day.getTime() + mins(i.time) * 60000 > nowMs);
-        cards.splice(k < 0 ? cards.length : k, 0, now);
-      }
-      return `<section class="k7col${today ? " today" : ""}" aria-label="${dayName(x)}"><h2 class="k7h"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>${x.list.length || today ? cards.join("") : ""}${x.list.length ? "" : `<p class="k7e">放送なし</p>`}</section>`;
+      return `<section class="k7col${today ? " today" : ""}" aria-label="${dayName(x)}"><h2 class="k7h"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>${x.list.length ? x.list.map(cell(x)).join("") : `<p class="k7e">放送なし</p>`}</section>`;
     })
     .join("");
   const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
-  return `<div class="wk7"><div class="k7g">${cols}</div>${more}</div>`;
+  return `<div class="wk7 wk7p"><div class="k7g">${cols}</div>${more}</div>`;
 }
 function renderWeek() {
   /* 右上の切り替えで「来クール」を選んでいるときは来クールの番組表（season.js） */
@@ -420,7 +418,7 @@ function renderWeek() {
   const nowAt = isToday ? (k => (k < 0 ? cur.list.length : k))(cur.list.findIndex(i => hasT(i) && startOf(cur, i) > nowMs)) : -1;
   weekSig = g.map(x => x.k + ":" + x.list.map(i => i.id).join(",")).join("|") + "#" + [...liveIds].join(",") + "#" + nxId + "#" + nowAt;
   /* 見出し（今週の番組表）の行の右端に、今週／来クールの切り替え。その下に1日のタイムライン（PC・スマホ共通） */
-  const head = `<div class="whd"><div class="whd-t"><h1>今週の番組表</h1></div><span class="whd-al" id="clock">${weekTopHtml()}</span></div>`;
+  const head = weekHead();
   const wrap = body => head + body;
   if (!g.some(x => x.list.length)) {
     return wrap(`<p class="empty">放送中の視聴中の作品はありません。アニメ・ドラマのライブラリで作品を開き「視聴中」にすると、放送期間中はここに曜日ごとに並びます。</p>`);

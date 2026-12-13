@@ -2206,7 +2206,6 @@ html[data-gsz="xs"] .pcell{gap:6px}
 /* 画面の見出し（番組表・ライブラリ・コレクション）は、どの画面も main の一番上・高さ --h-l の行の真ん中に置く（.lhd と同じ） */
 .whd{display:flex;align-items:center;gap:10px}
 .whd-t{flex:1 1 auto;min-width:0}
-.whd-al{flex:none;margin:0 0 2px auto}
 .whd h1{display:flex;align-items:center;min-height:var(--h-l);margin:0;font-family:var(--fd);font-weight:400;font-size:var(--fs-2xl);line-height:var(--lh-h);white-space:nowrap}
 /* カードの右上に斜めに貼ったシール（ON AIR・NEXT・見た） */
 .wc-seal{position:absolute;z-index:2;top:-11px;right:-4px;transform:rotate(6deg);padding:2px 9px;border:2px solid var(--k);border-radius:var(--r-s);font-family:var(--fn);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:var(--lh-h);white-space:nowrap;pointer-events:none}
@@ -2221,13 +2220,15 @@ html[data-gsz="xs"] .pcell{gap:6px}
   .whd{align-items:flex-end}
   .wnow{margin:0 0 24px}
 }
-/* --- PC（幅1280px以上）の番組表：今日から7日分を7列の表に（view.js の weekTable）。それより狭いと1日ずつ（曜日タブ） --- */
+/* --- PC（幅1280px以上）の番組表：今日から7日分を7列の表に（view.js の weekTable）。それより狭いと1日ずつ（曜日タブ）。
+   今週の表（.wk7p）は横幅をライブラリと同じにし、7列をライブラリのグリッドの7列（.pgrid の --gc:7・すき間20）に重ねる。
+   カードはライブラリと同じ .pcell。番組表だけ：上の時刻・NEXT／ON AIR・放送済みで見ていない話数の札（.k7b）。
+   来クールの表（.nc-pc）も同じ横幅で、月〜日と未定の8列（カードは season.css の .ncg） --- */
 .wk7{display:none}
 @media (min-width:1280px){
-  body:has(.wk7) #main{max-width:none}
   .wk7{display:block;margin-top:16px}
-  .wk7~.wday,.whd~.wtabs{display:none}
-  /* 7列の表は1列が狭いので、PCでもスマホと同じ文字の大きさ（PCで大きくすると札や作品名が折り返す） */
+  .wk7~.wday,#wkhd~.wtabs{display:none}
+  /* 来クールの7列の表は1列が狭いので、PCでもスマホと同じ文字の大きさ（PCで大きくすると札や作品名が折り返す） */
   .nc-pc .k7g{--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px}
   .k7g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:start}
   .k7col{min-width:0}
@@ -2237,28 +2238,26 @@ html[data-gsz="xs"] .pcell{gap:6px}
   .k7h i{margin-left:auto;font-style:normal;font-family:var(--fn);font-weight:800;color:var(--u-accent)}
   .k7col.today .k7h{background:var(--u-accent);color:var(--u-on)}
   .k7col.today .k7h :is(small,i){color:var(--u-on)}
-  .k7c{position:relative;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:8px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);box-shadow:2px 2px 0 var(--ks)}
-  .k7c.live{border-color:var(--u-live)}
-  .k7c.past{opacity:.6}
-  .k7c .wc-seal{top:-10px;right:-6px;font-size:var(--fs-xs);padding:1px 7px}
-  .k7main{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-  .k7t{font-family:var(--fn);font-weight:900;font-size:var(--fs-base);line-height:var(--lh-1);color:var(--u-accent)}
-  .k7r{display:flex;gap:8px;min-width:0}
-  .k7i{position:relative;flex:none;display:grid;place-items:center;width:44px;height:62px;border:2px solid var(--k);border-radius:var(--r-s);overflow:hidden;background:var(--u-soft);color:var(--u-sub)}
-  .k7i img{width:100%;height:100%;object-fit:cover}
-  .k7i .wc-noimg svg{width:20px;height:20px}
-  .k7x{display:flex;flex-direction:column;gap:3px;min-width:0}
-  .k7x b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--fd);font-weight:400;font-size:var(--fs-s);line-height:var(--lh-h);overflow-wrap:anywhere}
-  .k7x small{display:flex;flex-wrap:wrap;gap:0 8px;color:var(--u-sub);font-size:var(--fs-xs);line-height:var(--lh-h)}
-  .k7x small span{white-space:nowrap}
-  .k7c .k7tick.u-btn{display:flex;align-items:center;justify-content:center;width:100%;height:36px;margin:0;padding:0 6px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--pop);color:var(--onpop);box-shadow:2px 2px 0 var(--ks);font-size:var(--fs-s);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .k7c .k7tick.u-btn.is-chk{background:var(--seen)}
-  .k7now{margin:0 0 12px}
-  .k7now b{font-size:var(--fs-xs);padding:1px 7px}
   .k7e{margin:0;padding:18px 0;border:2px dashed var(--u-line);border-radius:var(--r-l);color:var(--u-sub);font-size:var(--fs-s);text-align:center}
   .k7more{margin-top:20px}
   .k7more .k7h{display:inline-flex;min-width:180px}
   .k7mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:start}
+  /* 今週の表 */
+  .wk7p :is(.k7g,.k7mg){gap:28px 20px;padding:0 10px;margin-left:-6px;margin-right:-6px}
+  .wk7p .k7col{display:flex;flex-direction:column;gap:24px}
+  .wk7p .k7h{margin:0}
+  .wk7p .k7more{margin-top:32px}
+  .wk7p .k7more .k7h{margin-bottom:16px}
+  .k7c{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .k7c.past{opacity:.6}
+  .k7t{font:900 var(--fs-l)/var(--lh-1) var(--fn);color:var(--u-accent);font-variant-numeric:tabular-nums}
+  .k7c.live .k7t{color:var(--u-live)}
+  .k7c.live .pimg{border-color:var(--u-live)}
+  .k7c>.pcell.k7p{--rot:0deg}
+  .k7p .wc-seal{top:-8px;right:-6px;z-index:2;font-size:var(--fs-xs);padding:1px 7px}
+  /* 放送済みで見ていない話数：ライブラリのステータスの札と同じ場所・形 */
+  .k7b{position:absolute;z-index:1;left:-6px;top:10px;transform:rotate(-8deg);padding:2px 8px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--u-accent);color:var(--u-on);font-size:var(--fs-xs);font-weight:900;line-height:var(--lh-h);white-space:nowrap;pointer-events:none}
+  .k7s{margin-top:-4px;color:var(--u-sub);font-size:var(--fs-xs);font-weight:700}
 }
 /* --- YouTubeの詳細の見出し：上に少し傾けた横長の画像（太枠＋影）、その下にラベル・タイトル・YouTubeで見る／まとめ動画 --- */
 .yhx .yimg{display:block;width:calc(100% - 8px);aspect-ratio:16/9;margin:6px 0 16px 4px;padding:0;border:2px solid var(--k);border-radius:var(--r-l);box-shadow:4px 4px 0 var(--ks);overflow:hidden;background:var(--u-soft);transform:rotate(-1.5deg);cursor:zoom-in}
@@ -2893,27 +2892,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .dnote .dp-info .links{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px;padding-top:8px}
 .dnote .dp-info .links:empty{display:none}
 .dnote .dp-info [data-alcheck]{height:auto;min-height:0;padding:4px 2px;border:0;background:none;color:var(--u-sub);font-size:var(--fs-xs);font-weight:900;text-decoration:underline;text-underline-offset:3px}
-/* 上の帯：AniList の横長の画像を、上の段（前後・編集・✕）からタブまでの後ろ全体に敷く。
-   層は上の部分（.dhx・止まる）の中に置くので、スクロールしても上の部分といっしょに止まり、下の中身がタブの後ろに透けない */
-.dbg{position:absolute;z-index:-1;left:0;right:0;top:calc(-1 * var(--dtx,0px));bottom:calc(-1 * var(--dtt,0px));overflow:hidden;pointer-events:none;background:var(--u-bg)}
-.dbg .dbgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
-.dbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--u-bg) 10%,transparent) 0%,transparent 30%,color-mix(in srgb,var(--u-bg) 55%,transparent) 70%,color-mix(in srgb,var(--u-bg) 85%,transparent) 100%)}
-/* AniList のバナー（約4.7:1）：拡大して切らず、横幅いっぱいにそのままの比率で上に置き、下の端を地の色へ溶かす */
-.dbg.al .dbgi{top:var(--dtx,0px);bottom:auto;height:auto;aspect-ratio:1900/400;-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
-/* AniList のバナーは上の段の下、タイトルの後ろに置く（タイトルが帯の高さの真ん中に来るように、上の余白を合わせる） */
-.sheet:not(.form) .dhx.has-bnr:has(.dbg.al):not(.yhx){margin-top:0;padding-top:0;container-type:inline-size}
-.sheet:not(.form) .dhx.has-bnr:has(.dbg.al):not(.yhx) .dhrow{display:flex;align-items:center;min-height:calc((100cqw + 32px) / 4.75)}
-.sheet:not(.form) .dhx.has-bnr:has(.dbg.al):not(.yhx) .dtc{padding-top:0}
-/* バナーの上は暗くしない（上の段のボタンは、すりガラスで読める） */
-.dbg.al::after{display:none}
-/* TMDB の背景画像（16:9）：上寄りを見せる（人物の顔が切れにくいように） */
-.dbg.tm .dbgi{object-position:50% 20%}
-.sheet:not(.form) .dhx.has-bnr:not(.yhx){background:transparent;box-shadow:none;padding-top:34px}
-.sheet:not(.form):has(.dhx.has-bnr) .dnote-tabs.dtabs{background:transparent}
-.sheet:has(.dhx.has-bnr) .dhx h3{text-shadow:0 1px 2px var(--u-bg),0 2px 10px var(--u-bg)}
-/* 帯の上：選んでいないタブと上の段のボタンは、すりガラスにして読めるように */
-:where(.sheet:has(.dhx.has-bnr)) .dnote-tabs.dtabs button{background:color-mix(in srgb,var(--u-chip) 62%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.sheet:has(.dhx.has-bnr) .dhead .u-btn:not(.pill){background:color-mix(in srgb,var(--u-surface) 70%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .dnote .tl .tlt.tlmiss{font-weight:400}
 /* 作品の詳細：上はタイトルだけ（縦の画像は出さない）。配信・公式サイトのボタンは情報タブの中で横に並べる */
 .dnote .ilnk{flex-direction:row;gap:8px;margin:0 0 12px}
