@@ -1370,7 +1370,7 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 .eps>.tl:first-child .tll,.archd+.tl .tll{top:50%}
 .eps>.tl:last-child .tll,.tl:has(+.archd) .tll{bottom:50%}
 .eps>.tl:only-child .tll{display:none}
-.tld{position:relative;width:18px;height:18px;border-radius:var(--r-full);box-sizing:border-box;border:2px solid var(--u-line);background:var(--u-surface);color:var(--u-on);display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s;border-color:var(--k)}
+.tld{position:relative;width:18px;height:18px;border-radius:var(--r-full);box-sizing:border-box;border:2px solid var(--u-line);background:var(--u-surface);color:var(--u-on);display:flex;align-items:center;justify-content:center;border-color:var(--k)}
 .tl.unseen .tld{border-color:var(--u-accent)}
 .tl.future .tld{border-style:dashed;border-color:var(--u-strong)}
 .tl.seen .tld{background:var(--u-accent);border-color:var(--k)}
