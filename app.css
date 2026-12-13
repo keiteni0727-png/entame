@@ -584,7 +584,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .dtabs{display:flex;margin:0 -16px;border-bottom:1px solid var(--u-line)}
 .dtabs button{flex:1;font-size:var(--fs-base);border-bottom:2.5px solid transparent;margin-bottom:-1px;cursor:pointer;position:relative;border:2px solid transparent;border-radius:12px;background:none;color:var(--u-sub);padding:6px 0;margin:0;font-weight:900}
 .dtabs small{font-size:var(--fs-s);font-family:var(--fn);font-weight:800;color:var(--u-accent)}
-.sheet.t-info .dp-ep,.sheet.t-ep .dp-info{display:none}
 .sheet:not(.form) .dp-info{padding-top:12px}
 .sheet:not(.form) .dp-ep>h4{margin:12px 0 8px}
 .sheet:not(.form) .dp-ep .h4l{display:none}
@@ -2107,14 +2106,14 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .dhx .dtimg.none{background:var(--u-surface)}
 /* 配信・公式サイトのボタン（縦に並べる） */
 .dhx .dtbtns{flex-direction:column;margin-top:2px;gap:8px}
-:is(.dhx,.ilnk) .dtb.u-btn{flex:none;height:var(--h-s);border-radius:var(--r-m);font-size:var(--fs-s);font-weight:900;border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink)}
-:is(.dhx,.ilnk) .dtb.vod{background:var(--kbg);color:#fff;box-shadow:none}
-:is(.dhx,.ilnk) .dtb.vod .iic.ply circle{fill:#fff}
-:is(.dhx,.ilnk) .dtb.vod .iic.ply path{fill:var(--kbg)}
+:is(.dhx,.ilnk,.dside-lk) .dtb.u-btn{flex:none;height:var(--h-s);border-radius:var(--r-m);font-size:var(--fs-s);font-weight:900;border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink)}
+:is(.dhx,.ilnk,.dside-lk) .dtb.vod{background:var(--kbg);color:#fff;box-shadow:none}
+:is(.dhx,.ilnk,.dside-lk) .dtb.vod .iic.ply circle{fill:#fff}
+:is(.dhx,.ilnk,.dside-lk) .dtb.vod .iic.ply path{fill:var(--kbg)}
 /* 配信サイトの色のボタン（Netflix は赤など）。影はほかのボタンと同じ黒 */
-:is(.dhx,.ilnk) .dtb.vod.vc{background:var(--vc);color:var(--vt);border-color:var(--k);box-shadow:none}
-:is(.dhx,.ilnk) .dtb.vod.vc .iic.ply circle{fill:var(--vt)}
-:is(.dhx,.ilnk) .dtb.vod.vc .iic.ply path{fill:var(--vc)}
+:is(.dhx,.ilnk,.dside-lk) .dtb.vod.vc{background:var(--vc);color:var(--vt);border-color:var(--k);box-shadow:none}
+:is(.dhx,.ilnk,.dside-lk) .dtb.vod.vc .iic.ply circle{fill:var(--vt)}
+:is(.dhx,.ilnk,.dside-lk) .dtb.vod.vc .iic.ply path{fill:var(--vc)}
 /* 上の段の視聴ステータス：横のボタンと高さ・位置をそろえる。要確認の「!」は札の右上に小さく重ねる（画像に被らないように） */
 .dhead .dtop{position:relative;margin:0}
 .dhead .dtop .pill.dst{height:var(--h-s)}
@@ -2361,10 +2360,38 @@ select#arcJump{-webkit-appearance:none!important;appearance:none!important;backg
 }
 
 /* ===== 作品詳細：色分けインデックス付箋＋方眼ノート ===== */
+/* タブの中身は選んだタブの分だけ出す（PCの情報はタブの外の .dinfo なので隠さない） */
 .sheet.t-info .dp-ep,.sheet.t-info .dp-mu,.sheet.t-info .dp-sr,
-.sheet.t-ep .dp-info,.sheet.t-ep .dp-mu,.sheet.t-ep .dp-sr,
-.sheet.t-mu .dp-info,.sheet.t-mu .dp-ep,.sheet.t-mu .dp-sr,
-.sheet.t-sr .dp-info,.sheet.t-sr .dp-ep,.sheet.t-sr .dp-mu{display:none}
+.sheet.t-ep .dpane.dp-info,.sheet.t-ep .dp-mu,.sheet.t-ep .dp-sr,
+.sheet.t-mu .dpane.dp-info,.sheet.t-mu .dp-ep,.sheet.t-mu .dp-sr,
+.sheet.t-sr .dpane.dp-info,.sheet.t-sr .dp-ep,.sheet.t-sr .dp-mu{display:none}
+/* --- PC（幅1024px以上）の作品詳細：2列。左に縦の画像（スクロールしても付いてくる）・ステータス・配信と公式サイト、
+   右に見出し・作品情報（.dinfo。タブの外でいつも見える）・タブ（話数・主題歌・シリーズ）。編集中も同じ並び --- */
+@media (min-width:1024px){
+  .sheet:not(.form){max-width:1040px}
+  .dmain.dpc{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+  .dside{position:sticky;top:14px;display:flex;flex-direction:column;gap:12px;padding-top:14px}
+  .dposter{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:2/3;padding:0;border:2px solid var(--k);border-radius:var(--r-l);overflow:hidden;background:var(--u-soft);color:var(--u-sub);font:700 var(--fs-s)/var(--lh-h) var(--u-f);cursor:pointer}
+  .dposter.none{border-style:dashed;border-color:var(--u-strong)}
+  .dposter>svg{width:32px;height:32px}
+  .dposti{display:block;width:100%;height:100%;object-fit:cover}
+  .dside .dmeta{margin:0}
+  .dside .stw,.dside .dst{width:100%}
+  .dside .dst{justify-content:center}
+  .dside-lk{flex-direction:column;gap:8px;margin:0}
+  .dside-lk .dtb{justify-content:center;width:100%}
+  .dimgchg{width:100%}
+  .dpc .dbody{min-width:0}
+  .sheet:not(.form) .dpc .dhead{margin:0}
+  .dinfo.dnote{margin-top:12px;border-radius:var(--r-l)}
+  .dinfo .fsec{margin:0}
+  .dpc .dnote-wrap{margin-top:20px}
+}
+/* 全体の編集中：上の段に「編集中」とキャンセル・保存する。貼り付けは話数の編集の操作の右端 */
+.dedrow{justify-content:flex-end;gap:8px}
+.dedb{margin-right:auto;padding:4px 12px;border-radius:var(--r-full);background:var(--pop);color:var(--onpop);font-size:var(--fs-s);font-weight:900}
+.edacts .edpaste{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.dfull .fhead{margin-top:8px}
 
 .dnote-wrap{margin-top:12px}
 /* 左右に10pxはみ出して背景を広げる（スクロールしたとき、下の枠の影が右からのぞかないように） */

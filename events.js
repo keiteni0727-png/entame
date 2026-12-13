@@ -150,6 +150,8 @@ const COMMON_ACTIONS = [
 ];
 /* 閉じる（✕・キャンセル・外・Esc）。詳細から開いた編集画面は、閉じたら詳細に戻る */
 function closeBack() {
+  /* 詳細の中の全体の編集：編集をやめて詳細の表示に戻る（詳細は閉じない） */
+  if (form && form.full) return void endFullEdit();
   const back = form && !form.inline && form.fromDetail && form.id ? ["t", form.id] : yform && !yform.inline && yform.fromDetail && yform.id ? ["y", yform.id] : null;
   close();
   if (back) back[0] === "t" ? openDetail(back[1], 0, true) : ytOpenDetail(back[1]);

@@ -22,7 +22,7 @@ function navResync() {
     const i = ids.indexOf(cur);
     document.querySelectorAll("#layer .dnav").forEach(b => (b.disabled = busy || !ids[+b.dataset.dnav < 0 ? i - 1 : i + 1]));
   };
-  if (openId && $("#sheetIn")) nav(screenIds(), openId, l => (navIds = l), !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null || (form && form.inline)));
+  if (openId && $("#sheetIn")) nav(screenIds(), openId, l => (navIds = l), !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null || (form && (form.inline || form.full))));
   else if (typeof ytOpen !== "undefined" && ytOpen && $("#ytIn")) nav(ytScreenIds(), ytOpen, l => (ytNavIds = l), !!(yform && yform.inline));
 }
 function navNeighbors(id) {
@@ -285,7 +285,24 @@ function fitTitleMeasure(h) {
 addEventListener("resize", () => syncDhh());
 /* 書体の読み込みが終わったら、タイトルの大きさを合わせ直す（読み込み前の書体で測るとずれるため） */
 if (document.fonts) document.fonts.ready.then(() => syncDhh());
+/* PC（幅1024px以上）は2列：左に縦の画像（スクロールしても付いてくる）・ステータス・配信と公式サイト、右に情報とタブ（話数・主題歌・シリーズ）。
+   それより狭いときは1列で、情報もタブの1つ。幅が変わったら描き直す */
+const DPC = matchMedia("(min-width: 1024px)");
+DPC.addEventListener("change", () => {
+  const sh = $("#layer .sheet");
+  if (!openId || !$("#sheetIn") || !sh) return;
+  const t = curDTab(sh);
+  refreshSheet();
+  setDTab(t);
+});
+/* 左の列の縦の画像：あれば押すと大きく表示（変更・外すはそこから）、なければ押すと追加 */
+const dPoster = it =>
+  it.img
+    ? `<button type="button" class="dposter" data-imgview="1" aria-label="画像を大きく表示">${imgTag(it, "l", "dposti")}</button>`
+    : `<button type="button" class="dposter none" data-imgadd="1">${IMG_ICON}<span>画像を追加</span></button>`;
 function renderDetail(it) {
+  /* 全体の編集中：同じ画面がそのまま編集画面になる（中身は form.js の formHtml） */
+  if (form && form.full && form.id === it.id) return renderDEdit(it);
   const cs = coursOf(it);
   /* 最初・最後が空の曲は、話数リストの最初・最後の話を入れて出す（保存は空のまま。話数が増えると表示も変わる） */
   const sl = songsOf(it);
@@ -326,29 +343,42 @@ function renderDetail(it) {
   const nv = navNeighbors(it.id),
     busy = !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
   const navB = (d, lab, ic) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${ic}</button>`;
-  return `<div class="dmain"><div class="dhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>${navB(-1, "前の作品", CHEV(-1))}${navB(1, "次の作品", CHEV(1))}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
-    <div class="dtit dhx"><div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3></div></div></div>
-    ${(() => {
-      const cards = infoCards(it, { md, ns, mv, cs, songRows, lnk });
-      const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
-      const hasSr = !!cards.sr;
-      return `<div class="dnote-wrap">
+  const pc = DPC.matches;
+  const stRow = `<span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>`;
+  const hdr = `<div class="dhead"><div class="hdrow dnavrow"><div class="hdrow">${pc ? "" : stRow}${navB(-1, "前の作品", CHEV(-1))}${navB(1, "次の作品", CHEV(1))}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
+    <div class="dtit dhx"><div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3></div></div></div>`;
+  /* PC：配信・公式サイトは左の列（情報の中には出さない） */
+  const cards = infoCards(it, { md, ns, mv, cs, songRows, lnk: pc ? "" : lnk });
+  const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
+  const hasSr = !!cards.sr;
+  const info = `${cards.bc}
+          <div class="links">${typeof alChkOpen === "function" ? `<button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認</button>` : ""}${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div>`;
+  const note = `<div class="dnote-wrap">
         <div class="dtabs dnote-tabs" role="tablist">
-          <button type="button" role="tab" data-dtab="info">情報</button>
+          ${pc ? "" : `<button type="button" role="tab" data-dtab="info">情報</button>`}
           ${noEp ? "" : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
           <button type="button" role="tab" data-dtab="mu">主題歌${sl.length ? ` <small>${sl.length}</small>` : ""}${muMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
           ${hasSr ? `<button type="button" role="tab" data-dtab="sr">シリーズ</button>` : ""}
         </div>
         <div class="dnote">
-          <div class="dpane dp-info">${cards.bc}
-          <div class="links">${typeof alChkOpen === "function" ? `<button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認</button>` : ""}${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div></div>
-          <div class="dpane dp-ep">${eps.length && !epEdit ? `<div class="ich ep-ich"><span class="progrow"><span class="progn"><b>${w}</b> / ${countable(eps).length}話</span><span class="prog"><i style="width:${Math.round((w / (countable(eps).length || 1)) * 100)}%"></i></span></span>${it.k === "a" && !arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm hpaste" id="spOpen" aria-label="貼り付け" title="貼り付け">${PASTE_IC}</button>` : ""}${!arcEdit && !slotEdit && !subPaste ? `<button type="button" class="u-btn sm iedit" id="epEditBtn">編集</button>` : ""}</div>` : ""}
-          <div id="epArea">${subPaste ? subPasteHtml(it) : arcEdit ? arcEditHtml() : slotEdit ? slotEditHtml(it) : epEdit ? epEditorHtml(it) : epListHtml(it, eps)}</div></div>
+          ${pc ? "" : `<div class="dpane dp-info">${info}</div>`}
+          <div class="dpane dp-ep">${eps.length && !arcEdit && !slotEdit && !subPaste ? `<div class="ich ep-ich"><span class="progrow"><span class="progn"><b>${w}</b> / ${countable(eps).length}話</span><span class="prog"><i style="width:${Math.round((w / (countable(eps).length || 1)) * 100)}%"></i></span></span></div>` : ""}
+          <div id="epArea">${subPaste ? subPasteHtml(it) : arcEdit ? arcEditHtml() : slotEdit ? slotEditHtml(it) : epListHtml(it, eps)}</div></div>
           <div class="dpane dp-mu">${cards.mu}</div>
           ${hasSr ? `<div class="dpane dp-sr">${cards.sr}</div>` : ""}
         </div>
       </div>`;
-    })()}</div>`;
+  if (!pc) return `<div class="dmain">${hdr}${note}</div>`;
+  return `<div class="dmain dpc"><aside class="dside">${dPoster(it)}${stRow}${lnk ? `<div class="dtbtns dside-lk">${lnk}</div>` : ""}</aside>
+    <div class="dbody">${hdr}<div class="dnote dinfo dp-info">${info}</div>${note}</div></div>`;
+}
+/* 全体の編集中の画面：表示と同じ並び（PCは左に画像、右に作品情報とタブ）。上に「編集中」とキャンセル・保存 */
+function renderDEdit(it) {
+  const pc = DPC.matches;
+  const hdr = `<div class="dhead"><div class="hdrow dnavrow dedrow"><b class="dedb">編集中</b><button type="button" class="u-btn" id="dedCancel">キャンセル</button><button type="button" class="u-btn pri" id="dedSave">保存する</button></div></div>`;
+  const body = `${hdr}<div id="formIn" class="dfull">${formHtml()}</div>`;
+  if (!pc) return `<div class="dmain dedit">${body}</div>`;
+  return `<div class="dmain dpc dedit"><aside class="dside">${dPoster(it)}<button type="button" class="u-btn sm dimgchg" data-imgadd="1">${it.img ? "画像を変える" : "画像を追加"}</button></aside><div class="dbody">${body}</div></div>`;
 }
 /* 詳細のアラート：ふだんは1行に畳み、開くと項目ボタン。ボタンを押すとその項目だけの編集画面へ */
 /* 中身を描き直すとき、変わったところだけを書き換える（話のチェックなどで全体を作り直すと、画像の読み直しで画面がちらつくため） */
@@ -379,6 +409,8 @@ function morphNode(a, b) {
 }
 function refreshSheet() {
   if (form && form.inline) return;
+  /* 全体の編集中は、打ちかけの内容を下書き（form）に読んでから描き直す */
+  if (form && form.full) readForm();
   const it = items.find(x => x.id === openId);
   const el = $("#sheetIn");
   if (!it || !el) return;
@@ -404,7 +436,7 @@ function noTabInfo() {
   const sh = $("#layer .sheet");
   if (!sh) return;
   const cur = curDTab(sh);
-  if (cur !== "info" && !sh.querySelector(`.dtabs [data-dtab="${cur}"]`)) setDTab("info");
+  if (!sh.querySelector(`.dtabs [data-dtab="${cur}"]`)) setDTab("info");
 }
 function refreshEditor(noRaf) {
   const it = items.find(x => x.id === openId);
@@ -422,7 +454,7 @@ function openDetail(id, dir, keepNav) {
   const it = items.find(x => x.id === id);
   if (!it) return;
   if (typeof closeDD === "function") closeDD();
-  if (form && form.inline) {
+  if (form && (form.inline || form.full)) {
     if (typeof inPopClear === "function") inPopClear("#sheetIn");
     form = null;
   }
@@ -472,11 +504,14 @@ function openDetail(id, dir, keepNav) {
 function setDTab(t) {
   const sh = $("#layer .sheet");
   if (!sh) return;
-  const tab = DTABS.includes(t) ? t : "info";
+  let tab = DTABS.includes(t) ? t : "info";
+  /* PC は情報がタブの外（いつも見える）。情報タブを選んでいたら、あるタブの最初へ */
+  if (tab === "info" && DPC.matches) tab = ["ep", "mu", "sr"].find(k => sh.querySelector(`.dtabs [data-dtab="${k}"]`)) || "mu";
   DTABS.forEach(k => sh.classList.toggle("t-" + k, k === tab));
   sh.querySelectorAll(".dtabs [data-dtab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.dtab === tab)));
   sh.scrollTop = 0;
-  if (tab === "ep")
+  /* 話数タブを選んだときは次に見る話まで送る（PCで開いたときに情報の代わりに話数タブになった場合は送らない） */
+  if (tab === "ep" && t === "ep")
     requestAnimationFrame(() => {
       const n = sh.querySelector(".dp-ep .tl.next");
       if (n) {
@@ -597,7 +632,7 @@ function syncWatchToStatus(it, s, prevS) {
 }
 /* 作品の詳細画面（it＝開いている作品） */
 const DETAIL_ACTIONS = [
-  ["#editItem", (el, it) => openForm(it)],
+  ["#editItem", (el, it) => openForm(it, "full")],
   [
     "[data-imfold]",
     el => {
@@ -862,32 +897,11 @@ const DETAIL_ACTIONS = [
   /* 各話リスト（サブタイトル）の貼り付け */
   ["#spOpen", (el, it) => openPaste(it)],
   [null, (el, it, e) => !!subPaste && runActions(PASTE_ACTIONS, e, it)],
-  /* 話数の編集 */
-  [
-    "#epEditBtn",
-    (el, it) => {
-      subPaste = null;
-      epOne = null;
-      erPanel = null;
-      erArcFold = new Map();
-      erShiftOn = false;
-      erSeqOn = false;
-      epEdit = { list: episodes(it).map(x => ({ ...x })) };
-      refreshSheet();
-    },
-  ],
-  /* 話数のない映画・OVA・TV SP：番組情報の下の「＋ 話数を追加」から話数の編集を開く */
+  /* 話数のない映画・OVA・TV SP：番組情報の下の「＋ 話数を追加」から全体の編集の話数タブを開く */
   [
     "#epAddMv",
     (el, it) => {
-      subPaste = null;
-      epOne = null;
-      erPanel = null;
-      erArcFold = new Map();
-      erShiftOn = false;
-      erSeqOn = false;
-      epEdit = { list: episodes(it).map(x => ({ ...x })) };
-      refreshSheet();
+      openForm(it, "full");
       setDTab("ep");
     },
   ],
@@ -899,7 +913,7 @@ document.addEventListener("animationend", e => {
 });
 /* 前・次の作品へ（話数の編集などの途中は移らない） */
 function detailNav(d) {
-  if (!openId || epEdit || arcEdit || slotEdit || subPaste || epOne != null || (form && form.inline)) return;
+  if (!openId || epEdit || arcEdit || slotEdit || subPaste || epOne != null || (form && (form.inline || form.full))) return;
   const id = navNeighbors(openId)[d < 0 ? 0 : 1];
   if (id) openDetail(id, d);
 }

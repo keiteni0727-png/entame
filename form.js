@@ -268,6 +268,34 @@ function formHtml() {
   const head = `<div class="fhead"><input id="f-t" class="ftitle" autocomplete="off" placeholder="タイトル" aria-label="タイトル" value="${esc(f.t)}">
     <div class="fchips"><button type="button" class="u-chip fchip ${ck[2]}" data-fx="kind" aria-expanded="${f.fx === "kind"}" aria-label="ジャンル：${ck[1]}">${ck[1]}${DD_CHEV}</button><button type="button" class="u-chip fchip s-${esc(f.s)}" data-fx="status" aria-expanded="${f.fx === "status"}" aria-label="ステータス：${esc(stLabel(f.s))}">${esc(stLabel(f.s))}${DD_CHEV}</button></div>
     ${f.fx === "kind" ? `<div class="u-seg segc fxopt" role="group" aria-label="ジャンル">${seg("data-fk", KINDS, f.k)}</div>` : ""}${f.fx === "status" ? `<div class="u-seg segc fxopt fxst" role="group" aria-label="ステータス">${seg("data-fs", STATUSES.map(x => [x, stLabel(x), "s-" + x]), f.s)}</div>` : ""}</div>`;
+  /* 作品の詳細の中での全体の編集（詳細と同じ並び）：タイトル・ジャンル・ステータス、作品情報（PCはタブの外・スマホは情報タブ）、
+     話数（話数の編集。貼り付けもここ）・主題歌・シリーズのタブ、いちばん下に削除。保存・キャンセルは詳細の上の段 */
+  if (f.full) {
+    const it = items.find(x => x.id === f.id);
+    const pc = typeof DPC !== "undefined" && DPC.matches;
+    const info = `<div class="fsec ftbl"><div class="fgrid">${P.mtype + P.mst + P.from + P.time + P.cours + P.mvod + P.vurl + P.url}</div></div>`;
+    const mu = `<div class="fnote-mu">${sgNoneBox() ? `<div class="fnote-top">${sgNoneBox()}</div>` : ""}<div class="fgrid">${P.songs}</div><div class="links"><button type="button" class="u-chip add epadd" data-relbadd="1">＋ 関連作品を追加</button></div></div>`;
+    const ep = `<div id="epArea">${!it ? "" : subPaste ? subPasteHtml(it) : arcEdit ? arcEditHtml() : slotEdit ? slotEditHtml(it) : epEdit ? epEditorHtml(it) : ""}</div>`;
+    const epCnt = epEdit ? epEdit.list.length : 0;
+    return `<form id="titleF"${upcoming(f) ? ' class="fup"' : ""} novalidate>${head}
+    ${pc ? `<div class="dinfo dp-info">${info}</div>` : ""}
+    <div class="dnote-wrap">
+      <div class="dtabs dnote-tabs" role="tablist">
+        ${pc ? "" : `<button type="button" role="tab" data-dtab="info">情報</button>`}
+        <button type="button" role="tab" data-dtab="ep">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>
+        <button type="button" role="tab" data-dtab="mu">主題歌${ta.length ? ` <small>${ta.length}</small>` : ""}${MS.songs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
+        <button type="button" role="tab" data-dtab="sr">シリーズ${f.series ? ` <small>✓</small>` : (f.noF || []).includes("ser") ? ` <small>単発</small>` : ""}</button>
+      </div>
+      <div class="dnote">
+        ${pc ? "" : `<div class="dpane dp-info">${info}</div>`}
+        <div class="dpane dp-ep">${ep}</div>
+        <div class="dpane dp-mu">${mu}</div>
+        <div class="dpane dp-sr"><div class="fsec ftbl"><div class="fgrid">${P.series}</div></div></div>
+      </div>
+    </div>
+    <div class="fdel"><button type="button" class="fdel-b" id="delItem">この作品を削除</button><small>30日間はゴミ箱から戻せます</small></div>
+    </form>`;
+  }
   return `<div class="hdrow"><h3>${f.id ? "作品を編集" : "作品を追加"}</h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>
     ${typeof alBoxHtml === "function" ? alBoxHtml() : ""}
     <form id="titleF"${(c => (c.length ? ` class="${c.join(" ")}"` : ""))([upcoming(f) && "fup", !f.id && "fnew"].filter(Boolean))} novalidate>
@@ -499,6 +527,7 @@ function openForm(it, target, el) {
   /* 使われた話が空の曲は空のまま開く（空＝全話。開いて保存しただけで範囲が入らないように） */
   /* 項目を指定したときは、作品の詳細の中でその項目だけ編集する */
   if (it && ONLY_A[target]) return openInlineForm(target, el);
+  if (it && target === "full") return startFullEdit(it);
   form.fromDetail = !!it && openId === it.id; // 詳細から開いたか（戻るときに前・次の並びを引き継ぐ）
   openId = null;
   const html = `<div class="scrim" data-close></div><div class="sheet form" role="dialog" aria-modal="true" aria-label="${form.id ? "作品を編集" : "作品を追加"}"><div class="wrap" id="formIn">${formHtml()}</div></div>`;
@@ -507,6 +536,56 @@ function openForm(it, target, el) {
   readForm();
   form.init = JSON.stringify({ ...form, init: 0 });
   if (!TOUCH) $("#f-t").focus({ preventScroll: true });
+}
+/* 作品の詳細の「編集」：別の窓を開かず、詳細の画面をそのまま編集画面にする（話数の編集も同じ画面の話数タブで） */
+function startFullEdit(it) {
+  const sh = $("#layer .sheet");
+  if (!sh || openId !== it.id) return;
+  const tab = curDTab(sh);
+  form.full = true;
+  subPaste = null;
+  epOne = null;
+  arcEdit = null;
+  slotEdit = null;
+  erPanel = null;
+  erArcFold = new Map();
+  erShiftOn = false;
+  erSeqOn = false;
+  epEdit = { list: episodes(it).map(x => ({ ...x })) };
+  epEdit.init = JSON.stringify(epEdit.list);
+  stMenu = false;
+  refreshSheet();
+  readForm();
+  form.init = JSON.stringify({ ...form, init: 0 });
+  setDTab(tab);
+  sh.scrollTop = 0;
+}
+/* 全体の編集を終える（保存しないで戻る・保存したあと） */
+function endFullEdit() {
+  closeDD();
+  form = null;
+  epEdit = null;
+  subPaste = null;
+  arcEdit = null;
+  slotEdit = null;
+  epOne = null;
+  const sh = $("#layer .sheet");
+  const tab = sh ? curDTab(sh) : "info";
+  refreshSheet();
+  setDTab(tab);
+}
+/* 保存する：作品情報・主題歌・シリーズと話数をまとめて保存 */
+function saveFullEdit() {
+  if (!form || !form.full) return;
+  readForm();
+  if (epEdit) {
+    const l = epEdit.list.map(({ moved, ...x }) => x);
+    if (JSON.stringify(l) !== epEdit.init) {
+      form.eps = l;
+      form.epsDirty = true;
+    }
+  }
+  submitForm();
 }
 /* 作品の詳細画面で、押した項目をその場で編集する（編集画面は開かない）
    Enter・保存で保存、詳細の別の場所を押すと保存して閉じる、✕・キャンセル・Escで取り消し */
@@ -658,7 +737,8 @@ async function submitForm() {
   }
   /* 放送時間：「1900」なども「19:00」にそろえる。読めない入力は保存しない（「なし」のときはスキップ） */
   if (hasAirT(f.media) && !(f.noF || []).includes("time") && normHM(f.time) === null) {
-    if (!f.only && (f.tab || "info") !== "info") {
+    if (f.full) setDTab("info");
+    else if (!f.only && (f.tab || "info") !== "info") {
       f.tab = "info";
       redrawForm();
     }
@@ -674,7 +754,8 @@ async function submitForm() {
     const base = buildPatch(JSON.parse(f.init));
     Object.keys(patch).forEach(key => JSON.stringify(patch[key]) === JSON.stringify(base[key]) && delete patch[key]);
     if (!Object.keys(patch).length && !epsToSave) {
-      if (f.inline) closeInlineForm();
+      if (f.full) endFullEdit();
+      else if (f.inline) closeInlineForm();
       else {
         const keepY = U.lockY;
         keepLock = keepY !== null;
@@ -691,6 +772,18 @@ async function submitForm() {
       }
       return;
     }
+  }
+  if (f.id && f.full) {
+    const id = f.id;
+    form = null;
+    epEdit = null;
+    if (Object.keys(patch).length) await saveTitle(id, patch, epsToSave ? "" : "保存しました");
+    if (epsToSave) {
+      const sit = items.find(x => x.id === id);
+      if (sit) await saveEps(sit, epsToSave, "保存しました");
+    }
+    if (openId === id) endFullEdit();
+    return;
   }
   if (f.id && f.inline) {
     closeInlineForm();
@@ -758,6 +851,9 @@ const formEdit = (fn, after) => el => {
   if (after) after();
 };
 const FORM_ACTIONS = [
+  /* 全体の編集（詳細の中）：キャンセル・保存する */
+  ["#dedCancel", () => endFullEdit()],
+  ["#dedSave", () => saveFullEdit()],
   /* 作品の削除（編集画面のいちばん下）：もう一度押すとゴミ箱へ（30日間は設定のゴミ箱から戻せる） */
   [
     "#delItem",

@@ -46,7 +46,7 @@ function epListHtml(it, eps) {
   const A = it.k === "a";
   if (!eps.length)
     return A
-      ? `<div class="ep-empty"><p class="ep-empty-t">話数がまだ登録されていません</p><p class="ep-empty-s">各話リストを貼り付けるか、1話ずつ登録できます</p><div class="ep-empty-btns"><button type="button" class="u-btn pri" id="spOpen">${PASTE_IC}貼り付け</button><button type="button" class="u-btn" id="epEditBtn">＋ 話数を登録</button></div></div>`
+      ? `<div class="ep-empty"><p class="ep-empty-t">話数がまだ登録されていません</p><p class="ep-empty-s">編集で各話リストを貼り付けるか、1話ずつ登録できます</p><div class="ep-empty-btns"><button type="button" class="u-btn pri" id="epAddMv">＋ 話数を登録</button></div></div>`
       : `<div class="ep-empty"><p class="ep-empty-t">話数がまだ登録されていません</p><p class="ep-empty-s">下のボタンから話数を登録できます</p><div class="ep-empty-btns"><button type="button" class="u-btn pri" id="epEditBtn">＋ 話数を登録</button></div></div>`;
   const nx = nextIdx(eps);
   const arcs = arcsOf(it);
@@ -96,7 +96,7 @@ function epListHtml(it, eps) {
     const okB = wn.d && (wn.d.gap || wn.d.rev || wn.d.dow) ? `<button type="button" data-gapok="${i}">問題なし</button>` : "";
     const meta = `<span class="tlmeta"><b class="tln">${esc(nlab)}</b>${whenTx ? `<span>${whenTx}</span>` : ""}${i === nx ? `<b class="tlnx">次に見る</b>` : ""}${e.na ? `<b class="epskip">未放送</b>` : ""}${e.x ? `<b class="epskip">見ない話</b>` : ""}${notes.length ? wnMark(ek) : ""}</span>${notes.length ? wnNote(ek, `<p>${notes.map(esc).join("<br>")}${okB}</p>`) : ""}`;
     const ttl = A && e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : wn.s ? `<span class="tlt tlmiss">サブタイトル未入力</span>` : A ? `<span class="tlt tlmiss">サブタイトル未定</span>` : "";
-    return gapRow + `<div class="tl${st}${i === nx ? " next" : ""}${v ? "" : " sp"}${warnAny(wn) ? " warn" : ""}" role="listitem" id="epr-${i}"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(nlab)}${A && e.sub ? " " + esc(e.sub) : ""}を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb">${meta}${ttl}</div><button type="button" class="epe" data-epone="${i}" aria-label="${esc(nlab)}を編集" title="この話だけ編集">✎</button></div>`;
+    return gapRow + `<div class="tl${st}${i === nx ? " next" : ""}${v ? "" : " sp"}${warnAny(wn) ? " warn" : ""}" role="listitem" id="epr-${i}"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(nlab)}${A && e.sub ? " " + esc(e.sub) : ""}を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb">${meta}${ttl}</div></div>`;
   };
 
   /* 編がある作品：編ごとに見出しを入れ、見終わった編はたたむ（次に見る話がある編は開く） */
@@ -171,9 +171,10 @@ function epEditorHtml(it) {
   /* 操作は形がばらばらだと分かりにくいので、全部「名前＋何が起きるかの説明＋操作」の同じ形の行にそろえる */
   /* 操作はボタンを並べ、中身の要るもの（並び替え・日付など）は押すと下に開く形にする */
   const panBtn = (key, lab) => `<button type="button" class="u-btn sm edact" data-erpanel="${key}" aria-expanded="${erPanel === key}">${lab}<span class="chev" aria-hidden="true">${FOLD_IC}</span></button>`;
+  /* 全体の編集中は、アニメの各話リストの貼り付けもここ（右端） */
   const top = `<div class="edacts">
     <button type="button" class="u-btn sm edact" id="erArc">編を${arcsOf(it).length ? "編集" : "追加"}</button>
-    ${panBtn("misc", "その他")}
+    ${panBtn("misc", "その他")}${form && form.full && A ? `<button type="button" class="u-btn sm edact edpaste" id="spOpen">${PASTE_IC}<span>貼り付け</span></button>` : ""}
     ${erPanel === "misc" ? `<div class="edpan">
     ${n > 1 ? `<div class="edt-t"><span class="edt-tx"><b>番号順に並べ替え</b></span><button type="button" class="u-btn sm" id="erSort">並べ替え</button></div>
     <label class="edt-t"><span class="edt-tx"><b>後の話も連番にする</b></span><input type="checkbox" id="erSeq" class="edm-big" ${erSeqOn ? "checked" : ""}></label>
@@ -238,7 +239,7 @@ function epEditorHtml(it) {
   }
   return `${top}<div class="eped${A ? "" : " nosub"}">${rows}</div>
     <div class="edaddb"><span class="edt-in"><input id="erAddN" type="number" min="1" max="200" value="1" inputmode="numeric" aria-label="追加する話数"><span>話</span></span><button type="button" class="u-btn edaddbtn" id="erAddGo">話を追加</button></div>
-    <div class="ffoot"><button type="button" class="u-btn" id="erCancel">キャンセル</button><button type="button" class="u-btn pri primary" id="erSave">話数を保存</button></div>`;
+    ${form && form.full ? "" : `<div class="ffoot"><button type="button" class="u-btn" id="erCancel">キャンセル</button><button type="button" class="u-btn pri primary" id="erSave">話数を保存</button></div>`}`;
 }
 /* undo＝通知に「元に戻す」を付けるときの戻し方 */
 function epsChanged(it, msg, undo) {

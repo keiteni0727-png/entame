@@ -123,6 +123,12 @@ function applyPaste(it) {
   }
   subPaste = null;
   const msg = [sn ? `サブタイトル${sn}話` : "", dn ? `放送日${dn}話` : "", an ? `${an}話の追加` : ""].filter(Boolean).join("・") || "変更なし";
+  /* 全体の編集中は、話数の編集の下書きに入れるだけ（保存は「保存する」で） */
+  if (form && form.full && epEdit) {
+    refreshSheet();
+    toast(msg + "を反映しました。「保存する」で保存されます");
+    return;
+  }
   /* 話数の編集の中から開いたときも、編集中の内容ごとそのまま保存して編集を閉じる */
   const out = epEdit ? l.map(({ moved, ...x }) => x) : l;
   epEdit = null;
