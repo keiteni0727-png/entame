@@ -36,7 +36,7 @@
 /* 「表示」メニュー：アイコン付きの切り替えボタン */
 @media (hover:hover){.vm-seg:not(.on):hover{background:var(--u-soft);color:var(--u-ink)}}
 /* シリーズの行（リスト） */
-.srow{flex-direction:column}
+.row.srow{flex-direction:column}
 .sbtn{display:grid;grid-template-columns:40px minmax(0,1fr) auto 20px;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px 10px 12px;border:0;background:transparent;color:var(--u-ink);font:inherit;text-align:left;cursor:pointer}
 .srow.open>.sbtn{background:var(--pop2);border-bottom:2px solid var(--k)}
 .sic{position:relative;width:34px;height:40px}
@@ -71,7 +71,7 @@
 .sstrip .pgrid{margin:0}
 /* 視聴ステータスのボタンは札に置き換え */
 .fwrap .fst-b{display:none}
-.srow{align-items:stretch}
+.row.srow{align-items:stretch}
 .skids{align-self:stretch;width:100%}
 .skids .row{width:100%}
 .row.srow{padding:0}
@@ -86,9 +86,12 @@ html.qeopen{overflow:hidden}
 }
 /* ===== ① ジャンルの見出し（今のジャンル名。押すとジャンルを選ぶメニュー）＋絞り込み・並び替えを1行に ===== */
 .u-app .lhrow{margin-top:10px}
+/* 画面の一番上の見出しの行は、番組表・ライブラリと同じ高さに（上に余白を足さない） */
+.u-app main>.lhrow:first-child{margin-top:0}
+.u-app main>.nx-bar.lhrow:first-child{margin-top:-8px}
 .u-app .lhrow.solo{display:flex;align-items:center}
 .u-app .nx-bar.lhrow{gap:12px;flex-wrap:wrap}
-.lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);font:400 var(--fs-2xl)/var(--lh-1) var(--fd);cursor:pointer;white-space:nowrap}
+.lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:var(--h-l);margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);font:400 var(--fs-2xl)/var(--lh-1) var(--fd);cursor:pointer;white-space:nowrap}
 .lhd .lhn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lhd .lhic{flex:none;width:24px;height:24px;fill:none;stroke:var(--u-accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .lhd .lhcv{flex:none;color:var(--u-sub);transition:transform .15s}

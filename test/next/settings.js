@@ -151,7 +151,7 @@ function settingsHtml() {
   const th = U.theme();
   if (setPage) {
     const isM = MKEYS.some(([k]) => k === setPage);
-    const head = `<div class="hdrow sethd"><button type="button" class="u-btn icon sm txt setback" data-setpg="" aria-label="設定に戻る"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h3>${esc(SET_TITLE[setPage] || "設定")}</h3>${isM ? `<button type="button" class="u-btn sm setedit${setEdit ? " pri" : ""}" data-setedit="1">${setEdit ? "完了" : "編集"}</button>` : ""}<button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>`;
+    const head = `<div class="whd sethd"><button type="button" class="u-btn icon txt setback" data-setpg="" aria-label="設定に戻る"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><div class="whd-t"><h1>${esc(SET_TITLE[setPage] || "設定")}</h1></div>${isM ? `<button type="button" class="u-btn sm setedit${setEdit ? " pri" : ""}" data-setedit="1">${setEdit ? "完了" : "編集"}</button>` : ""}</div>`;
     if (setPage === "bk") return head + backupHtml() + backupImgHtml();
     if (setPage === "trash") return head + trashHtml();
     const ser = setPage === "series";
@@ -160,7 +160,7 @@ function settingsHtml() {
   }
   const row = (k, lab, val, attr = `data-setpg="${k}"`) => `<button type="button" class="setrow" ${attr}>${setIc(k)}<span class="setl">${lab}</span><span class="setv">${val}</span><svg class="setcv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
   const tl = trashList().length;
-  return `<div class="hdrow"><h3>設定</h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>
+  return `<div class="whd"><div class="whd-t"><h1>設定</h1></div></div>
     <div class="setsec">表示</div>
     <div class="setgrp"><div class="setrow static">${setIc("theme")}<span class="setl">テーマ</span><div class="u-seg hseg3 setthm3" role="radiogroup" aria-label="テーマ">${[["auto", "自動"], ["light", "ライト"], ["dark", "ダーク"]].map(([v, l]) => `<button type="button" role="radio" data-setthm="${v}" aria-selected="${th === v}" aria-checked="${th === v}">${l}</button>`).join("")}</div></div></div>
     <div class="setsec">選択肢の管理</div>
@@ -496,19 +496,26 @@ function openSettings(page = "") {
   setQ = "";
   setDel = null;
   setRen = null;
-  $("#layer").innerHTML =
-    `<div class="scrim" data-close></div><div class="sheet form setsheet" role="dialog" aria-modal="true" aria-label="設定"><div class="wrap" id="setIn">${settingsHtml()}</div></div>`;
+  /* 設定はポップアップではなく、番組表・ライブラリと同じ1つの画面（state.mode = "set"）。開いている詳細・編集は閉じる */
+  if ($("#layer").innerHTML) close();
+  if (state.mode !== "set") {
+    setMode("set");
+    goVT();
+  } else go();
 }
+/* 設定の画面の中身（render から呼ぶ） */
+const renderSettings = () => `<div class="setpage form" id="setIn">${settingsHtml()}</div>`;
 function refreshSettings(keepScroll = true) {
   const el = $("#setIn");
   if (!el || gDrag) return;
   const sh = el.closest(".sheet");
-  const y = sh.scrollTop;
+  const y = sh ? sh.scrollTop : scrollY;
   const ly = el.querySelector(".mlist")?.scrollTop || 0;
   const f = document.activeElement && document.activeElement.id;
   el.innerHTML = settingsHtml();
   if (keepScroll) {
-    sh.scrollTop = y;
+    if (sh) sh.scrollTop = y;
+    else if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
     const l = el.querySelector(".mlist");
     if (l) l.scrollTop = ly;
   }
@@ -648,8 +655,7 @@ const SETTINGS_ACTIONS = [
       setRen = null;
       trashOpen = setPage === "trash";
       refreshSettings(false);
-      const sh = $("#setIn")?.closest(".sheet");
-      if (sh) sh.scrollTop = 0;
+      scrollTo(0, 0);
     },
   ],
   /* 表示：自動・ライト・ダーク（スマホは上の帯の月マークをなくしたので、ここで切り替える） */
