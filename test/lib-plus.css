@@ -40,3 +40,6 @@ html[data-td] #main{padding-top:24px}
 /* ③ 番組表の THIS WEEK・来クールの NEXT SEASON を出さず、その分見出しを上へ */
 html[data-td] .whd small{display:none}
 html[data-td] .whd{padding-top:6px}
+/* ④ ✕（閉じる）の形を1つに：32px・✕は --fs-l・太さ900・枠2px・ずらし影（本番では class を u-btn icon close にして元の上書きを消す。ここでは強く上書きして試す） */
+html[data-td] :is(.u-btn.icon.close,.fsh-x,.alp-x){flex:none;width:var(--h-s)!important;height:var(--h-s)!important;padding:0!important;border:2px solid var(--k)!important;background:var(--u-surface);color:var(--u-ink)!important;font-size:var(--fs-l)!important;font-weight:900!important;box-shadow:2px 2px 0 var(--ks)!important}
+html[data-td] .fsh-x svg{width:16px;height:16px}

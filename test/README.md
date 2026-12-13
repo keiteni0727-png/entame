@@ -25,6 +25,7 @@
 - 見出しの大きさをそろえる（画面の見出し 24／30、シート・詳細の見出し 20／22、AniList で確認の見出しも Mochiy に）
 - PC の上の帯（画面名・表示の切り替え）をなくす（test.html から header を消した）
 - 番組表の「THIS WEEK」・来クールの「NEXT SEASON」を消して見出しを上へ
+- ✕（閉じる）の形を1つに（32px・✕ 16／17px・太さ900・枠2px・ずらし影）
 
 本番に移すときの形は claude/gallant-galileo-osp42g ブランチ（元の CSS・JS を直したもの）。そのとき lib-plus.css の上書きは消す。
 
