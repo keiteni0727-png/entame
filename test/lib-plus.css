@@ -17,29 +17,3 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
 
-
-/* ===== テスト環境だけで試す改修（本番に移したら消す）。lib-plus.css は app.css より先に読むので、html[data-td] を付けて強くしている ===== */
-/* ① 見出しの大きさをそろえる：画面の見出し（番組表・ライブラリ…）は --fs-2xl（スマホ24／PC30）、シート・詳細の見出しは --fs-xl（20／22）の Mochiy */
-html[data-td]{--fs-2xl:24px}
-@media (min-width:900px){html[data-td]{--fs-2xl:30px}}
-html[data-td] .whd h1{margin:0;font-size:var(--fs-2xl);line-height:1.25}
-html[data-td] .lhd{font-size:var(--fs-2xl)}
-html[data-td] body .dhx h3{font-size:var(--fs-xl);line-height:1.35}
-html[data-td] .alchk .hdrow h3{font-family:var(--fd);font-weight:400}
-html[data-td] .alchk h3 small{font-family:var(--u-f);font-weight:700}
-/* 狭いスマホ：見出し（24px）と右のボタンを1行に収める。絞り込みボタンの ⌄ は出さない。YouTube は見出しの ⌄ も出さない。それでも入らない名前は … で切る */
-@media (max-width:420px){
-  html[data-td] .lhd{flex:0 1 auto}
-  html[data-td] .lhr{gap:6px}
-  html[data-td] .lhr .lhtcv{display:none}
-  html[data-td] .lhrow1:has(.lhd[aria-label^="YouTube"]) .lhcv{display:none}
-}
-/* ② PC の上の帯（画面名・表示の切り替え）をなくす（test.html から header を消した。表示の切り替えは設定から）。一番上の余白はスマホと同じ 24px */
-html[data-td]{--hdh:0px}
-html[data-td] #main{padding-top:24px}
-/* ③ 番組表の THIS WEEK・来クールの NEXT SEASON を出さず、その分見出しを上へ */
-html[data-td] .whd small{display:none}
-html[data-td] .whd{padding-top:6px}
-/* ④ ✕（閉じる）の形を1つに：32px・✕は --fs-l・太さ900・枠2px・ずらし影（本番では class を u-btn icon close にして元の上書きを消す。ここでは強く上書きして試す） */
-html[data-td] :is(.u-btn.icon.close,.fsh-x,.alp-x){flex:none;width:var(--h-s)!important;height:var(--h-s)!important;padding:0!important;border:2px solid var(--k)!important;background:var(--u-surface);color:var(--u-ink)!important;font-size:var(--fs-l)!important;font-weight:900!important;box-shadow:2px 2px 0 var(--ks)!important}
-html[data-td] .fsh-x svg{width:16px;height:16px}
