@@ -614,6 +614,7 @@ function close() {
   if (typeof closeSub === "function") closeSub();
   document.querySelectorAll(".imgview").forEach(e => e.remove());
   $("#layer").innerHTML = "";
+  if (mainStale) render();
 }
 /* 通知は共通部品（U.toast） */
 function toastUndo(m, undo) {
