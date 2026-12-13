@@ -280,9 +280,10 @@ const WK_IC = {
   now: '<rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/>',
   next: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5m-2-2 2 2-2 2"/>',
 };
-const weekHead = () => {
+/* r：見出しの右に置くもの（来クールのアニメ／ドラマの切り替え） */
+const weekHead = (r = "") => {
   const c = wkx.cour === "next" ? "next" : "now";
-  return `<div class="lhrow solo" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_NAME[c]}</span>${GP_CV}</button></div>`;
+  return `<div class="lhrow solo${r ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_NAME[c]}</span>${GP_CV}</button>${r ? `<span class="lhr">${r}</span>` : ""}</div>`;
 };
 /* NOW の時刻：0〜5時は番組の時刻と同じく「24:30」の書き方 */
 const hmNow = () => (d => `${d.getHours() + (d.getHours() < DAY_CUT_H ? 24 : 0)}:${String(d.getMinutes()).padStart(2, "0")}`)(new Date());

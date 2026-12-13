@@ -1,10 +1,10 @@
 /* 番組表・おすすめ・次に見る（season.js の見た目）。browse.css・app.css より前に読む（あとの app.css に負けないところは指定を強めてある） */
 /* ========== ① 来クールの番組表 ========== */
-.nc-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
 .nc-seg button{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 14px;font-size:var(--fs-m)}
 .nc-seg button b{font:900 var(--fs-m)/var(--lh-1) var(--fn);color:var(--u-accent)}
 .nc-seg [aria-pressed="true"] b{color:var(--onpop)}
-.nc-note{margin:10px 0 12px;font-size:var(--fs-xs);line-height:var(--lh-b);color:var(--u-sub)}
+/* スマホ：見出し「来クールの番組表」と1行に収める */
+@media (max-width:420px){html body #wkhd .nc-seg{gap:4px}html body #wkhd .nc-seg button{padding:0 8px}}
 .nc-c{position:relative;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:8px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);box-shadow:2px 2px 0 var(--ks)}
 .nc-c.own{border-color:var(--u-ok)}
 .nc-t{display:flex;align-items:baseline;gap:6px;font-family:var(--fn);font-weight:900;font-size:var(--fs-l);line-height:var(--lh-1);color:var(--u-accent)}
@@ -195,9 +195,7 @@ html body .muh{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stk
 html body main>.wtabs{margin-bottom:6px}
 /* 来クール：スマホ・iPad は切り替えを固定の箱の中に（元の場所のものは隠す）。PC は元のまま */
 .nc-top{display:flex;flex-direction:column;gap:8px}
-.nc-top .nc-bar{margin:0}
 .nc-top .nc-tabs{margin:0}
-@media (max-width:1279px){html body main>.nc-bar{display:none}}
 /* PC：7列の表の曜日の見出しを固定 */
 @media (min-width:1280px){
   html body .k7col>.k7h{position:sticky;top:8px;z-index:3}
@@ -251,8 +249,6 @@ html body .nc-st.own{background:var(--u-ok2);color:var(--u-ok)}
 html body .k7col .nc-c.nc2{padding:7px 8px;gap:7px}
 html body .k7col .nc-c.nc2 .nc-i{width:34px;height:48px;border-radius:var(--r-s)}
 html body .k7col .nc-c.nc2 .nc-x b{font-size:var(--fs-m)}
-/* 上の部分：「見ないも出す」は小さく右に。説明文との間を詰める */
-html body .nc-bar{flex-wrap:nowrap}
 /* 作品の詳細：上の部分をコンパクトに（ポスター・タイトルの字・ボタンを小さく） */
 html body .dhx .dtimg{width:84px;border-radius:var(--r-m);box-shadow:4px 4px 0 var(--ks)}
 html body .dhrow{gap:14px}

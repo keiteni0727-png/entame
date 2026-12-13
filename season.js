@@ -18,7 +18,6 @@ function ncCour() {
     s = Math.floor(d.getUTCMonth() / 3);
   return s === 3 ? { y: y + 1, s: 0 } : { y, s: s + 1 };
 }
-const ncLab = c => `${c.y}年${SEASONS[c.s]}（${c.s * 3 + 1}〜${c.s * 3 + 3}月）`;
 /* 来クールに始まる作品：開始月が来クールの3か月のどれか、か AniList の放送クールが来クール */
 function ncIn(m, c) {
   const s = m.startDate || {};
@@ -103,10 +102,8 @@ function ncNetsLoad(l) {
 }
 function renderNextCour() {
   if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
-  const c = ncCour();
-  const head = weekHead();
   const all = ncList();
-  if (!all) return head + (alFailing() ? alFailHtml() : `<p class="empty">AniListから来クールの番組を読み込み中…</p>`);
+  if (!all) return weekHead() + (alFailing() ? alFailHtml() : `<p class="empty">AniListから来クールの番組を読み込み中…</p>`);
   const kOf = k => all.filter(x => x.k === k);
   const seg = [
     ["a", "アニメ"],
@@ -114,11 +111,11 @@ function renderNextCour() {
   ]
     .map(([k, t]) => `<button type="button" data-nck="${k}" aria-pressed="${wkx.k === k}">${t}<b>${kOf(k).length}</b></button>`)
     .join("");
-  const bar = `<div class="nc-bar"><span class="aln-seg nc-seg" role="group" aria-label="種類">${seg}</span></div>`;
-  const note = `<p class="nc-note">${esc(ncLab(c))}スタート</p>`;
+  /* アニメ／ドラマの切り替えは見出しの右。今週の表と曜日の位置をそろえる */
+  const head = weekHead(`<span class="aln-seg nc-seg" role="group" aria-label="種類">${seg}</span>`);
   const l = kOf(wkx.k);
-  if (wkx.k === "d" && !alFeed.tmOn && !l.length) return head + bar + note + `<p class="empty">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>`;
-  if (!l.length) return head + bar + note + `<p class="empty">来クールに始まる作品はまだありません</p>`;
+  if (wkx.k === "d" && !alFeed.tmOn && !l.length) return head + `<p class="empty">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>`;
+  if (!l.length) return head + `<p class="empty">来クールに始まる作品はまだありません</p>`;
   const by = d => l.filter(x => x.sl.d === d).sort(ncSort);
   const days = DOW.map((t, d) => ({ d, t, l: by(d) }));
   const tbd = by(-1);
@@ -126,15 +123,15 @@ function renderNextCour() {
   /* PC：月〜日と曜日未定の8列（横幅はライブラリと同じ） */
   const col = (t, cl, n, lab) => `<section class="k7col nc-col" aria-label="${lab}"><h2 class="k7h"><b>${t}</b>${n ? `<i>${n}本</i>` : ""}</h2>${cl.length ? cl.map(ncCell).join("") : `<p class="k7e">なし</p>`}</section>`;
   const cols = days.map(x => col(x.t, x.l, cnt(x), `${x.t}曜日`)).join("") + col("未定", tbd, tbd.length, "曜日・時間未定");
-  /* スマホ・iPad：アニメ／ドラマの切り替えと曜日のタブを1つの箱（nc-top）にまとめて上に固定。その下にその曜日の一覧 */
+  /* スマホ・iPad：曜日のタブ（nc-top）を上に固定。その下にその曜日の一覧 */
   const tabsL = [...days.map(x => [String(x.d), x.t, cnt(x)]), ...(tbd.length ? [["-1", "未定", tbd.length]] : [])];
   const today = String((new Date().getDay() + 6) % 7);
   const cur = tabsL.some(t => t[0] === wkx.day) ? wkx.day : today;
   const tabs = `<div class="wtabs nc-tabs" role="tablist" aria-label="曜日">${tabsL.map(([v, t, n]) => `<button type="button" role="tab" data-ncd="${v}" aria-selected="${v === cur}"><b>${t}</b><small>${n}本</small></button>`).join("")}</div>`;
   const curL = cur === "-1" ? tbd : by(+cur);
-  const ph = `<div class="nc-top">${bar}${tabs}</div><section class="nc-day"><div class="wdayhd"><h2>${cur === "-1" ? "曜日・時間未定" : `${DOW[+cur]}曜日`}</h2><small>${curL.length}本</small></div>${curL.length ? `<div class="nc-list">${curL.map(ncCard).join("")}</div>` : `<p class="empty">この曜日に始まる番組はありません</p>`}</section>`;
+  const ph = `<div class="nc-top">${tabs}</div><section class="nc-day"><div class="wdayhd"><h2>${cur === "-1" ? "曜日・時間未定" : `${DOW[+cur]}曜日`}</h2><small>${curL.length}本</small></div>${curL.length ? `<div class="nc-list">${curL.map(ncCard).join("")}</div>` : `<p class="empty">この曜日に始まる番組はありません</p>`}</section>`;
   setTimeout(() => ncNetsLoad(l), 0);
-  return head + bar + note + `<div class="nc-popwrap">${ncPopHtml()}</div><div class="nc-pc"><div class="wk7"><div class="k7g">${cols}</div></div></div><div class="nc-ph">${ph}</div>`;
+  return head + `<div class="nc-popwrap">${ncPopHtml()}</div><div class="nc-pc"><div class="wk7"><div class="k7g">${cols}</div></div></div><div class="nc-ph">${ph}</div>`;
 }
 function ncHide(id, on) {
   const rest = (master.alHide || []).filter(v => String(v) !== String(id));
