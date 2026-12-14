@@ -6,13 +6,29 @@ let openId = null, // 開いている作品
   epEdit = null; // 話数の編集中の下書き
 let stMenu = false; // 視聴ステータスの選択肢を開いているか
 let navIds = []; // 詳細を開いた画面に出ていた作品の並び（前・次の作品へ移る順）
-/* 一覧・番組表に出ている作品を、画面の上から順に（同じ作品は1回）
+/* 前・次の作品の並び：一覧・番組表に出ている順に（同じ作品は1回、list にない id は除く）
    シリーズの一覧（xser）は、見出しを閉じているクールや「さらに表示」の先の作品も含めて、シリーズの作品を全部たどれるようにする */
-function screenIds() {
+function uniqIds(ids, list) {
   const seen = new Set();
-  const ids = xserAllIds() || [...document.querySelectorAll("#main [data-id]")].map(el => el.dataset.id);
-  return ids.filter(id => !seen.has(id) && seen.add(id) && items.some(x => x.id === id));
+  return ids.filter(id => !seen.has(id) && seen.add(id) && list.some(x => x.id === id));
 }
+const domIds = k => [...document.querySelectorAll(`#main [data-${k}]`)].map(el => el.dataset[k]);
+const screenIds = () => uniqIds(xserAllIds() || domIds("id"), items);
+const ytScreenIds = () => uniqIds(domIds("yt"), ytItems);
+function neighbors(ids, id) {
+  const i = ids.indexOf(id);
+  return i < 0 ? [null, null] : [ids[i - 1] || null, ids[i + 1] || null];
+}
+/* 話数の編集などの途中か（途中は前・次の作品へ移らない） */
+const epBusy = () => !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
+const detailBusy = () => epBusy() || !!(form && (form.inline || form.full));
+const ytBusy = () => !!(yform && yform.inline);
+/* 詳細の見出しの「前の作品」「次の作品」ボタン */
+const navBtns = (nv, busy) =>
+  [-1, 1].map(d => {
+    const lab = d < 0 ? "前の作品" : "次の作品";
+    return `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${CHEV(d)}</button>`;
+  }).join("");
 /* 詳細を開いたまま一覧が変わったとき（シリーズの絞り込みの解除・絞り込みや並び替えの変更など）：
    開いている作品が新しい一覧にあれば、前・次の並びを新しい一覧にそろえ、矢印の押せる／押せないも直す */
 function navResync() {
@@ -22,12 +38,8 @@ function navResync() {
     const i = ids.indexOf(cur);
     document.querySelectorAll("#layer .dnav").forEach(b => (b.disabled = busy || !ids[+b.dataset.dnav < 0 ? i - 1 : i + 1]));
   };
-  if (openId && $("#sheetIn")) nav(screenIds(), openId, l => (navIds = l), !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null || (form && (form.inline || form.full))));
-  else if (ytOpen && $("#ytIn")) nav(ytScreenIds(), ytOpen, l => (ytNavIds = l), !!(yform && yform.inline));
-}
-function navNeighbors(id) {
-  const i = navIds.indexOf(id);
-  return i < 0 ? [null, null] : [navIds[i - 1] || null, navIds[i + 1] || null];
+  if (openId && $("#sheetIn")) nav(screenIds(), openId, l => (navIds = l), detailBusy());
+  else if (ytOpen && $("#ytIn")) nav(ytScreenIds(), ytOpen, l => (ytNavIds = l), ytBusy());
 }
 /* 基本情報：放送・主題歌・リンクのカード。カードの「編集」ボタンで、そのカードの項目をその場で編集 */
 /* 配信ボタンの名前：配信サイトが1つだけならその名前、それ以外は「配信」 */
@@ -342,11 +354,8 @@ function renderDetail(it) {
   /* 配信のボタンは配信サイトの色とロゴ（URLからサイトが分かればそのサイト、分からなければ配信サイトが1つのときはその色）。ロゴがないサイトは再生マーク */
   const vsite = Object.keys(VOD_COLOR).find(k => normVod(k) === vurlSite(it.vurl)) || vodName(it);
   const lnk = [it.vurl ? `<a class="u-btn dtb vod${VOD_COLOR[vsite] ? " vc" : ""}"${vcStyle(vsite)} href="${esc(it.vurl)}" target="_blank" rel="noopener">${logoImg(vsite) ? `<span class="dtb-lg">${logoImg(vsite)}</span>` : IC_PLAY}<span>${esc(vodName(it))}<span class="dtb-de">で見る</span></span></a>` : "", it.url ? `<a class="u-btn dtb" href="${esc(it.url)}" target="_blank" rel="noopener"><span>公式サイト</span>${IC_EXT}</a>` : ""].join("");
-  const nv = navNeighbors(it.id),
-    busy = !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
-  const navB = (d, lab, ic) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${ic}</button>`;
   const stRow = `<span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>`;
-  const hdr = `<div class="dhead"><div class="hdrow dnavrow"><div class="hdrow">${stRow}${navB(-1, "前の作品", CHEV(-1))}${navB(1, "次の作品", CHEV(1))}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
+  const hdr = `<div class="dhead"><div class="hdrow dnavrow"><div class="hdrow">${stRow}${navBtns(neighbors(navIds, it.id), epBusy())}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
     <div class="dtit dhx"><div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3></div></div></div>`;
   /* 配信・公式サイトは左の列（情報の中には出さない） */
   const cards = infoCards(it, { md, ns, mv, cs, songRows, lnk: "" });
@@ -455,7 +464,7 @@ function openDetail(id, dir, keepNav) {
     form = null;
   }
   ytOpen = null;
-  if (yform && yform.inline) yform = null;
+  if (ytBusy()) yform = null;
   /* 前・次の作品へ移るときはシートを作り直さず中身だけ入れかえ、今のタブもそのまま */
   const sh = dir && $("#layer .sheet");
   /* 並びは今の画面のもの。編集画面から戻ったときに、編集で絞り込みから外れて画面にない作品なら前の並びのまま（前・次へ移れるように） */
@@ -915,8 +924,8 @@ document.addEventListener("animationend", e => {
 });
 /* 前・次の作品へ（話数の編集などの途中は移らない） */
 function detailNav(d) {
-  if (!openId || epEdit || arcEdit || slotEdit || subPaste || epOne != null || (form && (form.inline || form.full))) return;
-  const id = navNeighbors(openId)[d < 0 ? 0 : 1];
+  if (!openId || detailBusy()) return;
+  const id = neighbors(navIds, openId)[d < 0 ? 0 : 1];
   if (id) openDetail(id, d);
 }
 function onDetailClick(e) {

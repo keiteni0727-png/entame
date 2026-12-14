@@ -53,28 +53,17 @@ function ytDetailHtml(x) {
       <div class="ystep"><button type="button" data-ytp="-1" class="u-btn icon" aria-label="1本戻す" ${pw <= 0 ? "disabled" : ""}>−</button><span><b>${pw}</b>本目まで見た</span><button type="button" data-ytp="1" class="u-btn icon" aria-label="1本進める" ${pw >= n ? "disabled" : ""}>＋</button><button type="button" class="u-btn sm" data-ytp="all" ${pw >= n ? "disabled" : ""}>最後まで見た</button>${pw ? `<button type="button" class="u-btn sm" data-ytp="reset">リセット</button>` : ""}</div>`
       : ""
   }</div>`;
-  const nv = ytNeighbors(x.id),
-    busy = !!(yform && yform.inline);
-  const navB = (d, lab) => `<button type="button" class="u-btn icon sm dnav" data-dnav="${d}" aria-label="${lab}" title="${lab}${TOUCH ? "" : `（${d < 0 ? "←" : "→"}キー）`}" ${nv[d < 0 ? 0 : 1] && !busy ? "" : "disabled"}>${CHEV(d)}</button>`;
   const lnk = [x.pl ? `<a class="u-btn dtb vod vc" style="--vc:var(--yt);--vt:#fff" href="${esc(x.pl)}" target="_blank" rel="noopener">${IC_PLAY}<span>YouTubeで見る</span></a>` : "", x.sm ? `<a class="u-btn dtb" href="${esc(x.sm)}" target="_blank" rel="noopener"><span>まとめ動画</span>${IC_EXT}</a>` : ""].join("");
-  return `<div class="dhead ydhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}</span>${navB(-1, "前の作品")}${navB(1, "次の作品")}<button type="button" class="u-btn sm" id="ytEdit" aria-label="再生リストを編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
+  return `<div class="dhead ydhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}</span>${navBtns(neighbors(ytNavIds, x.id), ytBusy())}<button type="button" class="u-btn sm" id="ytEdit" aria-label="再生リストを編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
     <div class="dtit dhx yhx">${ytHeroHtml(x)}<div class="dtc"><h3 class="jbr">${jbr(x.t)}<button type="button" class="tcopy" id="ytCopy" aria-label="タイトルをコピー" title="タイトルをコピー"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></h3>${lnk ? `<div class="dtbtns">${lnk}</div>` : ""}</div></div>
     <div class="ydbody">${info}${prog}
     <div class="links">${ytImgAddChip(x)}<button type="button" class="u-btn sm txt danger delsm" id="ytDel">削除</button></div></div>`;
 }
 /* 前・次の作品：詳細を開いた画面に出ていた並び（作品の詳細と同じ） */
 let ytNavIds = [];
-function ytScreenIds() {
-  const seen = new Set();
-  return [...document.querySelectorAll("#main [data-yt]")].map(el => el.dataset.yt).filter(id => !seen.has(id) && seen.add(id) && ytItems.some(x => x.id === id));
-}
-function ytNeighbors(id) {
-  const i = ytNavIds.indexOf(id);
-  return i < 0 ? [null, null] : [ytNavIds[i - 1] || null, ytNavIds[i + 1] || null];
-}
 function ytDetailNav(d) {
-  if (!ytOpen || (yform && yform.inline)) return;
-  const id = ytNeighbors(ytOpen)[d < 0 ? 0 : 1];
+  if (!ytOpen || ytBusy()) return;
+  const id = neighbors(ytNavIds, ytOpen)[d < 0 ? 0 : 1];
   if (id) ytOpenDetail(id, d);
 }
 function ytOpenDetail(id, dir) {
@@ -106,7 +95,7 @@ function ytRefresh() {
   const el = $("#ytIn");
   if (!x || !el) return;
   /* 描き直すと詳細の中の編集画面も消えるので、編集中の状態も終わりにする */
-  if (yform && yform.inline) yform = null;
+  if (ytBusy()) yform = null;
   el.innerHTML = ytDetailHtml(x);
   syncDhh();
 }
@@ -328,7 +317,7 @@ async function ytSubmit() {
 
 /* 詳細の中で編集しているとき：✕・キャンセルで取り消し、外を押したら保存して閉じる（別の項目を押したらそのまま次を編集）。作品の詳細と同じ */
 function ytCommitInline() {
-  if (!yform || !yform.inline) return;
+  if (!ytBusy()) return;
   const ui = $("#y-up");
   if (ui && ui.value.trim() && parseDay(ui.value) === null) return ytSubmit();
   ytReadForm();
@@ -336,7 +325,7 @@ function ytCommitInline() {
   else ytSubmit();
 }
 function ytInlineClick(e) {
-  if (!yform || !yform.inline) return false;
+  if (!ytBusy()) return false;
   if (e.target.closest(".ined [data-back]")) {
     ytCloseInline();
     return true;
@@ -347,7 +336,7 @@ function ytInlineClick(e) {
   const jp = e.target.closest("#ytIn [data-jump]");
   const tgt = jp && jp.dataset.jump;
   ytCommitInline();
-  if (yform && yform.inline) return true; // 入力の誤りで保存できなかったときは編集を続ける
+  if (ytBusy()) return true; // 入力の誤りで保存できなかったときは編集を続ける
   if (!tgt || e.target.closest("a,button:not([data-jump])")) return false; // ほかのボタン（閉じる・ステータスなど）はそのまま動かす
   const it = ytItems.find(y => y.id === ytOpen);
   if (it) ytOpenForm(it, tgt);

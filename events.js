@@ -478,7 +478,7 @@ const KEY_ACTIONS = [
   ["#q,#ytq,#lq,#mq", (t, e) => (e.key === "Escape" && !imeEnter(e) && (t.id !== "mq" || t.value) ? (SEARCHES[t.id].clear(), true) : false)],
   [".e1 input", enterEsc(() => $("#e1Save")?.click(), () => $("#e1Cancel")?.click())],
   [null, (t, e) => (e.key === "Escape" && form && form.inline ? closeInlineForm() : false)],
-  [null, (t, e) => (e.key === "Escape" && yform && yform.inline ? ytCloseInline() || true : false)],
+  [null, (t, e) => (e.key === "Escape" && ytBusy() ? ytCloseInline() || true : false)],
   [null, (t, e) => (e.key === "Escape" ? closeBack() : false)],
   ["#seriesQ", enterClick("#serSug [data-seradd]")],
 ];
