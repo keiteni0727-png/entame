@@ -618,8 +618,6 @@ main{padding-top:24px;padding-bottom:20px}
 .s-視聴中{background:var(--st-now)}
 .s-視聴済み{background:var(--st-done)}
 .s-見ない{background:var(--st-drop)}
-.tick{flex:none;border:0;border-left:1px solid var(--u-line);background:transparent;display:grid;place-items:center;gap:0;color:var(--u-sub);padding:6px 0;width:52px;font-size:var(--fs-xs)}
-.tick:not(:disabled):hover span{background:var(--u-accent);color:var(--u-on)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
 .empty{padding:28px 16px;text-align:center;color:var(--u-sub);font-size:var(--fs-base)}
 .more{width:100%;margin-top:10px}
@@ -687,15 +685,12 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .lab{font-size:var(--fs-xs);line-height:var(--lh-b);padding:0 6px;border-radius:var(--r-s);border:1px solid var(--u-line);color:var(--u-sub);white-space:nowrap}
 /* 配信サイト：枠なしでアイコン＋名前 */
 .lab.v{border-color:transparent;background:none;color:var(--u-ink);font-weight:700;padding:0}
-.tick span{display:grid;place-items:center;border-radius:var(--r-full);border:2px solid var(--u-accent);color:var(--u-acct);font-weight:700;width:26px;height:26px;font-size:var(--fs-m)}
 .sheet .meta{margin:0 0 4px}
 .hdrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .lab.s{border-color:var(--accent);color:var(--accent);font-weight:700}
 .lab.c{border-color:transparent;display:inline-flex;align-items:baseline;gap:3px;font-family:var(--u-f);font-weight:700;font-size:var(--fs-xs);padding:0 6px;border-radius:var(--r-s);background:color-mix(in srgb,var(--u-sub) 12%,transparent);color:var(--u-sub)}
 /* 視聴済みの話・作品をはっきり示す */
 .ep.seen .epn{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--u-ok) 70%,transparent)}
-.row.done{background:color-mix(in srgb,var(--st-done) 7%,transparent);box-shadow:inset 4px 0 0 var(--st-done)}
-.archd.done .arcnm,.ep[aria-checked="true"] .epn,.row.done .ttl strong,.sp-r.same .sp-st{color:var(--u-sub)}
 /* 主題歌（OP・ED・主題歌・挿入歌の色分け） */
 .t-op{--sgc:var(--sg-op)}
 .t-ed{--sgc:var(--sg-ed)}
@@ -753,7 +748,7 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .sp-r:first-child{border-top:0}
 .sp-r small{display:block;color:var(--u-sub);font-size:var(--fs-xs)}
 /* 読み取り結果：今の値は灰色（取り消し線なし）、更新後は太字。右に「追加／更新／同じ」 */
-.sp-r .was{color:var(--u-sub)}
+.archd.done .arcnm,.ep[aria-checked="true"] .epn,.sp-r.same .sp-st,.sp-r .was{color:var(--u-sub)}
 .spc{min-width:0}
 .spv{display:block}
 .spv .was{display:block;font-size:var(--fs-s)}
@@ -773,11 +768,6 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 }
 /* YouTube */
 .kind.yauth{background:var(--yt)}
-.tick.yplay{text-decoration:none;color:var(--u-sub)}
-.tick.yplay span{border-color:var(--yt);color:var(--yt);font-size:var(--fs-xs)}
-.tick.yplay:hover span{background:var(--yt);color:#fff}
-.ybar{display:inline-block;width:80px;height:5px;border-radius:var(--r-s);background:var(--u-chip);overflow:hidden;vertical-align:middle}
-.ybar i{display:block;height:100%;background:var(--u-ok)}
 .ystep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ystep span{font-size:var(--fs-base)}
 #ytIn .ystep .u-btn.icon,#ytIn .ystep .u-btn.sm{height:32px}
@@ -853,7 +843,7 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .dtw{display:flex;gap:6px;align-items:stretch;position:relative}
 .dtw .dtx{flex:1;min-width:0}
 .dtcal{flex:none;width:42px;border:1px solid var(--u-line);background:var(--u-bg);color:var(--u-sub);border-radius:var(--r-m);display:grid;place-items:center;padding:0}
-.dtcal svg,.vtog button svg{width:18px;height:18px}
+.dtcal svg{width:18px;height:18px}
 .dtpick,.dtw .dtpick{position:absolute;right:0;bottom:0;width:42px;height:100%;opacity:0;pointer-events:none}
 /* スマホ：透明のカレンダー入力はカレンダーのボタンの上だけ（欄を押したら文字入力） */
 @media (hover:none),(pointer:coarse){.dtpick,.dtw .dtpick{pointer-events:auto;z-index:1;font-size:var(--fs-l);-webkit-appearance:none;appearance:none;border:0;padding:0;margin:0;cursor:pointer}}
@@ -941,30 +931,15 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .sheet:not(.form) dl{grid-template-columns:84px 1fr;gap:10px 8px;font-size:var(--fs-m)}
   .sheet:not(.form) dt{font-size:var(--fs-m)}
 }
-/* ライブラリ：視聴ステータスをいちばん目立たせる（左端の色帯＋大きめのラベル） */
-.row.lst{box-shadow:inset 4px 0 0 var(--lsc,transparent)}
-.row.ls-未視聴{--lsc:var(--st-want)}
-.row.ls-次に見る{--lsc:var(--st-next)}
-.row.ls-視聴中{--lsc:var(--st-now)}
-.row.ls-視聴済み{--lsc:var(--st-done)}
-.row.ls-見ない{--lsc:var(--st-drop);background:color-mix(in srgb,var(--st-drop) 9%,var(--u-surface))}
-.row.ls-none{--lsc:var(--u-line)}
-.row.lst .pwide .pill,.row.yrow.lst .pwide .pill{font-size:var(--fs-s);padding:4px 12px}
-.row.lst .meta{align-items:center}
 /* 未入力のアラート（PCだけ） */
 .miss b{font-size:var(--fs-xs);font-weight:900;letter-spacing:.04em;background:var(--u-warn);color:var(--u-on);border-radius:var(--r-full);padding:0 6px;margin-right:5px}
 .miss.hot{color:var(--u-danger);background:var(--u-danger2)}
 .miss.hot b{background:var(--u-danger)}
 .miss{align-items:center;gap:5px;max-width:100%;vertical-align:1px;font-size:var(--fs-xs);font-weight:700;line-height:var(--lh-b);color:var(--u-warn);background:var(--u-warn2);border-radius:var(--r-full);padding:0 9px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help;display:inline-flex}
-.miss.pconly{display:none}
 .miss .mh{font-family:var(--u-f);font-weight:700;font-variant-numeric:tabular-nums}
 @media (min-width:900px){
-  .miss.pconly{display:inline-flex}
   .wrap{max-width:1100px}
   #saveNote{display:none}
-  .pwide{display:flex;justify-content:flex-end;width:84px}
-  .lab.cc{background:var(--u-accent2);color:var(--u-acct);border-color:transparent;font-weight:700}
-  .row.yrow .pwide{align-self:center}
   .ttl strong,.slot .time{font-size:var(--fs-l)}
   .ttl .lab{font-size:var(--fs-s)}
   .ttl .next{font-size:var(--fs-m)}
@@ -985,7 +960,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .srow .sname:hover{text-decoration:underline}
 .srow .mren{flex:1;min-width:0}
 .srow.zero .sname,.srow.zero .mcnt{color:var(--u-sub);opacity:.6}
-@media (min-width:900px){.slist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){
+  .slist{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frow{grid-template-columns:repeat(var(--fc,4),minmax(0,150px)) 42px}
+}
 .mname{border:0;background:none;text-align:left;font:inherit;font-size:var(--fs-base);font-weight:700;color:var(--u-ink);padding:4px 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mren{border:2px solid var(--u-ink);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-m);padding:5px 8px;font:inherit;font-size:var(--fs-base);min-width:0}
 .mcnt{color:var(--u-sub);font-family:var(--u-f);font-size:var(--fs-xs);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -997,15 +975,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .madd2 input{height:var(--h-in);box-sizing:border-box;border:1px solid var(--u-line);color:var(--u-ink);border-radius:var(--r-m);padding:0 12px;font:inherit;font-size:var(--fs-base)}
 /* ===== PC：左の折りたためるメニュー ===== */
 .u-app{display:contents}
-/* PC：一覧に放送クール・放送期間・OP/EDを追加表示 */
-.pconly{display:none}
-@media (min-width:900px){
-  .pconly{display:inline-block}
-  .row.lst .pwide .pill,.row.yrow.lst .pwide .pill{font-size:var(--fs-m)}
-  .frow{grid-template-columns:repeat(var(--fc,4),minmax(0,150px)) 42px}
-}
 /* 見ないの行は全体を薄い灰色に */
-.row.ls-見ない .ttl strong{color:var(--u-sub)}
 .hint.err{color:var(--u-danger)}
 /* 絞り込み：1列のボタンと、下から出る選択肢 */
 .frow{display:grid;grid-template-columns:repeat(var(--fc,4),minmax(0,1fr)) 42px;gap:6px;margin-top:10px}
@@ -1030,9 +1000,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .fsdrop.fpop .fgroup .chips button small{font-size:var(--fs-xs)}
 @media (min-width:900px){.fsdrop.fpop{right:auto;width:min(560px,100%)}}
 .frow.yt{grid-template-columns:repeat(2,minmax(0,1fr)) 42px}
-@media (min-width:900px){
-  .frow.yt{grid-template-columns:repeat(2,minmax(0,170px)) 42px}
-}
+@media (min-width:900px){.frow.yt{grid-template-columns:repeat(2,minmax(0,170px)) 42px}}
 /* ===== 番組表（新） ===== */
 .wtabs{display:flex;border-radius:var(--r-l);margin-top:16px;background:none;padding:0;gap:5px}
 /* 曜日と日付の2行のかたまりを、ボタンの上下・左右の真ん中に置く（行の高さは1にして、字の上下の余白の差で上に寄らないように） */
@@ -1324,10 +1292,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
   :is(#layer,#alLayer)>.scrim{bottom:calc(-1 * var(--dockh))}
   #layer .sheet.form:has(.fnote-wrap){--fh-max:calc(100% - 46px - env(safe-area-inset-top,0px))}
   .sheet.form{top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 46px - env(safe-area-inset-top,0px))}
-  .row.lst .pwide{display:flex;justify-content:flex-end;align-self:center;width:auto}
-  .row.lst .pwide .pill{font-size:var(--fs-xs);padding:2px 9px;line-height:var(--lh-b);white-space:nowrap}
-  .row.lst .lab.s.pconly{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
-  .row.lst .meta{min-width:0}
 }
 .dd-l .dd-dot{display:inline-block;margin-right:10px;vertical-align:0}
 /* --- 2026-11-17 手直し --- */
@@ -1639,13 +1603,10 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .toslot{color:var(--drama)}
 /* ===== 作品の画像（img.js） ===== */
 /* 一覧：日付の右に縦長のサムネ（画像のない作品は灰色の枠） */
-.row.thr .slot{grid-template-columns:48px 44px minmax(0,1fr) auto;align-items:center}
-.row.thr .time{align-self:start}
 .thb{display:block;width:44px;aspect-ratio:2/3;border-radius:var(--r-s);overflow:hidden;background:var(--u-chip)}
 .thb.none{background:var(--u-soft)}
 .thbi{display:block;width:100%;height:100%;object-fit:cover}
 .thbi:not([src]){visibility:hidden}
-@media (min-width:900px){.row.thr .slot{grid-template-columns:62px 44px minmax(0,1fr) auto}}
 /* 画像を大きく表示 */
 .imgview{position:fixed;inset:0;z-index:60;background:rgba(6,8,12,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .ivbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
@@ -1662,9 +1623,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* 指で押す端末（スマホ・iPad）：「見た」は押しやすい高さ44px。スマホはカードの下に幅いっぱい（配信サイトはその上の1行） */
 @media (max-width:899px),(pointer:coarse){.dhead .dtop .pill.dst{padding:0 10px;font-size:var(--fs-m)}}
 /* ===== リスト／グリッドの切り替え・グリッド表示 ===== */
-.vtog{display:inline-flex;gap:2px;background:var(--u-chip);border:2px solid var(--k);border-radius:var(--r-m);padding:2px;margin-left:auto;flex:none}
-.vtog button{display:grid;place-items:center;width:32px;height:var(--h-chip);border:0;border-radius:calc(var(--r-m) - 2px);background:transparent;color:var(--u-sub);cursor:pointer;padding:0;position:relative}
-.vtog button[aria-pressed="true"]{background:var(--pop);color:var(--onpop);box-shadow:inset 0 0 0 2px var(--k)}
 /* 画面の外のグリッドを仮の高さ（content-visibility）にしない：描き直すたびにページの長さが変わり、iPhone では押すと画面が上へ飛ぶため */
 .pgrid{--gc:3;display:grid;grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:14px 10px;padding:10px 10px 12px;margin:-4px -6px -12px}
 .ygrid{--gc:2}
@@ -1715,28 +1673,19 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 @media (min-width:900px){
   .srrow .slot{grid-template-columns:44px minmax(0,1fr) auto}
   .srrow .pprog{width:180px}
+  .alx-res{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* スマホは画像を出さない（ライブラリのスマホのリストと同じ） */
 @media (max-width:599px){
   .srrow .thb{display:none}
   .srrow .slot{grid-template-columns:minmax(0,1fr) auto}
   .srrow .pprog{width:96px}
-  .row.thr .thb{display:none}
 }
 @media (hover:hover){.pcell:hover{border-color:var(--u-accent)}}
 .pcell:active .pimg{opacity:.85}
 .cgroup .pgrid{margin-top:-4px}
 /* YouTube：一覧のサムネは横長、グリッドも横長 */
-.row.thr.yrow .slot{grid-template-columns:48px 64px minmax(0,1fr) auto}
-.row.thr.yrow .thb{width:64px;aspect-ratio:16/9}
-@media (min-width:900px){
-  .row.thr.yrow .slot{grid-template-columns:62px 80px minmax(0,1fr) auto}
-  .row.thr.yrow .thb{width:80px}
-  .alx-res{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 .ygrid .pimg{aspect-ratio:16/9}
-/* スマホ：ライブラリ・YouTubeの一覧の行には画像を出さない（画像の前の見え方。PCは出す） */
-@media (max-width:599px){.row.thr .slot,.row.thr.yrow .slot{grid-template-columns:48px minmax(0,1fr) auto;align-items:start}}
 /* 作品の詳細：縦の画像（見出しのポスター。押すと拡大） */
 .dtit{display:flex;gap:10px;align-items:flex-start}
 .dtc{flex:1;min-width:0}
@@ -2617,8 +2566,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .nensheet h3 small{margin-left:8px;font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
 .nensheet .nen-ul{padding:8px 0 0}
 /* 登録済みのアニメの AniList の点数・リスト数（リスト＝タイトルの下、詳細＝タイトルとボタンの下。グリッドには出さない） */
-.ast-l{display:inline-flex;gap:4px;align-items:center;margin-right:2px;font:900 var(--fs-xs)/var(--lh-b) var(--u-f);color:var(--u-ink);white-space:nowrap}
-.ast-l b{padding:0 6px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--pop);color:var(--onpop)}
 .ast-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:900 var(--fs-s)/var(--lh-h) var(--u-f)}
 .ast-d b{padding:1px 8px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);transform:rotate(-4deg)}
 /* ===== 作品詳細：見やすくする直し（2026-12-12） ===== */

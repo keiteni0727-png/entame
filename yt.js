@@ -2,7 +2,6 @@
 /* 視聴ステータス: 視聴済み / 見ない。どちらでもないものは「未視聴」 */
 const YT_STATUS = ["視聴中", "視聴済み", "見ない"];
 const UNSEEN = "未視聴";
-const YT_CLS = { 未視聴: "s-未視聴", 視聴中: "s-視聴中", 視聴済み: "s-視聴済み", 見ない: "s-見ない" };
 /* ジャンル: 一人実況 / コラボ実況（TOP4・最俺・P-P などのグループ） */
 const SOLO = "一人実況",
   COLLAB = "コラボ実況";
@@ -12,12 +11,6 @@ const ytSubs = () => M("groups");
 /* 一人実況のグループ（シリーズ・単発など）。編集画面で選んだものだけ（自動では決めない） */
 const ytSolo = x => (ytCat(x) === SOLO ? x.sg || "" : "");
 const ytGrp = x => (ytCat(x) === SOLO ? ytSolo(x) : ytSub(x));
-const ytGenreLab = x => {
-  const c = ytCat(x);
-  if (!c) return "";
-  const sb = ytGrp(x);
-  return `<span class="lab s">${c}${sb ? `・${esc(sb)}` : ""}</span>`;
-};
 let ytOver = {},
   ytItems = [];
 const yst = Object.assign(
@@ -32,7 +25,6 @@ const yst = Object.assign(
     grp: "genre",
     missOnly: false,
     missKey: "",
-    view: "list",
   },
   ls.get("adb.v3.yt") || {},
   { q: "", fSub: "", qOpen: false },
@@ -52,11 +44,9 @@ const saveYtUI = () =>
     grp: yst.grp,
     missOnly: yst.missOnly,
     missKey: yst.missKey,
-    view: yst.view,
   });
-const ytSetView = v => (yst.view = v === "grid" ? "grid" : "list");
-/* グリッド（写真とタイトルだけ）か、ふつうのリストか */
-const ytBox = l => (yst.view === "grid" ? `<div class="pgrid ygrid">${l.map(x => gridCell(x, "data-yt", ytImgIt(x))).join("")}</div>` : `<div class="slots">${l.map(ytRow).join("")}</div>`);
+/* 一覧はグリッド（写真とタイトル） */
+const ytBox = l => `<div class="pgrid ygrid">${l.map(x => gridCell(x, "data-yt", ytImgIt(x))).join("")}</div>`;
 /* 再生リスト＝データベースの yt の各ドキュメント */
 function ytRebuild() {
   ytItems = Object.entries(ytOver)
@@ -66,10 +56,6 @@ function ytRebuild() {
 }
 const ytAuthors = () => M("authors");
 const ytSt = x => (YT_STATUS.includes(x.s) ? x.s : "");
-function ytPill(s) {
-  s = s || UNSEEN;
-  return `<span class="pill ${YT_CLS[s]}">${esc(stLabel(s))}</span>`;
-}
 /* 貼り付けた日付を yyyy-mm-dd に（2024/03/08・2024年3月8日・2024-3-8・Mar 8, 2024 など） */
 const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 function parseDay(t) {
@@ -132,19 +118,6 @@ function ytMissingOf(x) {
   if (!String(x.pl || "").trim()) add("再生リスト", "y-pl", "pl");
   if (!String(x.sm || "").trim()) add("まとめ動画", "y-sm", "sm");
   return out;
-}
-function ytMissBadge(x) {
-  return missPill(ytMissingOf(x).map(m => m.k), false);
-}
-function ytRow(x) {
-  const pw = +x.pw || 0,
-    n = +x.n || 0;
-  return `<div class="row yrow lst thr ls-${esc(ytSt(x) || UNSEEN)}${/視聴済み/.test(x.s) ? " done" : ""}"><button class="slot" type="button" data-yt="${x.id}">
-    <span class="time">${x.up ? `${+x.up.slice(5, 7)}/${+x.up.slice(8, 10)}<small>${x.up.slice(0, 4)}</small>` : ""}</span>${ytThumbHtml(x)}
-    <span class="ttl"><strong class="jbr">${jbr(x.t)}</strong><span class="meta">${ytGenreLab(x)}${n ? `<span class="lab">全${n}本</span>` : ""}${x.dur ? `<span class="lab">${esc(x.dur)}</span>` : ""}${ytMissBadge(x)}</span>
-      ${pw && n ? `<span class="next"><span class="ybar"><i style="width:${Math.min(100, (pw / n) * 100)}%"></i></span><span>${pw}/${n}本</span></span>` : ""}</span>
-    <span class="pwide">${ytPill(ytSt(x))}</span></button>
-    ${x.pl ? `<a class="tick yplay" href="${esc(x.pl)}" target="_blank" rel="noopener" aria-label="${esc(x.t)}をYouTubeで開く"><span>▶</span>再生</a>` : ""}</div>`;
 }
 function ytSortFn() {
   return yst.sort === "title"

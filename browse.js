@@ -68,8 +68,7 @@ function groupedHtml(list) {
     if (a === ALLYEAR || b === ALLYEAR) return a === ALLYEAR ? -1 : 1;
     return asc ? x - y : y - x;
   });
-  const grid = state.view === "grid";
-  const box = l => (grid ? `<div class="pgrid">${l.map(i => gridCell(i)).join("")}</div>` : `<div class="slots">${l.map(slotRow).join("")}</div>`);
+  const box = l => `<div class="pgrid">${l.map(i => gridCell(i)).join("")}</div>`;
   let budget = state.limit,
     out = "",
     rest = 0,
@@ -336,8 +335,6 @@ const AD_L = {
   qph: "タイトルで検索",
   unit: "件",
   srch: { series: "シリーズ名で探す", cour: "例：2025" },
-  view: () => state.view,
-  vattr: "data-lview",
   persist: saveUI,
 };
 /* 項目の決まり（F：key → { name, get, set, opts, one, fix, lab, def }）から、箱・タブに要る動きを作る */
@@ -407,8 +404,6 @@ ADS.yt = mkAD({
   qph: "動画タイトル・投稿者で検索",
   unit: "本",
   srch: {},
-  view: () => yst.view,
-  vattr: "data-yview",
   persist: () => (saveYtUI(), ls.set("adb.v3.ytx", yx)),
   F: {
     st: {

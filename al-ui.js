@@ -1404,11 +1404,6 @@ const alStOf = i => {
   const v = alSt.m[String(i.al)];
   return v && (v[0] || v[1]) ? v : null;
 };
-/* リスト：タイトルの下に星と人数 */
-const alStList = i => {
-  const v = alStOf(i);
-  return v ? `<span class="ast-l">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>${alPopFmt(v[1])}</span>` : ""}</span>` : "";
-};
 /* 詳細：タイトル（と配信・公式サイトのボタン）の下 */
 const alStDetail = i => {
   const v = alStOf(i);

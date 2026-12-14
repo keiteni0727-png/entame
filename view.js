@@ -119,44 +119,6 @@ setInterval(() => {
 }, 30000);
 
 /* ---------- ライブラリの一覧と、画面全体の描画 ---------- */
-/* ライブラリ一覧のラベル：見られる配信サイト名、そのあとに放送枠（ドラマ）・シリーズ（PCのみ） */
-function libLabels(i) {
-  const m = mediaOf(i);
-  const cc = contCours(i);
-  const pc =
-    (i.series ? `<span class="lab s pconly">${esc(i.series)}</span>` : "") +
-    (cc >= 2 ? `<span class="lab cc pconly">${cc}クール連続</span>` : "");
-  const sites = [...new Set([...(m.media === "stream" ? m.plat : []), ...m.vods])];
-  /* 並び：配信サイト → シリーズ・クール連続（ドラマの放送枠は一覧・番組表には出さない。詳細・編集画面だけ） */
-  return sites.map(v => `${vlab(v)}`).join("") + pc;
-}
-/* ライブラリ一覧でタイトルの前に出す種別（TV・映画・OVA・配信）。シリーズや配信サイトのラベルとは別の形・色 */
-const mediaTag = i => {
-  const l = mediaLabOf(i);
-  return l ? `<span class="mtag m-${l[1]}">${l[0]}</span>` : "";
-};
-/* PCの一覧に出す追加の情報（放送クール・放送期間・OP/ED） */
-function contCours(i) {
-  const cs = coursOf(i)
-    .filter(c => /^\d{4}/.test(c))
-    .map(c => +c.slice(0, 4) * 4 + SEASONS.indexOf(c.slice(4)))
-    .filter(n => n >= 0)
-    .sort((a, b) => a - b);
-  let best = cs.length ? 1 : 0,
-    run = 1;
-  for (let k = 1; k < cs.length; k++) {
-    run = cs[k] === cs[k - 1] + 1 ? run + 1 : 1;
-    if (run > best) best = run;
-  }
-  return best;
-}
-/* ライブラリの1行 */
-function slotRow(i) {
-  return `<div class="row${i.s === "視聴済み" ? " done" : ""} lst thr ls-${esc(i.s || "none")}"><button class="slot" type="button" data-id="${i.id}">
-    <span class="time">${i.from ? `${+i.from.slice(5, 7)}/${+i.from.slice(8, 10)}` : "—"}${mediaTag(i)}${curKind() === "all" || (state.xser && state.series.length) ? kindTag(i) : ""}</span>${thumbHtml(i)}
-    <span class="ttl"><strong class="jbr">${jbr(i.t)}</strong><span class="meta">${alStList(i)}${libLabels(i)}${missBadge(i)}</span></span>
-    <span class="pwide">${stPill(i)}</span></button></div>`;
-}
 /* 放送の長さ（分）：アニメ30分・ドラマ60分。ON AIR の表示と、番組表で翌週へ移すときに使う */
 const airLen = i => (i.k === "d" ? 60 : 30);
 /* 番組表：放送が終わった番組は、翌週の同じ曜日へ移す（深夜25時台などは前日の枠のまま） */
@@ -476,27 +438,17 @@ const bulkBtns = keys => {
   const allClosed = keys.every(k => collapsed.has(k));
   return `<span class="gbulk" data-keys="${esc(JSON.stringify(keys))}" data-all="${allClosed ? "closed" : keys.every(k => !collapsed.has(k)) ? "open" : ""}"></span>`;
 };
-/* ツールバー右端の「表示」メニュー（今の表示のアイコン＋▾）。中にグリッド／リストと、見出しのすべて開く／閉じる。
-   描いた中身の印（viewTog の .vtog、bulkBtns の .gbulk）から作り、.fbar-r（なければ .fbar の末尾）に置く。選ぶと描き直して閉じる */
+/* ツールバー右端の「表示」メニュー（アイコン＋▾）。中に見出しのすべて開く／閉じる。
+   描いた中身の印（bulkBtns の .gbulk）から作り、.fbar-r（なければ .fbar の末尾）に置く。選ぶと描き直して閉じる */
 const VM_CHECK = '<svg class="vm-ck" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function vmenuPlace(body) {
-  const vt = /<span class="vtog" data-attr="([^"]+)" data-cur="([^"]+)"><\/span>/.exec(body);
   const gb = /<span class="gbulk" data-keys="([^"]*)" data-all="([^"]*)"><\/span>/.exec(body);
-  if (vt) body = body.replace(vt[0], "");
-  if (gb) body = body.replace(gb[0], "");
-  if (!vt && !gb) return body;
+  if (!gb) return body;
+  body = body.replace(gb[0], "");
   const row = (attrs, lab, on) => `<button type="button" class="vm-row${on ? " on" : ""}" role="menuitemradio" aria-checked="${!!on}" ${attrs}><span>${lab}</span>${on ? VM_CHECK : ""}</button>`;
-  let menu = "";
-  if (vt) {
-    const [, a, cur] = vt;
-    menu += `<p class="vm-h">表示</p>${row(`${a}="grid"`, "グリッド", cur === "grid")}${row(`${a}="list"`, "リスト", cur === "list")}`;
-  }
-  if (gb) {
-    const [, keys, all] = gb;
-    menu += `<p class="vm-h">見出し</p>${row(`data-gall="open" data-keys="${keys}"`, "すべて開く", all === "open")}${row(`data-gall="close" data-keys="${keys}"`, "すべて閉じる", all === "closed")}`;
-  }
-  const ic = vt ? VIEW_IC[vt[2] === "grid" ? "grid" : "list"] : GALL_CLOSE_IC;
-  const html = `<span class="vmenu-w"><button type="button" class="u-btn fb vm-b" data-vmenu="1" aria-haspopup="menu" aria-expanded="false" aria-label="表示" title="表示">${ic}<span class="vm-cv" aria-hidden="true">▾</span></button><span class="vmenu" role="menu" aria-label="表示" hidden>${menu}</span></span>`;
+  const [, keys, all] = gb;
+  const menu = `<p class="vm-h">見出し</p>${row(`data-gall="open" data-keys="${keys}"`, "すべて開く", all === "open")}${row(`data-gall="close" data-keys="${keys}"`, "すべて閉じる", all === "closed")}`;
+  const html = `<span class="vmenu-w"><button type="button" class="u-btn fb vm-b" data-vmenu="1" aria-haspopup="menu" aria-expanded="false" aria-label="表示" title="表示">${GALL_CLOSE_IC}<span class="vm-cv" aria-hidden="true">▾</span></button><span class="vmenu" role="menu" aria-label="表示" hidden>${menu}</span></span>`;
   const fr = body.indexOf('<span class="fbar-r">');
   if (fr >= 0) {
     const pos = fr + '<span class="fbar-r">'.length;

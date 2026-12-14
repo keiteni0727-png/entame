@@ -351,10 +351,6 @@ document.addEventListener("paste", e => {
 DETAIL_ACTIONS.push(["[data-imgadd]", (el, it) => pickImage(it.id)], ["[data-imgview]", (el, it) => openImgView(it)]);
 
 /* ---------- リスト／グリッド（写真とタイトルだけ）の切り替え ---------- */
-const VIEW_IC = {
-  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3" rx=".6"/><rect x="3.5" y="10.5" width="3" height="3" rx=".6"/><rect x="3.5" y="16.5" width="3" height="3" rx=".6"/></svg>',
-  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>',
-};
 const gridSeal = (it, attr) => (s => (s ? `<span class="pseal s-${esc(s)}">${esc(stLabel(s))}</span>` : ""))(attr === "data-yt" ? ytSt(it) || UNSEEN : attr === "data-id" ? it.s : "");
 /* 番組表のカードの左上の札：見た話数／全話数（話数のない作品は出さない） */
 const gridEps = it => {
@@ -374,26 +370,15 @@ const gridCap = (t, top = "", bot = "") => `<span class="pcap">${top}<span class
 const gridCell = (it, attr = "data-id", ik = it) =>
   `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${gridCap(it.t || "（タイトルなし）")}</span></button>`;
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-lview],[data-yview],[data-sview]");
+  /* コレクションのシリーズのグリッド／リスト */
+  const b = e.target.closest && e.target.closest("[data-sview]");
   if (!b) return;
-  const v = b.dataset.lview || b.dataset.yview || b.dataset.sview;
-  /* コレクションのシリーズ */
-  if (b.dataset.sview) {
-    lst.sr.view = v;
-    saveLists();
-  } else if (b.dataset.lview) {
-    state.view = v;
-    saveUI();
-  } else {
-    ytSetView(v);
-    if (typeof saveYtUI === "function") saveYtUI();
-  }
+  lst.sr.view = b.dataset.sview;
+  saveLists();
   render();
 });
 
 /* ---------- YouTube ---------- */
-/* 一覧の行のサムネ（横長） */
-const ytThumbHtml = x => thumbHtml(ytImgIt(x));
 /* 詳細：上に横長で大きく（YouTube は横長の画像が多いので、設定に関係なくこの形） */
 const ytHeroHtml = x => (x.img ? `<button type="button" class="yimg" data-imgview="1" aria-label="画像を大きく表示">${imgTag(ytImgIt(x), "l", "yimgi")}</button>` : "");
 const ytImgAddChip = x => (x.img ? "" : `<button type="button" class="u-chip add" data-imgadd="p">＋ 画像を追加</button>`);
