@@ -128,7 +128,7 @@ html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{content
 html body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(#fffdf9 40%,rgba(255,253,249,0))}
 html.th-d body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(to left,var(--u-surface) 14px,transparent 14px)}
 html.th-d body .sheet.scrolled:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::after{background:linear-gradient(var(--u-surface) 40%,transparent)}
-html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::before{content:"";display:block!important;position:absolute;z-index:1;right:2px;width:18px;top:100%;height:18px;background:var(--u-bg);pointer-events:none}
+html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::before{content:"";display:block;position:absolute;z-index:1;right:2px;width:18px;top:100%;height:18px;background:var(--u-bg);pointer-events:none}
 /* 配信URLの欄：入れたURLから分かった配信サイトを下に小さく出す */
 .vurl-one .vurl-hint{display:flex;align-items:center;gap:6px;grid-column:1/-1;margin-top:6px;font-size:var(--fs-xs);line-height:var(--lh-b);color:var(--u-sub)}
 .vurl-one .vurl-hint b{color:var(--u-ink)}
@@ -600,7 +600,7 @@ main{padding-top:24px;padding-bottom:20px}
 .slots{background:var(--u-surface);border:2px solid var(--k);border-radius:var(--r-card);overflow:hidden}
 .row{display:flex;align-items:stretch;border-top:1px solid var(--u-line)}
 .row:first-child{border-top:0}
-.slot{display:grid;flex:1;min-width:0;border:0;background:transparent;text-align:left;-webkit-tap-highlight-color:transparent;grid-template-columns:52px 1fr auto;gap:10px;padding:8px 10px;align-items:start}
+.slot{display:grid;flex:1;min-width:0;border:0;background:transparent;text-align:left;-webkit-tap-highlight-color:transparent;gap:10px;padding:8px 10px;align-items:start}
 @media (hover:hover){.slot:hover{background:var(--u-chip)}}
 .slot:active{background:var(--u-chip)}
 .time{font-family:var(--u-f);font-weight:700;font-variant-numeric:tabular-nums;font-size:var(--fs-base);display:grid;gap:3px;justify-items:start;padding-top:1px}
@@ -821,8 +821,7 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .sea.wi{color:var(--wi)}
 /* 視聴ステータスの位置：PCは右端、スマホはタイトルの下 */
 @media (max-width:600px){
-  .pwide{display:none}
-  .slot{grid-template-columns:48px 1fr;padding:7px 10px;gap:8px}
+  .slot{padding:7px 10px;gap:8px}
   .time{font-size:var(--fs-m)}
   .ttl strong{font-size:var(--fs-m);line-height:var(--lh-h)}
   .meta{gap:4px 5px}
@@ -964,9 +963,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .wrap{max-width:1100px}
   #saveNote{display:none}
   .pwide{display:flex;justify-content:flex-end;width:84px}
-  .slot{grid-template-columns:62px minmax(0,1fr) minmax(0,380px) auto}
   .lab.cc{background:var(--u-accent2);color:var(--u-acct);border-color:transparent;font-weight:700}
-  .row.yrow .slot{grid-template-columns:62px minmax(0,1fr) 84px}
   .row.yrow .pwide{align-self:center}
   .ttl strong,.slot .time{font-size:var(--fs-l)}
   .ttl .lab{font-size:var(--fs-s)}
@@ -1035,7 +1032,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .frow.yt{grid-template-columns:repeat(2,minmax(0,1fr)) 42px}
 @media (min-width:900px){
   .frow.yt{grid-template-columns:repeat(2,minmax(0,170px)) 42px}
-  .row.lst:not(.yrow) .slot{grid-template-columns:62px minmax(0,1fr) auto}
 }
 /* ===== 番組表（新） ===== */
 .wtabs{display:flex;border-radius:var(--r-l);margin-top:16px;background:none;padding:0;gap:5px}
@@ -1085,7 +1081,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 #sheetIn.dsl-l>*{animation:dsll .18s ease-out}
 @media (prefers-reduced-motion:reduce){
   #sheetIn.dsl-r>*,#sheetIn.dsl-l>*{animation:none}
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto}
 }
 @media (max-width:560px){.pill.dst{font-size:var(--fs-s);padding:4px 9px 4px 11px}}
 .dmeta .kind{font-size:var(--fs-s);padding:4px 8px;border-radius:var(--r-s);align-self:center}
@@ -1328,9 +1324,8 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
   :is(#layer,#alLayer)>.scrim{bottom:calc(-1 * var(--dockh))}
   #layer .sheet.form:has(.fnote-wrap){--fh-max:calc(100% - 46px - env(safe-area-inset-top,0px))}
   .sheet.form{top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 46px - env(safe-area-inset-top,0px))}
-  .row.lst .pwide{display:flex!important;justify-content:flex-end;align-self:center;width:auto}
+  .row.lst .pwide{display:flex;justify-content:flex-end;align-self:center;width:auto}
   .row.lst .pwide .pill{font-size:var(--fs-xs);padding:2px 9px;line-height:var(--lh-b);white-space:nowrap}
-  .row.lst .slot{grid-template-columns:48px minmax(0,1fr) auto!important}
   .row.lst .lab.s.pconly{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
   .row.lst .meta{min-width:0}
 }
@@ -1644,13 +1639,13 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .toslot{color:var(--drama)}
 /* ===== 作品の画像（img.js） ===== */
 /* 一覧：日付の右に縦長のサムネ（画像のない作品は灰色の枠） */
-.row.thr .slot{grid-template-columns:48px 44px minmax(0,1fr) auto!important;align-items:center}
+.row.thr .slot{grid-template-columns:48px 44px minmax(0,1fr) auto;align-items:center}
 .row.thr .time{align-self:start}
 .thb{display:block;width:44px;aspect-ratio:2/3;border-radius:var(--r-s);overflow:hidden;background:var(--u-chip)}
 .thb.none{background:var(--u-soft)}
 .thbi{display:block;width:100%;height:100%;object-fit:cover}
 .thbi:not([src]){visibility:hidden}
-@media (min-width:900px){.row.thr .slot{grid-template-columns:62px 44px minmax(0,1fr) auto!important}}
+@media (min-width:900px){.row.thr .slot{grid-template-columns:62px 44px minmax(0,1fr) auto}}
 /* 画像を大きく表示 */
 .imgview{position:fixed;inset:0;z-index:60;background:rgba(6,8,12,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .ivbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
@@ -1732,16 +1727,16 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .pcell:active .pimg{opacity:.85}
 .cgroup .pgrid{margin-top:-4px}
 /* YouTube：一覧のサムネは横長、グリッドも横長 */
-.row.thr.yrow .slot{grid-template-columns:48px 64px minmax(0,1fr) auto!important}
+.row.thr.yrow .slot{grid-template-columns:48px 64px minmax(0,1fr) auto}
 .row.thr.yrow .thb{width:64px;aspect-ratio:16/9}
 @media (min-width:900px){
-  .row.thr.yrow .slot{grid-template-columns:62px 80px minmax(0,1fr) auto!important}
+  .row.thr.yrow .slot{grid-template-columns:62px 80px minmax(0,1fr) auto}
   .row.thr.yrow .thb{width:80px}
   .alx-res{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .ygrid .pimg{aspect-ratio:16/9}
 /* スマホ：ライブラリ・YouTubeの一覧の行には画像を出さない（画像の前の見え方。PCは出す） */
-@media (max-width:599px){.row.thr .slot,.row.thr.yrow .slot{grid-template-columns:48px minmax(0,1fr) auto!important;align-items:start}}
+@media (max-width:599px){.row.thr .slot,.row.thr.yrow .slot{grid-template-columns:48px minmax(0,1fr) auto;align-items:start}}
 /* 作品の詳細：縦の画像（見出しのポスター。押すと拡大） */
 .dtit{display:flex;gap:10px;align-items:flex-start}
 .dtc{flex:1;min-width:0}
@@ -2082,6 +2077,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .gtabs.lib button{cursor:pointer}
   .gtabs{margin:10px 0 2px;padding:0}
   .gtabs [aria-selected="true"]{font-size:var(--fs-3xl)}
+  .whd{align-items:flex-end}
 }
 @media (hover:hover){.gtabs.lib button:not([aria-selected="true"]):hover{border-color:var(--u-accent);color:var(--u-accent)}}
 /* --- 番組表：上の見出し。スマホは「今夜の番組表」1行だけ（中身をすぐ見せる）。新作チェックの札は同じ行の右端。PCは小さな TONIGHT ＋大きな見出し --- */
@@ -2091,7 +2087,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .wc-seal{position:absolute;z-index:2;top:-11px;right:-4px;transform:rotate(6deg);padding:2px 9px;border:2px solid var(--k);border-radius:var(--r-s);font-family:var(--fn);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:var(--lh-h);white-space:nowrap;pointer-events:none}
 .wc-seal.live{background:var(--u-live);color:#fff}
 .wc-seal.nx{background:var(--pop);color:var(--onpop)}
-@media (min-width:900px){.whd{align-items:flex-end}}
 /* --- 番組表：今日から7日分の表（view.js の weekTable）。PC・iPad は7列、スマホは3日ずつ（矢印・左右にスワイプで次の3日。2026-12-13〜。前は1日ずつの曜日タブ）。
    今週の表（.wk7p）は横幅をライブラリと同じにし、来クールの表と同じ8列の幅（すき間12）に7日を並べる（右の1列は空く）。カードの大きさ・文字は来クールと同じ。
    カードはライブラリと同じ .pcell。番組表だけ：画像の下の文字の段に時刻と放送済みで見ていない話数（.k7b「未 N話」）・右上に NEXT／ON AIR・左上に見た話数／全話数（.k7n）。
@@ -2221,7 +2216,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* 暗転幕がスクロールバー領域の右端まで隙間なく覆うように */
 .scrim{top:-32px;left:-32px;right:-32px;bottom:-32px;width:calc(100vw + 64px);height:calc(100vh + 64px)}
 /* 「編へ移動」プルダウンの矢印を1本に統一 */
-select#arcJump{cursor:pointer;padding-right:28px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;-webkit-appearance:none!important;appearance:none!important;background:var(--u-chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center!important}
+select#arcJump{cursor:pointer;padding-right:28px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;-webkit-appearance:none;appearance:none;background:var(--u-chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center!important}
 /* スマホ詳細：上のステータス札とポスター左上の角が重ならないように上の段の下に配置 */
 @media (max-width:600px){
   .dhx:not(.yhx){margin-top:0;padding-top:6px}
