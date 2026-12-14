@@ -44,7 +44,7 @@ function renderBnav() {
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
   m === "a" ? i.k === "a" : m === "d" ? i.k === "d" : m === "m" ? mediaOf(i).media === "movie" : m === "s" ? i.k === "r" : false;
-const modeCount = m => (m === "yt" ? ytItems.length : m === "rc" ? (typeof alNotes === "function" ? alNotes().filter(x => x.seq && !x.own).length : 0) : m === "nx" ? items.filter(i => i.s === NEXT).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : m === "mu" ? songRows().length : m === "tl" ? items.filter(i => (i.k === "a" || i.k === "d" || i.k === "f") && tlSpans(i).length).length : items.filter(i => inMode(m, i)).length);
+const modeCount = m => (m === "yt" ? ytItems.length : m === "rc" ? alNotes().filter(x => x.seq && !x.own).length : m === "nx" ? items.filter(i => i.s === NEXT).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : m === "mu" ? songRows().length : m === "tl" ? items.filter(i => (i.k === "a" || i.k === "d" || i.k === "f") && tlSpans(i).length).length : items.filter(i => inMode(m, i)).length);
 /* ライブラリのタブのアイコン（丸いアイコンを並べ、選んでいるタブだけ名前と件数を出す） */
 const LIB_IC = {
   nx: '<path d="M7 4h10v16l-5-3.5L7 20z"/>',
@@ -154,7 +154,7 @@ function contCours(i) {
 function slotRow(i) {
   return `<div class="row${i.s === "視聴済み" ? " done" : ""} lst thr ls-${esc(i.s || "none")}"><button class="slot" type="button" data-id="${i.id}">
     <span class="time">${i.from ? `${+i.from.slice(5, 7)}/${+i.from.slice(8, 10)}` : "—"}${mediaTag(i)}${curKind() === "all" || (state.xser && state.series.length) ? kindTag(i) : ""}</span>${thumbHtml(i)}
-    <span class="ttl"><strong class="jbr">${jbr(i.t)}</strong><span class="meta">${typeof alStList === "function" ? alStList(i) : ""}${libLabels(i)}${missBadge(i)}</span></span>
+    <span class="ttl"><strong class="jbr">${jbr(i.t)}</strong><span class="meta">${alStList(i)}${libLabels(i)}${missBadge(i)}</span></span>
     <span class="pwide">${stPill(i)}</span></button></div>`;
 }
 /* 放送の長さ（分）：アニメ30分・ドラマ60分。ON AIR の表示と、番組表で翌週へ移すときに使う */
@@ -261,7 +261,7 @@ const dayName = g => {
 /* 番組表の見出し：ライブラリのジャンル名と同じく、押すと「今週の番組表／来クールの番組表」を選ぶメニュー（browse.js の gpRender）。
    メニューの「番組表」を番組表でもう一度押しても同じメニュー */
 const WK_NAME = { now: "今週の番組表", next: "来クールの番組表" };
-/* 見出しの文字：来クールはスマホで右のアニメ／ドラマと1行に収めるため「の番組表」を出さない（browse.css の .lhn-x） */
+/* 見出しの文字：来クールはスマホで右のアニメ／ドラマと1行に収めるため「の番組表」を出さない（app.css の .lhn-x） */
 const WK_LAB = { now: "今週の番組表", next: '来クール<span class="lhn-x">の番組表</span>' };
 const WK_IC = {
   now: '<rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/>',
@@ -360,7 +360,7 @@ function renderWeek() {
   /* 右上の切り替えで「来クール」を選んでいるときは来クールの番組表（season.js） */
   if (wkx.cour === "next") return renderNextCour();
   /* 来クールの新作のため：12時間に1回だけ AniList に確認 */
-  if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
+  if (isSynced()) setTimeout(() => alRefresh(), 0);
   const g = weekGroups();
   const nowMs = Date.now();
   const startOf = (x, i) => x.day.getTime() + mins(i.time) * 60000;
@@ -668,7 +668,7 @@ function render() {
   if (openId && $("#sheetIn")) return void (mainStale = true);
   mainStale = false;
   /* 登録済みのアニメの AniList の点数・リスト数（1週間に1回。新しく登録した作品の分はすぐ） */
-  if (typeof alStatsRefresh === "function" && isSynced()) setTimeout(() => alStatsRefresh(), 0);
+  if (isSynced()) setTimeout(() => alStatsRefresh(), 0);
   const y = U.lockY ?? scrollY;
   const mainEl = $("#main");
   const prevH = mainEl ? mainEl.offsetHeight : 0;
@@ -700,7 +700,7 @@ function render() {
     });
   } else if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
   placeFsh();
-  if (typeof markStuck === "function") markStuck();
+  markStuck();
   saveUI();
 }
 /* 画面の切り替え：左メニュー（番組表・アニメ…）を選ぶ。絞り込みとシリーズは外す */

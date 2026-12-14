@@ -246,7 +246,7 @@ document.addEventListener(
       return alChkBack();
     }
     const id = e.target && e.target.id;
-    if ((id === "alQ" || id === "alCQ") && e.key === "Enter" && !(typeof imeEnter === "function" ? imeEnter(e) : e.isComposing || e.keyCode === 229)) {
+    if ((id === "alQ" || id === "alCQ") && e.key === "Enter" && !imeEnter(e)) {
       e.preventDefault();
       e.stopPropagation();
       if (id === "alQ") alSearch();

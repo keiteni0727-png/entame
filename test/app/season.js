@@ -89,7 +89,7 @@ function ncNetsLoad(l) {
   });
 }
 function renderNextCour() {
-  if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
+  if (isSynced()) setTimeout(() => alRefresh(), 0);
   const all = ncList();
   if (!all) return weekHead() + (alFailing() ? alFailHtml() : `<p class="empty">AniListから来クールの番組を読み込み中…</p>`);
   const kOf = k => all.filter(x => x.k === k);
@@ -171,7 +171,7 @@ const RC_VIEWS = [
 ];
 const rcOn = () => state.mode === "rc";
 function renderRc() {
-  if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
+  if (isSynced()) setTimeout(() => alRefresh(), 0);
   if (alView() === "up") alTab = "now";
   const v = alView();
   const seg = `<div class="u-seg aln-mode rc-mode" role="tablist" aria-label="おすすめの一覧">${RC_VIEWS.map(([k, t, sh]) => `<button type="button" role="tab" data-alnote="view" data-alview="${k}" aria-selected="${v === k}" aria-label="${t}"><span class="rc-l">${t}</span><span class="rc-s" aria-hidden="true">${sh}</span></button>`).join("")}</div>`;
@@ -277,7 +277,7 @@ function ncPopClose() {
   [...document.querySelectorAll(`[data-alid="${CSS.escape(id)}"][data-nc]`)].find(e => e.offsetParent)?.focus({ preventScroll: true });
 }
 
-/* 下にスクロールしても、各画面の上の操作部分を固定する（見た目は season.css）
+/* 下にスクロールしても、各画面の上の操作部分を固定する（見た目は app.css）
    ・番組表（今週）：曜日のタブ。PC は7列の表の曜日の見出し
    ・来クール：アニメ／ドラマの切り替えと曜日のタブ。PC は曜日の見出し
    ・ライブラリ（アニメ・ドラマ・映画・バラエティ・YouTube）・シリーズ・主題歌：上の「名前・件数・検索・表示」とタブ。グループの見出しはその下に

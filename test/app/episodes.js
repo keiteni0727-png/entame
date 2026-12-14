@@ -668,7 +668,7 @@ function saveEpOne(it) {
   epOne = null;
   saveEps(it, l, all ? `${name}を保存し、時刻を全話に反映しました` : `${name}を保存しました`);
 }
-/* 話数の編集：⠿で1話ずつ並び替え（しくみは shared/u-core.js の GRIP） */
+/* 話数の編集：⠿で1話ずつ並び替え（しくみは core.js の GRIP） */
 SORT_DONE.ep = (box, rows) => {
   if (!epEdit) return;
   const l = epEdit.list;

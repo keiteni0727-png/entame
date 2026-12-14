@@ -383,8 +383,8 @@ document.addEventListener("click", e => {
     saveLists();
   } else if (b.dataset.lview) {
     state.view = v;
-    if (typeof saveUI === "function") saveUI();
-  } else if (typeof ytSetView === "function") {
+    saveUI();
+  } else {
     ytSetView(v);
     if (typeof saveYtUI === "function") saveYtUI();
   }

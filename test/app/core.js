@@ -381,7 +381,7 @@ U.applyTheme();
       }
     };
   }
-  /* ---------- 保存と同期の見張り：共通の shared/u-sync.js（4アプリ共通）。U.sync は USync と同じもの ---------- */
+  /* ---------- 保存と同期の見張り（U.sync） ---------- */
   const SY = (U.sync = window.USync);
   const { track, listen } = SY;
   const wid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -587,7 +587,7 @@ U.applyTheme();
   pmMark(document);
 })();
 
-/* ===== アプリ共通：折りたたみの印と、⠿を押さえて動かす並び替え（エンタメ管理・おかね手帳で共通） ===== */
+/* ===== 折りたたみの印と、⠿を押さえて動かす並び替え ===== */
 /* ---------- 折りたたみの印：どこでも同じ「›」。たたんでいると右向き、開くと下向き（CSSで回す） ---------- */
 const FOLD_IC = `<svg class="fic" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /* ---------- 並び替え：⠿（data-grip="種類"）を押さえたまま上下に動かす。マウス・指どちらでも。どの画面も同じ動き ----------
@@ -652,10 +652,7 @@ const gripEnd = () => {
 document.addEventListener("pointerup", gripEnd);
 document.addEventListener("pointercancel", gripEnd);
 
-/* ============================================================
-   ここから旧 shared/u-ui.js（共通の画面部品）。エンタメ管理専用に取り込み
-   ============================================================ */
-/* ===================== 共通の画面部品：おかね手帳・エンタメ管理で同じファイルを使う（u-core.js のあとに読み込む） =====================
+/* ===================== 共通の画面部品 =====================
   U.TOUCH        … 指で操作する端末か（スマホ・iPad）
   U.sheetMode()  … 下から出すシートの形にする画面幅か（スマホ）。U.noSheet を true にしたアプリは、スマホでも欄のすぐ下に出す
   U.lock(on)     … シートなどを開いている間、後ろの画面をスクロールさせない（iPhoneでも効くよう body を固定）。U.lockY は固定前の位置
@@ -868,7 +865,7 @@ U.pick = (() => {
    ============================================================ */
 /* ===================== エンタメ管理：土台 =====================
    決まった値・画面の状態・作品データの組み立て・保存（Firebase）・マスタ・話数・未入力チェック。
-   ファイルの読み込み順：core → view → filters → paste → detail → episodes → epaste → dropdown → form → settings → yt → yt-detail → lists → anilist → al-ui → events → helpers → boot（最後に起動） */
+   ファイルの読み込み順：core → view → filters → paste → detail → img → episodes → epaste → dropdown → form → settings → yt → yt-detail → lists → anilist → tmdb → al-ui → next → timeline → events → helpers → browse → season → boot（最後に起動） */
 
 const DOW = ["月", "火", "水", "木", "金", "土", "日"];
 /* 画面の名前（メニューは view.js の NAV_OF でまとめて見せる） */
@@ -936,7 +933,7 @@ const GROUPS = [
   ["none", "分けない"],
 ];
 const K_UI = "adb.v3.ui";
-/* 共通部品（shared/u-core.js）：端末に覚える設定・エスケープ */
+/* 土台の部品（U）：端末に覚える設定・エスケープ */
 const ls = U.ls;
 /* プルダウンの一覧は、スマホでも下から出すシートにせず、押した欄のすぐ下に小さく出す（PCと同じ） */
 U.noSheet = true;
@@ -1199,9 +1196,9 @@ const toggle = (arr, v) => (arr.includes(v) ? arr.filter(x => x !== v) : [...arr
 /* 検索用に文字をそろえる（共通部品 U.norm） */
 const norm = U.norm;
 
-/* ---------- 保存（Firebase）。保存先への接続とログインは u-core.js（アプリ共通） ---------- */
+/* ---------- 保存（Firebase）。保存先への接続とログインは U.store ---------- */
 let db = null;
-/* 保存状況：保存中・未保存・再接続などは共通の U.sync（u-core.js）が見張る。
+/* 保存状況：保存中・未保存・再接続などはU.sync が見張る。
    ここで持つのは最後に変更した時刻だけ（各データに _at として記録し、どの端末でも同じ時刻を出す） */
 let lastAt = 0;
 function calcLastAt() {
@@ -1367,8 +1364,7 @@ function fixOldData() {
     if (loaded) rebuild();
   });
   /* 配信URL：貼り付けたときと同じ形（プライムビデオ・TVer など）にそろえる */
-  if (typeof normVurl === "function")
-    Object.entries(over).forEach(([id, o]) => {
+  Object.entries(over).forEach(([id, o]) => {
       if (!o || typeof o.vurl !== "string" || !o.vurl) return;
       const v = normVurl(o.vurl);
       if (v === o.vurl) return;
@@ -1445,7 +1441,7 @@ function sameData(a, b) {
    Firebase は「前に開いてから30分以上たってからつなぐと、全部の文書を読み直した扱い」になるので、作品が増えると1日に読める回数（無料は5万回）が足りなくなる。
    そこで titles・progress・yt は、読んだ中身をこの端末（Cache Storage）に控えておき、次からは控えにある一番新しいサーバーの時刻（_u）より後に書かれた文書だけを聞く。
    ・控えがない（初めての端末・控えが消えた）ときだけ、1回全部読む。電波がなく全部読めなかったときは、少し待って読み直す
-   ・_u は保存のたびに自動で付く（u-core の stamp）。付いていない昔の文書は、全部読んだときの控えに入っている
+   ・_u は保存のたびに自動で付く（U.store の stamp）。付いていない昔の文書は、全部読んだときの控えに入っている
    ・完全に消した文書（ゴミ箱の30日後など）はほかの端末には届かないが、その前に「削除した」印が届いているので表示には出ない。
      ほかの端末でも同じ片付けが走ったときに控えからも消える（removeDoc → dsDrop）。残ったものも1週間に1回の読み直しで消える
    ・時刻は念のため2分さかのぼって聞く（同じ文書をもう一度読むだけで、困ることはない）
@@ -2071,4 +2067,4 @@ const parseEpIn = t => {
   const v = epVal(String(t).trim());
   return v ? { n: epLab(v), sp: false } : { n: String(t).trim(), sp: true };
 };
-/* 折りたたみの印（FOLD_IC）と並び替え（GRIP／SORT_DONE）は、ほかのアプリと共通で shared/u-core.js にある */
+/* 折りたたみの印（FOLD_IC）と並び替え（GRIP／SORT_DONE）は、このファイルの上の土台の部分にある */

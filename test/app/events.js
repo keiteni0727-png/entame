@@ -123,7 +123,7 @@ matchMedia("(max-width:899px)").addEventListener("change", () => {
   if (state.mode === "w" || state.mode === "tl") render();
 });
 const CLICK_HANDLERS = [
-  e => typeof onAlClick === "function" && onAlClick(e),
+  e => onAlClick(e),
   onDDClick,
   e => runActions(SHELL_ACTIONS, e),
   onSettingsClick,

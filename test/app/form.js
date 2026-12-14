@@ -289,7 +289,7 @@ function formHtml() {
     </form>`;
   }
   return `<div class="hdrow"><h3>${f.id ? "作品を編集" : "作品を追加"}</h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>
-    ${typeof alBoxHtml === "function" ? alBoxHtml() : ""}
+    ${alBoxHtml()}
     <form id="titleF"${(c => (c.length ? ` class="${c.join(" ")}"` : ""))([upcoming(f) && "fup", !f.id && "fnew"].filter(Boolean))} novalidate>
     ${head}
     ${(() => {
@@ -477,7 +477,7 @@ function openForm(it, target, el) {
       cy: yearOf(it) || y,
     };
   } else {
-    if (typeof alReset === "function") alReset();
+    alReset();
     form = {
       id: null,
       /* 次に見るリストから追加：ステータスは「次に見る」、ジャンルは切り替えの種類 */
@@ -596,7 +596,7 @@ function openInlineForm(target, el) {
   form.only = target;
   form.inline = true;
   inPopClear();
-  if (typeof setDTab === "function") setDTab(tab);
+  setDTab(tab);
   [...pane.children].forEach(c => (c.hidden = true));
   pane.insertAdjacentHTML("beforeend", `<div class="ined inpane${target === "onair" ? " insec" : ""}" id="formIn">${formHtml()}</div>`);
   readForm();
@@ -797,7 +797,7 @@ async function submitForm() {
       const sit = items.find(x => x.id === id);
       if (sit) await saveEps(sit, epsToSave, "");
     }
-    if (al && typeof alAfterAdd === "function") alAfterAdd(id, al);
+    if (al) alAfterAdd(id, al);
     /* 追加したら一覧に戻らず、その作品の詳細を開く */
     openDetail(id);
   } finally {
