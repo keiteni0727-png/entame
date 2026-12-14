@@ -1,27 +1,9 @@
-/* ============================================================
-   ここから旧 shared/u-sync.js（同期の見張り役）。エンタメ管理専用に取り込み
-   ============================================================ */
-/* ===================== 保存と同期の見張り役：4アプリ（エンタメ管理・おかね手帳・FitLife・ウリログ）で同じファイルを使う =====================
-  ふつうの <script> で読み込む（window.USync）。Firebase を使うコードより前に置く。
-
-  使い方
-    エンタメ管理・おかね手帳 … u-core.js が中で使う（U.sync は USync と同じもの）
-    FitLife・ウリログ        … const W = USync.wrap(Firestoreの関数一式, db, { id:"アプリ名", badge:true })
-                               W.onSnapshot / W.setDoc / W.updateDoc / W.addDoc / W.deleteDoc / W.writeBatch / W.runTransaction を、
-                               Firebase の同じ名前の関数と同じ書き方で使う
-
-  やっていること
-    ・読み込み（onSnapshot）が止まったら、少し待って自動でつなぎ直す（開き直さなくても戻る）
-    ・書き込みが失敗したら、自動で保存し直す（同じ文書をあとから丸ごと書いたときは、古い失敗は捨てる）
-      まとめ書き・トランザクションは、やり直すと二重になるおそれがあるので自動ではやり直さない（失敗を知らせるだけ）
-    ・iPhoneで裏から戻ったとき・電波が戻ったとき・保存が20秒以上終わらないときは、通信をつなぎ直す
-    ・端末内の保存場所が壊れたとき（iPhoneで長く裏にいたあとなど）は、未保存がなければ自動で開き直す
-    ・badge:true のアプリは、保存できていない変更があるときだけ画面の下に小さく知らせる
-
-  状態を見る
-    USync.on(関数)      … 状態が変わるたびに呼ぶ（すぐ1回呼ぶ）。返り値で止める
-    USync.view(同期済み) … 表示用の [種類 ok/busy/wait/err, 文字, 説明]
-    USync.retry()       … 保存し直し・つなぎ直しを今すぐ行う */
+/* ===================== 保存と同期の見張り役（U.sync） =====================
+  ・読み込み（onSnapshot）が止まったら、少し待って自動でつなぎ直す
+  ・書き込みが失敗したら、自動で保存し直す（同じ文書をあとから丸ごと書いたときは、古い失敗は捨てる）
+  ・iPhoneで裏から戻ったとき・電波が戻ったとき・保存が20秒以上終わらないときは、通信をつなぎ直す
+  ・端末内の保存場所が壊れたとき（iPhoneで長く裏にいたあとなど）は、未保存がなければ自動で開き直す
+  U.sync.on(関数) … 状態が変わるたびに呼ぶ ／ U.sync.view(同期済み) … 表示用の [種類, 文字, 説明] ／ U.sync.retry() … 今すぐやり直す */
 window.USync = (() => {
   const SY = { pend: new Map(), fails: new Map(), lerr: new Map(), fatal: null, online: navigator.onLine !== false, at: 0, id: "app" };
   const subs = new Set();
@@ -247,132 +229,31 @@ window.USync = (() => {
       if (document.hidden || !SY.online || !SY.pend.size) return;
       if (Date.now() - Math.min(...SY.pend.values()) > 20000) kick();
     }, 10000);
-    /* 保存できていない変更があるときだけ、画面の下に小さく知らせる（状態表示を持たないアプリ用） */
-    if (opt && opt.badge)
-      SY.on(() => {
-        const n = failDocs();
-        bar("u-syncfail", false, n ? (SY.fails.size && [...SY.fails.values()].every(w => w.perm) ? `保存できなかった変更があります（${n}件）` : `保存できていない変更があります（${n}件）・自動で保存し直しています`) : "", "今すぐ保存", () => SY.retry());
-      });
   }
 
-  /* Firebase の関数と同じ書き方で使える版を作る（FitLife・ウリログ用） */
-  function wrap(F, fs, opt) {
-    attach(F, fs, opt);
-    const isOpts = x => x && typeof x === "object" && typeof x.next !== "function" && !("next" in x);
-    return {
-      onSnapshot: (ref, ...a) => {
-        const o = isOpts(a[0]) ? a.shift() : null;
-        const [next, err] = a;
-        return listen((ok, ng) => (o ? F.onSnapshot(ref, o, ok, ng) : F.onSnapshot(ref, ok, ng)), next, err);
-      },
-      setDoc: (ref, data, o) => track(ref.path, !(o && (o.merge || o.mergeFields)), () => (o ? F.setDoc(ref, data, o) : F.setDoc(ref, data))),
-      updateDoc: (ref, ...a) => track(ref.path, false, () => F.updateDoc(ref, ...a)),
-      deleteDoc: ref => track(ref.path, true, () => F.deleteDoc(ref)),
-      /* 新しい文書：IDを先に決めてから書く（やり直しても二重にならない） */
-      addDoc: (col, data) => {
-        const r = F.doc(col);
-        return track(r.path, true, () => F.setDoc(r, data)).then(() => r);
-      },
-      writeBatch: db => {
-        const b = F.writeBatch(db),
-          commit = b.commit.bind(b);
-        b.commit = () => track(`batch-${wseq + 1}`, false, commit, true);
-        return b;
-      },
-      runTransaction: (db, fn, o) => track(`tx-${wseq + 1}`, false, () => F.runTransaction(db, fn, o), true),
-    };
-  }
-
-  return Object.assign(SY, { track, listen, attach, wrap });
+  return Object.assign(SY, { track, listen, attach });
 })();
 
-/* ============================================================
-   ここから旧 shared/u-auth.js（ログインの処理）。エンタメ管理専用に取り込み
-   ============================================================ */
-/* ===================== ログインの共通処理：4アプリ（エンタメ管理・おかね手帳・FitLife・ウリログ）で同じファイルを使う =====================
-  ふつうの <script> で読み込む（window.UAuth）。ログイン画面の見た目は各アプリのまま、処理だけをここにまとめる。
-  A は Firebase の auth の関数一式（import した firebase-auth.js）
-
-  UAuth.STANDALONE          … ホーム画面のアイコンから開いているか
-  UAuth.IN_LINE             … LINE の中のブラウザで開いているか（Googleログインが使えない）
-  UAuth.appUrl()            … このアプリのURL（? や # を除いたもの）
-  UAuth.normEmail(s)        … メールアドレスを小文字・前後の空白なしにそろえる
-  UAuth.emailOk(s)          … メールアドレスの形になっているか
-  UAuth.msg(err, 上書き)     … ログインのエラーを、やさしい日本語にする（アプリごとに文を上書きできる）
-  UAuth.google(auth, A)     … Googleでログイン。ポップアップが使えないとき（ホーム画面から開いたときなど）は画面を切り替えてログイン
-                               自分で閉じたときは false。それ以外の失敗はエラーを投げる
-  UAuth.sendLink(auth, A, email, url, key)   … ログイン用のリンクをメールで送る（送ったアドレスを端末に覚えておく）
-  UAuth.finishLink(auth, A, email, link, key) … メールのリンクでログインを終える（覚えたアドレスを消して、URLをもとに戻す）
-  UAuth.setPassword(A, user, pw)              … パスワードを作る・変える */
-window.UAuth = (() => {
-  const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
-  const IN_LINE = / Line\//i.test(navigator.userAgent);
-  const appUrl = () => location.origin + location.pathname;
-  const normEmail = s => String(s || "").trim().toLowerCase();
-  const emailOk = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
-  const ERR = {
-    "auth/invalid-email": "メールアドレスの形がちがうみたい",
-    "auth/missing-password": "パスワードを入れてね",
-    "auth/weak-password": "パスワードは6文字以上にしてね",
-    "auth/email-already-in-use": "このメールアドレスはもう登録されているよ。「ログイン」から入ってね",
-    "auth/invalid-credential": "メールアドレスかパスワードがちがうみたい",
-    "auth/wrong-password": "メールアドレスかパスワードがちがうみたい",
-    "auth/user-not-found": "メールアドレスかパスワードがちがうみたい",
-    "auth/too-many-requests": "何度も失敗したので、少し時間をおいてね",
-    "auth/network-request-failed": "ネットにつながっていないみたい",
-    "auth/operation-not-allowed": "Firebaseで、このログイン方法がまだオンになっていないみたい",
-    "auth/unauthorized-domain": "このURLがFirebaseの「承認済みドメイン」に入っていないみたい",
-    "auth/unauthorized-continue-uri": "このURLがFirebaseの「承認済みドメイン」に入っていないみたい",
-    "auth/invalid-action-code": "このリンクは使えません（期限切れか使用ずみ）。もう一度メールを送ってね",
-    "auth/expired-action-code": "リンクの期限が切れています。もう一度メールを送ってね",
-    "auth/quota-exceeded": "今日はメールを送れる回数の上限です。明日また試すか、Googleでログインしてね",
-    "auth/account-exists-with-different-credential": "このメールアドレスは別の方法で登録ずみです。メールのリンクでログインしてね",
-    "auth/requires-recent-login": "安全のため、一度ログアウトして、もう一度ログインしてから設定してね",
-  };
-  const msg = (e, over) => (over && over[e?.code]) || ERR[e?.code] || `うまくいかなかったよ（${e?.code || e?.message || "不明"}）`;
-  async function google(auth, A) {
-    const pv = new A.GoogleAuthProvider();
-    pv.setCustomParameters({ prompt: "select_account" });
-    try {
-      await A.signInWithPopup(auth, pv);
+/* Googleでログイン。ポップアップが使えないとき（ホーム画面から開いたとき等）は画面を切り替えてログイン。自分で閉じたときは false */
+async function googleSignIn(auth, A) {
+  const pv = new A.GoogleAuthProvider();
+  pv.setCustomParameters({ prompt: "select_account" });
+  try {
+    await A.signInWithPopup(auth, pv);
+    return true;
+  } catch (e) {
+    if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e?.code)) {
+      await A.signInWithRedirect(auth, pv);
       return true;
-    } catch (e) {
-      if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e?.code)) {
-        await A.signInWithRedirect(auth, pv);
-        return true;
-      }
-      if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e?.code)) return false;
-      throw e;
     }
+    if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e?.code)) return false;
+    throw e;
   }
-  async function sendLink(auth, A, email, url, key) {
-    email = normEmail(email);
-    await A.sendSignInLinkToEmail(auth, email, { url: url || appUrl(), handleCodeInApp: true });
-    try {
-      localStorage.setItem(key, email);
-    } catch (_) {}
-    return email;
-  }
-  async function finishLink(auth, A, email, link, key) {
-    await A.signInWithEmailLink(auth, normEmail(email), link);
-    try {
-      localStorage.removeItem(key);
-    } catch (_) {}
-    if (location.search || location.hash) history.replaceState(null, "", appUrl());
-  }
-  async function setPassword(A, user, pw) {
-    if ((user.providerData || []).some(p => p.providerId === "password")) await A.updatePassword(user, pw);
-    else await A.linkWithCredential(user, A.EmailAuthProvider.credential(user.email, pw));
-  }
-  return { STANDALONE, IN_LINE, appUrl, normEmail, emailOk, msg, google, sendLink, finishLink, setPassword };
-})();
+}
 
-/* ============================================================
-   ここから旧 shared/u-core.js（共通の土台・動作）。エンタメ管理専用に取り込み
-   ============================================================ */
-/* ===================== 共通の土台（動作）：おかね手帳・エンタメ管理で同じファイルを使う =====================
-  アプリごとの設定は、このファイルより前に window.U_APP で渡す
-    id   … アプリの名前（"okane" / "entame"）
+/* ===================== 共通の土台（U） =====================
+  設定は、このファイルより前に window.U_APP で渡す
+    id   … アプリの名前（"entame"）
     fb   … Firebase の設定（firebaseConfig）
     root … Firebase での保存場所。uid を受け取ってパスを返す関数（省略時は users/<uid>）
   U.esc(文字) … HTMLに入れる文字をエスケープ
@@ -493,15 +374,14 @@ U.applyTheme();
       ev.preventDefault();
       const btn = host.querySelector("button");
       btn.disabled = true;
-      /* Googleログインの処理は4アプリ共通の shared/u-auth.js */
       try {
-        if (!(await window.UAuth.google(auth, mod))) btn.disabled = false;
+        if (!(await googleSignIn(auth, mod))) btn.disabled = false;
       } catch (e) {
         loginForm(auth, mod, `ログインできませんでした。もう一度お試しください。（${(e && e.code) || "error"}）`);
       }
     };
   }
-  /* ---------- 保存と同期の見張り：共通の shared/u-sync.js（4アプリ共通）。U.sync は USync と同じもの ---------- */
+  /* ---------- 保存と同期の見張り（U.sync） ---------- */
   const SY = (U.sync = window.USync);
   const { track, listen } = SY;
   const wid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -707,7 +587,7 @@ U.applyTheme();
   pmMark(document);
 })();
 
-/* ===== アプリ共通：折りたたみの印と、⠿を押さえて動かす並び替え（エンタメ管理・おかね手帳で共通） ===== */
+/* ===== 折りたたみの印と、⠿を押さえて動かす並び替え ===== */
 /* ---------- 折りたたみの印：どこでも同じ「›」。たたんでいると右向き、開くと下向き（CSSで回す） ---------- */
 const FOLD_IC = `<svg class="fic" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /* ---------- 並び替え：⠿（data-grip="種類"）を押さえたまま上下に動かす。マウス・指どちらでも。どの画面も同じ動き ----------
@@ -772,10 +652,7 @@ const gripEnd = () => {
 document.addEventListener("pointerup", gripEnd);
 document.addEventListener("pointercancel", gripEnd);
 
-/* ============================================================
-   ここから旧 shared/u-ui.js（共通の画面部品）。エンタメ管理専用に取り込み
-   ============================================================ */
-/* ===================== 共通の画面部品：おかね手帳・エンタメ管理で同じファイルを使う（u-core.js のあとに読み込む） =====================
+/* ===================== 共通の画面部品 =====================
   U.TOUCH        … 指で操作する端末か（スマホ・iPad）
   U.sheetMode()  … 下から出すシートの形にする画面幅か（スマホ）。U.noSheet を true にしたアプリは、スマホでも欄のすぐ下に出す
   U.lock(on)     … シートなどを開いている間、後ろの画面をスクロールさせない（iPhoneでも効くよう body を固定）。U.lockY は固定前の位置
@@ -982,141 +859,13 @@ U.pick = (() => {
   return api;
 })();
 
-/* ============================================================
-   ここから旧 shared/u-swipe.js（スワイプ操作の部品）。エンタメ管理専用に取り込み
-   ============================================================ */
-/* スマホのスワイプ（エンタメ管理・おかね手帳で共通）
-   ・メニュー：開いているときは指に合わせて左へ引いて閉じる。左端から（またはページ送りの先頭で）右へ引くと開く
-   ・ページ送り（任意）：画面を指にぴったり付けて横に動かし、離すと端まで流して隣の画面を反対側から入れる
-   uSwipe({ sb, scrim, setDrawer(on), edge, blocked(), pager: { el, move, block, can(dir), go(dir) } })
-   pager.move（任意）：指に合わせて動かす部分。渡さなければ el 全体を動かす（スワイプを受け付ける範囲は el のまま）
-   sb を渡さなければメニューのスワイプはしない（ページ送りだけ） */
-(function () {
-  window.uSwipe = function (o) {
-    const mq = matchMedia("(max-width:899px)");
-    const q = s => document.querySelector(s);
-    const isOpen = () => document.body.classList.contains("drawer");
-    const W = () => (q(o.sb) && q(o.sb).getBoundingClientRect().width) || 280;
-    let g = null;
-
-    /* メニューを指の位置に置く（x：0＝全開、-W＝閉） */
-    function drag(x) {
-      const s = q(o.sb),
-        c = q(o.scrim),
-        w = W();
-      x = Math.max(-w, Math.min(0, x));
-      s.style.transition = c.style.transition = "none";
-      s.style.visibility = "visible";
-      s.style.transform = `translateX(${x}px)`;
-      c.style.opacity = String(1 + x / w);
-    }
-    /* 指を離したら、開く／閉じるの位置まで動かして、手で付けた位置を外す */
-    function settle(open) {
-      const s = q(o.sb),
-        c = q(o.scrim);
-      o.setDrawer(open);
-      requestAnimationFrame(() => {
-        s.style.transition = c.style.transition = "";
-        s.style.transform = s.style.visibility = c.style.opacity = "";
-      });
-    }
-    /* 画面を指にぴったり付けて動かす（薄くしない）。ms を渡すとその時間で滑らかに動かす */
-    const pm = () => q(o.pager.move || o.pager.el);
-    function page(x, ms) {
-      const m = pm();
-      if (!m) return;
-      m.style.transition = ms ? `transform ${ms}ms cubic-bezier(.25,.9,.3,1)` : "none";
-      m.style.transform = x ? `translate3d(${x}px,0,0)` : "translate3d(0,0,0)";
-      m.style.willChange = "transform";
-    }
-    function pageClear() {
-      const m = pm();
-      if (m) m.style.transition = m.style.transform = m.style.willChange = "";
-    }
-    /* 離したら：今の画面をそのまま端まで流し、次の画面を反対側から続けて入れる */
-    function flip(dir, from) {
-      const w = innerWidth;
-      const out = Math.max(90, Math.round(170 * (1 - Math.min(1, Math.abs(from || 0) / w))));
-      page(dir > 0 ? -w : w, out);
-      setTimeout(() => {
-        o.pager.go(dir);
-        page(dir > 0 ? w * 0.6 : -w * 0.6, 0);
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            page(0, 260);
-            setTimeout(pageClear, 280);
-          }),
-        );
-      }, out);
-    }
-
-    document.addEventListener(
-      "touchstart",
-      e => {
-        g = null;
-        if (!mq.matches || e.touches.length !== 1) return;
-        const t = e.touches[0],
-          el = e.target;
-        let mode = null;
-        if (o.sb && isOpen()) mode = "close";
-        else if (o.blocked && o.blocked()) return;
-        else if (o.sb && t.clientX < (o.edge || 24)) mode = "open";
-        else if (o.pager && !(el.closest && el.closest(o.pager.block))) mode = "page";
-        if (mode) g = { mode, x: t.clientX, y: t.clientY, at: Date.now(), lock: false, dx: 0 };
-      },
-      { passive: true },
-    );
-    document.addEventListener(
-      "touchmove",
-      e => {
-        if (!g) return;
-        const t = e.touches[0],
-          dx = t.clientX - g.x,
-          dy = t.clientY - g.y;
-        if (!g.lock) {
-          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            g.lock = true;
-            g.x = t.clientX - Math.sign(dx) * 2; // 動き出しで跳ねないように
-            if (o.sb && g.mode === "page" && dx > 0 && !o.pager.can(-1)) g.mode = "open";
-          } else if (Math.abs(dy) > 10) return (g = null);
-          else return;
-        }
-        g.dx = t.clientX - g.x;
-        if (g.mode === "close") drag(Math.min(0, g.dx));
-        else if (g.mode === "open") drag(-W() + Math.max(0, g.dx));
-        else page(o.pager.can(g.dx < 0 ? 1 : -1) ? g.dx : g.dx * 0.15, 0);
-      },
-      { passive: true },
-    );
-    function end(cancel) {
-      if (!g) return;
-      const { mode, dx, lock } = g,
-        fast = Math.abs(dx) > 35 && Date.now() - g.at < 280,
-        w = W();
-      g = null;
-      if (!lock) return;
-      if (mode === "close") settle(cancel ? true : !(dx < -w * 0.3 || (fast && dx < 0)));
-      else if (mode === "open") settle(cancel ? false : dx > w * 0.3 || (fast && dx > 0));
-      else {
-        const dir = dx < 0 ? 1 : -1;
-        if (!cancel && (Math.abs(dx) > innerWidth * 0.25 || fast) && o.pager.can(dir)) flip(dir, dx);
-        else {
-          page(0, 220);
-          setTimeout(pageClear, 240);
-        }
-      }
-    }
-    document.addEventListener("touchend", () => end(false), { passive: true });
-    document.addEventListener("touchcancel", () => end(true), { passive: true });
-  };
-})();
 
 /* ============================================================
    ここから core.js 本体
    ============================================================ */
 /* ===================== エンタメ管理：土台 =====================
    決まった値・画面の状態・作品データの組み立て・保存（Firebase）・マスタ・話数・未入力チェック。
-   ファイルの読み込み順：core → view → filters → paste → detail → episodes → epaste → dropdown → form → settings → yt → yt-detail → lists → anilist → al-ui → events → helpers → boot（最後に起動） */
+   ファイルの読み込み順：core → view → filters → paste → detail → img → episodes → epaste → dropdown → form → settings → yt → yt-detail → lists → anilist → tmdb → al-ui → next → timeline → events → helpers → browse → season → boot（最後に起動） */
 
 const DOW = ["月", "火", "水", "木", "金", "土", "日"];
 /* 画面の名前（メニューは view.js の NAV_OF でまとめて見せる） */
@@ -1184,7 +933,7 @@ const GROUPS = [
   ["none", "分けない"],
 ];
 const K_UI = "adb.v3.ui";
-/* 共通部品（shared/u-core.js）：端末に覚える設定・エスケープ */
+/* 土台の部品（U）：端末に覚える設定・エスケープ */
 const ls = U.ls;
 /* プルダウンの一覧は、スマホでも下から出すシートにせず、押した欄のすぐ下に小さく出す（PCと同じ） */
 U.noSheet = true;
@@ -1270,7 +1019,7 @@ const state = Object.assign(
     fm: {},
   },
   ls.get(K_UI) || {},
-  { q: "", limit: 200, fOpen: "", fSub: "", qOpen: false, wday: "", xser: false },
+  { q: "", limit: 200, fOpen: "", fSub: "", qOpen: false, xser: false },
 );
 /* 端末に覚えた表示状態のうち、今は無い値は外す */
 const arrOf = v => (Array.isArray(v) ? v : v && v !== "すべて" ? [v] : []);
@@ -1447,9 +1196,9 @@ const toggle = (arr, v) => (arr.includes(v) ? arr.filter(x => x !== v) : [...arr
 /* 検索用に文字をそろえる（共通部品 U.norm） */
 const norm = U.norm;
 
-/* ---------- 保存（Firebase）。保存先への接続とログインは u-core.js（アプリ共通） ---------- */
+/* ---------- 保存（Firebase）。保存先への接続とログインは U.store ---------- */
 let db = null;
-/* 保存状況：保存中・未保存・再接続などは共通の U.sync（u-core.js）が見張る。
+/* 保存状況：保存中・未保存・再接続などはU.sync が見張る。
    ここで持つのは最後に変更した時刻だけ（各データに _at として記録し、どの端末でも同じ時刻を出す） */
 let lastAt = 0;
 function calcLastAt() {
@@ -1615,8 +1364,7 @@ function fixOldData() {
     if (loaded) rebuild();
   });
   /* 配信URL：貼り付けたときと同じ形（プライムビデオ・TVer など）にそろえる */
-  if (typeof normVurl === "function")
-    Object.entries(over).forEach(([id, o]) => {
+  Object.entries(over).forEach(([id, o]) => {
       if (!o || typeof o.vurl !== "string" || !o.vurl) return;
       const v = normVurl(o.vurl);
       if (v === o.vurl) return;
@@ -1693,7 +1441,7 @@ function sameData(a, b) {
    Firebase は「前に開いてから30分以上たってからつなぐと、全部の文書を読み直した扱い」になるので、作品が増えると1日に読める回数（無料は5万回）が足りなくなる。
    そこで titles・progress・yt は、読んだ中身をこの端末（Cache Storage）に控えておき、次からは控えにある一番新しいサーバーの時刻（_u）より後に書かれた文書だけを聞く。
    ・控えがない（初めての端末・控えが消えた）ときだけ、1回全部読む。電波がなく全部読めなかったときは、少し待って読み直す
-   ・_u は保存のたびに自動で付く（u-core の stamp）。付いていない昔の文書は、全部読んだときの控えに入っている
+   ・_u は保存のたびに自動で付く（U.store の stamp）。付いていない昔の文書は、全部読んだときの控えに入っている
    ・完全に消した文書（ゴミ箱の30日後など）はほかの端末には届かないが、その前に「削除した」印が届いているので表示には出ない。
      ほかの端末でも同じ片付けが走ったときに控えからも消える（removeDoc → dsDrop）。残ったものも1週間に1回の読み直しで消える
    ・時刻は念のため2分さかのぼって聞く（同じ文書をもう一度読むだけで、困ることはない）
@@ -2073,13 +1821,6 @@ function jst(t) {
     day: day.toISOString().slice(0, 10),
   };
 }
-/* 最終回：通年の作品以外で、登録されている最後の話 */
-const finIdx = it => {
-  if (coursOf(it).includes(ALLYEAR)) return -1;
-  const l = episodes(it);
-  return l.length > 1 ? l.length - 1 : -1;
-};
-const FIN = '<span class="fin">最終回</span>';
 /* ---------- 未入力チェック（一覧のバッジ・詳細のアラート・絞り込み） ----------
    編集画面の項目のうち、その作品に関係あるものだけを見る。シリーズは「なければ空欄」なので対象外。
    k＝表示名、j＝押したときに開く編集項目（data-jump）、n＝「なし」にできる項目のキー（noF） */
@@ -2287,8 +2028,6 @@ const NOF_LAB = { time: "時間", st: "放送局", plat: "配信サイト", vods
 const nofHas = (i, k) => (i.noF || []).includes(k);
 const nofBox = (k, lab) =>
   `<label class="yr nofl" title="${lab || NOF_LAB[k]}なし"><input type="checkbox" class="nof" value="${k}" ${(form.noF || []).includes(k) ? "checked" : ""} aria-label="${lab || NOF_LAB[k]}なし"><span>なし</span></label>`;
-/* 絞り込みの「要確認」の選択肢のまとまり（MISS_CHECKS から作る） */
-const MISS_GROUPS = ["話数", "基本情報", "曲", "ずれ"].map(g => [g === "曲" ? "主題歌" : g, [...new Set(MISS_CHECKS.filter(x => x.g === g).flatMap(x => [].concat(x.k)))]]);
 /* 端末に覚えた「要確認」の項目のうち、今は無いものは外す */
 if (state.missKey && !MISS_CHECKS.some(x => [].concat(x.k).includes(state.missKey))) state.missKey = "";
 /* 一覧のバッジ：件数だけ（話数がないときだけ赤） */
@@ -2328,4 +2067,4 @@ const parseEpIn = t => {
   const v = epVal(String(t).trim());
   return v ? { n: epLab(v), sp: false } : { n: String(t).trim(), sp: true };
 };
-/* 折りたたみの印（FOLD_IC）と並び替え（GRIP／SORT_DONE）は、ほかのアプリと共通で shared/u-core.js にある */
+/* 折りたたみの印（FOLD_IC）と並び替え（GRIP／SORT_DONE）は、このファイルの上の土台の部分にある */

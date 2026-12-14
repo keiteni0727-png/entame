@@ -5,16 +5,8 @@
 
 /* 設定の歯車 */
 const SHELL_ACTIONS = [["[data-gear]", el => openSettings(el.dataset.gear === "1" ? "" : el.dataset.gear)]];
-/* メニュー・ライブラリのタブ・番組表の曜日・見出しの開閉 */
+/* メニュー・ライブラリのタブ・見出しの開閉 */
 const NAV_ACTIONS = [
-  /* 番組表の曜日タブ（スマホ） */
-  [
-    "[data-tb]",
-    el => {
-      state.wday = el.dataset.tb;
-      go();
-    },
-  ],
   /* メニュー（PCのレール・スマホのドック）：今夜・ライブラリ・コレクション。ライブラリ・コレクションは前に見ていたタブを開く */
   [
     "[data-nav]",
@@ -87,39 +79,8 @@ function onSubPopClick(e) {
   else if (e.target.closest("[data-spopx]")) closeSub();
   return true;
 }
-/* 番組表・ライブラリの行：✓ボタンで次の話を視聴済にする、行を押すと詳細 */
+/* 番組表・ライブラリの行：押すと詳細 */
 const ROW_ACTIONS = [
-  [
-    "[data-tick]",
-    el => {
-      const it = items.find(x => x.id === el.dataset.tick);
-      if (!it) return;
-      const l = episodes(it);
-      const i = l.findIndex(x => !done(x) && aired(x));
-      if (i < 0) return;
-      /* 押したら色を変えてすぐ保存（2回押しで2話進まないよう、押したボタンは印を付けて受け付けない） */
-      if (el.classList.contains("is-chk")) return;
-      el.classList.add("is-chk");
-      const old = [[i, l[i].w, l[i].wt]],
-        prevS = it.s;
-      l[i].w = true;
-      l[i].wt = Date.now();
-      /* 押し間違えても戻せるように、通知に「元に戻す」を付ける */
-      saveWatch(it, l, [i], `${it.t.slice(0, 14)} ${l[i].n}を視聴済みにしました`, false, () => undoWatch(it.id, old, prevS));
-      askSub(it, i);
-    },
-  ],
-  [
-    "[data-spdone]",
-    el => {
-      const it = items.find(x => x.id === el.dataset.spdone);
-      if (!it) return;
-      /* 話数のないTV SP：ステータスだけ変えるので、通知の「元に戻す」でステータスを戻す */
-      const prevS = it.s;
-      saveTitle(it.id, { s: "視聴済み" }, "");
-      toastUndo(`${it.t.slice(0, 14)}を「視聴済み」にしました`, () => undoWatch(it.id, [], prevS));
-    },
-  ],
   ["[data-id]", el => openDetail(el.dataset.id)],
 ];
 /* もっと見る・戻る・閉じる・追加 */
@@ -156,32 +117,13 @@ function closeBack() {
   close();
   if (back) back[0] === "t" ? openDetail(back[1], 0, true) : ytOpenDetail(back[1]);
 }
-/* スワイプ（共通部品 u-swipe.js）：スマホの番組表で、曜日の見出しと作品カード（.wday）だけを指に合わせて横に動かし、離すと隣の曜日へ。曜日タブなどは動かさない */
-const segBtns = () => [...document.querySelectorAll("#main .wtabs [data-tb]")];
-const segIdx = () => segBtns().findIndex(b => b.getAttribute("aria-selected") === "true");
-uSwipe({
-  blocked: () => !!($("#layer").innerHTML || state.fOpen || yst.fp),
-  pager: {
-    el: "#main",
-    move: "#main .wday",
-    block: "input,select,textarea,#ddPop,.fpop,.frow,.fbar,.fsh,.fsum,.bnav,.chips,#subPop,.u-toast",
-    can: dir => {
-      const i = segIdx();
-      return i >= 0 && i + dir >= 0 && i + dir < segBtns().length;
-    },
-    go: dir => {
-      const b = segBtns()[segIdx() + dir];
-      if (b) b.click();
-    },
-  },
-});
 matchMedia("(max-width:899px)").addEventListener("change", () => {
   renderSidebar();
   /* 番組表はPCとスマホで形が違うので、幅が変わったら描き直す */
   if (state.mode === "w" || state.mode === "tl") render();
 });
 const CLICK_HANDLERS = [
-  e => typeof onAlClick === "function" && onAlClick(e),
+  e => onAlClick(e),
   onDDClick,
   e => runActions(SHELL_ACTIONS, e),
   onSettingsClick,

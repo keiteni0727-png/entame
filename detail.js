@@ -23,7 +23,7 @@ function navResync() {
     document.querySelectorAll("#layer .dnav").forEach(b => (b.disabled = busy || !ids[+b.dataset.dnav < 0 ? i - 1 : i + 1]));
   };
   if (openId && $("#sheetIn")) nav(screenIds(), openId, l => (navIds = l), !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null || (form && (form.inline || form.full))));
-  else if (typeof ytOpen !== "undefined" && ytOpen && $("#ytIn")) nav(ytScreenIds(), ytOpen, l => (ytNavIds = l), !!(yform && yform.inline));
+  else if (ytOpen && $("#ytIn")) nav(ytScreenIds(), ytOpen, l => (ytNavIds = l), !!(yform && yform.inline));
 }
 function navNeighbors(id) {
   const i = navIds.indexOf(id);
@@ -167,7 +167,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   const kName = KIND_LAB[it.k] || "ドラマ";
   const cat = `<span class="dcat"><b class="dcat-k">${esc(kName)}</b>${mlab ? `<span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>${!ns && cour ? `<span class="di-cour">${esc(cour)}</span>` : ""}`;
   /* 配信・公式サイトのボタンは、カテゴリの行のすぐ下 */
-  const bc = `<div class="icard ibc"><div class="ich">${cat}${typeof alStDetail === "function" ? alStDetail(it) : ""}</div>${lnk ? `<div class="dtbtns ilnk">${lnk}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
+  const bc = `<div class="icard ibc"><div class="ich">${cat}${alStDetail(it)}</div>${lnk ? `<div class="dtbtns ilnk">${lnk}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
   const sgMax = Math.max(0, ...episodes(it).filter(e => !e.sp).map(e => epNum(e.n)).filter(n => n != null));
   const sgOver = x => sgMax > 0 && [x.a, x.b, ...exOf(x).flatMap(r => [r.a, r.b])].some(v => v != null && +v > sgMax);
@@ -233,7 +233,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   const noSm = ms.find(x => x.k === "OP・ED・主題歌");
   const noS = !songs && ((it.noSongs || []).length ? nn("OP・ED・主題歌 なし") : `${un("未登録")}${noSm ? wnMark("r:曲") : ""}`);
   const mu = `<div class="icard imusic"><div class="ich">${songRows.nowN != null ? `<span class="inow">${songRows.nowN}話で流れた曲</span>` : `<span class="ich-sub">${songRows.length ? `全${songRows.length}曲` : "主題歌"}</span>`}</div>${songs || `<p class="inos">${noS}</p>${noSm ? wnNote("r:曲", wnText(it, noSm)) : ""}`}${relbBox}</div>`;
-  const sr = it.k === "a" && typeof seriesCardHtml === "function" ? seriesCardHtml(it) : "";
+  const sr = it.k === "a" ? seriesCardHtml(it) : "";
   return { bc, mu, sr };
 }
 /* 前・次の矢印（文字だと丸の中で上下左右にずれるので図形で描く） */
@@ -353,7 +353,7 @@ function renderDetail(it) {
   const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
   const hasSr = !!cards.sr;
   const info = `${cards.bc}
-          <div class="links">${typeof alChkOpen === "function" ? `<button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認${IC_EXT}</button>` : ""}${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div>`;
+          <div class="links"><button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認${IC_EXT}</button>${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div>`;
   const note = `<div class="dnote-wrap">
         <div class="dtabs dnote-tabs" role="tablist">
           ${noEp ? "" : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
@@ -449,13 +449,13 @@ function refreshEditor(noRaf) {
 function openDetail(id, dir, keepNav) {
   const it = items.find(x => x.id === id);
   if (!it) return;
-  if (typeof closeDD === "function") closeDD();
+  closeDD();
   if (form && (form.inline || form.full)) {
-    if (typeof inPopClear === "function") inPopClear("#sheetIn");
+    inPopClear("#sheetIn");
     form = null;
   }
-  if (typeof ytOpen !== "undefined") ytOpen = null;
-  if (typeof yform !== "undefined" && yform && yform.inline) yform = null;
+  ytOpen = null;
+  if (yform && yform.inline) yform = null;
   /* 前・次の作品へ移るときはシートを作り直さず中身だけ入れかえ、今のタブもそのまま */
   const sh = dir && $("#layer .sheet");
   /* 並びは今の画面のもの。編集画面から戻ったときに、編集で絞り込みから外れて画面にない作品なら前の並びのまま（前・次へ移れるように） */

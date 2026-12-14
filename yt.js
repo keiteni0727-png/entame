@@ -18,8 +18,6 @@ const ytGenreLab = x => {
   const sb = ytGrp(x);
   return `<span class="lab s">${c}${sb ? `・${esc(sb)}` : ""}</span>`;
 };
-const ytGenreOk = x =>
-  yst.genre === "すべて" || (ytCat(x) === yst.genre && (yst.sub === "すべて" || ytGrp(x) === yst.sub));
 let ytOver = {},
   ytItems = [];
 const yst = Object.assign(
@@ -143,7 +141,7 @@ function ytRow(x) {
     n = +x.n || 0;
   return `<div class="row yrow lst thr ls-${esc(ytSt(x) || UNSEEN)}${/視聴済み/.test(x.s) ? " done" : ""}"><button class="slot" type="button" data-yt="${x.id}">
     <span class="time">${x.up ? `${+x.up.slice(5, 7)}/${+x.up.slice(8, 10)}<small>${x.up.slice(0, 4)}</small>` : ""}</span>${ytThumbHtml(x)}
-    <span class="ttl"><strong class="jbr">${jbr(x.t)}</strong><span class="meta"><span class="pmob">${ytPill(ytSt(x))}</span>${ytGenreLab(x)}${n ? `<span class="lab">全${n}本</span>` : ""}${x.dur ? `<span class="lab">${esc(x.dur)}</span>` : ""}${ytMissBadge(x)}</span>
+    <span class="ttl"><strong class="jbr">${jbr(x.t)}</strong><span class="meta">${ytGenreLab(x)}${n ? `<span class="lab">全${n}本</span>` : ""}${x.dur ? `<span class="lab">${esc(x.dur)}</span>` : ""}${ytMissBadge(x)}</span>
       ${pw && n ? `<span class="next"><span class="ybar"><i style="width:${Math.min(100, (pw / n) * 100)}%"></i></span><span>${pw}/${n}本</span></span>` : ""}</span>
     <span class="pwide">${ytPill(ytSt(x))}</span></button>
     ${x.pl ? `<a class="tick yplay" href="${esc(x.pl)}" target="_blank" rel="noopener" aria-label="${esc(x.t)}をYouTubeで開く"><span>▶</span>再生</a>` : ""}</div>`;

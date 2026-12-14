@@ -294,30 +294,6 @@ function toggleEp(it, idx, val) {
   saveWatch(it, l, [idx], `${lab}を${val ? "視聴済み" : "未視聴"}にしました`);
   if (val) askSub(it, idx);
 }
-/* 番組表の「見た」を取り消す：話のチェック（old＝[番号, w, wt]）と、自動で変わったステータス（prevS）を元に戻す */
-function undoWatch(id, old, prevS) {
-  const it = items.find(x => x.id === id);
-  if (!it) return;
-  if (subAsk && subAsk.id === id) closeSub();
-  const l = episodes(it),
-    idx = [];
-  old.forEach(([i, w, wt]) => {
-    if (!l[i]) return;
-    l[i].w = w;
-    l[i].wt = wt;
-    idx.push(i);
-  });
-  if (prevS !== undefined && it.s !== prevS) {
-    over[id] = { ...(over[id] || {}), s: prevS };
-    rebuild();
-    mergeDoc("titles", id, { s: prevS }).catch(fail);
-  }
-  if (idx.length) saveWatch(items.find(x => x.id === id), l, idx, "", true);
-  else {
-    render();
-    if (openId === id && !epEdit) refreshSheet();
-  }
-}
 /* サブタイトルが空の話を視聴済みにしたら、その場で入力できる小さな画面を出す（アニメのみ） */
 let subAsk = null;
 function askSub(it, idx) {
@@ -692,7 +668,7 @@ function saveEpOne(it) {
   epOne = null;
   saveEps(it, l, all ? `${name}を保存し、時刻を全話に反映しました` : `${name}を保存しました`);
 }
-/* 話数の編集：⠿で1話ずつ並び替え（しくみは shared/u-core.js の GRIP） */
+/* 話数の編集：⠿で1話ずつ並び替え（しくみは core.js の GRIP） */
 SORT_DONE.ep = (box, rows) => {
   if (!epEdit) return;
   const l = epEdit.list;

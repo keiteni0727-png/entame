@@ -89,7 +89,7 @@ function ncNetsLoad(l) {
   });
 }
 function renderNextCour() {
-  if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
+  if (isSynced()) setTimeout(() => alRefresh(), 0);
   const all = ncList();
   if (!all) return weekHead() + (alFailing() ? alFailHtml() : `<p class="empty">AniListから来クールの番組を読み込み中…</p>`);
   const kOf = k => all.filter(x => x.k === k);
@@ -171,7 +171,7 @@ const RC_VIEWS = [
 ];
 const rcOn = () => state.mode === "rc";
 function renderRc() {
-  if (typeof alRefresh === "function" && isSynced()) setTimeout(() => alRefresh(), 0);
+  if (isSynced()) setTimeout(() => alRefresh(), 0);
   if (alView() === "up") alTab = "now";
   const v = alView();
   const seg = `<div class="u-seg aln-mode rc-mode" role="tablist" aria-label="おすすめの一覧">${RC_VIEWS.map(([k, t, sh]) => `<button type="button" role="tab" data-alnote="view" data-alview="${k}" aria-selected="${v === k}" aria-label="${t}"><span class="rc-l">${t}</span><span class="rc-s" aria-hidden="true">${sh}</span></button>`).join("")}</div>`;
@@ -216,7 +216,7 @@ function alMoreGet(id) {
 async function alMoreLoad(id) {
   alMoreBusy.set(String(id), "busy");
   try {
-    alMore[id] = { ...(await (/^\d+$/.test(String(id)) ? AL.more(id) : tmMore(id))), at: Date.now() };
+    alMore[id] = { ...(await (/^\d+$/.test(String(id)) ? AL.more(id) : TM.more(id))), at: Date.now() };
     alMoreBusy.delete(String(id));
     const keep = Object.entries(alMore).sort((a, b) => b[1].at - a[1].at).slice(0, 300);
     alMore = Object.fromEntries(keep);
@@ -249,24 +249,6 @@ function alMoreHtml(id) {
   const rows = v.src != null ? `<dl class="alm-l">${row("原作", AL_SRC[v.src] || v.src)}${row("制作会社", (v.st || []).join("・"))}</dl>` : "";
   return `<div class="alm">${rows}${pv}</div>`;
 }
-/* ドラマ（TMDB）：PV（YouTube の予告編） */
-async function tmGet(path, params = {}) {
-  const k = String(master.tmdbKey || "").trim();
-  if (!k) throw new Error("TMDBのAPIキーが未設定です");
-  const q = new URLSearchParams({ language: "ja-JP", ...params });
-  const tok = k.length > 40;
-  if (!tok) q.set("api_key", k);
-  const r = await fetch(`https://api.themoviedb.org/3${path}?${q}`, { headers: tok ? { Authorization: `Bearer ${k}`, Accept: "application/json" } : { Accept: "application/json" } });
-  if (!r.ok) throw new Error(`TMDB ${r.status}`);
-  return r.json();
-}
-async function tmMore(id) {
-  const [type, n] = String(id).split(":");
-  const pick = l => (l || []).filter(v => v.site === "YouTube" && /Trailer|Teaser/.test(v.type)).sort((a, b) => (b.type === "Trailer") - (a.type === "Trailer"))[0];
-  let v = pick((await tmGet(`/${type}/${n}/videos`)).results);
-  if (!v) v = pick((await tmGet(`/${type}/${n}/videos`, { language: "en-US" })).results);
-  return { tr: v ? { id: v.key, site: "youtube", th: "" } : null };
-}
 /* 来クールの小窓：中身は続編の小窓と同じ。ボタンは「見る／見ない」（見ないにした作品は「戻す」） */
 let ncPopId = "";
 function ncPopHtml() {
@@ -295,7 +277,7 @@ function ncPopClose() {
   [...document.querySelectorAll(`[data-alid="${CSS.escape(id)}"][data-nc]`)].find(e => e.offsetParent)?.focus({ preventScroll: true });
 }
 
-/* 下にスクロールしても、各画面の上の操作部分を固定する（見た目は season.css）
+/* 下にスクロールしても、各画面の上の操作部分を固定する（見た目は app.css）
    ・番組表（今週）：曜日のタブ。PC は7列の表の曜日の見出し
    ・来クール：アニメ／ドラマの切り替えと曜日のタブ。PC は曜日の見出し
    ・ライブラリ（アニメ・ドラマ・映画・バラエティ・YouTube）・シリーズ・主題歌：上の「名前・件数・検索・表示」とタブ。グループの見出しはその下に

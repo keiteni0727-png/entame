@@ -11,15 +11,6 @@ const alTitle = m => (m.title && (m.title.native || m.title.romaji || m.title.en
 const alYmd = d => (d && d.year ? `${d.year}-${String(d.month || 1).padStart(2, "0")}-${String(d.day || 1).padStart(2, "0")}` : "");
 /* 作品に入れる日付：年月日がそろっているときだけ（「1月中」「2027年春」に1日・1月1日を入れて、違う曜日にしないため） */
 const alYmdFull = d => (d && d.year && d.month && d.day ? alYmd(d) : "");
-/* いつから：放送中／2027年1月〜／2027年〜／未定 */
-function alWhen(m) {
-  if (m.status === "RELEASING") return "放送中";
-  const s = m.startDate || {};
-  if (m.status === "FINISHED") return s.year ? `${s.year}年${s.month ? s.month + "月" : ""} 放送済` : "放送済";
-  if (s.year && s.month) return `${s.year}年${s.month}月${s.day ? s.day + "日" : ""}〜`;
-  if (m.season && m.seasonYear) return `${m.seasonYear}年${AL_SEASON[m.season]}〜`;
-  return s.year ? `${s.year}年〜` : "放送日未定";
-}
 const alSub = m => [AL_FMT[m.format] || m.format, m.seasonYear ? `${m.seasonYear}年${AL_SEASON[m.season] || ""}` : m.startDate?.year ? `${m.startDate.year}年` : "", m.episodes ? `全${m.episodes}話` : ""].filter(Boolean).join("・");
 /* 開始から終了までのクール（2クール以上もまとめて。わからなければ最初のクールだけ） */
 function alCours(from, to, first) {
@@ -255,7 +246,7 @@ document.addEventListener(
       return alChkBack();
     }
     const id = e.target && e.target.id;
-    if ((id === "alQ" || id === "alCQ") && e.key === "Enter" && !(typeof imeEnter === "function" ? imeEnter(e) : e.isComposing || e.keyCode === 229)) {
+    if ((id === "alQ" || id === "alCQ") && e.key === "Enter" && !imeEnter(e)) {
       e.preventDefault();
       e.stopPropagation();
       if (id === "alQ") alSearch();
@@ -1178,16 +1169,6 @@ function recDrawList() {
   box.dataset.n = rec.list.length;
   $(".alsheet.rec .alr-foot").innerHTML = recFootHtml();
   recWatch();
-}
-function recDrawRow(id) {
-  const r = $(`.alsheet.rec .alc[data-alid="${id}"]`),
-    m = rec && rec.list.find(x => x.id === id);
-  if (!r || !m) return;
-  const t = document.createElement("template");
-  t.innerHTML = recRowHtml(m, recOwnSets());
-  const f = document.activeElement && r.contains(document.activeElement);
-  r.replaceWith(t.content.firstElementChild);
-  if (f) $(`.alsheet.rec .alc[data-alid="${id}"]`)?.focus({ preventScroll: true });
 }
 function recDrawPop() {
   const w = $(".alsheet.rec .alr-popwrap");

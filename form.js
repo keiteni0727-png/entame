@@ -289,7 +289,7 @@ function formHtml() {
     </form>`;
   }
   return `<div class="hdrow"><h3>${f.id ? "作品を編集" : "作品を追加"}</h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>
-    ${typeof alBoxHtml === "function" ? alBoxHtml() : ""}
+    ${alBoxHtml()}
     <form id="titleF"${(c => (c.length ? ` class="${c.join(" ")}"` : ""))([upcoming(f) && "fup", !f.id && "fnew"].filter(Boolean))} novalidate>
     ${head}
     ${(() => {
@@ -477,7 +477,7 @@ function openForm(it, target, el) {
       cy: yearOf(it) || y,
     };
   } else {
-    if (typeof alReset === "function") alReset();
+    alReset();
     form = {
       id: null,
       /* 次に見るリストから追加：ステータスは「次に見る」、ジャンルは切り替えの種類 */
@@ -579,26 +579,6 @@ function saveFullEdit() {
   }
   submitForm();
 }
-/* 作品の詳細画面で、押した項目をその場で編集する（編集画面は開かない）
-   Enter・保存で保存、詳細の別の場所を押すと保存して閉じる、✕・キャンセル・Escで取り消し */
-function inlineAnchor(target, el) {
-  /* 押した場所の下に出す。押した場所が描き直しで消えていたら、見えている同じ項目を探す */
-  if (!el || !el.isConnected) {
-    const l = [...document.querySelectorAll(`#sheetIn [data-jump="${target}"]`)];
-    el = l.find(x => x.offsetParent !== null) || l[0];
-    /* 関連作品の追加（編集画面のボタンから）：MUSICの枠のすぐ下に出す */
-    if (target === "relb" && (!el || !el.dataset.rbk || el.dataset.rbk !== "new")) {
-      const m = [...document.querySelectorAll("#sheetIn .icard.imusic")].find(x => x.offsetParent !== null);
-      if (m) return m;
-    }
-  }
-  if (!el) return null;
-  /* 未入力アラート（上に固定の見出しの中）から開いたときは、見出しの中ではなく見出しのすぐ下に出す。
-     見出しの中に出すと、固定の見出しが伸びてスクロールや矢印キーでの移動がおかしくなるため */
-  if (el.closest(".dhead")) return el.closest(".dhead");
-  if (target === "relb" && el.closest(".links")) return el.closest(".links");
-  return el.closest(".icard,.dmiss,.ilinks") || el;
-}
 function inlinePane(target) {
   if (target === "sgList" || target === "relb") return ["mu", $("#sheetIn .dp-mu")];
   if (target === "fSeries") {
@@ -616,7 +596,7 @@ function openInlineForm(target, el) {
   form.only = target;
   form.inline = true;
   inPopClear();
-  if (typeof setDTab === "function") setDTab(tab);
+  setDTab(tab);
   [...pane.children].forEach(c => (c.hidden = true));
   pane.insertAdjacentHTML("beforeend", `<div class="ined inpane${target === "onair" ? " insec" : ""}" id="formIn">${formHtml()}</div>`);
   readForm();
@@ -635,10 +615,6 @@ function inPopClear() {
   document.querySelectorAll("#layer .ined").forEach(x => x._popRO && x._popRO.disconnect());
   document.querySelectorAll("#layer .ined, #layer .inpop-bg").forEach(x => x.remove());
   document.querySelectorAll("#layer .dpane > [hidden], #layer .icard[hidden]").forEach(x => (x.hidden = false));
-}
-function inPopPlace(box) {
-  /* position: fixed で画面中央に十分な幅・高さで出すため、JSでの座標上書きは不要 */
-  if (!box) return;
 }
 /* 変更があれば保存、なければ閉じるだけ */
 function commitInlineForm() {
@@ -821,7 +797,7 @@ async function submitForm() {
       const sit = items.find(x => x.id === id);
       if (sit) await saveEps(sit, epsToSave, "");
     }
-    if (al && typeof alAfterAdd === "function") alAfterAdd(id, al);
+    if (al) alAfterAdd(id, al);
     /* 追加したら一覧に戻らず、その作品の詳細を開く */
     openDetail(id);
   } finally {

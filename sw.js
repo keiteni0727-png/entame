@@ -6,8 +6,6 @@ const CACHE = "entame-20261212b";
 const SHELL = [
   "./",
   "app.css",
-  "browse.css",
-  "season.css",
   "core.js",
   "view.js",
   "filters.js",

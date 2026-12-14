@@ -355,8 +355,6 @@ const VIEW_IC = {
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3" rx=".6"/><rect x="3.5" y="10.5" width="3" height="3" rx=".6"/><rect x="3.5" y="16.5" width="3" height="3" rx=".6"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>',
 };
-/* グリッド／リストの切り替え：ツールバー右端の「表示」メニューの中に入れる（view.js の vmenuHtml が印から作る） */
-const viewTog = (cur, attr) => `<span class="vtog" data-attr="${attr}" data-cur="${cur === "grid" ? "grid" : "list"}"></span>`;
 const gridSeal = (it, attr) => (s => (s ? `<span class="pseal s-${esc(s)}">${esc(stLabel(s))}</span>` : ""))(attr === "data-yt" ? ytSt(it) || UNSEEN : attr === "data-id" ? it.s : "");
 /* 番組表のカードの左上の札：見た話数／全話数（話数のない作品は出さない） */
 const gridEps = it => {
@@ -385,8 +383,8 @@ document.addEventListener("click", e => {
     saveLists();
   } else if (b.dataset.lview) {
     state.view = v;
-    if (typeof saveUI === "function") saveUI();
-  } else if (typeof ytSetView === "function") {
+    saveUI();
+  } else {
     ytSetView(v);
     if (typeof saveYtUI === "function") saveYtUI();
   }

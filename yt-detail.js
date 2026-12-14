@@ -276,7 +276,7 @@ function ytOpenInline(target) {
 /* 詳細の中の編集をやめる（取り消し） */
 function ytCloseInline() {
   yform = null;
-  if (typeof inPopClear === "function") inPopClear();
+  inPopClear();
   ytRefresh();
 }
 async function ytSubmit() {
@@ -315,7 +315,7 @@ async function ytSubmit() {
   if (f.inline) {
     if (ytFormSig(f) === f.init) return ytCloseInline();
     yform = null;
-    if (typeof inPopClear === "function") inPopClear();
+    inPopClear();
     await ytSave(id, patch, "保存しました");
     return;
   }

@@ -168,7 +168,7 @@ function settingsHtml() {
     <div class="setsec">データ</div>
     <div class="setgrp">${row("bk", "バックアップ", "書き出す・戻す")}${row("trash", "ゴミ箱", tl ? `${tl}件` : "空")}</div>
     <div class="setsec">連携</div>
-    <div class="setgrp"><div class="setrow static">${setIc("key")}<span class="setl">TMDB APIキー<small class="setsm">ドラマ・映画の情報取得</small></span><input id="tmKey" class="u-input setkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="貼り付け" value="${esc(master.tmdbKey || "")}" aria-label="TMDB APIキー"></div>${typeof alStSetRow === "function" ? alStSetRow() : ""}</div>
+    <div class="setgrp"><div class="setrow static">${setIc("key")}<span class="setl">TMDB APIキー<small class="setsm">ドラマ・映画の情報取得</small></span><input id="tmKey" class="u-input setkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="貼り付け" value="${esc(master.tmdbKey || "")}" aria-label="TMDB APIキー"></div>${alStSetRow()}</div>
     <div class="setsec">アカウント</div>
     <div class="setgrp"><div class="setrow static">${setIc("save")}<span class="setl">保存</span><span class="setv">${saveNoteHtml()}</span></div>${usageRows()}<button type="button" class="setrow danger" data-logout="1">${setIc("out")}<span class="setl">ログアウト</span></button></div>`;
 }
@@ -489,7 +489,7 @@ function openSettings(page = "") {
   yform = null;
   epEdit = null;
   form = null;
-  if (typeof alC !== "undefined") {
+  {
     alC = null;
     if ($("#alLayer")) $("#alLayer").innerHTML = "";
   }
@@ -607,11 +607,11 @@ function close() {
   openId = null;
   epEdit = null;
   form = null;
-  if (typeof alC !== "undefined") {
+  {
     alC = null;
     if ($("#alLayer")) $("#alLayer").innerHTML = "";
   }
-  if (typeof closeSub === "function") closeSub();
+  closeSub();
   document.querySelectorAll(".imgview").forEach(e => e.remove());
   $("#layer").innerHTML = "";
   if (mainStale) render();
