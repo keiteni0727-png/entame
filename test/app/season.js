@@ -216,7 +216,7 @@ function alMoreGet(id) {
 async function alMoreLoad(id) {
   alMoreBusy.set(String(id), "busy");
   try {
-    alMore[id] = { ...(await (/^\d+$/.test(String(id)) ? AL.more(id) : tmMore(id))), at: Date.now() };
+    alMore[id] = { ...(await (/^\d+$/.test(String(id)) ? AL.more(id) : TM.more(id))), at: Date.now() };
     alMoreBusy.delete(String(id));
     const keep = Object.entries(alMore).sort((a, b) => b[1].at - a[1].at).slice(0, 300);
     alMore = Object.fromEntries(keep);
@@ -248,24 +248,6 @@ function alMoreHtml(id) {
     : `<p class="alm-msg">PVはまだありません</p>`;
   const rows = v.src != null ? `<dl class="alm-l">${row("原作", AL_SRC[v.src] || v.src)}${row("制作会社", (v.st || []).join("・"))}</dl>` : "";
   return `<div class="alm">${rows}${pv}</div>`;
-}
-/* ドラマ（TMDB）：PV（YouTube の予告編） */
-async function tmGet(path, params = {}) {
-  const k = String(master.tmdbKey || "").trim();
-  if (!k) throw new Error("TMDBのAPIキーが未設定です");
-  const q = new URLSearchParams({ language: "ja-JP", ...params });
-  const tok = k.length > 40;
-  if (!tok) q.set("api_key", k);
-  const r = await fetch(`https://api.themoviedb.org/3${path}?${q}`, { headers: tok ? { Authorization: `Bearer ${k}`, Accept: "application/json" } : { Accept: "application/json" } });
-  if (!r.ok) throw new Error(`TMDB ${r.status}`);
-  return r.json();
-}
-async function tmMore(id) {
-  const [type, n] = String(id).split(":");
-  const pick = l => (l || []).filter(v => v.site === "YouTube" && /Trailer|Teaser/.test(v.type)).sort((a, b) => (b.type === "Trailer") - (a.type === "Trailer"))[0];
-  let v = pick((await tmGet(`/${type}/${n}/videos`)).results);
-  if (!v) v = pick((await tmGet(`/${type}/${n}/videos`, { language: "en-US" })).results);
-  return { tr: v ? { id: v.key, site: "youtube", th: "" } : null };
 }
 /* 来クールの小窓：中身は続編の小窓と同じ。ボタンは「見る／見ない」（見ないにした作品は「戻す」） */
 let ncPopId = "";

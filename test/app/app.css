@@ -99,47 +99,10 @@
 .alm .alm-r dt{flex:none;width:5.5em}
 .alm .alm-r dd{flex:1;margin:0}
 /* ========== スマホの今週の番組表（来クールと同じ形：時刻はカードの中、左の時刻と線の列はなくす、ポスターは小さめ） ========== */
-@media (max-width:899px){
-  html .wline .wcard.v-tl{grid-template-columns:60px minmax(0,1fr);column-gap:12px;row-gap:8px;margin:0 0 14px;padding:10px 10px 12px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);box-shadow:none;grid-template-areas:"time time" "img main" "foot foot";align-items:start}
-  html .wline .wcard.v-tl:last-of-type{padding-bottom:12px;margin-bottom:4px}
-  html .wcard.v-tl::before,html .v-tl .wc-line{display:none}
-  html .wline .v-tl:not(.live) .wc-time{color:var(--u-accent)}
-  html .wline .v-tl .wc-time{font-size:var(--fs-l);padding:0}
-  html .wline .v-tl.live .wc-time{color:var(--u-live)}
-  html .wline .v-tl .wc-img{width:60px;border-radius:var(--r-m)}
-  html .wline .v-tl .wc-img .wc-kind{left:3px;bottom:3px}
-  html .wline .v-tl .wc-img .wc-kind .lab{font-size:var(--fs-xs);padding:0 4px}
-  html .wline .wcard.v-tl.nx{border-color:var(--k)}
-  html .wline .wcard.v-tl.live{border-color:var(--u-live)}
-  html .wline .v-tl .wc-body{min-height:0;display:contents}
-  html .wline .v-tl .wc-main{grid-area:main;align-self:center}
-  html .wline .v-tl .wc-foot2:not(:has(*:not(:empty))){display:none}
-  html .wline .v-tl .wc-foot2{grid-area:foot;min-height:0;flex-direction:row;align-items:center;gap:10px}
-  html .wline .wcard.v-tl .wc-tick.u-btn{margin-left:auto;height:var(--h-s);padding:0 14px 0 11px;font-size:var(--fs-m);border-radius:var(--r-m);gap:5px}
-  html .wline .wcard.v-tl .wc-tick .ck{width:15px;height:15px}
-  /* --- 小さいカード。時刻はタイトルの上、「見た」は右に縦に並べる。配信サイトはロゴだけ --- */
-  html body .wline .wcard.v-tl{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"img time foot" "img main foot";column-gap:10px;row-gap:2px;align-items:center;margin:0 0 8px;padding:8px 10px 8px 8px;border-radius:var(--r-l);box-shadow:none}
-  html body .wline .v-tl .wc-time{font-size:var(--fs-m);line-height:var(--lh-1);align-self:end}
-  html body .wline .v-tl .wc-img{width:44px;border-radius:var(--r-s);align-self:center}
-  html body .wline .v-tl .wc-img .wc-kind{display:none}
-  html body .wline .v-tl .wc-main{align-self:start;gap:3px}
-  html body .wline .v-tl .wc-ttl{font-size:var(--fs-base);line-height:var(--lh-h);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  html body .wline .v-tl .wc-bar{height:5px;margin:3px 0 1px}
-  html body .wline .v-tl .wc-sub{font-size:var(--fs-s)}
-  html body .wline .v-tl .wc-foot2{flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;align-self:stretch}
-  html body .wline .v-tl .wc-tags{display:flex;gap:4px}
-  html body .wline .v-tl .wc-tags .lab{font-size:0;padding:0;border:0;background:none;gap:0}
-  html body .wline .v-tl .wc-tags .lab .lgi{width:18px;height:18px;margin:0}
-  html body .wline .wcard.v-tl .wc-tick.u-btn{margin:0;height:32px;padding:0 10px 0 8px;font-size:var(--fs-s);border-radius:var(--r-m)}
-  html body .wline .wcard.v-tl .wc-tick .ck{width:13px;height:13px}
-  html body .wline .wcard.v-tl .wc-seal{transform:scale(.8);transform-origin:top right}
-}
 /* 詳細の「〇〇で見る」ボタンのロゴ（白い丸角の台にのせる） */
 html .dtb.vod .dtb-lg{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:var(--r-s);background:#fff;flex:none}
 html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radius:4px;margin:0}
 /* ===== スマホ・iPad（幅899pxまで）の今週の番組表を小さいカードに（app.css より強く効くよう html body を付ける） ===== */
-/* iPad（幅600〜899px）は2列（来クールと同じ） */
-@media (min-width:600px) and (max-width:899px){html body .wline:has(.wcard.v-tl){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-items:stretch}}
 /* ===== スクロールしても上の操作部分を固定（season.js の STK_SEL と同じ場所） ===== */
 html body main>.lhtop,html body main>.wtabs,html body main>.nx-bar,html body main>.rc-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax);padding-block:8px;margin-top:-8px}
 /* 本当に上で止まったときだけ上側まで塗り、下に線（止まる前に上の見出しを隠さないように） */
@@ -890,11 +853,8 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .sea.au{color:var(--au)}
 .sea.wi{color:var(--wi)}
 /* 視聴ステータスの位置：PCは右端、スマホはタイトルの下 */
-.pmob{display:none}
 @media (max-width:600px){
   .pwide{display:none}
-  .pmob{display:inline-flex}
-  .pmob .pill{font-size:var(--fs-xs);padding:1px 8px;line-height:var(--lh-b)}
   .slot{grid-template-columns:48px 1fr;padding:7px 10px;gap:8px}
   .time{font-size:var(--fs-m)}
   .ttl strong{font-size:var(--fs-m);line-height:var(--lh-h)}
@@ -990,7 +950,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .icard [data-jump]:not(.u-btn){border-radius:var(--r-s)}
 .icard [data-jump]:active{background:var(--u-chip)}
 .icard .unset{color:var(--u-sub);font-size:var(--fs-m)}
-.ilinks{display:flex;gap:8px;margin-bottom:6px}
 /* 詳細：基本情報／話数タブ（PC・スマホ共通。上部のタイトル〜タブは固定） */
 .sheet:not(.form) .wrap{padding-top:0;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 .sheet:not(.form) .dhead{position:sticky;top:0;z-index:4;margin:0 -16px;padding:14px 16px 0;background:var(--u-bg)}
@@ -1015,8 +974,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .sheet:not(.form) dl{grid-template-columns:84px 1fr;gap:10px 8px;font-size:var(--fs-m)}
   .sheet:not(.form) dt{font-size:var(--fs-m)}
 }
-/* 最終回の印 */
-.fin{display:inline-block;vertical-align:1px;margin-right:6px;font-size:var(--fs-xs);font-weight:900;letter-spacing:.04em;line-height:var(--lh-b);padding:0 7px;border-radius:var(--r-s);background:var(--u-accent);color:var(--u-on);white-space:nowrap}
 /* ライブラリ：視聴ステータスをいちばん目立たせる（左端の色帯＋大きめのラベル） */
 .row.lst{box-shadow:inset 4px 0 0 var(--lsc,transparent)}
 .row.ls-未視聴{--lsc:var(--st-want)}
@@ -1026,7 +983,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .row.ls-見ない{--lsc:var(--st-drop);background:color-mix(in srgb,var(--st-drop) 9%,var(--u-surface))}
 .row.ls-none{--lsc:var(--u-line)}
 .row.lst .pwide .pill{font-size:var(--fs-s);padding:4px 12px}
-.row.lst .pmob .pill{font-size:var(--fs-xs);padding:2px 9px;line-height:var(--lh-b)}
 .row.lst .meta{align-items:center}
 /* 未入力のアラート（PCだけ） */
 .miss b{font-size:var(--fs-xs);font-weight:900;letter-spacing:.04em;background:var(--u-warn);color:var(--u-on);border-radius:var(--r-full);padding:0 6px;margin-right:5px}
@@ -1066,7 +1022,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .srow .mren{flex:1;min-width:0}
 .srow.zero .sname,.srow.zero .mcnt{color:var(--u-sub);opacity:.6}
 @media (min-width:900px){.slist{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:899px){.sseg{flex:none}}
+@media (max-width:899px){
+  .sseg{flex:none}
+  .frow .fb .chev{display:none}
+}
 .mname{border:0;background:none;text-align:left;font:inherit;font-size:var(--fs-base);font-weight:700;color:var(--u-ink);padding:4px 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mren{border:2px solid var(--u-ink);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-m);padding:5px 8px;font:inherit;font-size:var(--fs-base);min-width:0}
 .mcnt{color:var(--u-sub);font-family:var(--u-f);font-size:var(--fs-xs);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1085,7 +1044,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .row.ls-見ない .ttl strong{color:var(--u-sub)}
 /* YouTube：視聴ステータスの位置をアニメ・ドラマと揃える */
 .row.yrow.lst .pwide .pill{font-size:var(--fs-s);padding:4px 12px}
-.row.yrow.lst .pmob .pill{font-size:var(--fs-xs);padding:2px 9px}
 .hint.err{color:var(--u-danger)}
 /* PC：一覧の文字を1段階大きく */
 @media (min-width:900px){.row.lst .pwide .pill,.row.yrow.lst .pwide .pill{font-size:var(--fs-m)}}
@@ -1120,19 +1078,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .row.lst:not(.yrow) .slot{grid-template-columns:62px minmax(0,1fr) auto}
 }
 /* ===== 番組表（新） ===== */
-.wcard.live{border:2px solid var(--u-live);box-shadow:0 0 0 4px color-mix(in srgb,var(--u-live) 14%,transparent)}
-.wday{margin-top:22px}
-.wdayhd{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
-.wdayhd h2{font-size:var(--fs-xl);margin:0;font-family:var(--fd);font-weight:400}
-.wdayhd span{font-family:var(--u-f);font-size:var(--fs-m);color:var(--u-sub);font-weight:700;font-variant-numeric:tabular-nums}
-.wdayhd small{margin-left:auto;font-size:var(--fs-s);color:var(--u-sub)}
-.wcard.nx{border:2px solid var(--accent)}
-.wc-main{display:grid;gap:7px;border:0;background:none;text-align:left;padding:14px 16px 12px;font:inherit;color:var(--u-ink);min-width:0;flex:1;align-content:start}
-.wc-time{font-family:var(--u-f);font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.01em;line-height:var(--lh-1);font-variant-numeric:tabular-nums}
-.wc-ttl{overflow-wrap:anywhere}
-.wc-ep{font-size:var(--fs-l);color:var(--u-sub);overflow-wrap:anywhere}
-.wc-ep b{color:var(--u-ink);font-family:var(--u-f);font-variant-numeric:tabular-nums}
-.wc-ep em{font-style:normal;font-size:var(--fs-s);font-weight:700;color:var(--u-sub);border:1px solid var(--u-line);border-radius:var(--r-s);padding:1px 6px;margin-right:7px;vertical-align:1px}
 .wtabs{display:flex;border-radius:var(--r-l);margin-top:16px;background:none;padding:0;gap:5px}
 /* 曜日と日付の2行のかたまりを、ボタンの上下・左右の真ん中に置く（行の高さは1にして、字の上下の余白の差で上に寄らないように） */
 .wtabs button{flex:1;display:grid;justify-items:center;align-content:center;gap:3px;height:var(--h-l);padding:1px 2px 0;position:relative;font:inherit;line-height:var(--lh-1);background:var(--u-surface);border:2px solid var(--k);border-radius:var(--r-l);color:var(--u-ink)}
@@ -1141,13 +1086,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .xser{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--accent) 9%,var(--u-surface));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:var(--r-m);padding:8px 12px;margin:0 0 8px;font-size:var(--fs-m)}
 .xser span{flex:1;min-width:0}
 .xser .u-btn{flex:none}
-@media (max-width:899px){
-  .wday{margin-top:12px}
-  .wc-time{font-size:var(--fs-2xl)}
-  .wcard .pconly{display:none}
-  .wcard .lab.s.pconly{display:inline-block}
-  .frow .fb .chev{display:none}
-}
 /* 入力欄の中の例の文字は13px（曲の話数の小さい欄だけ11px） */
 .sheet input::placeholder,.sheet textarea::placeholder{color:var(--u-sub);opacity:.45;font-size:var(--fs-m)}
 /* 話数：1話の行（視聴チェックのボタン＋右端の ✎）と、1話だけ編集の行 */
@@ -1193,9 +1131,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .dmeta .kind{font-size:var(--fs-s);padding:4px 8px;border-radius:var(--r-s);align-self:center}
 @media (max-width:560px){.dmeta .kind{font-size:var(--fs-s);padding:4px 7px}}
 /* 作品・YouTubeの詳細（PC）：スマホと同じく上端を固定し、中身の量で下の長さだけ変わる。いちばん長いときの大きさは今までどおり（上下24pxずつあける） */
-@media (min-width:601px){
-  .sheet:not(.form){top:calc(24px + env(safe-area-inset-top,0px));transform:translateX(-50%);scrollbar-gutter:stable}
-}
+@media (min-width:601px){.sheet:not(.form){top:calc(24px + env(safe-area-inset-top,0px));transform:translateX(-50%);scrollbar-gutter:stable}}
 /* 一覧：画面の上に貼りついたグループ見出し */
 .ghd.stuck{box-shadow:0 1px 0 var(--u-line)}
 /* ---------- 作品の詳細：上の段の放送形態ラベル・ON AIR・MUSIC ---------- */
@@ -1224,8 +1160,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 @media (max-width:899px){
   .wtabs{margin-top:8px}
   .wtabs button b{font-size:var(--fs-base)}
-  .wdayhd{margin:10px 0 0}
-  .wdayhd h2{font-size:var(--fs-l)}
 }
 /* 作品詳細の上段：番組名は枠の右端まで使って折り返す（行の長さをそろえる balance をやめる） */
 .sheet:not(.form) .dhead h3{text-wrap:wrap}
@@ -1292,8 +1226,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   /* 下のドックの分だけ空ける（ドック＋影＋すき間16px）。main と最後のカードの下には余白を足さない：画面に収まる中身でもスクロールできてしまうので */
   body{padding-bottom:calc(var(--u-navb) + var(--tbh) + 16px);--u-toast-b:calc(var(--tbh) + 22px)}
   main{padding-bottom:0}
-  /* 番組表の最後のカード：下の余白は白い枠（::before の -8px）と影（4px）がはみ出る分だけ */
-  .wline .wcard.v-tl:last-of-type{padding-bottom:12px}
 }
 /* その場の編集：説明文は出さない・縦をつめる */
 .ined .sglist{gap:8px}
@@ -1326,31 +1258,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 }
 /* ===================== 番組表 ===================== */
 .wtabs button[aria-selected="true"]{background:var(--u-accent);color:var(--u-on);box-shadow:none}
-/* カード（行）：左に時刻の列、右に中身 */
-.wcard{min-width:0;display:flex;flex-direction:row;gap:12px;background:none;border:0;border-radius:0;overflow:visible;position:relative}
-.wcard .wc-time{font-family:var(--fn);font-size:var(--fs-2xl);font-weight:800;line-height:var(--lh-1);letter-spacing:0;color:var(--u-ink)}
-.wcard:not(.nx):not(.live) .wc-time{color:var(--u-sub)}
-.wcard .wc-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
-.wcard .wc-main{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;text-align:left;font:inherit;color:var(--u-ink);min-width:0}
-.wc-tags{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;min-width:0}
-.wcard .wc-ep{font-size:var(--fs-base);color:var(--u-ink);line-height:var(--lh-b)}
-.wcard .wc-ep em{border:0;margin:0;padding:0;font-size:inherit;vertical-align:baseline;font-style:normal;font-weight:700;color:var(--u-sub)}
-.wcard .wc-ep em.p-未視聴{color:var(--u-live)}
-.wcard .wc-ep em.p-次回{color:var(--u-acct)}
-.wcard .wc-ep em.p-放送中{color:var(--u-live)}
-/* 進み具合のバーは横いっぱい。その下に「7/13話」と次の話を1行で */
-.wcard .wc-bar{display:block;width:100%;box-sizing:border-box;border-radius:var(--r-s);overflow:hidden;border:1px solid var(--k2);height:8px;background:var(--u-bg);margin:2px 0}
-/* 右上のシール（ON AIR・NEXT・見た）がタイトルに重ならないように */
-.wcard:has(>.wc-seal) .wc-ttl{padding-right:46px}
-.wc-sub{display:flex;align-items:baseline;gap:8px;min-width:0}
-.wc-sub .wc-cnt{flex:none;white-space:nowrap}
-.wc-sub .wc-ep{min-width:0}
-/* 画像の左下のジャンルの札（グリッドの札と同じ位置） */
-.wc-img .wc-kind{position:absolute;left:6px;bottom:6px;z-index:1;display:flex}
-.wc-img .wc-kind .kind{border:1px solid var(--k2)}
-.wcard .wc-bar i{display:block;height:100%;background:var(--u-accent)}
-.wcard .wc-cnt{font-size:var(--fs-s);font-weight:700;color:var(--u-sub);font-family:inherit}
-.wc-tick:hover{filter:brightness(1.05)}
 /* ===================== 2026-11 新デザイン：詳細・話数 ===================== */
 /* 話数：1話1行。番号の丸（見た話は塗る）・サブタイトル・放送日と見た日 */
 .epw,.epw.seen,.epw.next{background:transparent}
@@ -1478,7 +1385,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 @media (max-width:899px){
   .sheet.form{top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 46px - env(safe-area-inset-top,0px))}
   html:has(.fpop-scrim),html:has(.fpop-scrim) body{overflow:hidden}
-  .row.lst .pmob{display:none!important}
   .row.lst .pwide{display:flex!important;justify-content:flex-end;align-self:center;width:auto}
   .row.lst .pwide .pill{font-size:var(--fs-xs);padding:2px 9px;line-height:var(--lh-b);white-space:nowrap}
   .row.lst .slot{grid-template-columns:48px minmax(0,1fr) auto!important}
@@ -1811,59 +1717,10 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .iask p{margin:0;font-size:var(--fs-m);color:var(--u-sub);line-height:var(--lh-b)}
 .iask .ivbar{justify-content:flex-end;margin-top:6px}
 /* ===== 番組表：線のタイムライン（PC・スマホ共通。縦長の画像の右に情報） ===== */
-.wcard.v-tl{display:grid;grid-template-columns:50px 14px 90px minmax(0,1fr);grid-template-areas:"time line img body";column-gap:10px;row-gap:8px;padding:0 0 18px;background:none;border:0;box-shadow:none;animation:none;padding-bottom:28px;position:relative}
-.v-tl .wc-time{grid-area:time;line-height:var(--lh-1);padding-top:2px;color:var(--u-ink);font-family:var(--fn);font-weight:900;font-size:var(--fs-l)}
-.v-tl:not(.nx):not(.live) .wc-time{color:var(--u-ink)}
-.v-tl.nx .wc-time{color:var(--u-acct)}
-.v-tl.live .wc-time{color:var(--u-live)}
-.v-tl .wc-line{grid-area:line;position:relative;display:flex;justify-content:center}
-.v-tl .wc-line::before{content:"";position:absolute;top:0;width:2px;background:var(--u-line);bottom:-28px}
-.wline .v-tl:last-of-type .wc-line::before{bottom:calc(100% - 20px)}
-.v-tl .wc-line i{position:relative;margin-top:9px;width:10px;height:10px;border-radius:var(--r-full);background:var(--u-ink);box-shadow:0 0 0 3px var(--u-bg)}
-.v-tl.nx .wc-line i{box-shadow:0 0 0 3px var(--u-accent2)}
-.v-tl.live .wc-line i{box-shadow:0 0 0 3px var(--u-live2)}
-.v-tl .wc-img{grid-area:img;align-self:start;position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;overflow:hidden;background:var(--u-soft);cursor:pointer;border:2px solid var(--k);border-radius:var(--r-m)}
-.wc-imgi{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-.wc-imgi:not([src]){visibility:hidden}
 .wc-noimg{position:absolute;inset:0;display:grid;place-items:center;color:var(--u-strong)}
 .wc-noimg svg{width:30px;height:30px}
-.v-tl .wc-body{grid-area:body;min-width:0;min-height:135px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:0}
-.v-tl .wc-main{gap:5px}
-.v-tl .wc-tags{flex-wrap:wrap;row-gap:4px}
-.v-tl .wc-ttl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--fd);font-weight:400;font-size:var(--fs-l);line-height:var(--lh-h)}
-.v-tl .wc-ep{font-size:var(--fs-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wc-foot2{display:flex;align-items:center;gap:10px;min-height:32px}
-.wc-foot2 .wc-tags{flex:1;min-width:0}
-/* 「✓ ○話を見た」：ほかの小さいボタンと同じ高さ */
-.wcard.v-tl .wc-tick.u-btn{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 11px 0 9px;font-size:var(--fs-s);border:2px solid var(--k);background:var(--pop);color:var(--onpop);font-weight:900;border-radius:var(--r-full);box-shadow:none}
-.wc-tick .ck{width:14px;height:14px;flex:none}
 /* 指で押す端末（スマホ・iPad）：「見た」は押しやすい高さ44px。スマホはカードの下に幅いっぱい（配信サイトはその上の1行） */
-@media (max-width:899px),(pointer:coarse){
-  .wcard.v-tl .wc-tick.u-btn{justify-content:center;gap:6px;height:var(--h-l);padding:0 16px;font-size:var(--fs-base);border-radius:var(--r-l)}
-  .wc-tick .ck{width:18px;height:18px}
-  .dhead .dtop .pill.dst{padding:0 10px;font-size:var(--fs-m)}
-}
-@media (max-width:600px){
-  .wc-foot2{flex-direction:column;align-items:stretch;gap:8px}
-  .wcard.v-tl .wc-tick.u-btn{margin-left:0}
-}
-.wline .v-tl:first-of-type .wc-line::before{top:14px}
-.wline{display:flex;flex-direction:column;margin-top:4px}
-@media (min-width:900px){
-  .wcard.v-tl{grid-template-columns:80px 20px 120px minmax(0,1fr);grid-template-areas:"time line img body";column-gap:16px;padding-bottom:34px!important}
-  .v-tl .wc-line i{margin-top:13px;width:14px;height:14px;box-shadow:0 0 0 4px var(--u-bg)}
-  .v-tl.nx .wc-line i{box-shadow:0 0 0 4px var(--u-accent2)}
-  .v-tl.live .wc-line i{box-shadow:0 0 0 4px var(--u-live2)}
-  .v-tl .wc-line::before{bottom:-34px}
-  .wline .v-tl:last-of-type .wc-line::before{bottom:calc(100% - 26px)}
-  .wline .v-tl:first-of-type .wc-line::before{top:20px}
-  .v-tl{padding-bottom:22px!important}
-  .v-tl .wc-body{height:180px;min-height:0;padding:0;overflow:hidden}
-  .v-tl .wc-img{width:120px;height:180px;aspect-ratio:auto}
-  .v-tl .wc-ttl{font-size:var(--fs-xl)}
-  .wline .v-tl:last-of-type{padding-bottom:0!important}
-  .v-tl .wc-tags{flex-wrap:nowrap;overflow:hidden}
-}
+@media (max-width:899px),(pointer:coarse){.dhead .dtop .pill.dst{padding:0 10px;font-size:var(--fs-m)}}
 /* ===== リスト／グリッドの切り替え・グリッド表示 ===== */
 .vtog{display:inline-flex;gap:2px;background:var(--u-chip);border:2px solid var(--k);border-radius:var(--r-m);padding:2px;margin-left:auto;flex:none}
 .vtog button{display:grid;place-items:center;width:32px;height:var(--h-chip);border:0;border-radius:calc(var(--r-m) - 2px);background:transparent;color:var(--u-sub);cursor:pointer;padding:0;position:relative}
@@ -1939,7 +1796,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .alx-res{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .ygrid .pimg{aspect-ratio:16/9}
-.v-tl .wc-tags>*{flex:none}
 /* スマホ：ライブラリ・YouTubeの一覧の行には画像を出さない（画像の前の見え方。PCは出す） */
 @media (max-width:599px){.row.thr .slot,.row.thr.yrow .slot{grid-template-columns:48px minmax(0,1fr) auto!important;align-items:start}}
 /* 作品の詳細：縦の画像（見出しのポスター。押すと拡大） */
@@ -2259,9 +2115,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .dmeta .kind,.dmeta .dmt{border:1px solid var(--k2)}
 .dmeta .pill.dst,.dmeta button.dmt{border:2px solid var(--k2)}
 /* --- 番組表のカード --- */
-/* カード：画像と情報をひとつの枠で囲む（枠は時刻・線の右の2列にまたがる飾り） */
-.wcard.v-tl::before{content:"";grid-column:3/5;grid-row:1;margin:-8px;border-radius:var(--r-card);pointer-events:none;background:var(--u-surface);border:2px solid var(--k);box-shadow:none}
-.v-tl .wc-img,.v-tl .wc-body{position:relative;z-index:1}
 /* --- ライブラリ・コレクションの上：大きな文字のタブ（選んでいるタブだけ大きく、件数はアクセント色の数字） --- */
 .gtabs{position:relative;display:flex;align-items:baseline;gap:4px 18px;overflow-x:auto;scrollbar-width:none;margin:6px -16px 0;padding:0 16px 2px}
 .gtabs::-webkit-scrollbar{display:none}
@@ -2310,7 +2163,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
    カードはライブラリと同じ .pcell。番組表だけ：画像の下の文字の段に時刻と放送済みで見ていない話数（.k7b「未 N話」）・右上に NEXT／ON AIR・左上に見た話数／全話数（.k7n）。
    来クールの表（.nc-pc）も同じ横幅で、月〜日と未定の8列（カードは season.css の .ncg） --- */
 .wk7{display:block;margin-top:16px}
-.wk7p~.wday,#wkhd~.wtabs{display:none}
+#wkhd~.wtabs{display:none}
 /* 来クール・今週の表は1列が狭いので、PCでもスマホと同じ文字の大きさ（PCで大きくすると札や作品名が折り返す） */
 :is(.nc-pc .k7g,.wk7p .k7g,.wk7p .k7mg){--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px}
 .k7g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:start}
@@ -2662,8 +2515,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
   .dnote .ich .iser-go{padding:0 8px;font-size:var(--fs-xs)}
 }
 /* ===== 小さな部品（シリーズの達成率の円・読み込み中の骨組み・通知）。動きの演出は入れない（読み込み中のきらめきだけ） ===== */
-/* 05. 番組表の「見た」ボタン：押したら色だけ変わる（弾み・線を描く動きはなし） */
-.wc-tick.is-chk{background:var(--seen)}
 /* 08. 起動時の読み込み画面（アイコンと「読み込み中」だけ。アイコンがゆっくり明滅するだけの軽い動き）と、画像の読み込み中のきらめき（3回で止める） */
 @keyframes skelShimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
 @keyframes ldPulse{50%{opacity:.45}}

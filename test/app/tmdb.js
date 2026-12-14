@@ -196,5 +196,13 @@
     });
   }
 
-  globalThis.TM = { search, detail, splitSeason, upcoming, hasKey: () => !!key() };
+  /* 小窓のPV（YouTube の予告編。日本語がなければ英語） */
+  async function more(id) {
+    const [type, n] = String(id).split(":");
+    const pick = l => (l || []).filter(v => v.site === "YouTube" && /Trailer|Teaser/.test(v.type)).sort((a, b) => (b.type === "Trailer") - (a.type === "Trailer"))[0];
+    const v = pick((await get(`/${type}/${n}/videos`)).results) || pick((await get(`/${type}/${n}/videos`, { language: "en-US" })).results);
+    return { tr: v ? { id: v.key, site: "youtube", th: "" } : null };
+  }
+
+  globalThis.TM = { search, detail, splitSeason, upcoming, more, hasKey: () => !!key() };
 })();

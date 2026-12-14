@@ -3,10 +3,6 @@
    ・タブ＝保存した検索（ジャンルごと。マスタ master.tabs に保存して端末をまたいで同じ。最初は1つもない）
    ・絞り込み・検索の箱：検索窓と、項目ごとのプルダウン（複数選べる。押したらすぐ一覧に反映）
    ・ライブラリはシリーズを1つにまとめて表示（リストは行、グリッドは重なったカード） */
-const qNowCour = () => {
-  const d = new Date();
-  return d.getFullYear() + SEASONS[Math.floor(d.getMonth() / 3)];
-};
 /* ---------- タブ（ジャンルごとに別々。マスタ master.tabs に保存して端末をまたいで同じ。最初は1つもない） ----------
    ライブラリのタブに入るもの：絞り込み（TAB_F）・検索の文字・並び順・グループ・シリーズの表示。グリッド／リストは入れない */
 const TAB_F = ["sf", "era", "type", "cour", "series", "vod", "slot", "missOnly", "missKey", "sub", "q"];
