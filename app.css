@@ -166,7 +166,7 @@ html[data-theme="dark"] .fhead .fchip.s-未視聴,html[data-theme="dark"] .fhead
 .u-app .lhq{position:relative;display:flex;align-items:center;margin-top:12px;padding:6px 8px 0 12px;border:2px solid var(--k2);border-bottom:0;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--u-surface);color:var(--u-sub)}
 .u-app .lhq input{flex:1;min-width:0;height:40px;padding:0 8px;border:0;background:none;box-shadow:none;color:var(--u-ink);font-size:var(--fs-l);outline:none}
 .lhqx{flex:none;width:44px;height:44px;border:0;background:none;color:var(--u-sub);font:700 var(--fs-base) var(--u-f);cursor:pointer}
-.u-app .lhpan{border:2px solid var(--k2);border-top:1px dashed var(--u-line);border-radius:0 0 var(--r-l) var(--r-l);background:var(--u-surface);margin-bottom:6px}
+.u-app .lhpan{padding:6px 12px 12px;border:2px solid var(--k2);border-top:1px dashed var(--u-line);border-radius:0 0 var(--r-l) var(--r-l);background:var(--u-surface);margin-bottom:6px}
 /* 「表示」メニュー：アイコン付きの切り替えボタン */
 @media (hover:hover){
   .vm-seg:not(.on):hover{background:var(--u-soft);color:var(--u-ink)}
@@ -237,11 +237,9 @@ html.qeopen,html.fdopen{overflow:hidden}
 .vsg.on{background:var(--pop);color:var(--onpop)}
 /* ===== 5回目 ===== */
 /* タブ：横にずらさず、入りきらないときは折り返す（つまんで動かせないように） */
-.vtabs{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px;padding:0 0 10px;border-bottom:2px solid var(--u-line);overflow:visible}
-.vt{flex:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;max-width:100%}
+.vtabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding:0 0 12px;border-bottom:2px solid var(--u-line);overflow:visible}
+.vt{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;max-width:100%;padding:0 12px;border-radius:var(--r-full);color:var(--u-ink);font:700 var(--fs-s)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap}
 .vt span{overflow:hidden;text-overflow:ellipsis}
-.vt.vtadd,.vt.vtedit{justify-content:center;border-style:dashed;background:none}
-.vt.vtedit{border-style:solid}
 .vtdot{display:inline-block;flex:none;width:8px;height:8px;border-radius:var(--r-full);background:var(--u-accent)}
 .vt.on .vtdot{box-shadow:0 0 0 2px var(--u-bg)}
 .vtdot.off{visibility:hidden}
@@ -327,7 +325,6 @@ html.qeopen,html.fdopen{overflow:hidden}
 .fd-row.fd-all{border-bottom:1px solid var(--u-line);border-radius:var(--r-m) var(--r-m) 0 0;margin-bottom:4px}
 .fd-row.fd-all.on{background:var(--u-soft)}
 .u-app .lhopt .lhclr,.lhopt .lhclr{flex:none;margin-left:auto;min-height:40px;padding:0 6px;border:0;background:none;color:var(--u-acct);font:700 var(--fs-s) var(--u-f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.u-app .lhpan{padding:6px 12px 12px}
 .fdc{display:inline-flex;align-items:center;max-width:100%;padding-left:8px;border:1px solid var(--u-strong);border-radius:var(--r-s);background:var(--u-chip);font:700 var(--fs-s)/var(--lh-1) var(--u-f);color:var(--u-ink);flex:0 1 auto;min-width:0}
 .fdcs.fit .fdc{flex:none;max-width:none}
 .fdall{color:var(--u-ink)}
@@ -339,7 +336,7 @@ html.qeopen,html.fdopen{overflow:hidden}
 .lhsec+.lhgrid{margin-top:6px}
 .lhgrid+.lhsec{margin-top:16px;padding-top:12px;border-top:1px dashed var(--u-line)}
 /* 見出しのすべて閉じる／開く：タブの並びの右端 */
-.vtabs .gall{display:inline-flex;align-items:center;gap:4px;margin-left:auto;border-radius:var(--r-full);background:none;color:var(--u-sub);font:700 var(--fs-s)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap}
+.vtabs .gall{position:relative;display:inline-flex;align-items:center;gap:4px;height:32px;margin-left:auto;padding:0 12px 0 10px;border:2px solid var(--k2);border-radius:var(--r-full);background:none;color:var(--u-sub);font:700 var(--fs-s)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap}
 @media (hover:hover){
   .vt:not(.on):hover{border-color:var(--k);background:var(--u-soft);color:var(--u-ink)}
   .u-btn:not(:disabled):not(.pri):not(.txt):hover{border-color:var(--u-accent)}
@@ -353,15 +350,12 @@ html.qeopen,html.fdopen{overflow:hidden}
   .vtabs .gall span{display:none}
 }
 /* ===== 8回目：タブのボタンは「次に見る」の種類のボタンと同じ大きさ・形 ===== */
-.vtabs{gap:6px;padding-bottom:12px}
-.vt{position:relative;height:32px;padding:0 12px;border-radius:var(--r-full);color:var(--u-ink);font:700 var(--fs-s)/var(--lh-1) var(--u-f)}
 .vt::after,.vtabs .gall::after,.aln-seg button::after,.alr-clr::after{content:"";position:absolute;inset:-7px -3px}
 .vt.on{border-color:var(--k);background:var(--pop);color:var(--onpop);font-weight:700}
-.vt.vtadd,.vt.vtedit{width:32px;padding:0}
-.vt.vtadd{border-style:dashed;border-color:var(--k2);background:none}
-.vt.vtedit{border-color:transparent;background:none}
+.vt.vtadd,.vt.vtedit{justify-content:center;width:32px;padding:0;background:none}
+.vt.vtadd{border-style:dashed;border-color:var(--k2)}
+.vt.vtedit{border-style:solid;border-color:transparent}
 .vt.vtadd svg,.vt.vtedit svg{width:15px;height:15px}
-.vtabs .gall{position:relative;height:32px;padding:0 12px 0 10px;border:2px solid var(--k2);font-size:var(--fs-s)}
 @media (max-width:600px){.vtabs .gall{flex:none;justify-content:center;width:32px;padding:0}}
 @media (min-width:1000px){
   .vt{padding:0 14px;font-size:var(--fs-m)}
@@ -494,7 +488,7 @@ html.qeopen,html.fdopen{overflow:hidden}
 .u-app .totop.hide{opacity:0;transform:translateY(10px);pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.u-app .totop{transition:opacity .2s,transform .2s}}
 /* ===== 通知（U.toast）。下からの位置は、アプリ側で body に --u-toast-b を指定して変える ===== */
-.u-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u-toast-b,20px) + env(safe-area-inset-bottom,0px));z-index:70;width:max-content;max-width:min(calc(100% - 32px),520px);background:var(--u-ink);color:var(--u-surface);border-radius:var(--r-m);padding:10px 16px;font:var(--fs-m)/var(--lh-b) var(--u-f)}
+.u-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u-toast-b,20px) + env(safe-area-inset-bottom,0px));z-index:70;width:max-content;max-width:min(calc(100% - 32px),520px);background:var(--u-ink);color:var(--u-surface);border:2px solid var(--k);border-radius:var(--r-m);padding:10px 16px;font:var(--fs-m)/var(--lh-b) var(--u-f)}
 /* 通知が下のボタンに重なっても押せるように、通知は押せない（取り消しボタン付きの通知だけ押せる） */
 .u-toast:not(.undo){pointer-events:none}
 .u-toast b{font-family:var(--u-f);font-variant-numeric:tabular-nums}
@@ -590,7 +584,8 @@ main{padding-top:24px;padding-bottom:20px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
 .empty{padding:28px 16px;text-align:center;color:var(--u-sub);font-size:var(--fs-base)}
 .more{width:100%;margin-top:10px}
-.scrim{position:fixed;inset:0;z-index:20;touch-action:none;background:var(--u-scrim)}
+/* 暗転幕：画面の端（スクロールバーの所も）まで隙間なく覆う */
+.scrim{position:fixed;inset:-32px;z-index:20;width:calc(100vw + 64px);height:calc(100vh + 64px);touch-action:none;background:var(--u-scrim)}
 .sheet{position:fixed;z-index:21;background:var(--u-surface);overflow:hidden auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
 @media (min-width:700px){.fgrid .full{grid-column:1/-1}}
 .sheet h3{font-family:var(--u-f);font-weight:700;font-size:var(--fs-xl);line-height:var(--lh-h);margin:4px 0 6px;text-wrap:balance}
@@ -1242,7 +1237,7 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .count:empty{display:none}
 /* 絞り込みシート：スマホは下から、PCは右のパネル */
 .fsh-scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4)}
-.fsh{position:fixed;left:0;right:0;bottom:0;z-index:61;display:flex;flex-direction:column;max-height:86vh;background:var(--u-surface);color:var(--u-ink);border-top:1px solid var(--u-line);padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden}
+.fsh{position:fixed;left:0;right:0;bottom:0;z-index:61;display:flex;flex-direction:column;max-height:86vh;background:var(--u-surface);color:var(--u-ink);border:2px solid var(--k);border-radius:var(--r-card);padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden}
 .fsh-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 0 6px}
 .fsh-row{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px 0 18px;border:0;background:none;color:var(--u-ink);font:inherit;font-size:var(--fs-l);text-align:left;cursor:pointer}
 .fsh-row:hover,.fsh-row:focus-visible{background:var(--u-soft);outline:none}
@@ -1286,7 +1281,7 @@ button.setrow:hover{background:var(--u-soft)}
 /* 設定の画面：番組表・ライブラリと同じ1つの画面。見出しは .whd（画面の見出し） */
 .setpage .mlist{max-height:none}
 /* 選択肢の一覧のあとの「追加」の欄は、画面の下（スマホはドックの上）に止めておく */
-.setpage .sernew.madd2{position:sticky;bottom:var(--dockh,0px);z-index:3;margin-top:0;padding-top:10px;background:var(--u-bg)}
+.setpage .sernew.madd2{position:sticky;bottom:var(--dockh,0px);z-index:3;align-items:center;margin-top:0;padding-top:10px;padding-bottom:14px;background:var(--u-bg)}
 /* --- 2026-11-17 午前の手直し --- */
 /* 見出しの行全体で開け閉め（件数も右端のボタンの中） */
 .ghd .gtog{flex:1;min-width:0}
@@ -1321,14 +1316,14 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 @media (min-width:900px){
   html.fshopen,html.fshopen body{overflow:hidden}
   .fsh-scrim{background:rgba(0,0,0,.12)}
-  .fsh{left:auto;top:auto;right:auto;bottom:auto;max-height:calc(100vh - 140px);height:auto;border:2px solid var(--k)!important;border-radius:var(--r-card);width:min(760px,calc(100vw - 32px))}
+  .fsh{left:auto;top:auto;right:auto;bottom:auto;max-height:calc(100vh - 140px);height:auto;width:min(760px,calc(100vw - 32px))}
   .fsh.in{animation:fdrop .14s ease-out}
 }
 /* 設定のシリーズ：一覧の中でスクロール（行は伸ばさず上詰め） */
 .mlist.slist{align-content:start;grid-auto-rows:min-content;background:var(--u-surface);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 /* スマホも絞り込み・保存フィルタはボタンのすぐ下に出す（PCと同じ形） */
 @media (max-width:899px){
-  .fsh{left:8px;right:8px;bottom:auto;border:2px solid var(--k);border-radius:var(--r-card);padding-bottom:0}
+  .fsh{left:8px;right:8px;bottom:auto;padding-bottom:0}
   .fsh.in{animation:fdrop .14s ease-out}
   .fsh-scrim{background:rgba(0,0,0,.25)}
   .fsdrop.fpop{z-index:61;max-height:70vh;overflow:auto}
@@ -2070,7 +2065,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 }
 /* --- 作品の詳細：ポスターを上の段（前後・編集・✕）と同じ高さまで上げる。上の段はスクロールするまで透明（YouTubeは横長の画像なので今のまま） --- */
 .dhx:not(.yhx){margin-top:calc(-1 * var(--dhh,0px))}
-.dhx:not(.yhx) .dtc{padding-top:calc(var(--dhh,0px) - 2px)}
+.dhx:not(.yhx) .dtc{padding-top:calc(var(--dhh,0px) - 2px);padding-bottom:2px}
 .sheet:not(.form):has(.dhx:not(.yhx)):not(.scrolled) .dhead{background:transparent}
 .sheet:not(.form):has(.dhx:not(.yhx)) .dhead{pointer-events:none}
 .sheet:not(.form):has(.dhx:not(.yhx)) .dhead button{pointer-events:auto}
@@ -2105,13 +2100,9 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* ===== 全体の見た目・枠・上下余白バランスの統一 ===== */
 /* ボタン・札・切り替え・プルダウンの文字を上下ど真ん中にそろえる */
 .u-btn,.u-chip,.u-seg>button{line-height:var(--lh-1);align-items:center}
-/* 枠の形を統一（ポップアップ・絞り込み・プルダウン） */
-.fsh{border:2px solid var(--k);border-radius:var(--r-card)}
 /* ポップアップ内の上下余白バランスをそろえる */
 .sheet .wrap{padding-top:14px;padding-bottom:18px}
 .sheet.form .wrap{padding-bottom:0}
-/* 暗転幕がスクロールバー領域の右端まで隙間なく覆うように */
-.scrim{top:-32px;left:-32px;right:-32px;bottom:-32px;width:calc(100vw + 64px);height:calc(100vh + 64px)}
 /* 「編へ移動」プルダウンの矢印を1本に統一 */
 select#arcJump{cursor:pointer;padding-right:28px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;-webkit-appearance:none;appearance:none;background:var(--u-chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center!important}
 /* スマホ詳細：上のステータス札とポスター左上の角が重ならないように上の段の下に配置 */
@@ -2341,8 +2332,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .skel-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:60vh;color:var(--u-sub);font:700 var(--fs-m)/var(--lh-1) var(--u-f)}
 .skel-wrap img{width:72px;height:72px;border:2px solid var(--k);border-radius:var(--r-card);animation:ldPulse 1.6s ease-in-out infinite}
 .pimg:has(.pimgi:not([src])),.thb:has(img:not([src])){background:linear-gradient(90deg,var(--u-soft) 25%,var(--u-surface) 50%,var(--u-soft) 75%);background-size:200% 100%;animation:skelShimmer 1.4s ease-in-out 3}
-/* 09. トースト通知（動きはなし。そのまま出す） */
-.u-toast{border:2px solid var(--k)}
 /* スマホ・iPad：通知は画面の上に出す（下だとメニューや詳細の下のボタンに重なるため） */
 @media (max-width:899px){.u-toast{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto}}
 /* ===== 主題歌タブ（案C：種類タブ集中型・編集＆詳細共通） ===== */
@@ -2408,7 +2397,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .seracc-n{flex:none;font-family:var(--u-f);font-size:var(--fs-xs);font-weight:700;color:var(--u-sub);font-variant-numeric:tabular-nums}
 .seracc .serbox{padding:8px 2px 2px}
 .dd-l em.dd-cat{background:var(--pop2);color:var(--u-ink);border:1px solid var(--u-strong)}
-.setpage .sernew.madd2{align-items:center;padding-bottom:14px}
 .setpage .sernew.madd2 button{height:var(--h-in)}
 /* 丸枠モーダル・リストのスクロールバーが角丸からはみ出さないよう細身＆上下余白付きに統一 */
 .sheet,.mlist,.fsh-body,.dd-list,.sp-list,.serbox{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--u-sub) 38%,transparent) transparent}
@@ -2444,7 +2432,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .dnote .ilnk .dtb.vod .dtb-lg{width:18px;height:18px}
 .dnote .ilnk .dtb.vod .dtb-lg .lgi{width:14px;height:14px}
 .dhx:not(.yhx) .dhrow{display:block}
-.dhx:not(.yhx) .dtc{padding-bottom:2px}
 /* ジャンルを選ぶメニュー：アニメ〜YouTube と シリーズ・おすすめ の間の線 */
 .gp-sep{height:2px;margin:6px 8px;background:var(--u-line)}
 /* スマホ：見出しの行の右端の設定（PCは左のレールの下）。見出しの右に置いていたもの（来クールの切り替え・おすすめの切り替え）は2段目へ */
