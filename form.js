@@ -1046,12 +1046,10 @@ SORT_DONE.sg = () => {
   redrawForm();
 };
 
-/* 作品の編集：開始日を未来日にしたら⚠を消す（fup。入力中の欄は描き直さない） */
 document.addEventListener("input", e => {
+  /* 作品の編集：開始日を未来日にしたら⚠を消す（fup。入力中の欄は描き直さない） */
   if (form && e.target && e.target.id === "f-from") $("#titleF")?.classList.toggle("fup", upcoming({ from: e.target.value }));
-});
-/* 作品の編集：ずれのアラート（配信URLなど）が出ている欄は、文字を入れたら消す */
-document.addEventListener("input", e => {
+  /* 作品の編集：ずれのアラート（配信URLなど）が出ている欄は、文字を入れたら消す */
   const fl = e.target && e.target.closest && e.target.closest("#titleF .fmiss");
   if (fl && e.target.matches("input:not([type=checkbox])")) fl.classList.remove("fmiss");
 });

@@ -369,14 +369,6 @@ const gridCap = (t, top = "", bot = "") => `<span class="pcap">${top}<span class
    画像の左上に斜めのステータスのシール、右上に放送形態（YouTubeは投稿者） */
 const gridCell = (it, attr = "data-id", ik = it) =>
   `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${gridCap(it.t || "（タイトルなし）")}</span></button>`;
-document.addEventListener("click", e => {
-  /* シリーズのグリッド／リスト */
-  const b = e.target.closest && e.target.closest("[data-sview]");
-  if (!b) return;
-  lst.sr.view = b.dataset.sview;
-  saveLists();
-  render();
-});
 
 /* ---------- YouTube ---------- */
 /* 詳細：上に横長で大きく（YouTube は横長の画像が多いので、設定に関係なくこの形） */

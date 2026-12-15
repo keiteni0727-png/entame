@@ -231,13 +231,6 @@ function onAlClick(e) {
   if (!$("#alBox") && !e.target.closest("[data-alnote],[data-alcheck],.alsheet,#alLayer")) return false;
   return runActions(AL_FORM_ACTIONS, e) || runActions(AL_REC_ACTIONS, e) || runActions(AL_NOTE_ACTIONS, e) || runActions(AL_CHK_ACTIONS, e);
 }
-/* SERIES の行・たたむ行・お知らせの作品（押せる div）：Enter・スペースでも押せる */
-document.addEventListener("keydown", e => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('.serit[role="button"],.sersub[role="button"],.alc[role="button"],.alg[role="button"]')) {
-    e.preventDefault();
-    e.target.click();
-  }
-});
 document.addEventListener(
   "keydown",
   e => {

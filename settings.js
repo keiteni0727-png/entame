@@ -437,9 +437,6 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   if (e.target.id === "bkImgFile" && e.target.files[0]) bkImgRead(e.target.files[0]);
-});
-
-document.addEventListener("change", e => {
   if (e.target.id === "tmKey") {
     const v = e.target.value.trim();
     if (v === (master.tmdbKey || "")) return;

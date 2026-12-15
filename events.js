@@ -365,6 +365,14 @@ const enterClick = sel => (t, e) => {
   e.preventDefault();
   document.querySelector(sel)?.click();
 };
+/* ボタンではない押せるもの（SERIES の行・たたむ行・お知らせの作品・絞り込みの項目の欄）：Enter・スペースでも押せる */
+const KEY_CLICK = '.serit[role="button"],.sersub[role="button"],.alc[role="button"],.alg[role="button"],.fdf';
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(KEY_CLICK)) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
 const KEY_ACTIONS = [
   /* プルダウンを開いているとき：Escで閉じる・検索欄でEnterなら一番上の候補を選ぶ */
   [null, (t, e) => (e.key === "Escape" && ddOpen ? (e.preventDefault(), closeDD(true), true) : false)],

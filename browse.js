@@ -886,6 +886,15 @@ document.addEventListener(
   },
   true,
 );
+/* シリーズの一覧のグリッド／リストの切り替え（見出しの行の vseg） */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-sview]");
+  if (!b) return;
+  lst.sr.view = b.dataset.sview;
+  saveLists();
+  render();
+});
+/* Esc：項目のプルダウン（fd）・タブの編集（qe）・ジャンルのメニュー（gpk）を閉じる */
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (fd) {
@@ -898,13 +907,7 @@ document.addEventListener("keydown", e => {
     qeRender();
     render();
   }
-});
-/* 項目の欄は Enter・スペースでも開く */
-document.addEventListener("keydown", e => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("fdf")) {
-    e.preventDefault();
-    e.target.click();
-  }
+  if (gpk) gpClose();
 });
 /* 編集画面の中で Enter を押したら確定（フォームの送信はしない）。日本語の変換を確定する Enter では何もしない（途中で欄を離れると文字が2重に入るため） */
 document.addEventListener("keydown", e => isEnter(e) && e.target.dataset && e.target.dataset.qename != null && e.target.blur());
@@ -1022,9 +1025,6 @@ document.addEventListener(
   },
   true,
 );
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && gpk) gpClose();
-});
 /* プルダウンが出ている間は、後ろの一覧が動かないように（一覧の中だけ動かせる） */
 const fdBlock = e => {
   if (fd && !(e.target.closest && e.target.closest(".fd-list"))) e.preventDefault();
