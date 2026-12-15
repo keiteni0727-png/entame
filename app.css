@@ -107,9 +107,6 @@ html body .sheet:not(.form):has(.dhx:not(.yhx)) .dnote-tabs.dtabs::before{conten
 /* 編集画面：下のキャンセル・保存の段を、入力欄の表より手前に（スクロールすると表がボタンの上にかぶっていたため） */
 html body .sheet.form .ffoot{z-index:6}
 /* 作品の詳細：上の部分をコンパクトに（ポスター・タイトルの字・ボタンを小さく） */
-html body .dhrow{gap:14px}
-html body .dhx .dtc,html body .dhx .dtbtns{gap:6px}
-html body .dhx:not(.yhx){padding-bottom:2px}
 /* 新しい版のお知らせ（下のタブの上に出す） */
 .upd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u-toast-b,20px) + env(safe-area-inset-bottom,0px));z-index:69;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);padding:7px 7px 7px 16px;border-radius:var(--r-l);background:var(--u-ink);color:var(--u-surface);font:700 var(--fs-m)/var(--lh-h) var(--u-f)}
 .upd-bar button{border:0;border-radius:var(--r-m);background:var(--pop);color:var(--onpop);font:700 var(--fs-m)/var(--lh-1) var(--u-f);padding:9px 14px;cursor:pointer;white-space:nowrap}
@@ -245,7 +242,6 @@ html.qeopen,html.fdopen{overflow:hidden}
 @media (max-width:600px){.tdirty .tdb{margin-left:0;width:100%;justify-content:flex-end}}
 /* 箱の下：保存していない変更・条件をすべて解除 */
 .lhopt{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--u-line)}
-.u-app .lhopt .lhclr{flex:none;margin-left:auto;min-height:40px;border:0;background:none;color:var(--u-acct);text-decoration:underline;text-underline-offset:3px}
 .u-app .lhopt .lhclr:disabled{opacity:.35;text-decoration:none}
 /* グリッド／リストの切り替え */
 @media (max-width:420px){
@@ -1765,15 +1761,15 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .dmain>.dtabs::before{content:"";position:absolute;inset:4px 16px;border:2px solid var(--k);border-radius:16px;background:var(--u-chip)}
 /* --- 大きな見出し（スマホ）：左に傾けたポスター（後ろに黄色の丸）、右にラベル・タイトル・配信と公式サイトのボタン --- */
 .dhx{position:relative;display:block;margin:0 -16px;padding:14px 16px 4px}
-.dhrow{display:flex;gap:18px;align-items:flex-start}
-.dhx .dtc{display:flex;flex-direction:column;gap:7px;padding-top:2px}
+.dhrow{display:flex;gap:14px;align-items:flex-start}
+.dhx .dtc{display:flex;flex-direction:column;gap:6px;padding-top:2px}
 .dhx .dmeta{margin:0}
 .dhx .wnn{margin:0}
 .dhx h3{font-size:var(--fs-xl);line-height:var(--lh-h);margin:0}
 .dhx h3.jbrx{word-break:normal}
 .dhx h3.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* 配信・公式サイトのボタン（縦に並べる） */
-.dhx .dtbtns{flex-direction:column;margin-top:2px;gap:8px}
+.dhx .dtbtns{flex-direction:column;margin-top:2px;gap:6px}
 :is(.dhx,.ilnk,.dside-lk) .dtb.u-btn{flex:none;height:var(--h-s);border-radius:var(--r-m);font-size:var(--fs-s);font-weight:900;border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink)}
 :is(.dhx,.ilnk,.dside-lk) .dtb.vod{background:var(--kbg);color:#fff}
 :is(.dhx,.ilnk,.dside-lk) .dtb.vod .iic.ply circle{fill:#fff}
@@ -1894,7 +1890,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .ftbl .fgrid>.field>span:first-child,.ftbl .frow3>.field>span:first-child,.ftbl .field>label.field>span{white-space:normal;line-height:var(--lh-h)}
 }
 /* --- 作品の詳細：ポスターを上の段（前後・編集・✕）と同じ高さまで上げる。上の段はスクロールするまで透明（YouTubeは横長の画像なので今のまま） --- */
-.dhx:not(.yhx){margin-top:calc(-1 * var(--dhh,0px))}
+.dhx:not(.yhx){margin-top:calc(-1 * var(--dhh,0px));padding-bottom:2px}
 .dhx:not(.yhx) .dtc{padding-top:calc(var(--dhh,0px) - 2px);padding-bottom:2px}
 .sheet:not(.form):has(.dhx:not(.yhx)):not(.scrolled) .dhead{background:transparent}
 .sheet:not(.form):has(.dhx:not(.yhx)) .dhead{pointer-events:none}
