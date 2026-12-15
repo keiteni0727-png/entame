@@ -15,7 +15,7 @@ async function openPaste(it) {
   subPaste = { text: "" };
   refreshSheet();
   if (t.trim()) toast("コピーした内容を読み取れませんでした。ここに貼り付けてください");
-  if (!TOUCH) $("#spText")?.focus({ preventScroll: true });
+  pcFocus($("#spText"));
 }
 function subPasteHtml(it) {
   const p = subPaste;

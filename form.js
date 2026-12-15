@@ -528,7 +528,7 @@ function openForm(it, target, el) {
   $("#layer").innerHTML = html;
   readForm();
   form.init = JSON.stringify({ ...form, init: 0 });
-  if (!TOUCH) $("#f-t").focus({ preventScroll: true });
+  pcFocus($("#f-t"));
 }
 /* 作品の詳細の「編集」：別の窓を開かず、詳細の画面をそのまま編集画面にする（話数の編集も同じ画面の話数タブで） */
 function startFullEdit(it) {
@@ -602,7 +602,7 @@ function openInlineForm(target, el) {
   form.init = JSON.stringify({ ...form, init: 0 });
   const box = $("#formIn");
   const i = box.querySelector(".fgrid input:not([type=date]):not([type=checkbox]):not([type=file])");
-  if (i && !TOUCH) i.focus({ preventScroll: true });
+  pcFocus(i);
 }
 function closeInlineForm() {
   closeDD();
@@ -775,7 +775,6 @@ async function submitForm() {
   );
 }
 /* ポップアップ表示中は背景を固定する（共通部品 U.lock） */
-const TOUCH = U.TOUCH;
 const lockScroll = U.lock;
 let keepLock = false;
 /* 編集画面を閉じて詳細を開く：閉じても後ろの一覧の位置とスクロールの止めをそのままにする。
@@ -917,7 +916,7 @@ const FORM_ACTIONS = [
       () => {
         const c = document.querySelector(`.sg[data-sg="${sgAddK}"]`);
         if (!c) return;
-        if (!TOUCH) c.querySelector(".sg-st")?.focus({ preventScroll: true });
+        pcFocus(c.querySelector(".sg-st"));
         scrollInSheet(c, { block: "nearest" });
       },
     ),
@@ -973,7 +972,7 @@ const FORM_ACTIONS = [
       },
       () => {
         const l = document.querySelectorAll(`.sg[data-sg="${sgExK}"] .sg-xa`);
-        if (!TOUCH && l.length) l[l.length - 1].focus({ preventScroll: true });
+        pcFocus(l[l.length - 1]);
       },
     ),
   ],

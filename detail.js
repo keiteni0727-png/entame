@@ -499,7 +499,7 @@ function openDetail(id, dir, keepNav) {
   /* スクロールしたら上の段に地の色を付ける（スクロール前は透明で、ポスターが上の段の横まで上がる） */
   const sh2 = $("#layer .sheet");
   sh2.addEventListener("scroll", () => sh2.classList.toggle("scrolled", sh2.scrollTop > 4), { passive: true });
-  if (!TOUCH) $(".sheet .close").focus({ preventScroll: true });
+  pcFocus($(".sheet .close"));
 }
 /* 詳細を「基本／話数／曲／シリーズ」の付箋タブで切り替え（タブの状態はシート自体のクラスで持つ） */
 function setDTab(t) {

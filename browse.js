@@ -315,7 +315,7 @@ function fdPlace(el) {
   const r = pill.getBoundingClientRect();
   const w = Math.min(Math.max(r.width, 260), 340, innerWidth - 24);
   el.style.width = w + "px";
-  el.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + "px";
+  el.style.left = clampX(r.left, w, 12) + "px";
   const nav = !IS_PC() && document.querySelector(".tbwrap");
   const bottom = nav ? nav.getBoundingClientRect().top - 12 : innerHeight - 16;
   el.style.top = r.bottom + 6 + "px";
@@ -963,10 +963,10 @@ function gpRender() {
     gp.style.top = Math.max(8, Math.min(r.top - 8, innerHeight - gp.offsetHeight - 8)) + "px";
   } else if (gpk.from === "nav") {
     const nav = document.querySelector(".tbwrap").getBoundingClientRect();
-    gp.style.left = Math.max(12, Math.min(r.left + r.width / 2 - gp.offsetWidth / 2, innerWidth - gp.offsetWidth - 12)) + "px";
+    gp.style.left = clampX(r.left + r.width / 2 - gp.offsetWidth / 2, gp.offsetWidth, 12) + "px";
     gp.style.top = nav.top - gp.offsetHeight - 26 + "px";
   } else {
-    gp.style.left = Math.max(12, Math.min(r.left, innerWidth - gp.offsetWidth - 12)) + "px";
+    gp.style.left = clampX(r.left, gp.offsetWidth, 12) + "px";
     gp.style.top = r.bottom + 6 + "px";
   }
   (gp.querySelector(".gprow.on") || gp.querySelector(".gprow")).focus({ preventScroll: true });

@@ -443,7 +443,7 @@ const ARC_ACTIONS = [
       arcEdit.push({ name: "", a: last ? (last.b != null ? last.b + 1 : null) : 1, b: null });
       refreshSheet();
       const ins = document.querySelectorAll(".ar-nm");
-      if (!TOUCH) ins[ins.length - 1]?.focus({ preventScroll: true });
+      pcFocus(ins[ins.length - 1]);
     },
   ],
   [

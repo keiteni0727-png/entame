@@ -82,40 +82,20 @@ function ddRows(k, q = "") {
   const dot = v => (k !== "st" ? `<i class="dd-dot"${vcStyle(v)}></i>` : "");
   return none(nof) + (opts.length ? opts.map(v => row(v, esc(v), !nof && a[0] === v && a.length === 1 ? true : !nof && a.includes(v), dot(v))).join("") : "");
 }
-const ddSheetMode = U.sheetMode;
 const ddTitle = k => DD_TITLE[k];
 const ddBtnOf = k => document.querySelector(`[data-fdd="${k}"]`);
 function openDD(k, btn) {
   closeDD();
   ddOpen = k;
   btn.setAttribute("aria-expanded", "true");
-  const box = document.createElement("div");
-  box.id = "ddPop";
-  const sheet = ddSheetMode();
-  box.className = sheet ? "sheetmode" : "popmode";
-  box.innerHTML = `<div class="dd-scrim" data-ddclose="1"></div><div class="dd-box" role="dialog" aria-label="${ddTitle(k)}">
-    ${sheet ? `<div class="dd-h"><b>${ddTitle(k)}</b><span>${k === "cour" ? "選ぶと追加・外す" : "選ぶと閉じます"}</span><button type="button" class="u-btn icon close" data-ddclose="1" aria-label="閉じる">✕</button></div>` : ""}
-    ${k === "ser" || k === "slot" ? `<label class="dd-q"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ddq" type="search" autocomplete="off" placeholder="${k === "ser" ? "シリーズ名" : "放送枠"}で探す・新しく作る" aria-label="${ddTitle(k)}を探す"></label>` : ""}
-    <div class="dd-list" role="listbox" id="ddList">${ddRows(k)}</div></div>`;
-  document.body.appendChild(box);
+  const sheet = U.sheetMode();
+  const q = k === "ser" || k === "slot" ? `<label class="dd-q"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ddq" type="search" autocomplete="off" placeholder="${k === "ser" ? "シリーズ名" : "放送枠"}で探す・新しく作る" aria-label="${ddTitle(k)}を探す"></label>` : "";
+  const box = U.popBox("ddPop", sheet, "ddclose", ddTitle(k), k === "cour" ? "選ぶと追加・外す" : "選ぶと閉じます", `${q}<div class="dd-list" role="listbox" id="ddList">${ddRows(k)}</div>`);
   ddAt = Date.now();
-  if (sheet) document.documentElement.classList.add("pkopen");
+  /* クールの ▾ は小さな右端のボタンなので、一覧の右端をボタンの右端にそろえる（右へはみ出さない） */
   if (!sheet) {
-    const r = btn.getBoundingClientRect(),
-      b = box.querySelector(".dd-box");
-    const w = Math.min(Math.max(r.width, 300), 420);
-    b.style.width = w + "px";
-    /* クールの ▾ は小さな右端のボタンなので、一覧の右端をボタンの右端にそろえる（右へはみ出さない） */
-    b.style.left = Math.max(8, Math.min(k === "cour" ? r.right - w : r.left, innerWidth - w - 8)) + "px";
-    const below = innerHeight - r.bottom - 12,
-      above = r.top - 12;
-    if (below >= 260 || below >= above) {
-      b.style.top = r.bottom + 6 + "px";
-      b.style.maxHeight = Math.min(440, below) + "px";
-    } else {
-      b.style.bottom = innerHeight - r.top + 6 + "px";
-      b.style.maxHeight = Math.min(440, above) + "px";
-    }
+    const r = btn.getBoundingClientRect();
+    U.popPlace(box.querySelector(".dd-box"), r, { minW: 300, maxH: 440, need: 260, left: k === "cour" ? w => r.right - w : null });
   }
   const sel = box.querySelector(".dd-row.on");
   if (sel) sel.scrollIntoView({ block: "center" });
@@ -194,9 +174,4 @@ function onDDClick(e) {
   } else if (e.target.closest("[data-ddclose]")) closeDD(true);
   return true;
 }
-addEventListener("resize", () => ddOpen && !ddSheetMode() && !U.popKeep("#ddPop") && closeDD());
-document.addEventListener(
-  "scroll",
-  e => ddOpen && !ddSheetMode() && !(e.target.closest && e.target.closest("#ddPop")) && !(TOUCH && document.activeElement && document.activeElement.closest && document.activeElement.closest("#ddPop")) && closeDD(),
-  true,
-);
+U.popAutoClose("#ddPop", () => ddOpen, () => closeDD());

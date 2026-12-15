@@ -661,8 +661,45 @@ document.addEventListener("pointercancel", gripEnd);
     data-native を付けた select は端末標準のまま */
 U.TOUCH = matchMedia("(hover:none) and (pointer:coarse)").matches;
 U.sheetMode = () => !U.noSheet && matchMedia("(max-width:699px)").matches;
+const TOUCH = U.TOUCH;
+/* PCだけ入力欄などにカーソルを置く（スマホ・iPadは、押したときだけキーボードを出す） */
+const pcFocus = el => {
+  if (!TOUCH && el) el.focus({ preventScroll: true });
+};
+/* 左端を画面の中に収める（幅 w の箱を、左右 pad あけて） */
+const clampX = (x, w, pad) => Math.max(pad, Math.min(x, innerWidth - w - pad));
 /* 欄のすぐ下に出した一覧を、画面の大きさの変化・スクロールで閉じてよいか（スマホでキーボードが出たとき・一覧の中の欄に入力中は閉じない） */
 U.popKeep = box => U.TOUCH || !!(document.activeElement && document.activeElement.closest && document.activeElement.closest(box));
+/* 選ぶ一覧の箱（U.pick の #pkPop と、アプリ側の #ddPop で共通）。スマホは下から出るシート（見出しと ✕ 付き）、PCは欄のすぐ下。ck＝閉じるボタンの data-○○ */
+U.popBox = (id, sheet, ck, title, sub, inner) => {
+  const box = document.createElement("div");
+  box.id = id;
+  box.className = sheet ? "sheetmode" : "popmode";
+  box.innerHTML = `<div class="dd-scrim" data-${ck}="1"></div><div class="dd-box" role="dialog" aria-label="${title}">${sheet ? `<div class="dd-h"><b>${title}</b><span>${sub}</span><button type="button" class="u-btn icon close" data-${ck}="1" aria-label="閉じる">✕</button></div>` : ""}${inner}</div>`;
+  document.body.appendChild(box);
+  if (sheet) document.documentElement.classList.add("pkopen");
+  return box;
+};
+/* PC：一覧の箱を欄のすぐ下（下に場所がなければ上）に出す。r＝欄の位置、left(w)＝左端（省略で欄の左端）、need＝下にこれだけあれば下に出す */
+U.popPlace = (b, r, { minW, maxH, need, left }) => {
+  const w = Math.min(Math.max(r.width, minW), 420);
+  b.style.width = w + "px";
+  b.style.left = clampX(left ? left(w) : r.left, w, 8) + "px";
+  const below = innerHeight - r.bottom - 12,
+    above = r.top - 12;
+  if (below >= need || below >= above) {
+    b.style.top = r.bottom + 6 + "px";
+    b.style.maxHeight = Math.min(maxH, below) + "px";
+  } else {
+    b.style.bottom = innerHeight - r.top + 6 + "px";
+    b.style.maxHeight = Math.min(maxH, above) + "px";
+  }
+};
+/* PC：画面の大きさが変わったり、後ろをスクロールしたら一覧を閉じる（欄からずれるため）。sel＝一覧の箱 */
+U.popAutoClose = (sel, isOpen, close) => {
+  addEventListener("resize", () => isOpen() && !U.sheetMode() && !U.popKeep(sel) && close());
+  document.addEventListener("scroll", e => isOpen() && !U.sheetMode() && !(e.target.closest && e.target.closest(sel)) && !(U.TOUCH && document.activeElement && document.activeElement.closest && document.activeElement.closest(sel)) && close(), true);
+};
 U.IC = {
   check: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
   search: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
@@ -728,31 +765,9 @@ U.pick = (() => {
     at = Date.now();
     const tt = title(sel);
     const sheet = U.sheetMode();
-    const box = document.createElement("div");
-    box.id = "pkPop";
-    box.className = sheet ? "sheetmode" : "popmode";
-    box.innerHTML = `<div class="dd-scrim" data-pkclose="1"></div><div class="dd-box" role="dialog" aria-label="${esc(tt)}">
-      ${sheet ? `<div class="dd-h"><b>${esc(tt)}</b><span>選ぶと閉じます</span><button type="button" class="u-btn icon close" data-pkclose="1" aria-label="閉じる">✕</button></div>` : ""}
-      <div class="dd-list" role="listbox" id="pkList">${rows()}</div></div>`;
-    document.body.appendChild(box);
-    if (sheet) document.documentElement.classList.add("pkopen");
-    else {
-      /* PC：欄のすぐ下（下に場所がなければ上）に出す */
-      const r = sel.getBoundingClientRect(),
-        b = box.querySelector(".dd-box");
-      const w = Math.min(Math.max(r.width, 220), 420);
-      b.style.width = w + "px";
-      b.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
-      const below = innerHeight - r.bottom - 12,
-        above = r.top - 12;
-      if (below >= 240 || below >= above) {
-        b.style.top = r.bottom + 6 + "px";
-        b.style.maxHeight = Math.min(420, below) + "px";
-      } else {
-        b.style.bottom = innerHeight - r.top + 6 + "px";
-        b.style.maxHeight = Math.min(420, above) + "px";
-      }
-    }
+    const box = U.popBox("pkPop", sheet, "pkclose", esc(tt), "選ぶと閉じます", `<div class="dd-list" role="listbox" id="pkList">${rows()}</div>`);
+    /* PC：欄のすぐ下（下に場所がなければ上）に出す */
+    if (!sheet) U.popPlace(box.querySelector(".dd-box"), sel.getBoundingClientRect(), { minW: 220, maxH: 420, need: 240 });
     const on = box.querySelector(".dd-row.on");
     if (on) on.scrollIntoView({ block: "center" });
     if (!U.TOUCH) (on || box.querySelector(".dd-row"))?.focus();
@@ -851,8 +866,7 @@ U.pick = (() => {
     true,
   );
   /* PC：画面の大きさが変わったり、後ろをスクロールしたら閉じる（欄からずれるため） */
-  addEventListener("resize", () => cur && !U.sheetMode() && !U.popKeep("#pkPop") && close());
-  document.addEventListener("scroll", e => cur && !U.sheetMode() && !(e.target.closest && e.target.closest("#pkPop")) && !(U.TOUCH && document.activeElement && document.activeElement.closest && document.activeElement.closest("#pkPop")) && close(), true);
+  U.popAutoClose("#pkPop", () => cur, close);
   api.close = close;
   api.isOpen = () => !!cur;
   return api;

@@ -238,8 +238,8 @@ function ytOpenForm(x, target) {
   if (target && document.getElementById(target)) {
     const el = document.getElementById(target);
     scrollInSheet(el, { block: "center" });
-    if (!TOUCH) el.focus({ preventScroll: true });
-  } else if (!TOUCH) $("#y-t").focus({ preventScroll: true });
+    pcFocus(el);
+  } else pcFocus($("#y-t"));
 }
 /* 詳細の中で編集：カードの「編集」はそのカードの場所がそのまま編集画面に、未入力アラートの項目は見出しのすぐ下に出す */
 function ytOpenInline(target) {
@@ -260,7 +260,7 @@ function ytOpenInline(target) {
   inn.querySelectorAll(".dnav").forEach(b => (b.disabled = true));
   const box = $("#ytFormIn");
   const i = box.querySelector(".fgrid.only input:not([type=checkbox])");
-  if (i && !TOUCH) i.focus({ preventScroll: true });
+  pcFocus(i);
 }
 /* 詳細の中の編集をやめる（取り消し） */
 function ytCloseInline() {
