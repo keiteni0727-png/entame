@@ -1018,7 +1018,7 @@ const state = Object.assign(
     fm: {},
   },
   ls.get(K_UI) || {},
-  { q: "", limit: 200, fOpen: "", fSub: "", qOpen: false, xser: false },
+  { q: "", limit: 200, xser: false },
 );
 /* 端末に覚えた表示状態のうち、今は無い値は外す */
 const arrOf = v => (Array.isArray(v) ? v : v && v !== "すべて" ? [v] : []);
@@ -1221,14 +1221,12 @@ function saveNoteHtml() {
 }
 function updateSaveNote() {
   const h = saveNoteHtml();
-  ["#saveNote", "#sbSave"].forEach(q => {
-    const n = $(q);
-    /* 中身が同じなら書き換えない（_h は view.js の putNav と同じ控え） */
-    if (n && n._h !== h) {
-      n._h = h;
-      n.innerHTML = h;
-    }
-  });
+  const n = $("#sbSave");
+  /* 中身が同じなら書き換えない（_h は view.js の putNav と同じ控え） */
+  if (n && n._h !== h) {
+    n._h = h;
+    n.innerHTML = h;
+  }
 }
 function removeDoc(col, id) {
   lastAt = Date.now();

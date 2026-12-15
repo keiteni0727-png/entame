@@ -22,17 +22,6 @@ const NAV_ACTIONS = [
       go();
     },
   ],
-  /* ライブラリの上のタブ（アニメ・ドラマ…・シリーズ・おすすめ） */
-  [
-    "[data-mode]",
-    el => {
-      const m = el.dataset.mode;
-      const wasX = leaveXser();
-      if (!wasX && state.mode === m) return scrollTo({ top: 0, behavior: "smooth" });
-      setMode(m);
-      go();
-    },
-  ],
   /* 見出しの開閉・すべて開く／閉じる */
   [
     "[data-gtog]",
@@ -52,26 +41,6 @@ const NAV_ACTIONS = [
     },
   ],
 ];
-/* フィルタ・ソートの折りたたみは、外を押したら閉じる */
-function closeDropdownOnOutsideClick(e) {
-  if (e.target.closest(".fsdrop,.fsbar,.frow,.fbar,.fsh,.fsum,#layer,#subPop,.u-toast") || !e.target.isConnected) return false;
-  if (state.mode === "sr" && lui.fp) {
-    lui.fp = "";
-    lui.fSub = "";
-  } else if (state.mode === "yt" && yst.fp) {
-    yst.fp = "";
-    yst.fSub = "";
-    saveYtUI();
-  } else if (state.mode !== "yt" && state.fOpen) {
-    state.fOpen = "";
-    state.fSub = "";
-    state.svMode = "";
-    state.svName = null;
-    saveUI();
-  } else return false;
-  render();
-  return true;
-}
 /* サブタイトル入力の小さな画面 */
 function onSubPopClick(e) {
   if (!e.target.closest("#subPop")) return false;
@@ -128,14 +97,11 @@ const CLICK_HANDLERS = [
   e => runActions(SHELL_ACTIONS, e),
   onSettingsClick,
   e => runActions(NAV_ACTIONS, e),
-  closeDropdownOnOutsideClick,
-  e => state.mode !== "yt" && runActions(SHEET_ACTIONS, e),
   onSubPopClick,
   e => state.mode === "yt" && runActions(YT_ACTIONS, e),
   e => (state.mode === "sr" || state.xser) && runActions(LIST_ACTIONS, e),
   e => runActions(ROW_ACTIONS, e),
-  e => state.mode !== "yt" && runActions(SAVED_FILTER_ACTIONS, e),
-  e => runActions(FILTER_ACTIONS, e),
+  e => runActions(SERIES_GO_ACTIONS, e),
   onTitleFormClick,
   onDetailClick,
   e => runActions(COMMON_ACTIONS, e),
@@ -155,7 +121,7 @@ const updSched = () => {
   if (h) h.innerHTML = schedText();
 };
 document.addEventListener("submit", e => {
-  const f = { svF: svSubmit, ytF: ytSubmit, titleF: submitForm }[e.target.id];
+  const f = { ytF: ytSubmit, titleF: submitForm }[e.target.id];
   if (!f) return;
   e.preventDefault();
   f();
@@ -210,24 +176,6 @@ const CHANGE_ACTIONS = [
       if (sh && h) {
         sh.scrollTop += h.getBoundingClientRect().top - sh.getBoundingClientRect().top - stickH(sh) - 8;
       }
-    },
-  ],
-  /* 保存したフィルタの名前を変更 */
-  [
-    "[data-svren]",
-    t => {
-      const id = t.dataset.svren,
-        name = t.value.trim();
-      const f = svList().find(x => x.id === id);
-      if (!f) return;
-      if (!name || svList().some(x => x.id !== id && x.name === name)) {
-        t.value = f.name;
-        return toast(name ? `「${name}」はすでにあります` : "名前を入れてください");
-      }
-      if (name === f.name) return;
-      setSv(svList().map(x => (x.id === id ? { ...x, name } : x)));
-      render();
-      toast("名前を変更しました");
     },
   ],
   /* 編集画面：開始日（放送クールの候補が変わる）・「なし」・曲の種類（その種類の区切りへ移す）・クールの年 */
@@ -301,7 +249,6 @@ const CHANGE_ACTIONS = [
 document.addEventListener("change", e => runInputs(CHANGE_ACTIONS, e));
 /* 1文字打つごと */
 const INPUT_ACTIONS = [
-  ["#svName", t => void (state.svName = t.value)],
   [
     "#f-time,#f-from",
     t => {
@@ -324,13 +271,6 @@ const INPUT_ACTIONS = [
     t => {
       if (!subPaste) return false;
       subPaste.text = t.value;
-    },
-  ],
-  [
-    "#seriesQ",
-    t => {
-      const b = $("#serSug");
-      if (b) b.innerHTML = seriesSugHtml(t.value);
     },
   ],
   [
@@ -381,7 +321,7 @@ document.addEventListener("change", e => {
 });
 /* 検索窓の共通の動き：set＝入れた文字を覚える、run＝少し待って描き直す、clear＝消して閉じる（キャンセル・Esc） */
 const SEARCHES = {
-  q: { set: v => ((state.q = v), (state.limit = 200)), run: () => searchSoon(), clear: () => ($("[data-lhqx]") || $("[data-qtog='0']"))?.click() },
+  q: { set: v => ((state.q = v), (state.limit = 200)), run: () => searchSoon(), clear: () => $("[data-lhqx]")?.click() },
   ytq: { set: v => (yst.q = v), run: () => searchSoon(), clear: () => $("[data-lhqx]")?.click() },
   lq: { set: v => ((lui.q = v), (state.limit = 200)), run: () => searchSoon(), clear: () => $("[data-lhqx]")?.click() },
   mq: { set: v => (setQ = v), run: () => searchSoon(() => refreshSettings(false)), clear: () => $("[data-mqclr]")?.click() },
@@ -436,32 +376,11 @@ const KEY_ACTIONS = [
   /* プルダウンを開いているとき：Escで閉じる・検索欄でEnterなら一番上の候補を選ぶ */
   [null, (t, e) => (e.key === "Escape" && ddOpen ? (e.preventDefault(), closeDD(true), true) : false)],
   ["#ddq", enterClick("#ddList [data-ddpick],#ddList [data-ddsernew],#ddList [data-ddslotnew]")],
-  [
-    "[data-svren]",
-    (t, e) => {
-      if (!isEnter(e)) return false;
-      e.preventDefault();
-      t.blur();
-    },
-  ],
   [".mren", enterEsc(() => commitRename(), () => commitRename(true))],
   ["#maddIn", enterClick("[data-madd]")],
   ["#spopIn", enterEsc(saveSub, closeSub)],
   [null, (t, e) => (e.key === "Escape" && subAsk ? closeSub() : false)],
-  /* 絞り込みシート：Escで選択肢 → シートの順に閉じる。検索欄はEscでキャンセル */
-  [
-    null,
-    (t, e) => {
-      const open = state.mode === "yt" ? yst.fp === "all" : state.mode === "sr" ? lui.fp === "all" : state.fOpen === "all";
-      if (e.key !== "Escape" || !open || $("#layer").innerHTML) return false;
-      e.preventDefault();
-      /* スマホは項目の中から一覧へ戻る。PCは左右に並べていて「戻る」が隠れているので、そのまま閉じる */
-      const back = document.querySelector(".fsh-sub .fsh-back");
-      (back && back.offsetParent ? back : document.querySelector(".fsh-x"))?.click();
-      return true;
-    },
-  ],
-  /* 並び替え・保存フィルタの小さな画面：Esc で「完了」と同じく閉じる（入力中の保存フィルタ名は Esc で取り消しのまま） */
+  /* おすすめの絞り込みの小さな画面：Esc で「完了」と同じく閉じる */
   [
     null,
     (t, e) => {
@@ -478,7 +397,6 @@ const KEY_ACTIONS = [
   [null, (t, e) => (e.key === "Escape" && form && form.inline ? closeInlineForm() : false)],
   [null, (t, e) => (e.key === "Escape" && ytBusy() ? ytCloseInline() || true : false)],
   [null, (t, e) => (e.key === "Escape" ? closeBack() : false)],
-  ["#seriesQ", enterClick("#serSug [data-seradd]")],
 ];
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && (e.isComposing || e.keyCode === 229)) return;

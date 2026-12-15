@@ -435,47 +435,8 @@ const bulkBtns = keys => {
   const allClosed = keys.every(k => collapsed.has(k));
   return `<span class="gbulk" data-keys="${esc(JSON.stringify(keys))}" data-all="${allClosed ? "closed" : keys.every(k => !collapsed.has(k)) ? "open" : ""}"></span>`;
 };
-/* ツールバー右端の「表示」メニュー（アイコン＋▾）。中に見出しのすべて開く／閉じる。
-   描いた中身の印（bulkBtns の .gbulk）から作り、.fbar-r（なければ .fbar の末尾）に置く。選ぶと描き直して閉じる */
-const VM_CHECK = '<svg class="vm-ck" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function vmenuPlace(body) {
-  const gb = /<span class="gbulk" data-keys="([^"]*)" data-all="([^"]*)"><\/span>/.exec(body);
-  if (!gb) return body;
-  body = body.replace(gb[0], "");
-  const row = (attrs, lab, on) => `<button type="button" class="vm-row${on ? " on" : ""}" role="menuitemradio" aria-checked="${!!on}" ${attrs}><span>${lab}</span>${on ? VM_CHECK : ""}</button>`;
-  const [, keys, all] = gb;
-  const menu = `<p class="vm-h">見出し</p>${row(`data-gall="open" data-keys="${keys}"`, "すべて開く", all === "open")}${row(`data-gall="close" data-keys="${keys}"`, "すべて閉じる", all === "closed")}`;
-  const html = `<span class="vmenu-w"><button type="button" class="u-btn fb vm-b" data-vmenu="1" aria-haspopup="menu" aria-expanded="false" aria-label="表示" title="表示">${GALL_CLOSE_IC}<span class="vm-cv" aria-hidden="true">▾</span></button><span class="vmenu" role="menu" aria-label="表示" hidden>${menu}</span></span>`;
-  const fr = body.indexOf('<span class="fbar-r">');
-  if (fr >= 0) {
-    const pos = fr + '<span class="fbar-r">'.length;
-    return body.slice(0, pos) + html + body.slice(pos);
-  }
-  const fi = body.indexOf('<div class="fbar');
-  const fe = fi >= 0 ? body.indexOf("</div>", fi) : -1;
-  return fe >= 0 ? body.slice(0, fe) + `<span class="fbar-r">${html}</span>` + body.slice(fe) : body;
-}
-/* 「表示」メニューを開く・閉じる（外を押したら閉じる。Escでも閉じる） */
-const vmenuClose = () =>
-  document.querySelectorAll(".vmenu:not([hidden])").forEach(m => {
-    m.hidden = true;
-    m.previousElementSibling?.setAttribute("aria-expanded", "false");
-  });
-document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-vmenu]");
-  if (!b) {
-    if (!(e.target.closest && e.target.closest(".vmenu"))) vmenuClose();
-    return;
-  }
-  const m = b.nextElementSibling;
-  const open = m.hidden;
-  vmenuClose();
-  m.hidden = !open;
-  b.setAttribute("aria-expanded", String(open));
-});
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") vmenuClose();
-});
+/* 見出しの「すべて開く／閉じる」の印（.gbulk）が残っていたら外す（新しい形の画面は browse.js の gallOf でボタンにする） */
+const gbulkStrip = body => body.replace(/<span class="gbulk" data-keys="[^"]*" data-all="[^"]*"><\/span>/, "");
 /* 一覧の中身（見出しごと・シリーズをまとめる）は browse.js の groupedHtml */
 /* シリーズの画面（xser）に並ぶ作品のid（画面と同じ古い順）。xser でなければ null */
 function xserAllIds() {
@@ -484,36 +445,6 @@ function xserAllIds() {
 }
 let loaded = false;
 /* 検索欄は作り直さない（作り直すと入力中の文字・日本語変換・カーソルが壊れるため） */
-/* 絞り込みのパネルを「絞り込み」ボタンのすぐ下に置く。高さは固定して、項目を切り替えても下が見切れないように
-   （下に十分な空きがないときは上に寄せる） */
-function placeFsh() {
-  const sh = document.querySelector(".fsh");
-  if (!sh) return;
-  const b = document.querySelector(".fsh-b");
-  if (!b) return;
-  const r = b.getBoundingClientRect();
-  let top = Math.max(6, r.bottom + 6);
-  if (IS_PC()) {
-    const want = 560;
-    if (innerHeight - 16 - top < 360) top = Math.max(minTop, innerHeight - 16 - want);
-    sh.style.top = top + "px";
-    sh.style.left = Math.max(8, Math.min(r.left, innerWidth - sh.offsetWidth - 8)) + "px";
-    sh.style.maxHeight = "none";
-    sh.style.height = Math.min(want, innerHeight - 16 - top) + "px";
-  } else {
-    /* スマホ：幅いっぱい、下メニューの上まで */
-    sh.style.removeProperty("left");
-    const nav = document.querySelector(".tbwrap");
-    const nr = nav && nav.getBoundingClientRect();
-    const bottom = nr && nr.height ? nr.top - 20 : innerHeight - 20;
-    if (bottom - top < 360) top = Math.max(minTop, bottom - 360);
-    sh.style.top = top + "px";
-    sh.style.height = "";
-    /* 長くなりすぎないように、画面の6割くらいまで */
-    sh.style.maxHeight = Math.min(bottom - top, Math.round(innerHeight * 0.6)) + "px";
-  }
-}
-addEventListener("resize", () => placeFsh());
 /* 一覧を描き直すとき、もう表示している画像はそのまま使い回す（作り直すと読み直しのあいだ一瞬消えて、画像がちらつくため。
    同期などで何も操作していないときに描き直されても、見た目が変わらないように） */
 function setMain(html) {
@@ -530,39 +461,12 @@ function setMain(html) {
 }
 function setMainHtml(main, html) {
   if (keepSearchBox(main, html)) return;
-  /* スマホで絞り込みシートを開いたまま選んだときは、シートの中だけ描き直す（後ろの一覧まで作り直すと画面が揺れるため。PCは後ろの一覧が見えるのでそのまま更新） */
-  const fb = main.querySelector("#fshBox");
-  if (!IS_PC() && fb && fb.firstElementChild && html.includes('<div id="fshBox"><div class="fsh-scrim"')) {
-    const t = document.createElement("template");
-    t.innerHTML = html;
-    const nb = t.content.querySelector("#fshBox");
-    if (nb) {
-      const sc = fb.querySelector(".fsh-body")?.scrollTop || 0;
-      fb.innerHTML = nb.innerHTML;
-      const b = fb.querySelector(".fsh-body");
-      if (b) b.scrollTop = sc;
-      /* 上の「絞り込み 数」のボタン・条件ラベル・件数だけ合わせる */
-      const ow = main.querySelector(".fwrap"),
-        nw = t.content.querySelector(".fwrap");
-      if (ow && nw) {
-        main.querySelector(".fsum")?.remove();
-        const ns = t.content.querySelector(".fsum");
-        ow.outerHTML = nw.outerHTML + (ns ? ns.outerHTML : "");
-      }
-      const oc = main.querySelector(".count .cnt"),
-        nc = t.content.querySelector(".count .cnt");
-      if (oc && nc) oc.innerHTML = nc.innerHTML;
-      placeFsh();
-      return;
-    }
-  }
-  /* 上の道具の行（検索窓）は残して、下の一覧（#results）だけ入れかえる（検索中に入力欄が作り直されて、続けて打てなくなるのを防ぐ）。
-     道具の行の前にある大きな文字のタブ（.gtabs）も道具の行と一緒に扱う */
-  const m = /^(\s*<div class="gtabs[^"]*"[\s\S]*?<\/div>)?\s*<div class="ftools">[\s\S]*?<\/div>/.exec(html);
+  /* 上の道具の行（検索窓）は残して、下の一覧（#results）だけ入れかえる（検索中に入力欄が作り直されて、続けて打てなくなるのを防ぐ） */
+  const m = /^\s*<div class="ftools">[\s\S]*?<\/div>/.exec(html);
   const box = main.querySelector(":scope > .ftools");
   const res = main.querySelector(":scope > #results");
   if (m && box && res) {
-    const nid = (/id="([^"]+)"/.exec(m[0].slice((m[1] || "").length)) || [])[1];
+    const nid = (/id="([^"]+)"/.exec(m[0]) || [])[1];
     const cur = box.querySelector("input");
     if (cur && cur.id === nid) {
       res.innerHTML = html.slice(m.index + m[0].length);
@@ -611,7 +515,6 @@ function render() {
   rememberNav();
   renderSidebar();
   renderBnav();
-  document.documentElement.classList.toggle("fshopen", state.mode === "yt" ? yst.fp === "all" : state.mode === "sr" ? lui.fp === "all" : state.fOpen === "all");
   if (!loaded) return;
   /* 作品の詳細を開いている間は、後ろの一覧は描き直さず、閉じたときに描く（PCでは後ろが見えていて、話のチェックのたびに画面全体がちらつくため） */
   if (openId && $("#sheetIn")) return void (mainStale = true);
@@ -623,7 +526,7 @@ function render() {
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
   let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "sr" ? (state.xser ? renderList() : renderSeries()) : state.mode === "set" ? renderSettings() : renderList();
-  setMain(libHeadPlace(vmenuPlace(body)));
+  setMain(libHeadPlace(gbulkStrip(body)));
   fdFit();
   navResync();
   if (xserY != null) {
@@ -648,7 +551,6 @@ function render() {
       if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
     });
   } else if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
-  placeFsh();
   markStuck();
   saveUI();
 }
@@ -658,15 +560,12 @@ const FKEEP = ["sf", "era", "cour", "series", "type", "vod", "slot", "missOnly",
 const FEMPTY = { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all" };
 function setMode(m) {
   if (state.mode === m) return;
-  Object.assign(lui, { q: "", qOpen: false, fp: "", fSub: "" });
+  lui.q = "";
   if (!state.xser && !["w", "yt", "sr", "set"].includes(state.mode)) state.fm[state.mode] = Object.fromEntries(FKEEP.map(k => [k, state[k]]));
   const saved = state.fm[m] || {};
   Object.assign(state, FEMPTY, Object.fromEntries(FKEEP.filter(k => k in saved).map(k => [k, Array.isArray(saved[k]) ? [...saved[k]] : saved[k]])));
   state.mode = m;
   state.xser = false;
-  state.fOpen = "";
-  state.fSub = "";
-  state.qOpen = false;
   state.q = "";
   if (!["w", "yt", "sr", "set"].includes(m)) {
     if (m === "m" || m === "s") state.type = [];
@@ -696,6 +595,16 @@ function showSeries(name, g) {
   Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all", limit: 200 });
   go();
 }
+/* 作品詳細・AniList の「シリーズを見る」 */
+const SERIES_GO_ACTIONS = [
+  [
+    "[data-series]",
+    el => {
+      const it = items.find(x => x.id === openId);
+      showSeries(el.dataset.series, it && it.k === "d" ? "d" : "a");
+    },
+  ],
+];
 
 /* ===== 押したあと画面が動く（上のほうへ飛ぶ）のを防ぐ =====
    一覧を描き直すとき（見出しの開閉・シリーズを開く・すべて開く／閉じるなど）、押したものが画面の同じ位置に残るようにする。

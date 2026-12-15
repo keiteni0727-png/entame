@@ -8,7 +8,6 @@ const SHELL = [
   "app.css",
   "core.js",
   "view.js",
-  "filters.js",
   "paste.js",
   "detail.js",
   "img.js",

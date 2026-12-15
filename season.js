@@ -267,7 +267,7 @@ function ncPopClose() {
    ・次に見る：種類の切り替え
    ・おすすめ：見出しと、その右の続編・新シーズン／今期の話題作／名作の切り替え
    固定した部分の高さを --stk に入れて、グループの見出しをその真下に止める。少しでも下にスクロールしたら下に線を出す */
-const STK_SEL = "main>.lhtop, main>.wtabs, main>.rc-top";
+const STK_SEL = "main>.lhtop, main>.rc-top";
 function stkUpd() {
   const el = document.querySelector(STK_SEL);
   const h = el && getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0;

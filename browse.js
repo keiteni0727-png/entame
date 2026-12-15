@@ -50,6 +50,19 @@ const tabDirty = () => {
   const now = tabSnap();
   return Object.keys(now).some(k => k in t.f && JSON.stringify(now[k]) !== JSON.stringify(t.f[k]));
 };
+/* 条件を短い文字に（タブの説明） */
+function svDesc(f) {
+  const p = [];
+  arrOf(f.sf).forEach(v => p.push(stLabel(v)));
+  arrOf(f.series).forEach(v => p.push(serLab(v)));
+  arrOf(f.type).forEach(v => p.push((TYPES.find(t => t[0] === v) || [, v])[1]));
+  arrOf(f.era).forEach(v => p.push(v));
+  arrOf(f.cour).forEach(v => p.push(courLabel(v)));
+  if (f.vod) p.push(f.vod);
+  if (f.missOnly) p.push(f.missKey ? `要確認：${f.missKey}` : "要確認あり");
+  const so = f.sort && f.sort !== "new" ? (SORTS.find(x => x[0] === f.sort) || [, ""])[1] : "";
+  return p.join("・") + (so ? `（${so}）` : "");
+}
 const tabDescL = f => [svDesc(f), f.vod ? splitV(f.vod).join("・") : "", f.q ? `「${f.q}」` : ""].filter(Boolean).join("・") || "条件なし（全部の作品）";
 function groupedHtml(list) {
   const g = new Map();
@@ -715,7 +728,6 @@ document.addEventListener(
       return fd && fdSync();
     } else if (d.fdk) {
       fd = fd && fd.k === d.fdk ? null : { k: d.fdk };
-      state.fOpen = "";
       render();
       return fdRender();
     } else if ((d.fdv != null || d.fdclr) && fd) {
@@ -738,7 +750,6 @@ document.addEventListener(
     } else if (d.lhtog) {
       /* 開く・たたむだけ（たたんでも検索の言葉・絞り込みは消さない） */
       lhOpen = !lhOpen;
-      state.fOpen = "";
       fd = null;
       redraw();
       if (lhOpen && IS_PC()) setTimeout(() => $("#" + AD().qid)?.focus({ preventScroll: true }), 0);
@@ -762,7 +773,6 @@ document.addEventListener(
     } else if (d.vt) {
       tabGo(d.vt);
       fd = null;
-      state.fOpen = "";
     }
     redraw();
   },
@@ -909,25 +919,15 @@ const GP_CV = '<svg class="lhcv" viewBox="0 0 24 24" width="18" height="18" fill
 const libHead = () =>
   `<button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="${!!gpk}" aria-label="${MODE_NAME[state.mode]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${GP_IC[state.mode]}</svg><span class="lhn">${MODE_NAME[state.mode]}</span>${GP_CV}</button>`;
 /* 「表示」メニュー：グリッド・リストと見出しの開閉を、アイコン付きの切り替えボタンに */
+/* グリッド／リストの切り替えのアイコン（シリーズの一覧） */
 const VM_IC = {
   m: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
   l: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>',
 };
-const VM_LAB = { グリッド: ["グリッド", VM_IC.m], リスト: ["リスト", VM_IC.l], すべて開く: ["すべて開く", GALL_OPEN_IC], すべて閉じる: ["すべて閉じる", GALL_CLOSE_IC] };
-const vmRestyle = body =>
-  body
-    .replace(/<button type="button" class="vm-row( on)?" role="menuitemradio" aria-checked="(true|false)" ([^>]*)><span>([^<]*)<\/span>(?:<svg[\s\S]*?<\/svg>)?<\/button>/g, (m, on, ck, at, lab) => {
-      const [l, ic] = VM_LAB[lab] || [lab, ""];
-      return `<button type="button" class="vm-seg${on || ""}" role="menuitemradio" aria-checked="${ck}" ${at}>${ic}<span>${l}</span></button>`;
-    })
-    .replace(/(<p class="vm-h">[^<]*<\/p>)((?:<button type="button" class="vm-seg[\s\S]*?<\/button>)+)/g, '$1<span class="vm-segs">$2</span>')
-    .replace('<span class="vmenu" role="menu"', '<span class="vmenu vm2" role="menu"');
-/* 上の部分を新しい形にしていない画面（シリーズをまたぐ表示・おすすめ）：表示メニューの見た目をそろえ、ジャンル名の見出しを入れる（view.js の render から呼ぶ） */
+/* 上の部分を新しい形にしていない画面（おすすめなど）：ジャンル名の見出しを入れる（view.js の render から呼ぶ） */
 function libHeadPlace(body) {
-  body = vmRestyle(body);
   const g = NAV_OF(state.mode);
   if (g === "w" || g === "set" || state.xser || body.includes('class="lhtop"')) return body;
-  if (body.includes('<div class="fbar">')) return body.replace('<div class="fbar">', `<div class="fbar lhrow${MODE_NAME[state.mode].length > 5 ? " lhlong" : ""}">${libHead()}<span class="lhsp"></span>`);
   /* おすすめ：見出しの右に一覧の切り替え */
   if (body.includes('<div class="rc-top">')) return body.replace('<div class="rc-top">', `<div class="rc-top lhrow">${libHead()}${topGear()}`);
   /* 検索中は見出しを出さない（検索欄を作り直さないため） */

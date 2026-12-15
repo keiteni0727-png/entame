@@ -21,18 +21,16 @@ const yst = Object.assign(
     q: "",
     pri: [],
     sort: "new",
-    fp: "",
     grp: "genre",
     missOnly: false,
     missKey: "",
   },
   ls.get("adb.v3.yt") || {},
-  { q: "", fSub: "", qOpen: false },
+  { q: "" },
 );
 /* 端末に覚えた表示状態のうち、今は無い値は外す */
 yst.pri = [...new Set(arrOf(yst.pri))].filter(p => [UNSEEN, ...YT_STATUS].includes(p));
 if (!["すべて", SOLO, COLLAB].includes(yst.genre)) yst.genre = "すべて";
-yst.fp = "";
 const saveYtUI = () =>
   ls.set("adb.v3.yt", {
     author: yst.author,
@@ -40,7 +38,6 @@ const saveYtUI = () =>
     sub: yst.sub,
     pri: yst.pri,
     sort: yst.sort,
-    fp: yst.fp,
     grp: yst.grp,
     missOnly: yst.missOnly,
     missKey: yst.missKey,

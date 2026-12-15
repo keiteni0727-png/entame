@@ -2,7 +2,7 @@
 
 /* ---------- 共通：並び順・グループ（端末に覚える）と検索の文字 ---------- */
 const lst = { sr: Object.assign({ kind: "all", cat: "all", g: "all", prog: "all", sort: "count", grp: "none", view: "list" }, (ls.get("adb.v3.lists") || {}).sr) };
-const lui = { q: "", qOpen: false, fp: "", fSub: "" }; // 端末に覚えない
+const lui = { q: "" }; // 端末に覚えない
 const saveLists = () => ls.set("adb.v3.lists", { sr: lst.sr });
 /* 上の部分（タブ・絞り込み・検索の箱）と一覧は browse.js の renderSeries */
 /* ---------- シリーズ ---------- */

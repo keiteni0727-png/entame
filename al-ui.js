@@ -4,6 +4,8 @@
    ドラマ・映画・バラエティは同じ画面で TMDB（tmdb.js・TM）から。入れる項目は放送時間・NetflixのURLのかわりに放送局 */
 
 /* ---------- 共通：AniList の値 → アプリの値 ---------- */
+/* 絞り込みのボタンの ▾ */
+const FST_CHEV = '<svg class="fst-cv" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const AL_FMT = { TV: "TV", TV_SHORT: "TV（ショート）", MOVIE: "映画", SPECIAL: "TV SP", OVA: "OVA", ONA: "配信", MUSIC: "MV" };
 const AL_MEDIA = { TV: "tv", TV_SHORT: "tv", MOVIE: "movie", SPECIAL: "sp", OVA: "ova", ONA: "stream" };
 const AL_SEASON = { WINTER: "冬", SPRING: "春", SUMMER: "夏", FALL: "秋" };
