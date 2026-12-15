@@ -15,7 +15,7 @@ function arcEditHtml() {
     <p class="hint" style="margin:0 0 8px">話数は登録済みの番号で（最後を空けると最後まで）</p>
     <div class="arl">${arcEdit.length ? arcEdit.map(row).join("") : `<p class="empty" style="padding:10px 0;text-align:left">まだ編がありません。下のボタンで追加してください。</p>`}</div>
     <button type="button" class="u-btn sm" id="arAdd">＋ 編を追加</button>
-    <div class="ffoot"><button type="button" class="u-btn" id="arCancel">キャンセル</button><button type="button" class="u-btn pri primary" id="arSave">保存</button></div></div>`;
+    ${ffootHtml('id="arCancel"', 'type="button" id="arSave"', "保存")}</div>`;
 }
 function arcSync() {
   if (!arcEdit) return;
@@ -220,7 +220,7 @@ function epEditorHtml(it) {
   }
   return `${top}<div class="eped${A ? "" : " nosub"}">${rows}</div>
     <div class="edaddb"><span class="edt-in"><input id="erAddN" type="number" min="1" max="200" value="1" inputmode="numeric" aria-label="追加する話数"><span>話</span></span><button type="button" class="u-btn edaddbtn" id="erAddGo">話を追加</button></div>
-    ${form && form.full ? "" : `<div class="ffoot"><button type="button" class="u-btn" id="erCancel">キャンセル</button><button type="button" class="u-btn pri primary" id="erSave">話数を保存</button></div>`}`;
+    ${form && form.full ? "" : ffootHtml('id="erCancel"', 'type="button" id="erSave"', "話数を保存")}`;
 }
 /* undo＝通知に「元に戻す」を付けるときの戻し方 */
 function epsChanged(it, msg, undo) {
@@ -354,7 +354,7 @@ function slotEditHtml(it) {
     ${sug ? `<div class="slsug"><p>日付を見ると、<b>${sug.a}話から${DOW[sug.dow]}曜</b>に変わっているようです。</p><button type="button" class="u-btn sm" id="slotSugGo">この内容で入れる</button></div>` : ""}
     <div class="sll">${slotEdit.length ? slotEdit.map(row).join("") : `<p class="empty" style="padding:10px 0;text-align:left">まだ変更がありません。下のボタンで追加してください。</p>`}</div>
     <button type="button" class="u-btn sm" id="slotAdd">＋ 枠の変更を追加</button>
-    <div class="ffoot"><button type="button" class="u-btn" id="slotCancel">キャンセル</button><button type="button" class="u-btn pri primary" id="slotSave">保存</button></div></div>`;
+    ${ffootHtml('id="slotCancel"', 'type="button" id="slotSave"', "保存")}</div>`;
 }
 function slotSync() {
   if (!slotEdit) return;

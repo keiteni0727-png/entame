@@ -50,7 +50,7 @@ function vodName(it) {
 }
 /* 関連作品の小見出し（OP・EDなど）で開いている種類。最初はたたんだ状態 */
 const rbUnfold = new Set();
-/* 外部リンクのアイコン（公式サイト＝外に開く、配信＝再生） */
+/* 外部リンクのアイコン（公式サイト＝外に開く、配信＝再生）。YouTubeの詳細でも使う */
 const IC_EXT = `<svg class="iic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const IC_PLAY = `<svg class="iic ply" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M6.5 5.2v5.6L11 8z" fill="#fff"/></svg>`;
 /* 要確認の「!」：押すとその下に補足が開く（もう一度押すと閉じる）。開いた補足は作品を開いている間だけ覚える */

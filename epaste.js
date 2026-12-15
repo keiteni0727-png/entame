@@ -23,7 +23,7 @@ function subPasteHtml(it) {
     return `<div class="spaste">
     <p class="hint sp-how">しょぼいカレンダーの「サブタイトル」の一覧、または「放送時間」の表を貼り付けると、すぐ読み取ります</p>
     <textarea id="spText" rows="8" placeholder="1　サブタイトル&#10;2　サブタイトル">${esc(p.text || "")}</textarea>
-    <div class="ffoot"><button type="button" class="u-btn" id="spCancel">キャンセル</button><button type="button" class="u-btn pri primary" id="spRead">読み取る</button></div></div>`;
+    ${ffootHtml('id="spCancel"', 'type="button" id="spRead"', "読み取る")}</div>`;
   const subN = p.rows.filter(r => r.subCh).length,
     dateN = p.rows.filter(r => r.dateCh).length,
     addN = p.rows.filter(r => r.idx < 0).length;

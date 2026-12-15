@@ -28,8 +28,6 @@ function ytDetailHtml(x) {
   const st = x.s || "";
   const stCls = "s-" + (st || UNSEEN);
   const stBtn = `<span class="stw"><button type="button" class="pill dst ${stCls}" id="ytStOpen" aria-haspopup="true" aria-expanded="${ytStMenu}">${esc(stLabel(st || UNSEEN))}<span class="stv" aria-hidden="true">▾</span></button>${ytStMenu ? `<span class="stmenu" role="menu">${YT_ST.map(([v, l]) => `<button type="button" role="menuitemradio" data-yts="${v}" aria-checked="${st === v}" class="s-${l}">${stLabel(l)}</button>`).join("")}</span>` : ""}</span>`;
-  const IC_EXT = `<svg class="iic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const IC_PLAY = `<svg class="iic ply" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M6.5 5.2v5.6L11 8z" fill="#fff"/></svg>`;
   const rows = [
     row("初回投稿日", x.up ? `<span class="inum">${esc(fmtD(x.up))}</span>` : un("未設定")),
     row("再生時間", x.dur ? `<span class="inum">${esc(x.dur)}</span>` : nf("dur") ? nn("なし") : un("未設定")),
@@ -151,7 +149,7 @@ function ytFormHtml() {
     const [lab, keys] = ONLY_Y[f.only];
     return `<div class="hdrow"><h3 class="onlyh"><small>${esc(f.t)}</small>${lab}を編集</h3><button class="u-btn icon close" type="button" data-back="1" aria-label="戻る">✕</button></div>
       <form id="ytF" novalidate><div class="fgrid only">${keys.map(k => P[k]).join("")}</div>
-      <div class="ffoot"><button type="button" class="u-btn" data-back="1">キャンセル</button><button class="u-btn pri primary" type="submit">保存する</button></div></form>`;
+      ${ffootHtml('data-back="1"', 'type="submit"', "保存する")}</form>`;
   }
   const sec = (t, b) => `<section class="fsec"><h4>${t}</h4><div class="fgrid">${b}</div></section>`;
   return `<div class="hdrow"><h3>再生リストを${f.id ? "編集" : "追加"}</h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>
@@ -159,7 +157,7 @@ function ytFormHtml() {
     ${sec("基本情報", P.title + P.author + P.genre + P.status)}
     ${sec("動画の情報", P.up + P.n + P.dur)}
     ${sec("リンク", P.pl + P.sm)}
-    <div class="ffoot"><button type="button" class="u-btn" data-close>キャンセル</button><button class="u-btn pri primary" type="submit">${f.id ? "保存する" : "追加する"}</button></div>
+    ${ffootHtml("data-close", 'type="submit"', f.id ? "保存する" : "追加する")}
     </form>`;
 }
 function ytReadForm() {

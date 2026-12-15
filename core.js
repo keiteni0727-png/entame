@@ -666,6 +666,8 @@ const TOUCH = U.TOUCH;
 const pcFocus = el => {
   if (!TOUCH && el) el.focus({ preventScroll: true });
 };
+/* 下のキャンセル・決定の段（編集画面・小さな画面で共通）。cancel・ok はそれぞれのボタンに付ける属性 */
+const ffootHtml = (cancel, ok, label) => `<div class="ffoot"><button type="button" class="u-btn" ${cancel}>キャンセル</button><button class="u-btn pri primary" ${ok}>${label}</button></div>`;
 /* 左端を画面の中に収める（幅 w の箱を、左右 pad あけて） */
 const clampX = (x, w, pad) => Math.max(pad, Math.min(x, innerWidth - w - pad));
 /* 欄のすぐ下に出した一覧を、画面の大きさの変化・スクロールで閉じてよいか（スマホでキーボードが出たとき・一覧の中の欄に入力中は閉じない） */
