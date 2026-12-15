@@ -24,7 +24,6 @@ const SHELL = [
   "tmdb.js",
   "al-ui.js",
   "next.js",
-  "timeline.js",
   "events.js",
   "helpers.js",
   "browse.js",

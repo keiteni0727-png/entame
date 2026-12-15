@@ -613,87 +613,6 @@ function renderSeries() {
   return lhTopHtml(n, n) + (lhOpen ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${srEnts.length ? "条件に合う作品・シリーズはありません。" : "シリーズ・単発が設定された作品はまだありません。"}</p>`);
 }
 
-/* ===== 主題歌 ===== */
-const mux = lsArrs("adb.v3.mux", ["t", "dl", "k"]);
-const MU_DL = [
-  ["no", "未DL"],
-  ["yes", "DL済み"],
-];
-const MU_KL = [
-  ["a", "アニメ"],
-  ["d", "ドラマ・そのほか"],
-];
-const muQOk = r => !lui.q || norm(r.st + " " + r.ar + " " + r.it.t).includes(norm(lui.q));
-const muPass = (r, skip) =>
-  (skip === "t" || !mux.t.length || mux.t.includes(r.type)) &&
-  (skip === "dl" || !mux.dl.length || mux.dl.includes(r.dl ? "yes" : "no")) &&
-  (skip === "k" || !mux.k.length || mux.k.includes(r.it.k === "a" ? "a" : "d")) &&
-  muQOk(r);
-let muAll = [];
-const muOpts = (k, list, f) => list.map(([v, lab]) => ({ v, lab, n: cntBy(muPass, k, muAll, r => f(r, v)) }));
-ADS.mu = mkAD({
-  q: () => lui.q,
-  setQ: v => (lui.q = v),
-  qid: "lq",
-  qph: "曲名・アーティスト・作品名で検索",
-  unit: "曲",
-  srch: {},
-  persist: () => (saveLists(), ls.set("adb.v3.mux", mux)),
-  F: {
-    t: { name: "種類", get: () => mux.t, set: l => (mux.t = l), opts: () => muOpts("t", MU_TYPES.map(t => [t, t]), (r, v) => r.type === v) },
-    dl: { name: "ダウンロード", get: () => mux.dl, set: l => (mux.dl = l), list: MU_DL, opts: () => muOpts("dl", MU_DL, (r, v) => (v === "yes") === r.dl) },
-    k: { name: "ジャンル", get: () => mux.k, set: l => (mux.k = l), list: MU_KL, opts: () => muOpts("k", MU_KL, (r, v) => (r.it.k === "a" ? "a" : "d") === v) },
-    ord: { name: "並び順", fix: true, list: MU_ORDS, get: () => [lst.mu.ord], set: l => (lst.mu.ord = l[0] || "old"), def: ["old"] },
-    mgrp: { name: "グループ", fix: true, list: MU_GRPS, get: () => [lst.mu.grp], set: l => (lst.mu.grp = l[0] || "ar"), def: ["ar"] },
-  },
-});
-/* 主題歌の一覧：アーティスト別・作品別・種類別・分けない。並びは古い順（放送が古い作品から）・新しい順・曲名順 */
-/* 主題歌の1行（曲名・下の小さい字・DL済みの切り替え）。主題歌の一覧とシリーズの画面で使う */
-const muRow = (r, sub) =>
-  `<div class="murow"><span class="mut ${SG_CLS[r.type] || ""}">${esc(r.type)}</span><button type="button" class="mux" data-id="${r.it.id}"><b>${esc(r.st || "（曲名なし）")}</b><small>${sub}</small></button><button type="button" class="u-chip mudl${r.dl ? " on" : ""}" data-mudl="${r.it.id}:${r.k}" aria-pressed="${r.dl}" aria-label="${esc(r.st)}を${r.dl ? "未ダウンロードに戻す" : "ダウンロード済みにする"}">${r.dl ? "♪DL済" : "DL"}</button></div>`;
-function renderSongs() {
-  tabSync();
-  if (!lhOpen) fd = null;
-  muAll = songRows();
-  const f = lst.mu;
-  const TO = t => (MU_TYPES.indexOf(t) + 9) % 9;
-  const dt = r => String(r.it.from || "");
-  const dtOld = r => String(r.it.from || "9");
-  const ORD = {
-    old: (a, b) => dtOld(a).localeCompare(dtOld(b)) || a.it.t.localeCompare(b.it.t, "ja") || TO(a.type) - TO(b.type) || a.a - b.a,
-    new: (a, b) => dt(b).localeCompare(dt(a)) || a.it.t.localeCompare(b.it.t, "ja") || TO(a.type) - TO(b.type) || a.a - b.a,
-    name: (a, b) => a.st.localeCompare(b.st, "ja"),
-  };
-  const list = muAll.filter(r => muPass(r)).sort(ORD[f.ord] || ORD.old);
-  const n = list.length;
-  const row = r => muRow(r, `${f.grp === "ar" ? esc(r.it.t) : f.grp === "work" ? esc(r.ar || "アーティスト未入力") : `${esc(r.ar || "アーティスト未入力")}・${esc(r.it.t)}`}`);
-  let body = "";
-  if (f.grp === "none") body = `<div class="mulist">${list.slice(0, state.limit).map(row).join("")}</div>`;
-  else {
-    const g = new Map();
-    list.forEach(r => {
-      const key = f.grp === "ar" ? r.ar || "（アーティスト未入力）" : f.grp === "type" ? r.type : r.it.t;
-      if (!g.has(key)) g.set(key, []);
-      g.get(key).push(r);
-    });
-    /* 見出しの並び：アーティストは名前順、種類はOP→ED→主題歌→挿入歌、作品は上の並び順どおり */
-    const keys = [...g.keys()];
-    if (f.grp === "ar") keys.sort((a, b) => (a.startsWith("（") ? 1 : b.startsWith("（") ? -1 : a.localeCompare(b, "ja")));
-    if (f.grp === "type") keys.sort((a, b) => TO(a) - TO(b));
-    let budget = state.limit;
-    body = keys
-      .map(key => {
-        if (budget <= 0) return "";
-        const l = g.get(key).slice(0, budget);
-        budget -= l.length;
-        return `<section class="mugrp"><h3 class="muh">${esc(key)}<small>${g.get(key).length}曲</small></h3><div class="mulist">${l.map(row).join("")}</div></section>`;
-      })
-      .join("");
-  }
-  const more = n > state.limit ? `<button type="button" class="u-btn wide more" id="more">さらに表示</button>` : "";
-  return lhTopHtml(n, n) + (lhOpen ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${muAll.length ? "条件に合う曲はありません。" : "まだ曲が登録されていません。"}</p>`);
-}
-
 const AD = () => ADS[state.mode] || AD_L;
 const FD_CATS = () => AD().cats();
 const fdSel = k => AD().sel(k);
@@ -980,7 +899,6 @@ document.addEventListener("keydown", e => isEnter(e) && e.target.dataset && e.ta
 const GP_IC = {
   ...LIB_IC,
   sr: '<path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
-  mu: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   rc: '<path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15v5M16 17.5h5"/>',
 };
 const GP_CV = '<svg class="lhcv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -1027,11 +945,11 @@ function gpRender() {
   if (!gpk) return (box.innerHTML = "");
   const row = m =>
     `<button type="button" class="gprow${state.mode === m ? " on" : ""}" role="menuitemradio" aria-checked="${state.mode === m}" data-gpm="${m}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${GP_IC[m]}</svg><span class="gpn">${MODE_NAME[m]}</span><b class="gpc">${modeCount(m).toLocaleString()}</b>${state.mode === m ? GP_CK : '<i class="gpck"></i>'}</button>`;
-  /* コレクション：次に見る・おすすめ ／ シリーズ・主題歌 */
+  /* コレクション：次に見る・おすすめ ／ シリーズ */
   /* 番組表：今週・来クール */
   const wrow = v =>
     `<button type="button" class="gprow${wkx.cour === v ? " on" : ""}" role="menuitemradio" aria-checked="${wkx.cour === v}" data-gpw="${v}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[v]}</svg><span class="gpn">${v === "now" ? "今週" : "来クール"}</span><b class="gpc">${(n => (n == null ? "" : n.toLocaleString()))(v === "now" ? weekPool().length : ncList() && ncList().length)}</b>${wkx.cour === v ? GP_CK : '<i class="gpck"></i>'}</button>`;
-  const inner = gpk.g === "w" ? ["now", "next"].map(wrow).join("") : gpk.g === "col" ? `${["nx", "rc"].map(row).join("")}<div class="gp-sep"></div>${["sr", "mu"].map(row).join("")}` : LIB_MODES.map(row).join("");
+  const inner = gpk.g === "w" ? ["now", "next"].map(wrow).join("") : gpk.g === "col" ? `${["nx", "rc"].map(row).join("")}<div class="gp-sep"></div>${row("sr")}` : LIB_MODES.map(row).join("");
   box.innerHTML = `<div class="gp-bg" data-gpclose="1"></div><div class="gp" role="menu" aria-label="${NAV_NAME[gpk.g]}"><p class="gp-h">${NAV_NAME[gpk.g]}</p>${inner}</div>`;
   const gp = box.querySelector(".gp");
   const anc = gpk.from === "head" ? document.querySelector("#main .lhd") : document.querySelector(`${IS_PC() ? "#sb" : "#bnav"} [data-nav="${gpk.g}"]`);

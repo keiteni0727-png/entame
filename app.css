@@ -1305,17 +1305,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 .mugrp{margin-top:12px}
 .muh{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-family:var(--fd);font-weight:400;font-size:var(--fs-l)}
 .muh small{font-size:var(--fs-s);color:var(--u-sub);font-weight:400;font-family:var(--u-f);font-variant-numeric:tabular-nums}
-.mulist{border:2px solid var(--k);border-radius:var(--r-card);background:var(--u-surface);overflow:hidden}
-.murow{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-top:1px solid var(--u-soft)}
-.murow:first-child{border-top:0}
-.mut{flex:none;font-size:var(--fs-xs);font-weight:700;padding:1px 7px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-soft);color:var(--u-sub);min-width:28px;text-align:center}
-.mut.t-op{background:color-mix(in srgb,#3b82f6 18%,transparent);color:#4f8cf7}
-.mut.t-ed{background:color-mix(in srgb,#8b5cf6 18%,transparent);color:#9b74f7}
-.mut.t-th{background:color-mix(in srgb,#10b981 18%,transparent);color:#19a87a}
-.mux{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;border:0;background:none;color:var(--u-ink);text-align:left;font:inherit;padding:2px 0;cursor:pointer}
-.mux b{font-size:var(--fs-base);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mux small{font-size:var(--fs-s);color:var(--u-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mudl{flex:none}
 /* ===== 設定（整理後） ===== */
 .setgrp{border:2px solid var(--k);border-radius:var(--r-card);background:var(--u-surface);overflow:hidden}
 .setrow{width:100%;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px 0 14px;border:0;border-top:1px solid var(--u-soft);background:none;color:var(--u-ink);font:inherit;font-size:var(--fs-base);text-align:left;cursor:pointer}
@@ -1578,7 +1567,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* 曲の「＋追加」の札は、曲の種類の色（OP＝青・ED＝紫…） */
 .u-chip.add:is(.sgadd,.sgnext,.sg-exadd){color:var(--sgc,var(--u-acct));border-color:color-mix(in srgb,var(--sgc,var(--u-acct)) 55%,transparent)}
 /* 主題歌の「DL済み」：済みは緑 */
-.u-chip.mudl.on{background:var(--seen);color:var(--onpop);border-color:var(--k)}
 /* 詳細の一番下の左のボタン（AniListで確認・話数を追加）も同じ見た目。削除は右端 */
 .u-chip.add.epadd,.u-chip.add.dlb{color:var(--u-sub);border-color:var(--u-strong)}
 /* 貼り付け：上の説明 */
@@ -2112,7 +2100,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .fbar .u-btn.on{background:var(--pop);color:var(--onpop);border-color:var(--k)}
 .fbar .fsh-b.on{background:var(--kbg);color:#fff}
 /* 主題歌の「DL」：小さなステッカーのボタン */
-.u-chip.mudl,.setpage .u-btn:not(.txt),.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn{border:2px solid var(--k);font-weight:900}
+.setpage .u-btn:not(.txt),.ffoot .u-btn,.alx-row .u-btn,.alx-swap .u-btn{border:2px solid var(--k);font-weight:900}
 /* --- 設定：地はクリーム色、見出しは Mochiy、ボタンはステッカー、テーマは溝＋黄色の札 --- */
 .setpage .u-btn:not(.txt):not(.pri){background:var(--u-surface);color:var(--u-ink)}
 /* スマホの編集画面：項目名の列を少し細くして、入力欄（配信サイトの札など）が切れないように */
@@ -2503,68 +2491,8 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
   .nx-t{font-size:var(--fs-l)}
   .nx-s{grid-column:2;grid-row:1/span 2;justify-content:flex-end;max-width:320px;font-size:var(--fs-s)}
   .nx-s small{font-size:var(--fs-s)}
-  .nen-ul{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-  .nensheet .nen-ul{grid-template-columns:1fr}
 }
 /* コレクションの「年表」：上に種類・期間、縦に年とクール（上が古い）、横に列。作品は放送していたクールの分だけ縦に長いブロック */
-.nen-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 12px}
-.nen-span{margin-left:auto}
-.nen-span select{height:var(--h-m);max-width:100%;box-sizing:border-box;padding:0 34px 0 14px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;box-shadow:none;color:var(--u-ink);font:700 var(--fs-m)/var(--lh-1) var(--u-f);-webkit-appearance:none;appearance:none;cursor:pointer}
-.nen{--tl-h:64px;--tl-ax:38px;position:relative}
-.nen.pc{--tl-h:86px;--tl-ax:64px}
-.nen-head,.nen-body{display:grid;column-gap:5px}
-.nen.pc .nen-head,.nen.pc .nen-body{column-gap:8px}
-.nen-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;padding-top:4px;background:var(--u-bg)}
-.nen-ch{overflow:hidden;padding:7px 2px;border-bottom:2px solid var(--k);border-radius:var(--r-s) var(--r-s) 0 0;text-align:center;text-overflow:ellipsis;white-space:nowrap;font:900 var(--fs-xs)/var(--lh-h) var(--u-f)}
-.nen.pc .nen-ch{font-size:var(--fs-s);padding:8px 2px}
-.nen-ch.c-movie{background:color-mix(in srgb,var(--movie) 16%,transparent)}
-.nen-ch.c-stream{background:color-mix(in srgb,var(--stream) 16%,transparent)}
-.nen-ch.c-ova{background:var(--u-chip)}
-.nen-body{position:relative;height:calc(var(--rows) * var(--tl-h))}
-.nen-row{position:absolute;left:0;right:0;top:calc(var(--r) * var(--tl-h));height:var(--tl-h);box-sizing:border-box;border-top:1px dashed var(--u-strong)}
-.nen-row.y{border-top:2px solid var(--k)}
-.nen-row.now{background:color-mix(in srgb,var(--u-accent) 10%,transparent)}
-.nen-lab{position:absolute;left:0;top:4px;display:grid;justify-items:start;gap:2px;width:var(--tl-ax);font-size:var(--fs-xs);line-height:var(--lh-h);color:var(--u-sub)}
-.nen-lab b{font:900 var(--fs-s)/var(--lh-1) var(--fn);color:var(--u-ink)}
-.nen.pc .nen-lab{top:6px;font-size:var(--fs-m)}
-.nen.pc .nen-lab b{font-size:var(--fs-l)}
-.nen-lab i{padding:1px 5px;border-radius:var(--r-s);background:var(--u-accent);color:#fff;font:900 var(--fs-xs)/var(--lh-h) var(--u-f);font-style:normal}
-.nen-axcol,.nen-col{grid-row:1}
-.nen-col{position:relative;min-width:0}
-.nen-b{--tlc:var(--u-accent2);position:absolute;z-index:1;top:calc(var(--r) * var(--tl-h) + 4px);left:var(--x);width:calc(var(--w) - 3px);height:calc(var(--h) * var(--tl-h) - 8px);box-sizing:border-box;display:flex;align-items:flex-start;gap:6px;overflow:hidden;padding:4px 5px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--tlc);color:var(--u-ink);font:inherit;text-align:left;cursor:pointer;container-type:inline-size}
-.nen-b.m-stream{--tlc:color-mix(in srgb,var(--stream) 18%,var(--u-surface))}
-.nen-b.m-movie{--tlc:color-mix(in srgb,var(--movie) 18%,var(--u-surface))}
-.nen-b.m-ova{--tlc:var(--u-chip)}
-.nen-b.m-sp{--tlc:var(--pop2)}
-.nen.pc .nen-b{padding:6px}
-.nen-b.cut-t{border-top-style:dashed;border-top-left-radius:0;border-top-right-radius:0}
-.nen-b.cut-b{border-bottom-style:dashed;border-bottom-left-radius:0;border-bottom-right-radius:0}
-@media (hover:hover){.nen-b:hover,.nen-more:hover{border-color:var(--u-accent)}}
-.nen-im{flex:none;width:30px;aspect-ratio:2/3;overflow:hidden;border:1px solid var(--k);border-radius:var(--r-s);background:var(--u-chip)}
-.nen-imi{display:block;width:100%;height:100%;object-fit:cover}
-@container (max-width:88px){.nen-im{display:none}}
-.nen-tx{display:grid;gap:2px;min-width:0}
-.nen-tx b{display:-webkit-box;-webkit-line-clamp:var(--cl,2);-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:var(--fs-xs);font-weight:700;line-height:var(--lh-h)}
-.nen-tx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-xs);line-height:var(--lh-h);color:var(--u-sub)}
-.nen.pc .nen-tx b{font-size:var(--fs-s)}
-.nen-more{position:absolute;z-index:2;top:calc(var(--r) * var(--tl-h) + 4px);left:var(--x);width:calc(var(--w) - 3px);height:calc(var(--tl-h) - 8px);box-sizing:border-box;display:grid;place-content:center;justify-items:center;padding:0;border:2px dashed var(--k);border-radius:var(--r-m);background:var(--u-surface);color:var(--u-acct);font:900 var(--fs-s)/var(--lh-1) var(--fn);cursor:pointer}
-.nen-more small{font:700 var(--fs-xs)/var(--lh-1) var(--u-f)}
-.nen-unk{margin:22px 0 8px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface)}
-.nen-unk summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;box-sizing:border-box;padding:8px 14px;list-style:none;cursor:pointer}
-.nen-unk summary::-webkit-details-marker{display:none}
-.nen-unk summary::before{content:"▸";color:var(--u-sub);font-size:var(--fs-s)}
-.nen-unk[open] summary::before{content:"▾"}
-.nen-unk summary b{font:400 var(--fs-base)/var(--lh-h) var(--fd)}
-.nen-unk summary span{font:900 var(--fs-base)/var(--lh-1) var(--fn);color:var(--u-accent)}
-.nen-unk summary small{flex-basis:100%;padding-left:18px;font-size:var(--fs-xs);color:var(--u-sub)}
-.nen-ul{display:grid;gap:6px;padding:0 10px 12px}
-.nen-li{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:6px 10px;border:1px solid var(--u-line);border-radius:var(--r-m);background:var(--u-bg);color:var(--u-ink);font:inherit;text-align:left;cursor:pointer}
-.nen-li b{display:block;font-size:var(--fs-base);font-weight:700;line-height:var(--lh-h);overflow-wrap:anywhere}
-.nen-li small{display:block;font-size:var(--fs-xs);color:var(--u-sub)}
-.nen-lim{flex:none;width:32px;aspect-ratio:2/3;overflow:hidden;border:1px solid var(--k);border-radius:var(--r-s);background:var(--u-chip)}
-.nen-ltx{min-width:0}
-.nensheet h3 small{margin-left:8px;font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
-.nensheet .nen-ul{padding:8px 0 0}
 /* 登録済みのアニメの AniList の点数・リスト数（リスト＝タイトルの下、詳細＝タイトルとボタンの下。グリッドには出さない） */
 .ast-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:900 var(--fs-s)/var(--lh-h) var(--u-f)}
 .ast-d b{padding:1px 8px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);transform:rotate(-4deg)}

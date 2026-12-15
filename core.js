@@ -865,11 +865,11 @@ U.pick = (() => {
    ============================================================ */
 /* ===================== エンタメ管理：土台 =====================
    決まった値・画面の状態・作品データの組み立て・保存（Firebase）・マスタ・話数・未入力チェック。
-   ファイルの読み込み順：core → view → filters → paste → detail → img → episodes → epaste → dropdown → form → settings → yt → yt-detail → lists → anilist → tmdb → al-ui → next → timeline → events → helpers → browse → season → boot（最後に起動） */
+   ファイルの読み込み順：core → view → filters → paste → detail → img → episodes → epaste → dropdown → form → settings → yt → yt-detail → lists → anilist → tmdb → al-ui → next → events → helpers → browse → season → boot（最後に起動） */
 
 const DOW = ["月", "火", "水", "木", "金", "土", "日"];
 /* 画面の名前（メニューは view.js の NAV_OF でまとめて見せる） */
-const MODE_NAME = { w: "番組表", nx: "次に見る", rc: "おすすめ", a: "アニメ", d: "ドラマ", m: "映画", s: "バラエティ", yt: "YouTube", sr: "シリーズ", mu: "主題歌", tl: "年表" };
+const MODE_NAME = { w: "番組表", nx: "次に見る", rc: "おすすめ", a: "アニメ", d: "ドラマ", m: "映画", s: "バラエティ", yt: "YouTube", sr: "シリーズ" };
 const MODE_KEYS = Object.keys(MODE_NAME);
 const STATUSES = ["未視聴", "次に見る", "視聴中", "視聴済み", "見ない"];
 /* 表示の言い回し：保存データの値は「視聴済み」のまま、画面では「視聴済」と出す */
@@ -996,7 +996,7 @@ let over = {}, // titles：作品（1作品1件）
   prog = {}; // progress：話数リストと視聴チェック
 let items = [],
   eras = [];
-/* 画面の状態。mode＝メニュー（w 番組表・a アニメ・d ドラマ・m 映画・s バラエティ・yt YouTube・sr シリーズ・mu 主題歌・o その他）、
+/* 画面の状態。mode＝メニュー（w 番組表・a アニメ・d ドラマ・m 映画・s バラエティ・yt YouTube・sr シリーズ・o その他）、
    sub＝映画の絞り込み「種類」（all/a アニメ映画/d 実写）。
    そのほかは絞り込み（sf 視聴・era 放送年・type 種別・cour 放送クール・series シリーズ・vod 配信サイト）と並び順 */
 const SUBS = { m: ["all", "a", "d"] };

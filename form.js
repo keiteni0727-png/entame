@@ -414,7 +414,6 @@ function readForm() {
           : undefined
         : old.ex;
       form.songs[idx] = {
-        ...(old.dl ? { dl: true } : {}),
         type: typeEl ? typeEl.value : old.type,
         st,
         ar,

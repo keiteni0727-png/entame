@@ -55,7 +55,7 @@ const NAV_ACTIONS = [
 /* フィルタ・ソートの折りたたみは、外を押したら閉じる */
 function closeDropdownOnOutsideClick(e) {
   if (e.target.closest(".fsdrop,.fsbar,.frow,.fbar,.fsh,.fsum,#layer,#subPop,.u-toast") || !e.target.isConnected) return false;
-  if ((state.mode === "sr" || state.mode === "mu") && lui.fp) {
+  if (state.mode === "sr" && lui.fp) {
     lui.fp = "";
     lui.fSub = "";
   } else if (state.mode === "yt" && yst.fp) {
@@ -120,7 +120,7 @@ function closeBack() {
 matchMedia("(max-width:899px)").addEventListener("change", () => {
   renderSidebar();
   /* 番組表はPCとスマホで形が違うので、幅が変わったら描き直す */
-  if (state.mode === "w" || state.mode === "tl") render();
+  if (state.mode === "w") render();
 });
 const CLICK_HANDLERS = [
   e => onAlClick(e),
@@ -132,9 +132,8 @@ const CLICK_HANDLERS = [
   e => state.mode !== "yt" && runActions(SHEET_ACTIONS, e),
   onSubPopClick,
   e => state.mode === "yt" && runActions(YT_ACTIONS, e),
-  e => (state.mode === "sr" || state.mode === "mu" || state.xser) && runActions(LIST_ACTIONS, e),
+  e => (state.mode === "sr" || state.xser) && runActions(LIST_ACTIONS, e),
   e => state.mode === "nx" && runActions(NX_ACTIONS, e),
-  e => state.mode === "tl" && runActions(TL_ACTIONS, e),
   e => runActions(ROW_ACTIONS, e),
   e => state.mode !== "yt" && runActions(SAVED_FILTER_ACTIONS, e),
   e => runActions(FILTER_ACTIONS, e),
@@ -454,7 +453,7 @@ const KEY_ACTIONS = [
   [
     null,
     (t, e) => {
-      const open = state.mode === "yt" ? yst.fp === "all" : state.mode === "sr" || state.mode === "mu" ? lui.fp === "all" : state.fOpen === "all";
+      const open = state.mode === "yt" ? yst.fp === "all" : state.mode === "sr" ? lui.fp === "all" : state.fOpen === "all";
       if (e.key !== "Escape" || !open || $("#layer").innerHTML) return false;
       e.preventDefault();
       /* スマホは項目の中から一覧へ戻る。PCは左右に並べていて「戻る」が隠れているので、そのまま閉じる */
