@@ -644,12 +644,15 @@ function lhTopHtml(rows, n, gall = "") {
   const bar = dirty && !open
     ? `<div class="tdirty"><span><i class="vtdot"></i>「${esc(cur.name)}」の条件を変えています</span><span class="tdb"><button type="button" class="u-btn sm txt" data-tabreset="1">元に戻す</button><button type="button" class="u-btn sm" data-tabadd="1">新しいタブに</button><button type="button" class="u-btn sm pri" data-tabsave="1">保存</button></span></div>`
     : "";
-  return `<div class="lhtop"><div class="lhrow1${(MODE_NAME[state.mode] || "").length > 5 ? " lhlong" : ""}">${libHead()}${cnt}<span class="lhr">${tog}${vseg}</span></div>
+  /* 絞り込み・表示の切り替え：PCは見出しの行の右、スマホはタブの行の右（見出しの右は設定だけ） */
+  const pc = IS_PC(),
+    tools = `<span class="lhr">${tog}${vseg}</span>`;
+  return `<div class="lhtop"><div class="lhrow1${(MODE_NAME[state.mode] || "").length > 5 ? " lhlong" : ""}">${libHead()}${cnt}${pc ? tools : topGear()}</div>
     <div class="vtabs" role="group" aria-label="タブ（保存した検索）"><div class="vtscr">${tabs}${
       cur
         ? `<button type="button" class="vt vtadd" data-tabadd="1" aria-label="タブを追加" title="今の条件で新しいタブ">${ICS.plus}</button><button type="button" class="vt vtedit" data-qedit="1" aria-label="タブを編集" title="タブの名前・並び・削除">${ICS.pen}</button>`
         : `<button type="button" class="vt vtadd vtadd1" data-tabadd="1" title="今の条件をタブにして、あとで1回で呼び出せるようにする">${ICS.plus}<span>今の条件をタブに</span></button>`
-    }</div>${gall}</div>${bar}</div>`;
+    }</div>${pc ? "" : tools}${gall}</div>${bar}</div>`;
 }
 /* 保存していない変更：箱を開いているときは箱の下に出す（上の項目のボタンが動かないように） */
 const tdirtyIn = () => {
@@ -926,7 +929,7 @@ function libHeadPlace(body) {
   if (body.includes('<div class="fbar">')) return body.replace('<div class="fbar">', `<div class="fbar lhrow${MODE_NAME[state.mode].length > 5 ? " lhlong" : ""}">${libHead()}<span class="lhsp"></span>`);
   if (body.includes('<div class="nx-bar">')) return body.replace('<div class="nx-bar">', `<div class="nx-bar lhrow">${libHead()}`);
   /* おすすめ：見出しの右に一覧の切り替え */
-  if (body.includes('<div class="rc-top">')) return body.replace('<div class="rc-top">', `<div class="rc-top lhrow">${libHead()}`);
+  if (body.includes('<div class="rc-top">')) return body.replace('<div class="rc-top">', `<div class="rc-top lhrow">${libHead()}${topGear()}`);
   /* 検索中は見出しを出さない（検索欄を作り直さないため） */
   if (/^\s*<div class="ftools">/.test(body)) return body;
   return `<div class="lhrow solo">${libHead()}</div>` + body;
@@ -948,7 +951,7 @@ function gpRender() {
   /* 番組表：今週・来クール */
   const wrow = v =>
     `<button type="button" class="gprow${wkx.cour === v ? " on" : ""}" role="menuitemradio" aria-checked="${wkx.cour === v}" data-gpw="${v}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[v]}</svg><span class="gpn">${v === "now" ? "今週" : "来クール"}</span><b class="gpc">${(n => (n == null ? "" : n.toLocaleString()))(v === "now" ? weekPool().length : ncList() && ncList().length)}</b>${wkx.cour === v ? GP_CK : '<i class="gpck"></i>'}</button>`;
-  const inner = gpk.g === "w" ? ["now", "next"].map(wrow).join("") : LIB_MODES.map(row).join("");
+  const inner = gpk.g === "w" ? ["now", "next"].map(wrow).join("") : `${["a", "d", "m", "s", "yt"].map(row).join("")}<div class="gp-sep"></div>${["sr", "rc"].map(row).join("")}`;
   box.innerHTML = `<div class="gp-bg" data-gpclose="1"></div><div class="gp" role="menu" aria-label="${NAV_NAME[gpk.g]}"><p class="gp-h">${NAV_NAME[gpk.g]}</p>${inner}</div>`;
   const gp = box.querySelector(".gp");
   const anc = gpk.from === "head" ? document.querySelector("#main .lhd") : document.querySelector(`${IS_PC() ? "#sb" : "#bnav"} [data-nav="${gpk.g}"]`);

@@ -2460,3 +2460,14 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .dnote .ilnk .dtb.vod .dtb-lg .lgi{width:14px;height:14px}
 .dhx:not(.yhx) .dhrow{display:block}
 .dhx:not(.yhx) .dtc{padding-bottom:2px}
+/* ジャンルを選ぶメニュー：アニメ〜YouTube と シリーズ・おすすめ の間の線 */
+.gp-sep{height:2px;margin:6px 8px;background:var(--u-line)}
+/* スマホ：見出しの行の右端の設定（PCは左のレールの下）。見出しの右に置いていたもの（来クールの切り替え・おすすめの切り替え）は2段目へ */
+.tgear{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -8px 0 auto;padding:0;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);cursor:pointer}
+.tgear svg{width:24px;height:24px}
+.tgear[aria-current="page"]{color:var(--u-accent)}
+@media (max-width:899px){
+  #wkhd,.rc-top{flex-wrap:wrap;row-gap:8px}
+  #wkhd>.lhr,.rc-top>.rc-mode{order:1;flex-basis:100%;margin-left:0}
+  .vtabs>.lhr{margin-left:6px}
+}

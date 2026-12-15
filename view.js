@@ -24,17 +24,19 @@ function rememberNav() {
   ls.set("adb.v3.navLast", navLast);
 }
 const navBtn = (g, cls) => `<button type="button" class="${cls}" data-nav="${g}"${NAV_OF(state.mode) === g ? ' aria-current="page"' : ""} title="${NAV_NAME[g]}">${NAV_IC[g].replace("<svg ", '<svg aria-hidden="true" ')}<span>${NAV_NAME[g]}</span></button>`;
+/* スマホ：各画面の見出しの行の右端に置く設定のボタン（PCは左のレールの下にあるので出さない） */
+const topGear = () => (IS_PC() ? "" : `<button type="button" class="tgear" data-gear="1" aria-label="設定" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}</button>`);
 /* ドック・レールは中身が前と同じなら書き換えない（話のチェックなどのたびに作り直すと、詳細を開いている間もドックがちらつくため） */
 const putNav = (el, h) => {
   if (el._h === h) return;
   el._h = h;
   el.innerHTML = h;
 };
-/* スマホ：画面から浮いたドック。今夜・ライブラリ・真ん中に＋（追加）・設定 */
+/* スマホ：画面から浮いたドック。番組表・真ん中に＋（追加）・ライブラリ。設定は見出しの右端（topGear） */
 function renderBnav() {
   const nav = $("#bnav");
   if (!nav) return;
-  putNav(nav, `${navBtn("w", "dk-it")}${navBtn("lib", "dk-it")}<button type="button" class="dk-add" id="bnAdd" aria-label="追加">${NAV_IC.add}</button><button type="button" class="dk-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button>`);
+  putNav(nav, `${navBtn("w", "dk-it")}<button type="button" class="dk-add" id="bnAdd" aria-label="追加">${NAV_IC.add}</button>${navBtn("lib", "dk-it")}`);
 }
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
@@ -42,7 +44,6 @@ const inMode = (m, i) =>
 const modeCount = m => (m === "yt" ? ytItems.length : m === "rc" ? alNotes().filter(x => x.seq && !x.own).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : items.filter(i => inMode(m, i)).length);
 /* ライブラリのタブのアイコン（丸いアイコンを並べ、選んでいるタブだけ名前と件数を出す） */
 const LIB_IC = {
-  nx: '<path d="M7 4h10v16l-5-3.5L7 20z"/>',
   a: '<path d="M12 3l2.2 5.6L20 9.5l-4.4 3.9L17 19l-5-3-5 3 1.4-5.6L4 9.5l5.8-.9z"/>',
   d: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3"/>',
   m: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M8 5v4M12 5v4M16 5v4"/>',
@@ -227,7 +228,7 @@ const WK_IC = {
 /* r：見出しの右に置くもの（来クールのアニメ／ドラマの切り替え） */
 const weekHead = (r = "") => {
   const c = wkx.cour === "next" ? "next" : "now";
-  return `<div class="lhrow solo${r ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_LAB[c]}</span>${GP_CV}</button>${r ? `<span class="lhr">${r}</span>` : ""}</div>`;
+  return `<div class="lhrow solo${r ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_LAB[c]}</span>${GP_CV}</button>${topGear()}${r ? `<span class="lhr">${r}</span>` : ""}</div>`;
 };
 /* 番組表：今日から7日分の表（PC・iPad は7列、スマホは3日ずつ）。
    横幅はライブラリと同じで、7列はライブラリのグリッドの7列と重なる。カードもライブラリと同じ形（ポスター・タイトル・進み具合）。

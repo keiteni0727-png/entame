@@ -119,8 +119,8 @@ function closeBack() {
 }
 matchMedia("(max-width:899px)").addEventListener("change", () => {
   renderSidebar();
-  /* 番組表はPCとスマホで形が違うので、幅が変わったら描き直す */
-  if (state.mode === "w") render();
+  /* 番組表・見出しの行（設定のボタン・絞り込みの場所）はPCとスマホで形が違うので、幅が変わったら描き直す */
+  render();
 });
 const CLICK_HANDLERS = [
   e => onAlClick(e),
