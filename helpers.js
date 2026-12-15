@@ -131,16 +131,14 @@ document.addEventListener("keydown", e => {
     if (atEdge(t, left)) navGo(e, cells[c + (left ? -1 : 1)]);
     return;
   }
-  /* 1話だけ編集・作品／YouTubeの編集画面：前・次の入力欄 */
-  const box = t.closest(".e1,#titleF,#ytF");
+  /* 作品／YouTubeの編集画面：前・次の入力欄 */
+  const box = t.closest("#titleF,#ytF");
   if (!box) return;
   const l = navInputs(box),
     i = l.indexOf(t);
   if (up || down) {
     if (!navGo(e, l[i + (up ? -1 : 1)]) && t.type === "number") e.preventDefault();
-    return;
   }
-  if (box.classList.contains("e1") && atEdge(t, left)) navGo(e, l[i + (left ? -1 : 1)]);
 });
 
 /* 日付の入力：20180825・2018/8/25・2018.8.25・2018年8月25日・8/25（今年）を打ち込むと 2018-08-25 に直す。

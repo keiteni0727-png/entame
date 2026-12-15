@@ -537,7 +537,6 @@ function startFullEdit(it) {
   const tab = curDTab(sh);
   form.full = true;
   subPaste = null;
-  epOne = null;
   arcEdit = null;
   slotEdit = null;
   erPanel = null;
@@ -561,7 +560,6 @@ function endFullEdit() {
   subPaste = null;
   arcEdit = null;
   slotEdit = null;
-  epOne = null;
   const sh = $("#layer .sheet");
   const tab = sh ? curDTab(sh) : "info";
   refreshSheet();

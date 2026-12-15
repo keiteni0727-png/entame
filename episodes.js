@@ -1,5 +1,4 @@
 /* ===================== 作品の詳細：話数タブ（視聴チェック・1話だけ編集・話数の編集・〇〇編） ===================== */
-let epOne = null; // 1話だけ編集中の話の番号
 /* 長編の「〇〇編」：作品の arcs = [{name, a:最初の話, b:最後の話(なし=最後まで)}] */
 let arcEdit = null, // 編集中の下書き
   arcFold = new Map(); // 編ごとの開閉を手で変えたもの（名前#最初の話 → 開いているか）
@@ -79,7 +78,6 @@ function epListHtml(it, eps) {
   const slotMap = epSlotMap(it, eps),
     fromDow = "日月火水木金土"[new Date(normDate(it.from || "")).getUTCDay()];
   const epRow = (e, i) => {
-    if (epOne === i) return epOneHtml(it, e, i);
     const fut = !aired(e);
     const v = epVal(e.n);
     const nlab = v ? `${v}話` : e.n;
@@ -142,16 +140,6 @@ function epRef(it, list, i) {
     if (j) return j.day;
   }
   return normDate(it.from || "") || (yearOf(it) ? `${yearOf(it)}-01-01` : "");
-}
-/* 1話だけ編集：その行を話数・サブタイトル・放送日の入力欄にする */
-function epOneHtml(it, e, i) {
-  const A = it.k === "a";
-  const j = jst(e.t);
-  return `<div class="epw e1${A ? "" : " nosub"}${e.w ? " seen" : ""}${e.na ? " na" : ""}" role="listitem" data-e1="${i}">
-    ${epNumInput("e1-n", e.n, e.sp)}
-    ${A ? `<input class="e1-s" value="${esc(e.sub)}" placeholder="サブタイトル" aria-label="サブタイトル" autocomplete="off">` : ""}
-    <span class="e1-dt"><input class="e1-d dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" data-ref="${epRef(it, episodes(it), i)}" value="${j ? dtShow(j.day) : ""}" aria-label="放送日（例：2018/08/25）"><input class="e1-tm" type="text" inputmode="numeric" autocomplete="off" placeholder="24:30" value="${j && !e.nt ? j.hm : ""}" aria-label="放送時刻（例：24:30）"></span>
-    <div class="e1-opt"><label class="e1-x" title="配信にない総集編など。視聴チェックの対象にしない"><input type="checkbox" class="e1-xc" ${e.x ? "checked" : ""}><span>見ない話</span></label><label class="e1-x e1-na" title="放送されなかった話（配信・円盤のみなど）。放送日・時刻を入れない"><input type="checkbox" class="e1-nac" ${e.na ? "checked" : ""}><span>未放送</span></label></div><div class="e1-b"><button type="button" class="u-btn sm txt danger e1-del" id="e1Del">削除</button><button type="button" class="u-btn sm" id="e1Cancel">キャンセル</button><button type="button" class="u-btn sm pri" id="e1Save">保存</button></div></div>`;
 }
 const TL_CHK = `<svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
 /* 話数の入力欄：1つの文字の欄。数字（「3」「第3話」など）なら「3話」、それ以外（SP・総集編など）は書いたとおりの名前にする（parseEpIn）
@@ -603,51 +591,6 @@ function gapFill(it, list, a, b) {
   }
   list.splice(at, 0, ...add);
   return add.length;
-}
-/* 1話だけ編集の保存：その話だけを書き換える（ほかの話の日付はずらさない） */
-function saveEpOne(it) {
-  const r = $(".e1");
-  const l = episodes(it);
-  const x = r && l[epOne];
-  if (!x) {
-    epOne = null;
-    return refreshSheet();
-  }
-  const dI = r.querySelector(".e1-d");
-  const na = !!r.querySelector(".e1-nac")?.checked;
-  const day = na ? "" : normDate(dI.value, dI.dataset.ref);
-  if (day === null) return toast("日付は 2018/08/25 のように入力してください");
-  const nv = r.querySelector(".e1-n").value.trim();
-  if (nv) Object.assign(x, parseEpIn(nv));
-  const s = r.querySelector(".e1-s");
-  if (s) x.sub = s.value.trim();
-  x.x = !!r.querySelector(".e1-xc")?.checked;
-  x.na = na;
-  if (na) x.t = 0;
-  const j = jst(x.t);
-  /* 時刻：「24:30」「2430」→「24:30」。空欄は時刻なし。変えたときだけ書き換える */
-  const hmNew = na ? "" : normHM(r.querySelector(".e1-tm").value);
-  if (hmNew === null) return toast("時刻は 24:30 のように入力してください");
-  if (syncBlock()) return;
-  const timeCh = !na && hmNew !== (j && !x.nt ? j.hm : "");
-  if (!day) x.t = 0;
-  else if (!j || j.day !== day) {
-    const hm = hmNew || (j ? j.hm : hasTime(it) ? it.time : "9:00");
-    if (!x.t) x.nt = !hmNew && !hasTime(it);
-    x.t = dayTimeToT(day, hm);
-  }
-  /* 時刻を変えた：その話だけ。最初の話のときは、日付のあるほかの話にも同じ時刻を入れる（ずれた回は後から1話ずつ直す） */
-  const setTm = y => {
-    if (!y.t) return;
-    const jy = jst(y.t);
-    y.t = dayTimeToT(jy.day, hmNew || jy.hm);
-    y.nt = !hmNew;
-  };
-  const all = timeCh && epOne === 0 && l.length > 1;
-  if (timeCh) (all ? l : [x]).forEach(setTm);
-  const name = x.n;
-  epOne = null;
-  saveEps(it, l, all ? `${name}を保存し、時刻を全話に反映しました` : `${name}を保存しました`);
 }
 /* 話数の編集：⠿で1話ずつ並び替え（しくみは core.js の GRIP） */
 SORT_DONE.ep = (box, rows) => {

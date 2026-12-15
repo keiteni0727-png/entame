@@ -933,17 +933,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 /* ===== 番組表（新） ===== */
 /* 入力欄の中の例の文字は13px（曲の話数の小さい欄だけ11px） */
 .sheet input::placeholder,.sheet textarea::placeholder{color:var(--u-sub);opacity:.45;font-size:var(--fs-m)}
-/* 話数：1話の行（視聴チェックのボタン＋右端の ✎）と、1話だけ編集の行 */
-.epw{display:grid;grid-template-columns:1fr auto;align-items:stretch;border-top:1px solid var(--u-line)}
-.epw>.ep.ep{border-top:0;background:transparent;padding-right:4px}
-/* 1話だけの編集：入力欄はほかの入力欄（.u-input）と同じ高さ・角の丸み */
-.e1 input:not([type=checkbox]){min-width:0;width:100%;height:var(--h-in);box-sizing:border-box;border:1px solid var(--u-line);color:var(--u-ink);border-radius:var(--r-m);padding:0 10px;font:inherit;font-size:var(--fs-base)}
-/* 下のボタン：左に削除と「見ない話」、右にキャンセル・保存（押し間違えないように離す） */
-.e1-opt{grid-column:1/-1;display:flex;align-items:center;gap:18px}
-.e1-b{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:8px}
-.e1-b .e1-del{padding-left:0;margin-right:auto}
-.e1.na .e1-dt input{display:none}
-.e1.na .e1-dt::before{content:"未放送";grid-column:1/-1;align-self:center;font-size:var(--fs-s);color:var(--u-sub);line-height:var(--h-in)}
 .er-na{font-size:var(--fs-s);color:var(--u-sub);align-self:center;padding:0 10px}
 /* ---------- 3つ並びの切り替え（設定などで使う） ---------- */
 .hseg3{grid-template-columns:repeat(3,1fr)}
@@ -1097,18 +1086,13 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 }
 /* ===================== 番組表 ===================== */
 /* ===================== 2026-11 新デザイン：詳細・話数 ===================== */
-/* 話数：1話1行。番号の丸（見た話は塗る）・サブタイトル・放送日と見た日 */
-.epw,.epw.seen,.epw.next{background:transparent}
-.epw.next{background:var(--u-accent2)}
-.ep.seen,.epw>.ep.seen{background:transparent}
+.ep.seen{background:transparent}
 .ep.future{opacity:.6}
 .archd{display:flex;gap:8px;width:100%;border:0;border-top:1px solid var(--u-line);text-align:left;padding:9px 12px;font:inherit;color:var(--u-ink);background:var(--u-soft);align-items:center;min-height:44px}
 .archd .arcnm{font-size:var(--fs-base);min-width:0;font-weight:900}
 .iprog .prog{margin:2px 0 10px;height:10px;box-sizing:border-box;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-surface);overflow:hidden}
 .prog i{display:block;height:100%;background:var(--u-accent)}
 .sheet.t-info .dtabs [data-dtab="info"],.sheet.t-ep .dtabs [data-dtab="ep"]{background:var(--pop);color:var(--onpop);border-color:var(--k)}
-/* 話数：見た話はグレーで落ち着かせ、放送済みで見ていない話をはっきり */
-.epw.seen{background:var(--u-soft)}
 /* 今見ている編の見出しに色（すべてたたんでいても、どこから見ればいいかわかるように） */
 .archd.cur{background:var(--u-accent2);box-shadow:inset 3px 0 0 var(--u-accent)}
 .archd.cur .arcnm{color:var(--u-acct)}
@@ -1240,19 +1224,15 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 }
 /* 話数一覧：行の高さ・余白を詰める。ドラマ（サブタイトルなし）は放送日と見た日を1行に */
 .ep,.sheet:not(.form) .ep{font-size:var(--fs-base);color:var(--u-ink);display:flex;align-items:center;grid-template-columns:none;min-height:46px;padding:6px 4px 6px 10px;gap:10px}
-/* 1話だけ編集（話数タブの中） */
-.e1 .e1-dt{width:176px;justify-self:start}
-.e1.nosub{grid-template-columns:72px 176px 1fr}
-@media (max-width:520px){.e1 .e1-s{grid-column:1/-1;grid-row:2}}
 /* 話数の欄：数字以外の話数（OVA・総集編など）が入っている話は赤枠 */
-.er input.epbad,.e1 input.epbad{border-color:var(--u-danger)}
-.er input.epbad::placeholder,.e1 input.epbad::placeholder{color:var(--u-danger);opacity:.7}
+.er input.epbad{border-color:var(--u-danger)}
+.er input.epbad::placeholder{color:var(--u-danger);opacity:.7}
 /* ===== 話数リスト（タイムライン）：左の印を押したときだけ視聴チェック ===== */
 .eps{padding:4px 0}
 .tl{display:flex;align-items:stretch;gap:2px;padding:0 2px 0 4px}
 .tlm{flex:none;width:44px;border:0;padding:0;margin:0;background:transparent;font:inherit;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 .tll{position:absolute;left:21px;width:2px;top:0;bottom:0;background:var(--u-line)}
-.tl.seen .tll,.eps>.e1.seen::before{background:var(--u-accent)}
+.tl.seen .tll{background:var(--u-accent)}
 .eps>.tl:first-child .tll,.archd+.tl .tll{top:50%}
 .eps>.tl:last-child .tll,.tl:has(+.archd) .tll{bottom:50%}
 .eps>.tl:only-child .tll{display:none}
@@ -1276,15 +1256,6 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 /* 話数リストのアラート：要確認の話を赤で示す */
 .tlt.tlmiss{color:var(--u-sub);font-size:var(--fs-m);font-weight:400}
 .epwarn span{font-weight:400;font-size:var(--fs-s);opacity:.85}
-/* 話数の編集（1話・まとめて）：話数欄と日付欄の高さ・上端をそろえ、日付は残りの幅いっぱいに */
-.e1{background:var(--u-chip);gap:6px;padding:8px 10px;grid-template-columns:72px 1fr 176px;align-items:start}
-.eps>.e1{position:relative;padding-left:50px}
-.eps>.e1::before{content:"";position:absolute;left:25px;top:0;bottom:0;width:2px;background:var(--u-line)}
-@media (max-width:520px){
-  .e1,.e1.nosub{grid-template-columns:76px minmax(0,1fr)}
-  .e1 .e1-dt{grid-column:2;grid-row:1;width:100%}
-  .eps>.e1{padding-right:10px}
-}
 /* 設定の保存状況：「保存済み」と「最終変更」の間をあける */
 .setv .sv+.svat,.tlmeta .tlok{margin-left:8px}
 /* 関連作品（旧作・再放送など）：MUSICの中に点線で区切って表示 */
@@ -1299,7 +1270,7 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 .irb .imt:first-of-type{margin-top:4px}
 /* 主題歌の編集：使われた話の行（右端に「1話だけ」）→ほかの話→＋範囲を追加→いちばん下に種類と削除
    1話だけのときは「最後」の欄を見えなくするだけで、ほかの位置は動かさない */
-.ffoot button,.e1 .e1-x span{white-space:nowrap}
+.ffoot button{white-space:nowrap}
 /* ===== 絞り込みシート：項目の一覧と選択肢 =====
    スマホ：項目を押すと選択肢の画面に切り替える（‹ で戻る）。高さは下メニューの上まで固定（placeFsh）なので下が見切れない
    PC：横長。左に項目、右に選択肢 */
@@ -1310,8 +1281,6 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 .epskip{font-size:var(--fs-xs);font-weight:700;color:var(--u-sub);border:1px solid var(--u-line);border-radius:var(--r-s);padding:0 5px}
 .tlgap{margin:4px 0 4px 28px;padding:5px 10px;border:1px dashed var(--u-warn);border-radius:var(--r-m);color:var(--u-warn);font-size:var(--fs-m);font-weight:700;display:flex;align-items:center;gap:8px}
 .tlgap span{flex:1}
-.e1 .e1-x{display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:var(--fs-s);color:var(--u-sub);cursor:pointer}
-.e1 .e1-x input{width:16px;height:16px;margin:0;padding:0;flex:none;border:0;accent-color:var(--u-accent)}
 /* 話数の編集：抜けの行・重複した話 */
 .ergap{display:flex;align-items:center;gap:8px;margin:4px 0;padding:6px 10px;border:1px dashed var(--u-warn);border-radius:var(--r-m);color:var(--u-warn);font-size:var(--fs-m);font-weight:700}
 .ergap span{flex:1}
@@ -1440,8 +1409,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .ftbl .fgrid>.field:has(>.cours)>span:first-child,.ftbl .frow3>.field:has(>.cours)>span:first-child{grid-column:1/-1}
   .ftbl .fgrid>.field:has(>.cours)>.nofl,.ftbl .frow3>.field:has(>.cours)>.nofl{grid-column:2;grid-row:2}
 }
-/* 1話だけ編集：放送日と時刻を1つのまとまりに（時刻は右に短く） */
-.e1-dt{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:6px;min-width:0}
 .toslot{color:var(--drama)}
 /* ===== 作品の画像（img.js） ===== */
 /* 一覧：日付の右に縦長のサムネ（画像のない作品は灰色の枠） */
@@ -1775,7 +1742,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .ftbl .fgrid>.field:has(>.nofl):not(:has(>.cours)),.ftbl .frow3>.field:has(>.nofl):not(:has(>.cours)){grid-template-columns:100px minmax(0,1fr) auto}
 }
 /* 入力欄の統一（両モード共通）：標準の入力欄（.u-input）と同じ見た目にそろえる。背景と同色にならないよう一段違う背景と濃い枠にし、高さ・文字も標準に合わせる（フォーカス中は今まで通り）。チップ型の小入力は対象外 */
-.u-input,.edt-in input,.field input:not([type=checkbox]):not([type=radio]):not(.chipin),.field select,.e1 input:not([type=checkbox]),.sg-f2 input,.sg-r input:not([type=checkbox]),.madd2 input,.arced .ar input,.arcbar select,.dd-q,.fdd,select.sg-t,.fer input{border-width:2px;background:var(--u-chip);border-color:var(--k2)}
+.u-input,.edt-in input,.field input:not([type=checkbox]):not([type=radio]):not(.chipin),.field select,.sg-f2 input,.sg-r input:not([type=checkbox]),.madd2 input,.arced .ar input,.arcbar select,.dd-q,.fdd,select.sg-t,.fer input{border-width:2px;background:var(--u-chip);border-color:var(--k2)}
 .er input,.ftbl .field input:not([type=checkbox]){border-width:2px}
 .er input:not(:focus),.ftbl .field input:not([type=checkbox]):not(:focus),.ftbl .fdd{background:var(--u-chip);border-color:var(--k2)}
 .spaste textarea,select.sg-t{border-color:var(--k2)}

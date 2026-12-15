@@ -20,7 +20,7 @@ function neighbors(ids, id) {
   return i < 0 ? [null, null] : [ids[i - 1] || null, ids[i + 1] || null];
 }
 /* 話数の編集などの途中か（途中は前・次の作品へ移らない） */
-const epBusy = () => !!(epEdit || arcEdit || slotEdit || subPaste || epOne != null);
+const epBusy = () => !!(epEdit || arcEdit || slotEdit || subPaste);
 const detailBusy = () => epBusy() || !!(form && (form.inline || form.full));
 const ytBusy = () => !!(yform && yform.inline);
 /* 詳細の見出しの「前の作品」「次の作品」ボタン */
@@ -476,7 +476,6 @@ function openDetail(id, dir, keepNav) {
   stMenu = false;
   epEdit = null;
   subPaste = null;
-  epOne = null;
   arcEdit = null;
   slotEdit = null;
   arcFold = new Map();
@@ -754,35 +753,6 @@ const DETAIL_ACTIONS = [
     },
   ],
   ["[data-dtab]", el => setDTab(el.dataset.dtab)],
-  /* 話の行（左の印・ボタン以外）を押すと、その話だけ編集（右端の ✎ は PC でカーソルを乗せたときだけ出す） */
-  [
-    ".dp-ep .tl .tlb",
-    (el, it, e) => {
-      if (e.target.closest("button,a,input,select,textarea,.wnn")) return false;
-      const b = el.parentElement.querySelector("[data-epone]");
-      if (!b) return false;
-      b.click();
-    },
-  ],
-  /* 1話だけ編集 */
-  [
-    "[data-epone]",
-    (el, it) => {
-      epOne = +el.dataset.epone;
-      refreshSheet();
-      const r = $(".e1");
-      /* スマホでは自動でキーボードを出さない（入力欄を押したときだけ） */
-      if (r && !TOUCH) (r.querySelector(".e1-s") || r.querySelector(".e1-n")).focus({ preventScroll: true });
-    },
-  ],
-  [
-    "#e1Cancel",
-    () => {
-      epOne = null;
-      refreshSheet();
-    },
-  ],
-  ["#e1Save", (el, it) => saveEpOne(it)],
   /* 話数の抜けをそのまま登録（抜けた場所に足す） */
   [
     "[data-gapadd]",
@@ -807,23 +777,6 @@ const DETAIL_ACTIONS = [
       const k = el.dataset.gapnok;
       const ok = [...new Set([...(it.gapOk || []), k])];
       saveTitle(it.id, { gapOk: ok }, `${k.split("-")[0] === k.split("-")[1] ? k.split("-")[0] : k.replace("-", "〜")}話の抜けを問題なしにしました`);
-    },
-  ],
-  /* 1話だけ削除：誤タップ防止のため、1回目で「本当に削除」に変わり、2回目で削除 */
-  [
-    "#e1Del",
-    (el, it) => {
-      if (!el.classList.contains("arm")) {
-        el.classList.add("arm");
-        el.textContent = "本当に削除";
-        return;
-      }
-      const l = episodes(it);
-      const x = l[epOne];
-      epOne = null;
-      if (!x) return refreshSheet();
-      l.splice(l.indexOf(x), 1);
-      saveEps(it, l, `${x.n}を削除しました`);
     },
   ],
   [

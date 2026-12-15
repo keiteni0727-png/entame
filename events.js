@@ -206,13 +206,6 @@ const CHANGE_ACTIONS = [
       updSched();
     },
   ],
-  /* 1話だけ編集：「未放送」を付けたら放送日・時刻の欄を消す */
-  [
-    ".e1-nac",
-    t => {
-      t.closest(".e1")?.classList.toggle("na", t.checked);
-    },
-  ],
   /* 話数の編集：日付を変えたら、その後の話も1週間おきにずらす（時刻はそれぞれのまま） */
   [
     ".er-d",
@@ -393,7 +386,6 @@ const KEY_ACTIONS = [
   ],
   /* 検索窓：Esc でキャンセル（消して閉じる） */
   ["#q,#ytq,#lq,#mq", (t, e) => (e.key === "Escape" && !imeEnter(e) && (t.id !== "mq" || t.value) ? (SEARCHES[t.id].clear(), true) : false)],
-  [".e1 input", enterEsc(() => $("#e1Save")?.click(), () => $("#e1Cancel")?.click())],
   [null, (t, e) => (e.key === "Escape" && form && form.inline ? closeInlineForm() : false)],
   [null, (t, e) => (e.key === "Escape" && ytBusy() ? ytCloseInline() || true : false)],
   [null, (t, e) => (e.key === "Escape" ? closeBack() : false)],

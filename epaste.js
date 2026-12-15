@@ -5,7 +5,6 @@ let subPaste = null; // {text}（貼り付け中）／{text, rows}（読み取�
 const PASTE_IC = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>`;
 /* 「貼り付け」：コピーした文字をそのまま読み取り、確認画面へ（読めないとき・許可されないときは貼り付け欄を出す） */
 async function openPaste(it) {
-  epOne = null;
   subPaste = { text: "" };
   let t = "";
   try {
