@@ -568,8 +568,8 @@ const alRange = () => {
 };
 const alNum = s => +s.replace(/-/g, "");
 async function alRefresh(force) {
-  if (alFeedBusy || typeof AL === "undefined" || (!force && Date.now() - alFeedFail < 10 * 60e3)) return;
-  const tmOn = typeof TM !== "undefined" && TM.hasKey();
+  if (alFeedBusy || (!force && Date.now() - alFeedFail < 10 * 60e3)) return;
+  const tmOn = TM.hasKey();
   if (!force && alFeed && alFeed.tmOn === tmOn && Date.now() - alFeed.at < 12 * 3600e3) return;
   alFeedBusy = true;
   const r = alRange();
@@ -726,7 +726,7 @@ function alPopHtml(x) {
       <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${alTagHtml(x, "alp-tag")}<b class="jbr">${jbr(alTitle(m))}</b>${alSmall(x, true)}${alMeta(x, 3, 3)}</div>
         <button class="u-btn icon close alp-x" type="button" data-alnote="pclose" aria-label="閉じる">✕</button></div>
       ${ov}
-      ${x.k === "a" || (x.k === "d" && typeof TM !== "undefined" && TM.hasKey()) ? alMoreHtml(x.m.id) : ""}
+      ${x.k === "a" || (x.k === "d" && TM.hasKey()) ? alMoreHtml(x.m.id) : ""}
       <div class="alp-btns">${x.own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alnote="add">登録する</button>`}<button type="button" class="alp-hide" data-alnote="hide">非表示</button></div>
     </div></div>`;
 }
@@ -842,7 +842,7 @@ function alOpenNotes() {
 /* ドラマの続編だけ、放送局・配信を TMDB に1件ずつ聞く（控えに残す） */
 const alNetBusy = new Set();
 function alNetsLoad(l) {
-  if (!alFeed || typeof TM === "undefined" || !TM.hasKey()) return;
+  if (!alFeed || !TM.hasKey()) return;
   const need = l.filter(x => x.k === "d" && !(x.m.id in alFeed.nets) && !alNetBusy.has(x.m.id)).slice(0, 12);
   if (!need.length) return;
   /* 全部そろってから1回だけ描き直す（1件ごとに描き直すと、そのたびに画像が一瞬消えるため） */
@@ -1221,7 +1221,7 @@ function recReset() {
 const recMore = () => !!rec && (rec.more || rec.buf.length > 0);
 /* 20件そろうまで次のページ（50件ずつ）を読む（登録済み・前を見ていない続編を外した分を足す。あふれた分は次に回す）。AniList の回数制限があるので1回で4ページまで */
 async function recLoad() {
-  if (!rec || rec.busy || !recMore() || typeof AL === "undefined") return;
+  if (!rec || rec.busy || !recMore()) return;
   const r = rec;
   r.busy = true;
   r.err = "";
@@ -1378,7 +1378,7 @@ let alSt = ls.get(K_ALST) || { at: 0, m: {} },
   alStFail = 0;
 const alStIds = () => [...new Set(items.filter(i => i.k === "a" && /^\d+$/.test(String(i.al || ""))).map(i => String(i.al)))];
 async function alStatsRefresh() {
-  if (alStBusy || typeof AL === "undefined" || Date.now() - alStFail < 10 * 60e3) return;
+  if (alStBusy || Date.now() - alStFail < 10 * 60e3) return;
   const ids = alStIds();
   const old = Date.now() - alSt.at >= ALST_TTL;
   const need = old ? ids : ids.filter(id => !(id in alSt.m));

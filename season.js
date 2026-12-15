@@ -68,7 +68,7 @@ function ncCell(x) {
 /* ドラマの放送局を TMDB に聞く（控えに残す）。届いたら描き直す */
 const ncNetBusy = new Set();
 function ncNetsLoad(l) {
-  if (!alFeed || typeof TM === "undefined" || !TM.hasKey()) return;
+  if (!alFeed || !TM.hasKey()) return;
   const need = l.filter(x => x.k === "d" && !(x.m.id in (alFeed.nets || {})) && !ncNetBusy.has(x.m.id)).slice(0, 20);
   if (!need.length) return;
   Promise.all(
