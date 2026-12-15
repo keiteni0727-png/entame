@@ -46,7 +46,6 @@ window.USync = (() => {
   const TEMP = new Set(["unavailable", "deadline-exceeded", "aborted", "internal", "unknown", "cancelled", "resource-exhausted"]);
   const BROKEN = /IndexedDB|INTERNAL ASSERTION|required state|refresh the (browser|page)|persistence layer/i;
   const isBroken = e => !!e && BROKEN.test(String(e.message || e));
-  SY.isTemp = e => !!e && TEMP.has(e.code);
   const RETRY_S = [3, 10, 30, 60, 120];
 
   /* 画面の上に出す帯（開き直すボタンつき）・下に出す小さな知らせ。どのアプリでも同じ見た目（色は端末の明暗に合わせる） */

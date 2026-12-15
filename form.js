@@ -167,7 +167,6 @@ function formHtml() {
   const years = [];
   for (let k = y + 1; k >= 1960; k--) years.push(k);
   const dyn = f.cours.filter(c => c !== ALLYEAR);
-  const songTypes = f.k === "a" ? ["OP", "ED", "主題歌", "挿入歌"] : ["主題歌", "挿入歌"];
   const sug = courOfDate(f.from);
   /* 新しく追加するときは要確認（⚠・主題歌タブの「!」）を出さない（form の fnew。まだ何も入れていないのに並ぶため。保存したあと編集で出る）
      要確認の項目は項目名を⚠付きの色にする。入力中の内容で判定し、入れたら消える（「なし」にチェックを入れても消える）
@@ -180,8 +179,6 @@ function formHtml() {
     songs: (!ta.length && !(f.noSongs || []).length) || ta.some(x => !x.st.trim() !== !x.ar.trim()),
   };
   const fm = k => (MS[k] ? " fmiss" : "");
-  const sec = (title, body, note = "", side = "", cls = "") =>
-    `<section class="fsec${cls ? " " + cls : ""}"><h4>${title}${side}${note ? `<span class="hint">${note}</span>` : ""}</h4><div class="fgrid">${body}</div></section>`;
   const P = {
     title: `<label class="field full"><span>タイトル</span><input id="f-t" autocomplete="off" placeholder="タイトル" value="${esc(f.t)}"></label>`,
     kind: `<div class="field"><span>ジャンル</span><div class="u-seg segc" role="group" aria-label="ジャンル">${seg(

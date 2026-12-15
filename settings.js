@@ -351,7 +351,7 @@ async function bkImgOut() {
   bkImg.busy = true;
   refreshSettings();
   const parts = [];
-  let done = 0, miss = 0, size = 0;
+  let done = 0, miss = 0;
   try {
     await bkImgPool(keys, 6, async ([k, v]) => {
       let d = "";
@@ -362,7 +362,7 @@ async function bkImgOut() {
         const x = s && s.exists && s.data();
         if (x && x.d) d = x.d;
       }
-      if (d) { const t = JSON.stringify(k) + ":" + JSON.stringify({ v, d }); size += t.length; parts.push(t); } else miss++;
+      if (d) { const t = JSON.stringify(k) + ":" + JSON.stringify({ v, d }); parts.push(t); } else miss++;
       bkImgSay(`画像を集めています… ${++done}/${keys.length}`);
     });
     const body = [];

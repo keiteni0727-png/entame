@@ -82,7 +82,6 @@ const DI_IC = {
   lnk: DI_SVG('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
 };
 function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
-  const eps = episodes(it);
   const un = t => `<span class="unset">${t}</span>`;
   const nn = t => `<span class="nosong">${t}</span>`;
   const per = periodOf(it);
