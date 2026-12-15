@@ -796,43 +796,9 @@ function alMonHtml(l, v) {
 }
 /* 月の順（時期未定は最後）→ 続編は開始日の順、これから始まるは人気順 */
 const alMonSort = by => (a, b) => (a.tab === "tbd") - (b.tab === "tbd") || (a.tab === "tbd" ? 0 : a.tab < b.tab ? -1 : a.tab > b.tab ? 1 : 0) || by(a, b);
+/* 「続編」「おすすめ」の一覧は、ライブラリの「おすすめ」の画面（season.js の renderRc）に出す。中身が変わったら画面ごと描き直す */
 function alOpenNotes() {
-  /* ライブラリの「おすすめ」の画面では、画面ごと描き直す */
-  if (rcOn()) return render();
-  if (alRecOn()) return recOpen();
-  const v = alView();
-  const all = alShown();
-  const tmOn = !!alFeed?.tmOn;
-  const noTm = !tmOn && alUI.kind === "d" ? `<p class="alx-msg">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>` : "";
-  let body = alFeed ? "" : `<p class="alx-msg">AniListから読み込み中…</p>`,
-    l = [],
-    bar = "";
-  if (v === "seq") {
-    l = all.filter(x => x.seq).sort(alMonSort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.r - b.r)));
-    if (alFeed) body = alSec("続編・新シーズン", l.length, l.length ? alMonHtml(l, "seq") : noTm || `<p class="alx-msg">登録済みの作品につながる、これから始まる作品はありません</p>`, "始まるのが近い順");
-  } else {
-    l = all.filter(x => !x.seq).sort(alMonSort((a, b) => a.r - b.r));
-    if (alFeed) body = alSec("これから始まる新作", l.length, l.length ? alMonHtml(l, "up") : noTm || `<p class="alx-msg">これから始まる新作はありません</p>`, "月ごと・人気順");
-    bar = alUpTabs();
-  }
-  const pop = alPopItem();
-  const old = $(".alsheet");
-  const fc = old && old.querySelector(".alp") && document.activeElement?.closest?.(".alp") ? document.activeElement.classList[0] : "";
-  const tabKey = `${v}:${v === "up" ? alTab : ""}`;
-  const keep = old && old.dataset.tab === tabKey ? $(".aln-body")?.scrollTop || 0 : 0;
-  const at = alFeed ? fmtAt(alFeed.at) : "";
-  const what = v === "seq" ? "登録済みの作品につながる、今日から半年以内・時期未定の" : "今日から半年以内・時期未定の";
-  const seg = [["all", "すべて"], ["a", "アニメ"], ["d", "ドラマ"]].map(([k, t]) => `<button type="button" data-alnote="kind" data-alkind="${k}" aria-pressed="${alUI.kind === k}">${t}</button>`).join("");
-  $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="sheet alsheet" role="dialog" aria-modal="true" aria-label="新作・続編" data-tab="${tabKey}">
-    <div class="aln-top">${alTopRow()}
-    <p class="aln-note">${alFeed ? `AniList${tmOn ? "・TMDB" : ""}の情報（${esc(at)}に確認）／${what}アニメ${tmOn ? "・日本のドラマ" : "（ドラマは設定の「TMDB APIキー」を入れると出ます）"}` : ""}</p>
-    <div class="aln-bar">${bar}<div class="aln-filt"><span class="aln-seg" role="group" aria-label="種類">${seg}</span><button type="button" class="aln-own" data-alnote="own" aria-pressed="${!!alUI.hideOwn}">登録済みを隠す</button></div></div></div>
-    <div class="aln-body">${body}</div><div class="aln-popwrap">${pop ? alPopHtml(pop) : ""}</div></div>`;
-  if (keep) $(".aln-body").scrollTop = keep;
-  $('.aln-tabs [aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
-  alNetsLoad(l.filter(x => alFold.get(`${v}:${x.tab}`) !== false));
-  /* 小窓を開いたときは最初のボタンに、描き直したときは同じボタンにフォーカス */
-  if (pop) (fc && $(`.alp .${fc}`) || (!(old && old.querySelector(".alp")) && $(".alp-box button:not(.alp-x)")))?.focus();
+  if (rcOn()) render();
 }
 /* TMDB の作品の情報から、放送局・配信を3つまで */
 const tmNetsOf = d => [...new Set([...(d.networks || []).map(n => TM_NET[n] || n), ...(d.providers || [])])].slice(0, 3);
@@ -864,13 +830,6 @@ const alNetsLoad = l => tmNetsLoad(l, alNetBusy, 12, alNotesRedraw);
 const alSaveUI = () => ls.set(K_ALUI, alUI);
 const alRowOf = el => el.closest("[data-alid]");
 const AL_NOTE_ACTIONS = [
-  [
-    '[data-alnote="open"]',
-    () => {
-      alPop = "";
-      alOpenNotes();
-    },
-  ],
   [
     '[data-alnote="tab"]',
     el => {
@@ -1144,17 +1103,7 @@ function recPopHtml() {
 }
 /* 描画：全体（開いたとき・並びや絞り込みを変えたとき）／上の段だけ／続きの行を足す／1行だけ／小窓だけ */
 function recOpen() {
-  if (rcOn()) return render();
-  if (!rec || rec.key !== recKey() || (rec.at && !recFresh(rec) && !rec.busy)) recReset();
-  const old = $(".alsheet.rec");
-  const keep = old ? $(".alr-body")?.scrollTop || 0 : 0;
-  const o = recOwnSets();
-  $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="sheet alsheet rec" role="dialog" aria-modal="true" aria-label="おすすめ">
-    <div class="aln-top">${recTopHtml()}</div>
-    <div class="aln-body alr-body"><section class="aln-sec">${recHeadHtml()}<div class="aln-cards alr-list" data-n="${rec.list.length}">${rec.list.map(m => recRowHtml(m, o)).join("")}</div><div class="alr-foot">${recFootHtml()}</div></section></div><div class="alr-popwrap">${recPopHtml()}</div></div>`;
-  if (keep) $(".alr-body").scrollTop = keep;
-  recWatch();
-  if (!rec.list.length && !rec.busy && !rec.err && recMore()) recLoad();
+  if (rcOn()) render();
 }
 const recDrawTop = () => $(".alsheet.rec .aln-top") && ($(".alsheet.rec .aln-top").innerHTML = recTopHtml());
 function recDrawList() {

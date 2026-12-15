@@ -1515,7 +1515,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .alx-ok .alx-tx small{white-space:normal}
 .alx-ok .alx-tx b{color:var(--u-ok)}
 /* 番組表の「新作・続編のお知らせ」：上に見出し・開始月のタブ・切り替え（動かない）、下に続編のカードと新作のポスター（ここだけスクロール） */
-.sheet.alsheet{display:flex;flex-direction:column;overflow:hidden;max-width:1100px;height:min(860px,calc(100% - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
 .aln-top{flex:none;display:grid;gap:10px;padding:14px 16px 12px;border-bottom:2px solid var(--k)}
 /* 上の切り替え「新作・続編｜おすすめ」（見出しのかわり） */
 .aln-mode{min-width:0}
