@@ -962,22 +962,6 @@ const FORM_ACTIONS = [
   /* 1話だけ：チェックで「最後」の欄を出したり隠したり */
   ["[data-sgone]", formEdit(() => {})],
   /* 曲をたたむ／開く（同じ種類に2曲以上あるときだけ） */
-  [
-    "[data-sgfold]",
-    formEdit(el => {
-      const k = +el.dataset.sgfold;
-      if (sgOpen.has(k)) sgOpen.delete(k);
-      else sgOpen.add(k);
-    }),
-  ],
-  [
-    "[data-sgfoldall]",
-    formEdit(el => {
-      const ks = form.songs.map((x, k) => [x, k]).filter(([x]) => x.type === el.dataset.sgfoldall);
-      const anyOpen = ks.some(([, k]) => sgOpen.has(k));
-      ks.forEach(([, k]) => (anyOpen ? sgOpen.delete(k) : sgOpen.add(k)));
-    }),
-  ],
   /* 飛び飛びの話：行を足す／消す */
   [
     "[data-sgex]",

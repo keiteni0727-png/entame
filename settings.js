@@ -742,13 +742,6 @@ const SETTINGS_ACTIONS = [
     },
   ],
   [
-    "[data-setcat]",
-    el => {
-      setSerCat = el.dataset.setcat;
-      refreshSettings(false);
-    },
-  ],
-  [
     "[data-sersort]",
     el => {
       setSerSort = el.dataset.sersort;

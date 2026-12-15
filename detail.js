@@ -48,8 +48,6 @@ function vodName(it) {
   const l = [...new Set(m.media === "stream" ? m.plat : m.vods)];
   return l.length === 1 ? l[0] : "配信";
 }
-/* 詳細のMUSICでたたんでいる種類（OP・EDなど）。作品をまたいで同じ状態を保つ */
-const musFold = new Set();
 /* 関連作品の小見出し（OP・EDなど）で開いている種類。最初はたたんだ状態 */
 const rbUnfold = new Set();
 /* 外部リンクのアイコン（公式サイト＝外に開く、配信＝再生） */
@@ -641,15 +639,6 @@ function syncWatchToStatus(it, s, prevS) {
 /* 作品の詳細画面（it＝開いている作品） */
 const DETAIL_ACTIONS = [
   ["#editItem", (el, it) => openForm(it, "full")],
-  [
-    "[data-imfold]",
-    el => {
-      const k = el.dataset.imfold;
-      if (musFold.has(k)) musFold.delete(k);
-      else musFold.add(k);
-      refreshSheet();
-    },
-  ],
   [
     "[data-rbtfold]",
     el => {
