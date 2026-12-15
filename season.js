@@ -65,29 +65,12 @@ function ncCell(x) {
   return `<div class="ncg${x.own ? " own" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}" data-nc="info" role="button" tabindex="0" aria-label="「${esc(alTitle(m))}」のくわしい情報">
     <span class="ncg-p"><span class="ncg-tag${x.seq ? " seq" : ""}">${esc(tag)}</span><span class="pimg">${alImg(m, "ncg-im")}${st}${gridCap(alTitle(m), `<span class="pcr ncg-w">${esc(ncStart(m))}${x.sl.hm ? `<b>${esc(x.sl.hm)}</b>` : ""}</span>`)}</span></span></div>`;
 }
-/* ドラマの放送局を TMDB に聞く（控えに残す）。届いたら描き直す */
+/* 来クールのドラマの放送局を TMDB に聞く（al-ui.js の tmNetsLoad。控えに残す）。届いたら来クールを開いていれば描き直す */
 const ncNetBusy = new Set();
-function ncNetsLoad(l) {
-  if (!alFeed || !TM.hasKey()) return;
-  const need = l.filter(x => x.k === "d" && !(x.m.id in (alFeed.nets || {})) && !ncNetBusy.has(x.m.id)).slice(0, 20);
-  if (!need.length) return;
-  Promise.all(
-    need.map(async x => {
-      ncNetBusy.add(x.m.id);
-      let v = [];
-      try {
-        const d = await TM.detail(x.m.id);
-        v = [...new Set([...(d.networks || []).map(n => TM_NET[n] || n), ...(d.providers || [])])].slice(0, 3);
-      } catch (e) {
-        console.warn("TMDB", e);
-      }
-      (alFeed.nets = alFeed.nets || {})[x.m.id] = v;
-    }),
-  ).then(() => {
-    ls.set(K_AL, alFeed);
+const ncNetsLoad = l =>
+  tmNetsLoad(l, ncNetBusy, 20, () => {
     if (state.mode === "w" && wkx.cour === "next") render();
   });
-}
 function renderNextCour() {
   if (isSynced()) setTimeout(() => alRefresh(), 0);
   const all = ncList();

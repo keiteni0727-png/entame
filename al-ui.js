@@ -753,7 +753,7 @@ async function alOvLoad(x) {
     const d = await TM.detail(x.m.id);
     alOv.set(x.m.id, d.overview || "");
     if (!(x.m.id in alFeed.nets)) {
-      alFeed.nets[x.m.id] = [...new Set([...(d.networks || []).map(n => TM_NET[n] || n), ...(d.providers || [])])].slice(0, 3);
+      alFeed.nets[x.m.id] = tmNetsOf(d);
       ls.set(K_AL, alFeed);
     }
   } catch (e) {
@@ -839,30 +839,33 @@ function alOpenNotes() {
   /* 小窓を開いたときは最初のボタンに、描き直したときは同じボタンにフォーカス */
   if (pop) (fc && $(`.alp .${fc}`) || (!(old && old.querySelector(".alp")) && $(".alp-box button:not(.alp-x)")))?.focus();
 }
-/* ドラマの続編だけ、放送局・配信を TMDB に1件ずつ聞く（控えに残す） */
-const alNetBusy = new Set();
-function alNetsLoad(l) {
+/* TMDB の作品の情報から、放送局・配信を3つまで */
+const tmNetsOf = d => [...new Set([...(d.networks || []).map(n => TM_NET[n] || n), ...(d.providers || [])])].slice(0, 3);
+/* ドラマの放送局・配信を TMDB に1件ずつ聞く（控えに残す）。busy は呼ぶ画面ごとの「聞いている途中」の印、max は1回に聞く数。
+   全部そろってから1回だけ done で描き直す（1件ごとに描き直すと、そのたびに画像が一瞬消えるため） */
+function tmNetsLoad(l, busy, max, done) {
   if (!alFeed || !TM.hasKey()) return;
-  const need = l.filter(x => x.k === "d" && !(x.m.id in alFeed.nets) && !alNetBusy.has(x.m.id)).slice(0, 12);
+  const need = l.filter(x => x.k === "d" && !(x.m.id in (alFeed.nets || {})) && !busy.has(x.m.id)).slice(0, max);
   if (!need.length) return;
-  /* 全部そろってから1回だけ描き直す（1件ごとに描き直すと、そのたびに画像が一瞬消えるため） */
   Promise.all(
     need.map(async x => {
-      alNetBusy.add(x.m.id);
+      busy.add(x.m.id);
       let v = [];
       try {
-        const d = await TM.detail(x.m.id);
-        v = [...new Set([...(d.networks || []).map(n => TM_NET[n] || n), ...(d.providers || [])])].slice(0, 3);
+        v = tmNetsOf(await TM.detail(x.m.id));
       } catch (e) {
         console.warn("TMDB", e);
       }
-      alFeed.nets[x.m.id] = v;
+      (alFeed.nets = alFeed.nets || {})[x.m.id] = v;
     }),
   ).then(() => {
     ls.set(K_AL, alFeed);
-    alNotesRedraw();
+    done();
   });
 }
+/* 新作・続編のお知らせ：ドラマの続編だけ */
+const alNetBusy = new Set();
+const alNetsLoad = l => tmNetsLoad(l, alNetBusy, 12, alNotesRedraw);
 const alSaveUI = () => ls.set(K_ALUI, alUI);
 const alRowOf = el => el.closest("[data-alid]");
 const AL_NOTE_ACTIONS = [
