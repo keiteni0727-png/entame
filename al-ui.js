@@ -802,7 +802,7 @@ function alMonHtml(l, v) {
 /* 月の順（時期未定は最後）→ 続編は開始日の順、これから始まるは人気順 */
 const alMonSort = by => (a, b) => (a.tab === "tbd") - (b.tab === "tbd") || (a.tab === "tbd" ? 0 : a.tab < b.tab ? -1 : a.tab > b.tab ? 1 : 0) || by(a, b);
 function alOpenNotes() {
-  /* コレクションの「おすすめ」の画面では、画面ごと描き直す */
+  /* ライブラリの「おすすめ」の画面では、画面ごと描き直す */
   if (rcOn()) return render();
   if (alRecOn()) return recOpen();
   const v = alView();

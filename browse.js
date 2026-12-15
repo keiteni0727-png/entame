@@ -1,4 +1,4 @@
-/* ===================== ライブラリ・YouTube・コレクションの上の部分 =====================
+/* ===================== ライブラリ・YouTube・シリーズの上の部分 =====================
    ・1行目：ジャンル名（押すとジャンルを選ぶメニュー）・件数・［絞り込み・検索］・グリッド／リスト
    ・タブ＝保存した検索（ジャンルごと。マスタ master.tabs に保存して端末をまたいで同じ。最初は1つもない）
    ・絞り込み・検索の箱：検索窓と、項目ごとのプルダウン（複数選べる。押したらすぐ一覧に反映）
@@ -667,9 +667,9 @@ function lhPanelHtml() {
 }
 /* ライブラリの一覧。件数は「まとめたシリーズを1件」と数えた数。シリーズをまとめているときは、作品の数もかっこの中にいつも出す */
 function renderList() {
-  /* コレクションの「おすすめ」は別の画面（season.js） */
+  /* ライブラリの「おすすめ」は別の画面（season.js） */
   if (state.mode === "rc") return renderRc();
-  /* シリーズの画面（コレクションのシリーズ・作品の詳細のシリーズ名から） */
+  /* シリーズの画面（ライブラリのシリーズ・作品の詳細のシリーズ名から） */
   if (state.xser) return seriesPageHtml(state.series[0]);
   tabSync();
   const list = filtered();
@@ -895,7 +895,7 @@ document.addEventListener("keydown", e => {
 /* 編集画面の中で Enter を押したら確定（フォームの送信はしない）。日本語の変換を確定する Enter では何もしない（途中で欄を離れると文字が2重に入るため） */
 document.addEventListener("keydown", e => isEnter(e) && e.target.dataset && e.target.dataset.qename != null && e.target.blur());
 
-/* ---------- ジャンル名の見出し：ジャンルはメニューの「ライブラリ」「コレクション」から選ぶ。画面の左上に今のジャンル名（押しても選べる） ---------- */
+/* ---------- ジャンル名の見出し：ジャンルはメニューの「ライブラリ」から選ぶ。画面の左上に今のジャンル名（押しても選べる） ---------- */
 const GP_IC = {
   ...LIB_IC,
   sr: '<path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
@@ -932,7 +932,7 @@ function libHeadPlace(body) {
   return `<div class="lhrow solo">${libHead()}</div>` + body;
 }
 /* ジャンルを選ぶメニュー（PC：レールの横／見出しの下。スマホ：ドックの上／見出しの下） */
-let gpk = null; // 開いている：{ from: "nav" | "head", g: "lib" | "col" }
+let gpk = null; // 開いている：{ from: "nav" | "head", g: "w" | "lib" }
 const GP_CK = '<svg class="gpck" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function gpRender() {
   let box = document.getElementById("gpBox");
@@ -945,11 +945,10 @@ function gpRender() {
   if (!gpk) return (box.innerHTML = "");
   const row = m =>
     `<button type="button" class="gprow${state.mode === m ? " on" : ""}" role="menuitemradio" aria-checked="${state.mode === m}" data-gpm="${m}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${GP_IC[m]}</svg><span class="gpn">${MODE_NAME[m]}</span><b class="gpc">${modeCount(m).toLocaleString()}</b>${state.mode === m ? GP_CK : '<i class="gpck"></i>'}</button>`;
-  /* コレクション：おすすめ・シリーズ */
   /* 番組表：今週・来クール */
   const wrow = v =>
     `<button type="button" class="gprow${wkx.cour === v ? " on" : ""}" role="menuitemradio" aria-checked="${wkx.cour === v}" data-gpw="${v}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[v]}</svg><span class="gpn">${v === "now" ? "今週" : "来クール"}</span><b class="gpc">${(n => (n == null ? "" : n.toLocaleString()))(v === "now" ? weekPool().length : ncList() && ncList().length)}</b>${wkx.cour === v ? GP_CK : '<i class="gpck"></i>'}</button>`;
-  const inner = gpk.g === "w" ? ["now", "next"].map(wrow).join("") : gpk.g === "col" ? `${["rc", "sr"].map(row).join("")}` : LIB_MODES.map(row).join("");
+  const inner = gpk.g === "w" ? ["now", "next"].map(wrow).join("") : LIB_MODES.map(row).join("");
   box.innerHTML = `<div class="gp-bg" data-gpclose="1"></div><div class="gp" role="menu" aria-label="${NAV_NAME[gpk.g]}"><p class="gp-h">${NAV_NAME[gpk.g]}</p>${inner}</div>`;
   const gp = box.querySelector(".gp");
   const anc = gpk.from === "head" ? document.querySelector("#main .lhd") : document.querySelector(`${IS_PC() ? "#sb" : "#bnav"} [data-nav="${gpk.g}"]`);
@@ -983,7 +982,7 @@ addEventListener("scroll", () => gpk && gpk.from === "head" && gpClose(), { pass
 document.addEventListener(
   "click",
   e => {
-    const t = e.target.closest && e.target.closest('[data-nav="w"],[data-nav="lib"],[data-nav="col"],[data-gpick],[data-gpm],[data-gpw],[data-gpclose]');
+    const t = e.target.closest && e.target.closest('[data-nav="w"],[data-nav="lib"],[data-gpick],[data-gpm],[data-gpw],[data-gpclose]');
     if (!t) return;
     e.stopPropagation();
     e.preventDefault();
@@ -1006,7 +1005,7 @@ document.addEventListener(
       return go();
     }
     if (d.gpick) return gpk ? gpClose() : gpOpen("head");
-    /* メニューの「番組表」「ライブラリ」「コレクション」：ほかの画面からなら前に見ていたもの（ジャンル・今週／来クール）を開くだけ。もう一度押すと選ぶメニュー */
+    /* メニューの「番組表」「ライブラリ」：ほかの画面からなら前に見ていたもの（ジャンル・今週／来クール）を開くだけ。もう一度押すと選ぶメニュー */
     if (gpk) return gpClose();
     const g = d.nav;
     if ($("#layer").innerHTML) close();

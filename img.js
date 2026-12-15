@@ -370,7 +370,7 @@ const gridCap = (t, top = "", bot = "") => `<span class="pcap">${top}<span class
 const gridCell = (it, attr = "data-id", ik = it) =>
   `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${gridCap(it.t || "（タイトルなし）")}</span></button>`;
 document.addEventListener("click", e => {
-  /* コレクションのシリーズのグリッド／リスト */
+  /* シリーズのグリッド／リスト */
   const b = e.target.closest && e.target.closest("[data-sview]");
   if (!b) return;
   lst.sr.view = b.dataset.sview;

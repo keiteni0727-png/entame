@@ -3,22 +3,19 @@
 /* ---------- 表示の部品：アイコン・左メニュー・上の切り替え・ラベル ---------- */
 /* YouTubeの投稿者の絵文字（左メニュー・上の帯の切り替え） */
 const EMO = { キヨ: "🐱", 牛沢: "🐮", レトルト: "🦀" };
-/* ---------- メニュー：番組表・ライブラリ（アニメ／ドラマ／映画／バラエティ／YouTube）・コレクション（次に見る／おすすめ／シリーズ／主題歌）・設定
+/* ---------- メニュー：番組表・ライブラリ（アニメ／ドラマ／映画／バラエティ／YouTube／シリーズ／おすすめ）
    画面は今までどおり state.mode で切り替え、メニューはそのまとまり（NAV_OF）で見せる ---------- */
-const LIB_MODES = ["a", "d", "m", "s", "yt"];
-const COL_MODES = ["rc", "sr"];
-const NAV_OF = m => (LIB_MODES.includes(m) ? "lib" : COL_MODES.includes(m) ? "col" : m === "set" ? "set" : "w");
-const NAV_NAME = { w: "番組表", lib: "ライブラリ", col: "コレクション" };
+const LIB_MODES = ["a", "d", "m", "s", "yt", "sr", "rc"];
+const NAV_OF = m => (LIB_MODES.includes(m) ? "lib" : m === "set" ? "set" : "w");
+const NAV_NAME = { w: "番組表", lib: "ライブラリ" };
 const NAV_IC = {
   w: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/></svg>',
   lib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
-  col: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
 };
-/* ライブラリ・コレクションを開いたとき：前に見ていたタブ（端末に覚える） */
-const navLast = Object.assign({ lib: "a", col: "sr" }, ls.get("adb.v3.navLast") || {});
-if (!COL_MODES.includes(navLast.col)) navLast.col = "sr";
+/* ライブラリを開いたとき：前に見ていたタブ（端末に覚える） */
+const navLast = Object.assign({ lib: "a" }, ls.get("adb.v3.navLast") || {});
 if (!LIB_MODES.includes(navLast.lib)) navLast.lib = "a";
 function rememberNav() {
   const g = NAV_OF(state.mode);
@@ -33,11 +30,11 @@ const putNav = (el, h) => {
   el._h = h;
   el.innerHTML = h;
 };
-/* スマホ：画面から浮いたドック。今夜・ライブラリ・真ん中に＋（追加）・コレクション・設定 */
+/* スマホ：画面から浮いたドック。今夜・ライブラリ・真ん中に＋（追加）・設定 */
 function renderBnav() {
   const nav = $("#bnav");
   if (!nav) return;
-  putNav(nav, `${navBtn("w", "dk-it")}${navBtn("lib", "dk-it")}<button type="button" class="dk-add" id="bnAdd" aria-label="追加">${NAV_IC.add}</button>${navBtn("col", "dk-it")}<button type="button" class="dk-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button>`);
+  putNav(nav, `${navBtn("w", "dk-it")}${navBtn("lib", "dk-it")}<button type="button" class="dk-add" id="bnAdd" aria-label="追加">${NAV_IC.add}</button><button type="button" class="dk-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button>`);
 }
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
@@ -52,13 +49,13 @@ const LIB_IC = {
   s: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4"/>',
   yt: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/>',
 };
-/* PC：左の細いアイコンのレール。ロゴ・＋（追加）・今夜／ライブラリ／コレクション・下に設定と保存の状態 */
+/* PC：左の細いアイコンのレール。ロゴ・＋（追加）・今夜／ライブラリ・下に設定と保存の状態 */
 function renderSidebar() {
   const sb = $("#sb");
   if (!sb) return;
   putNav(sb, `<svg class="sb-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--u-accent)"/><rect x="7" y="9" width="18" height="12.5" rx="2.5" fill="#fff"/><path d="M14.2 12.3v6l5-3z" fill="var(--u-accent)"/><rect x="11.5" y="23.5" width="9" height="1.8" rx=".9" fill="#fff"/></svg>
     <button type="button" class="sb-add" id="sbAdd" aria-label="追加" title="追加">${NAV_IC.add}</button>
-    ${["w", "lib", "col"].map(g => navBtn(g, "sb-it")).join("")}
+    ${["w", "lib"].map(g => navBtn(g, "sb-it")).join("")}
     <div class="sb-foot"><button type="button" class="sb-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button><div class="sb-st" id="sbSave"></div></div>`);
   /* 保存の状態は変わりやすいので、そこだけ書き換える */
   putNav($("#sbSave"), saveNoteHtml());
@@ -690,7 +687,7 @@ function showSeries(name, g) {
     prevId = openId || "",
     from = state.xser && xserBack ? xserBack.from : state.mode;
   close();
-  /* コレクションのシリーズから開いたときはコレクションのまま。ほかの画面からはライブラリへ */
+  /* ライブラリのシリーズから開いたときはシリーズのまま。ほかの画面からはアニメ・ドラマへ */
   if (!["a", "d", "m", "s", "sr"].includes(state.mode)) setMode(g === "d" ? "d" : "a");
   if (!state.xser)
     xserBack = { from, mode: state.mode, st: Object.fromEntries([...FKEEP, "sort", "limit"].map(k => [k, Array.isArray(state[k]) ? [...state[k]] : state[k]])), col: [...collapsed], y: prevY, id: prevId };
