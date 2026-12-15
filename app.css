@@ -1236,7 +1236,7 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 @media (max-width:420px){
   .fbar,.fbar-r{gap:4px}
   .fbar .fsh-b{padding:0 8px;gap:3px}
-  .fbar :is(.fsh-b,.srt) svg{display:none}
+  .fbar .fsh-b svg{display:none}
   .fbar .vm-b{padding:0 6px 0 8px;gap:2px}
 }
 /* 検索欄（虫めがねを押したとき） */
@@ -1300,7 +1300,6 @@ button.setrow:hover{background:var(--u-soft)}
 .ghd .gtog{flex:1;min-width:0}
 .gtog .gcnt{margin-left:auto;font-family:var(--u-f);font-size:var(--fs-s);color:var(--u-sub);font-weight:400}
 /* 並び替え：札が1行に収まる幅（入りきらないスマホでは折り返す） */
-.fpop-scrim:has(+ .k-st),.fpop-scrim:has(+ .k-sort){background:rgba(0,0,0,.12)}
 /* シリーズの管理：1行に収める */
 .smbar{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
 .smbar .sseg{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1537,7 +1536,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .sg-ft .u-btn.sm{height:var(--h-chip)}
 @media (max-width:899px){.sg-f2{grid-template-columns:1fr}}
 /* 曲の「＋追加」の札は、曲の種類の色（OP＝青・ED＝紫…） */
-.u-chip.add:is(.sgadd,.sgnext,.sg-exadd){color:var(--sgc,var(--u-acct));border-color:color-mix(in srgb,var(--sgc,var(--u-acct)) 55%,transparent)}
+.u-chip.add:is(.sgadd,.sg-exadd){color:var(--sgc,var(--u-acct));border-color:color-mix(in srgb,var(--sgc,var(--u-acct)) 55%,transparent)}
 /* 主題歌の「DL済み」：済みは緑 */
 /* 詳細の一番下の左のボタン（AniListで確認・話数を追加）も同じ見た目。削除は右端 */
 .u-chip.add.epadd,.u-chip.add.dlb{color:var(--u-sub);border-color:var(--u-strong)}
