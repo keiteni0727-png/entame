@@ -51,8 +51,6 @@
 .rc-host .aln-top{padding:0;border:0;gap:10px}
 .rc-host .aln-body{overflow:visible;padding:0 0 12px}
 .rc-host .alp,.nc-popwrap .alp{position:fixed;z-index:60}
-/* ========== ③ 次に見る ========== */
-.nx-bar{flex-wrap:wrap;gap:10px 14px}
 /* 共通：太い枠と白い地（カード・ボタン・小窓） */
 .alm-pv,.u-app .lhr .vm-b,.lhtog,.gp,.fd,.vseg,.qebtn,.vt,:is(#pkPop,#ddPop) .dd-box{border:2px solid var(--k);background:var(--u-surface)}
 #ddPop .dd-seas .dd-row svg{width:14px;height:14px}
@@ -77,9 +75,9 @@ html .dtb.vod .dtb-lg{display:inline-grid;place-items:center;width:22px;height:2
 html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radius:4px;margin:0}
 /* ===== スマホ・iPad（幅899pxまで）の今週の番組表を小さいカードに（app.css より強く効くよう html body を付ける） ===== */
 /* ===== スクロールしても上の操作部分を固定（season.js の STK_SEL と同じ場所） ===== */
-html body main>.lhtop,html body main>.wtabs,html body main>.nx-bar,html body main>.rc-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax);padding-block:8px;margin-top:-8px}
+html body main>.lhtop,html body main>.wtabs,html body main>.rc-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax);padding-block:8px;margin-top:-8px}
 /* 本当に上で止まったときだけ上側まで塗り、下に線（止まる前に上の見出しを隠さないように） */
-html.stk-on body main>.lhtop,html.stk-on body main>.wtabs,html.stk-on body main>.nx-bar,html.stk-on body main>.rc-top{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
+html.stk-on body main>.lhtop,html.stk-on body main>.wtabs,html.stk-on body main>.rc-top{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
 /* グループの見出しは固定した部分の真下に止める */
 html body .muh{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stk,0px));z-index:2;background:var(--u-bg);padding-block:6px;margin-top:-6px}
 /* 今週の番組表：曜日のタブの下の日付の行も、すき間なく */
@@ -179,9 +177,7 @@ html[data-theme="dark"] .fhead .fchip.s-未視聴,html[data-theme="dark"] .fhead
 html.qeopen,html.fdopen{overflow:hidden}
 /* ===== ① ジャンルの見出し（今のジャンル名。押すとジャンルを選ぶメニュー）＋絞り込み・並び替えを1行に ===== */
 .u-app .lhrow{margin-top:10px}
-.u-app main>.nx-bar.lhrow:first-child{margin-top:-8px}
 .u-app .lhrow.solo{display:flex;align-items:center}
-.u-app .nx-bar.lhrow{gap:12px;flex-wrap:wrap}
 .lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:var(--h-l);margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);font:400 var(--fs-2xl)/var(--lh-1) var(--fd);cursor:pointer;white-space:nowrap}
 .lhd .lhn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lhd .lhic{flex:none;width:24px;height:24px;fill:none;stroke:var(--u-accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
@@ -2420,8 +2416,6 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .sheet::-webkit-scrollbar-track,.mlist::-webkit-scrollbar-track,.fsh-body::-webkit-scrollbar-track,.dd-list::-webkit-scrollbar-track,.sp-list::-webkit-scrollbar-track,.serbox::-webkit-scrollbar-track{background:transparent;margin-block:12px}
 .sheet::-webkit-scrollbar-thumb,.mlist::-webkit-scrollbar-thumb,.fsh-body::-webkit-scrollbar-thumb,.dd-list::-webkit-scrollbar-thumb,.sp-list::-webkit-scrollbar-thumb,.serbox::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--u-sub) 38%,transparent);border-radius:var(--r-full)}
 .sheet::-webkit-scrollbar-thumb:hover,.mlist::-webkit-scrollbar-thumb:hover,.fsh-body::-webkit-scrollbar-thumb:hover,.dd-list::-webkit-scrollbar-thumb:hover,.sp-list::-webkit-scrollbar-thumb:hover,.serbox::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--u-sub) 60%,transparent)}
-/* ライブラリの「次に見る」リスト：種類の切り替え・≡（並べ替え）・番号・ポスター・タイトル・ジャンル・年と話数・配信サイト・追加した日 */
-.nx-bar{display:flex;align-items:center;margin:16px 0 10px}
 /* 登録済みのアニメの AniList の点数・リスト数（リスト＝タイトルの下、詳細＝タイトルとボタンの下。グリッドには出さない） */
 .ast-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:900 var(--fs-s)/var(--lh-h) var(--u-f)}
 .ast-d b{padding:1px 8px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);transform:rotate(-4deg)}

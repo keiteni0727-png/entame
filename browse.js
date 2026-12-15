@@ -921,13 +921,12 @@ const vmRestyle = body =>
     })
     .replace(/(<p class="vm-h">[^<]*<\/p>)((?:<button type="button" class="vm-seg[\s\S]*?<\/button>)+)/g, '$1<span class="vm-segs">$2</span>')
     .replace('<span class="vmenu" role="menu"', '<span class="vmenu vm2" role="menu"');
-/* 上の部分を新しい形にしていない画面（次に見る・シリーズをまたぐ表示）：表示メニューの見た目をそろえ、ジャンル名の見出しを入れる（view.js の render から呼ぶ） */
+/* 上の部分を新しい形にしていない画面（シリーズをまたぐ表示・おすすめ）：表示メニューの見た目をそろえ、ジャンル名の見出しを入れる（view.js の render から呼ぶ） */
 function libHeadPlace(body) {
   body = vmRestyle(body);
   const g = NAV_OF(state.mode);
   if (g === "w" || g === "set" || state.xser || body.includes('class="lhtop"')) return body;
   if (body.includes('<div class="fbar">')) return body.replace('<div class="fbar">', `<div class="fbar lhrow${MODE_NAME[state.mode].length > 5 ? " lhlong" : ""}">${libHead()}<span class="lhsp"></span>`);
-  if (body.includes('<div class="nx-bar">')) return body.replace('<div class="nx-bar">', `<div class="nx-bar lhrow">${libHead()}`);
   /* おすすめ：見出しの右に一覧の切り替え */
   if (body.includes('<div class="rc-top">')) return body.replace('<div class="rc-top">', `<div class="rc-top lhrow">${libHead()}${topGear()}`);
   /* 検索中は見出しを出さない（検索欄を作り直さないため） */
