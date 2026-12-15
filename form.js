@@ -30,12 +30,18 @@ let sgOpen = new Set();
 let sgAddK = -1;
 /* TVはOP・EDを自動で開いた状態、それ以外は主題歌を開いた状態にする */
 const sgTabOrder = f => (f.media === "tv" ? ["OP", "ED", "挿入歌", "主題歌"] : ["主題歌", "挿入歌", "OP", "ED"]);
+/* その種類の曲が1曲もなければ、空の曲を1つ足す（入力欄を出すため） */
+const sgEnsure = (f, t) => f.songs.some(x => x.type === t) || f.songs.push({ type: t, s: "", st: "", ar: "", a: null, b: null });
 function ensureDefaultSongs(f) {
   if (!f || (f.noSongs || []).length) return;
   const want = f.media === "tv" ? ["OP", "ED"] : ["主題歌"];
-  want.forEach(t => {
-    if (!f.songs.some(x => x.type === t)) f.songs.push({ type: t, s: "", st: "", ar: "", a: null, b: null });
-  });
+  want.forEach(t => sgEnsure(f, t));
+}
+/* 放送クールの「通年」の付け外し（ほかのクールはそのまま） */
+function toggleAllYear() {
+  const on = form.cours.includes(ALLYEAR);
+  form.cours = form.cours.filter(c => c !== ALLYEAR);
+  if (!on) form.cours.unshift(ALLYEAR);
 }
 function songRowsHtml() {
   const f = form;
@@ -719,32 +725,23 @@ async function submitForm() {
     if (!Object.keys(patch).length && !epsToSave) {
       if (f.full) endFullEdit();
       else if (f.inline) closeInlineForm();
-      else {
-        const keepY = U.lockY;
-        keepLock = keepY !== null;
-        try {
-          close();
-          if (keepY !== null) {
-            scrollTo(0, keepY);
-            U.lock(true);
-          }
-          openDetail(f.id, 0, f.fromDetail);
-        } finally {
-          keepLock = false;
-        }
-      }
+      else closeKeepY(null, () => openDetail(f.id, 0, f.fromDetail));
       return;
     }
   }
-  if (f.id && f.full) {
-    const id = f.id;
-    form = null;
-    epEdit = null;
+  /* 変えた項目と話数を保存（話数も保存するときは「保存しました」を1回だけ出す） */
+  const saveChanged = async id => {
     if (Object.keys(patch).length) await saveTitle(id, patch, epsToSave ? "" : "保存しました");
     if (epsToSave) {
       const sit = items.find(x => x.id === id);
       if (sit) await saveEps(sit, epsToSave, "保存しました");
     }
+  };
+  if (f.id && f.full) {
+    const id = f.id;
+    form = null;
+    epEdit = null;
+    await saveChanged(id);
     if (openId === id) endFullEdit();
     return;
   }
@@ -755,23 +752,10 @@ async function submitForm() {
   }
   if (f.id) {
     const id = f.id;
-    const keepY = U.lockY;
-    keepLock = keepY !== null;
-    try {
-      close();
-      if (keepY !== null) {
-        scrollTo(0, keepY);
-        U.lock(true);
-      }
-      if (Object.keys(patch).length) await saveTitle(id, patch, epsToSave ? "" : "保存しました");
-      if (epsToSave) {
-        const sit = items.find(x => x.id === id);
-        if (sit) await saveEps(sit, epsToSave, "保存しました");
-      }
-      openDetail(id, 0, f.fromDetail);
-    } finally {
-      keepLock = false;
-    }
+    await closeKeepY(
+      () => saveChanged(id),
+      () => openDetail(id, 0, f.fromDetail),
+    );
     return;
   }
   const id = "u" + Date.now().toString(36);
@@ -779,6 +763,26 @@ async function submitForm() {
   /* AniListから入れたとき：AniListの作品番号も持つ（続編のお知らせで使う）。話数と画像は追加したあとに保存 */
   const al = f.al;
   if (al) patch[al.src === "tm" ? "tm" : "al"] = al.id;
+  await closeKeepY(
+    async () => {
+      await saveTitle(id, patch, "追加しました");
+      if (epsToSave) {
+        const sit = items.find(x => x.id === id);
+        if (sit) await saveEps(sit, epsToSave, "");
+      }
+      if (al) alAfterAdd(id, al);
+    },
+    /* 追加したら一覧に戻らず、その作品の詳細を開く */
+    () => openDetail(id),
+  );
+}
+/* ポップアップ表示中は背景を固定する（共通部品 U.lock） */
+const TOUCH = U.TOUCH;
+const lockScroll = U.lock;
+let keepLock = false;
+/* 編集画面を閉じて詳細を開く：閉じても後ろの一覧の位置とスクロールの止めをそのままにする。
+   work（保存など。なくてもよい）が終わってから open。open の直後に keepLock を戻す（open で中身が変わった知らせを受けて画面を止めるため） */
+async function closeKeepY(work, open) {
   const keepY = U.lockY;
   keepLock = keepY !== null;
   try {
@@ -787,22 +791,12 @@ async function submitForm() {
       scrollTo(0, keepY);
       U.lock(true);
     }
-    await saveTitle(id, patch, "追加しました");
-    if (epsToSave) {
-      const sit = items.find(x => x.id === id);
-      if (sit) await saveEps(sit, epsToSave, "");
-    }
-    if (al) alAfterAdd(id, al);
-    /* 追加したら一覧に戻らず、その作品の詳細を開く */
-    openDetail(id);
+    if (work) await work();
+    open();
   } finally {
     keepLock = false;
   }
 }
-/* ポップアップ表示中は背景を固定する（共通部品 U.lock） */
-const TOUCH = U.TOUCH;
-const lockScroll = U.lock;
-let keepLock = false;
 /* ポップアップ表示中は後ろの画面を固定（PC・スマホ共通） */
 new MutationObserver(() => !keepLock && lockScroll(!!$("#layer").firstElementChild)).observe($("#layer"), { childList: true });
 /* 作品の追加・編集画面：入力中の内容を読み取ってから変えて、描き直す */
@@ -946,7 +940,7 @@ const FORM_ACTIONS = [
     formEdit(el => {
       const tp = el.dataset.sgtab;
       form.sgTab = tp;
-      if (!form.songs.some(x => x.type === tp)) form.songs.push({ type: tp, s: "", st: "", ar: "", a: null, b: null });
+      sgEnsure(form, tp);
     }),
   ],
   [
@@ -964,7 +958,7 @@ const FORM_ACTIONS = [
       const tp = form.songs[d]?.type || form.sgTab;
       form.songs.splice(d, 1);
       sgOpen = new Set([...sgOpen].filter(k => k !== d).map(k => (k > d ? k - 1 : k)));
-      if (!form.songs.some(x => x.type === tp)) form.songs.push({ type: tp, s: "", st: "", ar: "", a: null, b: null });
+      sgEnsure(form, tp);
     }),
   ],
   /* 1話だけ：チェックで「最後」の欄を出したり隠したり */
@@ -1034,11 +1028,7 @@ const FORM_ACTIONS = [
   ],
   [
     "[data-courall]",
-    formEdit(() => {
-      const on = form.cours.includes(ALLYEAR);
-      form.cours = form.cours.filter(c => c !== ALLYEAR);
-      if (!on) form.cours.unshift(ALLYEAR);
-    }),
+    formEdit(toggleAllYear),
   ],
   ["[data-courdel]", formEdit(el => (form.cours = form.cours.filter(c => c !== el.dataset.courdel)))],
 ];

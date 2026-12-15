@@ -286,18 +286,19 @@ document.addEventListener("click", e => {
   }
 });
 /* スマホ：カレンダーのボタンの上に透明の日付入力を重ね、直接タップでiPhoneのカレンダーを開く。開く前に今の日付を入れておく */
-const dtSeed = e => {
+/* 押した透明の日付入力と、その相手の日付欄 */
+const dtPair = e => {
   const pk = e.target.closest && e.target.closest("[data-dtfor]");
-  if (!pk) return;
-  const t = document.getElementById(pk.dataset.dtfor);
+  return pk ? [pk, document.getElementById(pk.dataset.dtfor)] : [];
+};
+const dtSeed = e => {
+  const [pk, t] = dtPair(e);
   if (t) pk.value = normDate(t.value) || "";
 };
 document.addEventListener("touchstart", dtSeed, { passive: true, capture: true });
 document.addEventListener("pointerdown", dtSeed, true);
 const dtTake = e => {
-  const pk = e.target.closest && e.target.closest("[data-dtfor]");
-  if (!pk) return;
-  const t = document.getElementById(pk.dataset.dtfor);
+  const [pk, t] = dtPair(e);
   if (!t || !pk.value) return;
   t.value = pk.value;
   t.dataset.prev = "";

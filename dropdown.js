@@ -139,12 +139,8 @@ function ddPick(v, none) {
   if (!k || !form) return closeDD();
   readForm();
   if (k === "media") form.media = v;
-  else if (k === "cour" && v === ALLYEAR) {
-    /* 通年：付け外し（ほかのクールはそのまま） */
-    const on = form.cours.includes(ALLYEAR);
-    form.cours = form.cours.filter(c => c !== ALLYEAR);
-    if (!on) form.cours.unshift(ALLYEAR);
-  } else if (k === "cour") {
+  else if (k === "cour" && v === ALLYEAR) toggleAllYear();
+  else if (k === "cour") {
     const key = v.startsWith("@") ? v.slice(1) : `${form.cy}${v}`;
     form.cours = form.cours.includes(key) ? form.cours.filter(c => c !== key) : [...form.cours.filter(c => c !== ALLYEAR), key].sort();
   } else if (k === "ser" || k === "slot") {

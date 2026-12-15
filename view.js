@@ -172,14 +172,17 @@ function weekGroups() {
   const pool = weekPool();
   const now = new Date();
   const by = new Map();
+  const put = (d, i) => {
+    const k = d.getTime();
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(i);
+  };
   const free = pool.filter(i => i.dow < 0 && !isSp(i));
   /* TV SP：これからの放送（今日を含む）はその日に、放送が過ぎたものは「その他」に */
   pool.filter(isSp).forEach(i => {
     const d = spDay(i);
     if (!d || d.getTime() < t0Today()) return free.push(i);
-    const k = d.getTime();
-    if (!by.has(k)) by.set(k, []);
-    by.get(k).push(i);
+    put(d, i);
   });
   pool
     .filter(i => i.dow >= 0 && !isSp(i))
@@ -188,9 +191,7 @@ function weekGroups() {
       if (!d) return;
       /* 今日の放送が終わった作品は来週へ送らず、今日のまま（NOWの線より上に出す） */
       if (d.getTime() >= t0Today() + 7 * 86400e3) d.setDate(d.getDate() - 7);
-      const k = d.getTime();
-      if (!by.has(k)) by.set(k, []);
-      by.get(k).push(i);
+      put(d, i);
     });
   /* 今日から7日分はいつも出す（放送のない日も） */
   const t0 = t0Today();

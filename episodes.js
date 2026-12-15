@@ -42,6 +42,20 @@ function epWarn(it) {
   return (e, i) => ({ n: !epVal(e.n) && !e.sp, s: subA && subMiss(e), d: dc.eps[i] || null, gap: gd.gap.get(i) || null, dup: gd.dup.has(i) });
 }
 const warnAny = x => x.n || x.s || x.d || x.gap || x.dup;
+/* 話ごとに入る編の番号（arcs の何番目か。どの編にも入らない話は -1）。
+   総集編・特別編など数字でない話は、直前の話と同じ編に入れる（先頭なら次の話の編）。話数リストと編集で同じ振り分けにする */
+function arcKeys(arcs, eps) {
+  const raw = eps.map(e => {
+    const n = epNum(e.n);
+    return n == null ? null : arcs.findIndex(r => n >= r.a && (r.b == null || n <= r.b));
+  });
+  let prev = null;
+  return raw.map((k, i) => {
+    if (k == null) k = prev ?? raw.slice(i + 1).find(x => x != null) ?? -1;
+    prev = k;
+    return k;
+  });
+}
 function epListHtml(it, eps) {
   const A = it.k === "a";
   if (!eps.length)
@@ -52,20 +66,10 @@ function epListHtml(it, eps) {
   const arcs = arcsOf(it);
   const warnOf = epWarn(it);
   const warnN = eps.filter((e, i) => warnAny(warnOf(e, i))).length;
-  const arcOfNum = e => {
-    const n = epNum(e.n);
-    return n == null ? null : arcs.findIndex(r => n >= r.a && (r.b == null || n <= r.b));
-  };
   /* 総集編・特別編など数字でない話は、直前の話と同じ編に入れる（先頭なら次の話の編）。編の途中で見出しが分かれないように */
   const arcMap = new Map();
   if (arcs.length) {
-    const raw = eps.map(arcOfNum);
-    let prev = null;
-    raw.forEach((k, i) => {
-      if (k == null) k = prev ?? raw.slice(i + 1).find(x => x != null) ?? -1;
-      arcMap.set(eps[i], k);
-      prev = k;
-    });
+    arcKeys(arcs, eps).forEach((k, i) => arcMap.set(eps[i], k));
   }
   const arcIdx = e => (arcMap.has(e) ? arcMap.get(e) : -1);
   /* 1話の行：押すと視聴チェック（見た話は番号の丸を塗る）、右端の ✎ でその話だけ編集。2行目は放送日（見た日は出さない） */
@@ -201,19 +205,8 @@ function epEditorHtml(it) {
   else if (!arcsOf(it).length) rows = `<div class="epgrp">${rowArr.join("")}</div>`;
   else {
     const arcs = arcsOf(it);
-    const arcOfNum = e => {
-      const nn = epNum(e.n);
-      return nn == null ? null : arcs.findIndex(r => nn >= r.a && (r.b == null || nn <= r.b));
-    };
     /* 数字でない話は直前の話と同じ編（先頭なら次の話の編）。話数リストと同じ振り分け */
-    const raw = l.map(arcOfNum);
-    const keys = [];
-    let prev = null;
-    raw.forEach((k, i) => {
-      if (k == null) k = prev ?? raw.slice(i + 1).find(x => x != null) ?? -1;
-      keys.push(k);
-      prev = k;
-    });
+    const keys = arcKeys(arcs, l);
     const parts = [];
     l.forEach((e, i) => {
       const g = parts[parts.length - 1];

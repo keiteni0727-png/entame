@@ -561,19 +561,20 @@ function renderSeries() {
   const list = srEnts.filter(x => srPass(x)).sort((a, b) => TO[a.type] - TO[b.type] || (S[f.sort] || S.count)(a, b) || a.name.localeCompare(b.name, "ja"));
   /* グリッド：ライブラリと同じ枠。シリーズは古い作品の画像・シリーズ名・見た作品のバーと「見た数/作品数」（見ないは数えない）、単発・未登録は作品の枠（★・登録数は出さない） */
   const grid = lst.sr.view === "grid";
+  /* シリーズのまとめ：見る作品数（見ないを除く）・見た割合・代表の作品（一番古いもの。画像に使う） */
+  const serSum = x => {
+    const tot = x.l.length - x.drop;
+    return { tot, pct: tot ? Math.round((x.done / tot) * 100) : 0, rep: [...x.l].sort((a, b) => serKeyOf(a).localeCompare(serKeyOf(b)))[0] };
+  };
   const gcardOf = x => {
     if (x.type !== "ser") return gridCell(x.it);
-    const tot = x.l.length - x.drop,
-      pct = tot ? Math.round((x.done / tot) * 100) : 0;
-    const rep = [...x.l].sort((a, b) => serKeyOf(a).localeCompare(serKeyOf(b)))[0];
+    const { tot, pct, rep } = serSum(x);
     return `<button type="button" class="pcell" data-seropen2="${esc(x.name)}"><span class="pimg">${posterTag(rep, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridCap(x.name, "", `<span class="pprog"><span class="pbar"><i style="width:${pct}%"></i></span><b>${x.done}/${tot}<small>作品</small></b></span>`)}</span></button>`;
   };
   /* リスト：ライブラリの1行と同じ形（画像・タイトル・右に見た作品のバーと「見た数/作品数」。単発・未登録は右にステータス） */
   const rowOf = x => {
     if (x.type !== "ser") return `<div class="row srrow"><button class="slot" type="button" data-id="${esc(x.it.id)}">${thumbHtml(x.it)}<span class="ttl"><strong class="jbr">${jbr(x.it.t)}</strong></span>${stPill(x.it)}</button></div>`;
-    const tot = x.l.length - x.drop,
-      pct = tot ? Math.round((x.done / tot) * 100) : 0;
-    const rep = [...x.l].sort((a, b) => serKeyOf(a).localeCompare(serKeyOf(b)))[0];
+    const { tot, pct, rep } = serSum(x);
     return `<div class="row srrow"><button class="slot" type="button" data-seropen2="${esc(x.name)}">${thumbHtml(rep)}<span class="ttl"><strong class="jbr">${jbr(x.name)}</strong>${x.cat ? `<span class="meta"><span class="sercat-tag">${esc(x.cat)}</span></span>` : ""}</span><span class="pprog"><span class="pbar"><i style="width:${pct}%"></i></span><b>${x.done}/${tot}<small>作品</small></b></span></button></div>`;
   };
   const wrap = l => (grid ? `<div class="pgrid">${l.map(gcardOf).join("")}</div>` : `<div class="slots">${l.map(rowOf).join("")}</div>`);
