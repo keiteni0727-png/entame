@@ -107,20 +107,7 @@ function applyPaste(it) {
       l.push(x);
       an++;
     });
-  if (an) {
-    let prev = null;
-    const keyed = l.map((e, i) => {
-      const v = epVal(e.n);
-      let k;
-      if (v !== "") {
-        k = +v;
-        prev = k;
-      } else k = prev === null ? -1e9 + i : prev + (i + 1) / (l.length + 1);
-      return { e, k, i };
-    });
-    keyed.sort((a, b) => a.k - b.k || a.i - b.i);
-    l.splice(0, l.length, ...keyed.map(x => x.e));
-  }
+  if (an) l.splice(0, l.length, ...epSorted(l));
   subPaste = null;
   const msg = [sn ? `サブタイトル${sn}話` : "", dn ? `放送日${dn}話` : "", an ? `${an}話の追加` : ""].filter(Boolean).join("・") || "変更なし";
   /* 全体の編集中は、話数の編集の下書きに入れるだけ（保存は「保存する」で） */

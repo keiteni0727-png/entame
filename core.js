@@ -2049,6 +2049,21 @@ const epVal = n => {
   const k = /^[\d.]+$/.test(t) ? +t : kanjiNum(t);
   return Number.isFinite(k) ? String(k) : "";
 };
+/* 話数を番号順に並べた新しい配列：数字の話数は番号順に。名前の話（SPなど）は、直前の話の後ろに付いたままにする */
+const epSorted = l => {
+  let prev = null;
+  const keyed = l.map((e, i) => {
+    const v = epVal(e.n);
+    let k;
+    if (v !== "") {
+      k = +v;
+      prev = k;
+    } else k = prev === null ? -1e9 + i : prev + (i + 1) / (l.length + 1);
+    return { e, k, i };
+  });
+  keyed.sort((a, b) => a.k - b.k || a.i - b.i);
+  return keyed.map(x => x.e);
+};
 /* 並び順・照合用の話数（数字の話数でなければ、文字の中の最初の数字） */
 const epNum = n => {
   const v = epVal(n);

@@ -565,19 +565,7 @@ const EPEDIT_ACTIONS = [
   [
     "#erSort",
     (el, it) => {
-      const l = epEdit.list;
-      let prev = null;
-      const keyed = l.map((e, i) => {
-        const v = epVal(e.n);
-        let k;
-        if (v !== "") {
-          k = +v;
-          prev = k;
-        } else k = prev === null ? -1e9 + i : prev + (i + 1) / (l.length + 1);
-        return { e, k, i };
-      });
-      keyed.sort((a, b) => a.k - b.k || a.i - b.i);
-      epEdit.list = keyed.map(x => x.e);
+      epEdit.list = epSorted(epEdit.list);
       refreshEditor();
       toast("番号順に並べ替えました");
     },
