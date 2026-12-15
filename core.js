@@ -865,13 +865,14 @@ U.pick = (() => {
    ============================================================ */
 /* ===================== エンタメ管理：土台 =====================
    決まった値・画面の状態・作品データの組み立て・保存（Firebase）・マスタ・話数・未入力チェック。
-   ファイルの読み込み順：core → view → filters → paste → detail → img → episodes → epaste → dropdown → form → settings → yt → yt-detail → lists → anilist → tmdb → al-ui → next → events → helpers → browse → season → boot（最後に起動） */
+   ファイルの読み込み順：core → view → filters → paste → detail → img → episodes → epaste → dropdown → form → settings → yt → yt-detail → lists → anilist → tmdb → al-ui → events → helpers → browse → season → boot（最後に起動） */
 
 const DOW = ["月", "火", "水", "木", "金", "土", "日"];
 /* 画面の名前（メニューは view.js の NAV_OF でまとめて見せる） */
-const MODE_NAME = { w: "番組表", nx: "次に見る", rc: "おすすめ", a: "アニメ", d: "ドラマ", m: "映画", s: "バラエティ", yt: "YouTube", sr: "シリーズ" };
+const MODE_NAME = { w: "番組表", rc: "おすすめ", a: "アニメ", d: "ドラマ", m: "映画", s: "バラエティ", yt: "YouTube", sr: "シリーズ" };
 const MODE_KEYS = Object.keys(MODE_NAME);
-const STATUSES = ["未視聴", "次に見る", "視聴中", "視聴済み", "見ない"];
+const NEXT = "次に見る";
+const STATUSES = ["未視聴", NEXT, "視聴中", "視聴済み", "見ない"];
 /* 表示の言い回し：保存データの値は「視聴済み」のまま、画面では「視聴済」と出す */
 const stLabel = s => String(s ?? "").replace(/視聴済み/g, "視聴済");
 const COLLAB_SUBS_DEF = ["TOP4", "最俺", "P-P"];
@@ -906,7 +907,6 @@ const vcStyle = v => {
 /* 放送局・配信サイトのアイコン（logos/。各サイトのアイコン。TOKYO MX はマスコット）。設定で足した名前などアイコンのないものは文字だけ */
 const LOGO = { Netflix: "netflix", "Disney＋": "disney", ABEMA: "abema", "U-NEXT": "unext", "Prime Video": "prime", Lemino: "lemino", dアニメストア: "danime", TVer: "tver", フジテレビ: "fuji", 日本テレビ: "ntv", テレビ朝日: "asahi", TBS: "tbs", テレビ東京: "tvtokyo", "TOKYO MX": "mx", NHK: "nhk" };
 const logoImg = n => (LOGO[n] ? `<img class="lgi" src="logos/${LOGO[n]}.png" alt="" loading="lazy">` : "");
-const vlab = v => `<span class="lab v${VOD_COLOR[v] ? " vc" : ""}${LOGO[v] ? " hl" : ""}"${vcStyle(v)}>${logoImg(v)}${esc(v)}</span>`;
 const MEDIA = [
   ["tv", "TV"],
   ["sp", "TV SP"],

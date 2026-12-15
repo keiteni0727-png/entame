@@ -540,7 +540,6 @@ function fail(e) {
 async function saveTitle(id, patch, msg) {
   const prevS = (items.find(x => x.id === id) || {}).s;
   /* 「次に見る」にした日（次に見るリストの「〇/〇に追加」） */
-  if (patch.s === NEXT && prevS !== NEXT) patch = { ...patch, nxAt: Date.now() };
   const o = { ...(over[id] || {}), ...patch };
   over[id] = o;
   rebuild();

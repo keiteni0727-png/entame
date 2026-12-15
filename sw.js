@@ -23,7 +23,6 @@ const SHELL = [
   "anilist.js",
   "tmdb.js",
   "al-ui.js",
-  "next.js",
   "events.js",
   "helpers.js",
   "browse.js",

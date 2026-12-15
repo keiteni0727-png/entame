@@ -479,14 +479,13 @@ function openForm(it, target, el) {
     alReset();
     form = {
       id: null,
-      /* 次に見るリストから追加：ステータスは「次に見る」、ジャンルは切り替えの種類 */
-      k: state.mode === "s" ? "r" : state.mode === "m" ? (state.sub === "a" ? "a" : "f") : state.mode === "d" || (state.mode === "nx" && nxUI.k === "d") ? "d" : state.mode === "nx" && nxUI.k === "m" ? "f" : "a",
+      k: state.mode === "s" ? "r" : state.mode === "m" ? (state.sub === "a" ? "a" : "f") : state.mode === "d" ? "d" : "a",
       t: "",
-      s: state.mode === "nx" ? NEXT : "未視聴",
+      s: "未視聴",
       dow: -1,
       time: "",
       from: "",
-      media: state.mode === "m" || (state.mode === "nx" && nxUI.k === "m") ? "movie" : state.mode === "s" ? "stream" : "tv",
+      media: state.mode === "m" ? "movie" : state.mode === "s" ? "stream" : "tv",
       stations: [],
       plat: [],
       vods: [],

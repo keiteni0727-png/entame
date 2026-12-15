@@ -6,7 +6,7 @@ const EMO = { キヨ: "🐱", 牛沢: "🐮", レトルト: "🦀" };
 /* ---------- メニュー：番組表・ライブラリ（アニメ／ドラマ／映画／バラエティ／YouTube）・コレクション（次に見る／おすすめ／シリーズ／主題歌）・設定
    画面は今までどおり state.mode で切り替え、メニューはそのまとまり（NAV_OF）で見せる ---------- */
 const LIB_MODES = ["a", "d", "m", "s", "yt"];
-const COL_MODES = ["nx", "rc", "sr"];
+const COL_MODES = ["rc", "sr"];
 const NAV_OF = m => (LIB_MODES.includes(m) ? "lib" : COL_MODES.includes(m) ? "col" : m === "set" ? "set" : "w");
 const NAV_NAME = { w: "番組表", lib: "ライブラリ", col: "コレクション" };
 const NAV_IC = {
@@ -19,7 +19,7 @@ const NAV_IC = {
 /* ライブラリ・コレクションを開いたとき：前に見ていたタブ（端末に覚える） */
 const navLast = Object.assign({ lib: "a", col: "sr" }, ls.get("adb.v3.navLast") || {});
 if (!COL_MODES.includes(navLast.col)) navLast.col = "sr";
-if (!LIB_MODES.includes(navLast.lib)) navLast.lib = "a"; // 次に見るはコレクションへ移した
+if (!LIB_MODES.includes(navLast.lib)) navLast.lib = "a";
 function rememberNav() {
   const g = NAV_OF(state.mode);
   if (g === "w" || g === "set" || navLast[g] === state.mode) return;
@@ -42,7 +42,7 @@ function renderBnav() {
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
   m === "a" ? i.k === "a" : m === "d" ? i.k === "d" : m === "m" ? mediaOf(i).media === "movie" : m === "s" ? i.k === "r" : false;
-const modeCount = m => (m === "yt" ? ytItems.length : m === "rc" ? alNotes().filter(x => x.seq && !x.own).length : m === "nx" ? items.filter(i => i.s === NEXT).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : items.filter(i => inMode(m, i)).length);
+const modeCount = m => (m === "yt" ? ytItems.length : m === "rc" ? alNotes().filter(x => x.seq && !x.own).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : items.filter(i => inMode(m, i)).length);
 /* ライブラリのタブのアイコン（丸いアイコンを並べ、選んでいるタブだけ名前と件数を出す） */
 const LIB_IC = {
   nx: '<path d="M7 4h10v16l-5-3.5L7 20z"/>',
@@ -623,7 +623,7 @@ function render() {
   const mainEl = $("#main");
   const prevH = mainEl ? mainEl.offsetHeight : 0;
   if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
-  let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "nx" ? renderNext() : state.mode === "sr" ? (state.xser ? renderList() : renderSeries()) : state.mode === "set" ? renderSettings() : renderList();
+  let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "sr" ? (state.xser ? renderList() : renderSeries()) : state.mode === "set" ? renderSettings() : renderList();
   setMain(libHeadPlace(vmenuPlace(body)));
   fdFit();
   navResync();
@@ -660,7 +660,7 @@ const FEMPTY = { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot:
 function setMode(m) {
   if (state.mode === m) return;
   Object.assign(lui, { q: "", qOpen: false, fp: "", fSub: "" });
-  if (!state.xser && !["w", "nx", "yt", "sr", "set"].includes(state.mode)) state.fm[state.mode] = Object.fromEntries(FKEEP.map(k => [k, state[k]]));
+  if (!state.xser && !["w", "yt", "sr", "set"].includes(state.mode)) state.fm[state.mode] = Object.fromEntries(FKEEP.map(k => [k, state[k]]));
   const saved = state.fm[m] || {};
   Object.assign(state, FEMPTY, Object.fromEntries(FKEEP.filter(k => k in saved).map(k => [k, Array.isArray(saved[k]) ? [...saved[k]] : saved[k]])));
   state.mode = m;
@@ -669,7 +669,7 @@ function setMode(m) {
   state.fSub = "";
   state.qOpen = false;
   state.q = "";
-  if (!["w", "nx", "yt", "sr", "set"].includes(m)) {
+  if (!["w", "yt", "sr", "set"].includes(m)) {
     if (m === "m" || m === "s") state.type = [];
     state.limit = 200;
   }
