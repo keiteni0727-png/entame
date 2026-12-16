@@ -1467,7 +1467,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 @media (min-width:900px){.alx-res{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* シリーズのグリッド：左上の札に「見た数/作品数」（番組表の見た話数の札 .k7n と同じ形）。全部見たら視聴済みの色（.s-視聴済み）。
    「30/30作品」のような長い字でも枠の中に収まるように、枠の幅に合わせて字を小さくする */
-.pcell .sprog{max-width:calc(100% - 4px);box-sizing:border-box;font-variant-numeric:tabular-nums}
+.pcell .sprog{max-width:calc(100% - 4px);box-sizing:border-box}
 @media (hover:hover){.pcell:hover{border-color:var(--u-accent)}}
 .pcell:active .pimg{opacity:.85}
 .cgroup .pgrid{margin-top:-4px}
