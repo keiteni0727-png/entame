@@ -233,16 +233,19 @@ const weekHead = (r = "") => {
 };
 /* 番組表：今日から7日分の表（PC・iPad は7列、スマホは3日ずつ）。
    横幅はライブラリと同じで、7列はライブラリのグリッドの7列と重なる。カードもライブラリと同じ形（ポスター・タイトル・進み具合）。
-   番組表だけのもの：画像の下の文字の段に時刻と放送済みで見ていない話数の札（タイトルの上）、右上に NEXT／ON AIR、左上に見た話数／全話数。ステータス・放送形態は出さない */
+   番組表だけのもの：画像の下の文字の段に時刻（タイトルの上）、右上に NEXT／ON AIR、左上に見た話数／全話数（見ていない放送済みの話があればオレンジ）。ステータス・放送形態は出さない */
 function weekCell(x, i, isNext, onAir, past) {
   const m = mediaOf(i);
   const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
   const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : "";
+  /* 放送済みで見ていない話（話数のない TV SP は放送後の視聴中）があれば、左上の札をオレンジに */
   const nb = nextInfo(i).back.length;
-  const back = nb ? `<span class="k7b">未 ${nb}話</span>` : spUnseen(i) ? `<span class="k7b">未視聴</span>` : "";
+  const un = nb > 0 || spUnseen(i);
+  const eps = gridEps(i);
+  const tl = eps ? (un ? eps.replace('class="pseal k7n"', 'class="pseal k7n un"') : eps) : un ? `<span class="pseal k7n un">未視聴</span>` : "";
   const img = posterTag(i, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`;
   return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}">
-    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${gridEps(i)}<span class="pimg">${img}${gridCap(i.t, `<span class="pcr"><span class="k7t">${time}</span>${back}</span>`)}</span></button></div>`;
+    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${tl}<span class="pimg">${img}${gridCap(i.t, `<span class="pcr"><span class="k7t">${time}</span></span>`)}</span></button></div>`;
 }
 /* スマホの3日ずつの表：ページごとの最初の日（今日から何日目か）と、矢印のアイコン */
 const K3_START = [0, 3, 4];

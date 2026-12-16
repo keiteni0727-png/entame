@@ -1798,7 +1798,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .wc-seal.nx{background:var(--pop);color:var(--onpop)}
 /* --- 番組表：今日から7日分の表（view.js の weekTable）。PC・iPad は7列、スマホは3日ずつ（矢印・左右にスワイプで次の3日。2026-12-13〜。前は1日ずつの曜日タブ）。
    今週の表（.wk7p）は横幅をライブラリと同じにし、来クールの表と同じ8列の幅（すき間12）に7日を並べる（右の1列は空く）。カードの大きさ・文字は来クールと同じ。
-   カードはライブラリと同じ .pcell。番組表だけ：画像の下の文字の段に時刻と放送済みで見ていない話数（.k7b「未 N話」）・右上に NEXT／ON AIR・左上に見た話数／全話数（.k7n）。
+   カードはライブラリと同じ .pcell。番組表だけ：画像の下の文字の段に時刻・右上に NEXT／ON AIR・左上に見た話数／全話数（.k7n。見ていない放送済みの話があればオレンジ）。
    来クールの表（.nc-pc）も同じ横幅で、月〜日と未定の8列（カードは .ncg） --- */
 .wk7{display:block;margin-top:16px}
 /* 来クール・今週の表は1列が狭いので、PCでもスマホと同じ文字の大きさ（PCで大きくすると札や作品名が折り返す） */
@@ -1829,9 +1829,9 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .k7t{font:900 var(--fs-l)/var(--lh-1) var(--fn);color:var(--pop);font-variant-numeric:tabular-nums}
 .k7c.live .pcell{border-color:var(--u-live)}
 .k7p .wc-seal{top:6px;right:6px;z-index:2;transform:none;font-size:var(--fs-xs);padding:1px 7px}
-/* 左上：見た話数／全話数（ライブラリのステータスの札と同じ場所・形）。時刻の右：放送済みで見ていない話数「未 N話」 */
+/* 左上：見た話数／全話数（ライブラリのステータスの札と同じ場所・形）。放送済みで見ていない話があればオレンジ（.un） */
 .k7n{background:var(--u-surface);color:var(--u-ink)}
-.k7b{padding:1px 6px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-accent);color:var(--u-on);font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap}
+.k7n.un{background:var(--u-accent);color:var(--u-on)}
 @media (min-width:1024px){
   .wk7p :is(.k7g,.k7mg){grid-template-columns:repeat(8,minmax(0,1fr));gap:24px 12px;padding:0 10px;margin-left:-6px;margin-right:-6px}
   .sheet:not(.form){max-width:1040px}

@@ -128,10 +128,10 @@ function ncClick(e) {
   ncPopId = "";
   ncDrawPop();
   if (d.nc === "add") {
-    /* 見る：AniList（ドラマは TMDB）の情報を入れた追加画面を、ステータス「視聴中」で開く */
+    /* 見る：AniList（ドラマは TMDB）の情報を入れた追加画面を、ステータス「未視聴」で開く */
     openForm(null);
     form.k = k;
-    form.s = "視聴中";
+    form.s = "未視聴";
     alReset();
     redrawForm();
     alPick(alPid(id), { series: x && x.seq && x.seq.base.series });
