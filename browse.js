@@ -542,8 +542,6 @@ ADS.sr = mkAD({
   q: () => lui.q,
   setQ: v => (lui.q = v),
   qid: "lq",
-  view: () => (lst.sr.view === "grid" ? "grid" : "list"),
-  vattr: "data-sview",
   qph: "シリーズ名で検索",
   unit: "件",
   srch: { cat: "大分類で探す" },
@@ -572,25 +570,16 @@ function renderSeries() {
   const S = { count: (a, b) => (b.l ? b.l.length : 1) - (a.l ? a.l.length : 1), name: (a, b) => a.name.localeCompare(b.name, "ja"), new: (a, b) => b.last.localeCompare(a.last), left: (a, b) => b.want + b.now - (a.want + a.now) };
   const TO = { ser: 0, single: 1, unset: 2 };
   const list = srEnts.filter(x => srPass(x)).sort((a, b) => TO[a.type] - TO[b.type] || (S[f.sort] || S.count)(a, b) || a.name.localeCompare(b.name, "ja"));
-  /* グリッド：ライブラリと同じ枠。シリーズは古い作品の画像・シリーズ名・見た作品のバーと「見た数/作品数」（見ないは数えない）、単発・未登録は作品の枠（★・登録数は出さない） */
-  const grid = lst.sr.view === "grid";
-  /* シリーズのまとめ：見る作品数（見ないを除く）・見た割合・代表の作品（一番古いもの。画像に使う） */
-  const serSum = x => {
-    const tot = x.l.length - x.drop;
-    return { tot, pct: tot ? Math.round((x.done / tot) * 100) : 0, rep: [...x.l].sort((a, b) => serKeyOf(a).localeCompare(serKeyOf(b)))[0] };
-  };
+  /* グリッドだけ（リストはなし）：ライブラリと同じ枠。シリーズは古い作品の画像・シリーズ名、左上の札に「見た数/作品数」（見ないは数えない）。
+     単発・未登録は作品の枠（左上はステータス。★・登録数は出さない） */
+  /* シリーズのまとめ：見る作品数（見ないを除く）・代表の作品（一番古いもの。画像に使う） */
+  const serSum = x => ({ tot: x.l.length - x.drop, rep: [...x.l].sort((a, b) => serKeyOf(a).localeCompare(serKeyOf(b)))[0] });
   const gcardOf = x => {
     if (x.type !== "ser") return gridCell(x.it);
-    const { tot, pct, rep } = serSum(x);
-    return `<button type="button" class="pcell" data-seropen2="${esc(x.name)}"><span class="pimg">${posterTag(rep, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridCap(x.name, "", `<span class="pprog"><span class="pbar"><i style="width:${pct}%"></i></span><b>${x.done}/${tot}<small>作品</small></b></span>`)}</span></button>`;
+    const { tot, rep } = serSum(x);
+    return `<button type="button" class="pcell" data-seropen2="${esc(x.name)}"><span class="pseal sprog ${tot && x.done >= tot ? "s-視聴済み" : "k7n"}">${x.done}/${tot}作品</span><span class="pimg">${posterTag(rep, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridCap(x.name)}</span></button>`;
   };
-  /* リスト：ライブラリの1行と同じ形（画像・タイトル・右に見た作品のバーと「見た数/作品数」。単発・未登録は右にステータス） */
-  const rowOf = x => {
-    if (x.type !== "ser") return `<div class="row srrow"><button class="slot" type="button" data-id="${esc(x.it.id)}">${thumbHtml(x.it)}<span class="ttl"><strong class="jbr">${jbr(x.it.t)}</strong></span>${stPill(x.it)}</button></div>`;
-    const { tot, pct, rep } = serSum(x);
-    return `<div class="row srrow"><button class="slot" type="button" data-seropen2="${esc(x.name)}">${thumbHtml(rep)}<span class="ttl"><strong class="jbr">${jbr(x.name)}</strong>${x.cat ? `<span class="meta"><span class="sercat-tag">${esc(x.cat)}</span></span>` : ""}</span><span class="pprog"><span class="pbar"><i style="width:${pct}%"></i></span><b>${x.done}/${tot}<small>作品</small></b></span></button></div>`;
-  };
-  const wrap = l => (grid ? `<div class="pgrid">${l.map(gcardOf).join("")}</div>` : `<div class="slots">${l.map(rowOf).join("")}</div>`);
+  const wrap = l => `<div class="pgrid">${l.map(gcardOf).join("")}</div>`;
   const shown = list.slice(0, state.limit);
   const sec = (lab, l, all, unit) => (l.length ? `<section class="mugrp"><h3 class="muh">${esc(lab)}<small>${all.length}${unit}</small></h3>${wrap(l)}</section>` : "");
   const typeSecs = (l, all, flat) => {
@@ -886,14 +875,6 @@ document.addEventListener(
   },
   true,
 );
-/* シリーズの一覧のグリッド／リストの切り替え（見出しの行の vseg） */
-document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-sview]");
-  if (!b) return;
-  lst.sr.view = b.dataset.sview;
-  saveLists();
-  render();
-});
 /* Esc：項目のプルダウン（fd）・タブの編集（qe）・ジャンルのメニュー（gpk）を閉じる */
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;

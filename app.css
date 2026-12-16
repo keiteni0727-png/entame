@@ -1463,29 +1463,11 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .pseal.s-視聴中{background:var(--st-now);color:#fff}
 .pseal.s-視聴済み{background:var(--st-done);color:#fff}
 .pseal.s-見ない{background:var(--st-drop);color:#fff}
-/* 見た作品のバーと「見た数/作品数」（ライブラリのシリーズのグリッド・リスト） */
-.pprog,.aln-filt{display:flex;align-items:center;gap:6px}
-.pcap .pprog b{color:#fff}
-.pbar{flex:1;min-width:0;height:8px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-surface);overflow:hidden}
-.pbar i{display:block;height:100%;background:var(--u-accent)}
-.pprog b{flex:none;font:800 var(--fs-xs)/var(--lh-1) var(--fn);color:var(--u-sub);font-variant-numeric:tabular-nums}
-.pprog b small{margin-left:1px;font:700 var(--fs-xs) var(--u-f)}
-/* シリーズのリスト：ライブラリの1行と同じ形（左の日付の列はなし。画像・タイトル・右にバーかステータス） */
-.srrow .slot{grid-template-columns:40px minmax(0,1fr) auto;align-items:center}
-.srrow .pprog{width:128px}
-.srrow .pprog b{min-width:5.4em;text-align:right}
-.srrow .pill{font-size:var(--fs-xs);padding:2px 9px;white-space:nowrap}
-@media (min-width:900px){
-  .srrow .slot{grid-template-columns:44px minmax(0,1fr) auto}
-  .srrow .pprog{width:180px}
-  .alx-res{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-/* スマホは画像を出さない（ライブラリのスマホのリストと同じ） */
-@media (max-width:599px){
-  .srrow .thb{display:none}
-  .srrow .slot{grid-template-columns:minmax(0,1fr) auto}
-  .srrow .pprog{width:96px}
-}
+.aln-filt{display:flex;align-items:center;gap:6px}
+@media (min-width:900px){.alx-res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* シリーズのグリッド：左上の札に「見た数/作品数」（番組表の見た話数の札 .k7n と同じ形）。全部見たら視聴済みの色（.s-視聴済み）。
+   「30/30作品」のような長い字でも枠の中に収まるように、枠の幅に合わせて字を小さくする */
+.pcell .sprog{max-width:calc(100% - 4px);box-sizing:border-box;font-variant-numeric:tabular-nums}
 @media (hover:hover){.pcell:hover{border-color:var(--u-accent)}}
 .pcell:active .pimg{opacity:.85}
 .cgroup .pgrid{margin-top:-4px}
