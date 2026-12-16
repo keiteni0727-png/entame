@@ -18,10 +18,9 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-err{color:var(--u-danger)!important}
 
 /* ===== 試し中：画像に重ねる札の位置（2026-12-16） =====
-   右上（NEXT／ON AIR・放送形態・投稿者・登録済）：番組表の NEXT／ON AIR と同じ。枠の角から上に8px・右に6pxはみ出して、右に6°傾ける
-   左上（ステータス・見た数・見た話数・新作／続編）：NEXT と左右反対。角から上に8px・左に6pxはみ出して、左に6°傾ける
-   来クール（.ncg-p）は画像の枠の外側が基準なので2px内へ。右上の札は画像の枠（はみ出しを切る）の外へ lib-plus.js で移す */
+   左上（ステータス・見た数・見た話数・新作／続編）：角から上に8px・左に6pxはみ出して、左に6°傾ける
+   右上：ななめにせず、ライブラリの放送形態（TV・TV SP など）の場所（画像の中、上6px・右6px）にそろえる。
+   番組表の NEXT／ON AIR もここへ（放送形態・投稿者・来クールの登録済は今のまま） */
 html .pseal{top:-8px;left:-6px;z-index:2;transform:rotate(-6deg)}
 html .ncg-tag{top:-6px;left:-4px;z-index:2;transform:rotate(-6deg)}
-html .pcell>.ptr{top:-8px;right:-6px;z-index:2;transform:rotate(6deg)}
-html .ncg-p>.ptr{top:-6px;right:-4px;z-index:2;transform:rotate(6deg)}
+html .k7p .wc-seal{top:6px;right:6px;transform:none}
