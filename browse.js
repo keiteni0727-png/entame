@@ -581,7 +581,7 @@ function renderSeries() {
   };
   const wrap = l => `<div class="pgrid">${l.map(gcardOf).join("")}</div>`;
   const shown = list.slice(0, state.limit);
-  const sec = (lab, l, all, unit) => (l.length ? `<section class="mugrp"><h3 class="muh">${esc(lab)}<small>${all.length}${unit}</small></h3>${wrap(l)}</section>` : "");
+  const sec = (lab, l, all, unit) => (l.length ? `<section class="mugrp"><h3 class="muh">${esc(lab)}${gCnt(all.length + unit)}</h3>${wrap(l)}</section>` : "");
   const typeSecs = (l, all, flat) => {
     const types = [...new Set(all.map(x => x.type))];
     if (flat && types.length === 1) return wrap(l);

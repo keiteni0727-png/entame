@@ -163,7 +163,7 @@ function renderRc() {
     if (!rec || rec.key !== recKey() || (rec.at && !recFresh(rec) && !rec.busy)) recReset();
     const o = recOwnSets();
     host = `<div class="alsheet rec rc-host"><div class="aln-top">${recTopHtml()}</div>
-      <div class="aln-body alr-body"><section class="aln-sec">${recHeadHtml()}<div class="aln-cards alr-list" data-n="${rec.list.length}">${rec.list.map(m => recRowHtml(m, o)).join("")}</div><div class="alr-foot">${recFootHtml()}</div></section></div><div class="alr-popwrap">${recPopHtml()}</div></div>`;
+      <div class="aln-body alr-body"><section class="aln-sec">${recHeadHtml()}<div class="pgrid alr-list" data-n="${rec.list.length}">${rec.list.map(m => recRowHtml(m, o)).join("")}</div><div class="alr-foot">${recFootHtml()}</div></section></div><div class="alr-popwrap">${recPopHtml()}</div></div>`;
     setTimeout(() => {
       recWatch();
       if (rec && !rec.list.length && !rec.busy && !rec.err && recMore()) recLoad();

@@ -421,10 +421,15 @@ const groupTitle = k =>
 /* 見出しを押すと折りたたむ。開閉は端末に覚えておく */
 const collapsed = new Set(ls.get("adb.v3.col") || []);
 const saveCol = () => ls.set("adb.v3.col", [...collapsed]);
+/* 見出しの件数：見出しのすぐ右に、色付きの数字と小さい単位（「11件」）。ライブラリ・YouTube・シリーズ・おすすめで同じ形 */
+const gCnt = count => {
+  const m = String(count).match(/^([\d,]+)(.*)$/);
+  return `<span class="gcnt">${m ? `<b>${m[1]}</b>${esc(m[2])}` : esc(count)}</span>`;
+};
 const gHead = (key, title, count) => {
   const c = collapsed.has(key);
-  /* 見出しの行のどこを押しても開け閉めできる（右の件数も含めてボタン） */
-  return `<h2 class="ghd"><button type="button" class="gtog" data-gtog="${esc(key)}" aria-expanded="${!c}"><span class="chev">${FOLD_IC}</span>${title}<span class="gcnt">${count}</span></button></h2>`;
+  /* 見出しの行のどこを押しても開け閉めできる */
+  return `<h2 class="ghd"><button type="button" class="gtog" data-gtog="${esc(key)}" aria-expanded="${!c}"><span class="chev">${FOLD_IC}</span>${title}${gCnt(count)}</button></h2>`;
 };
 const GALL_OPEN_IC =
   '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>';

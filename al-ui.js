@@ -678,7 +678,6 @@ function alStart(x, short) {
 }
 const AL_KIND = { a: "アニメ", d: "ドラマ" };
 const alImg = (m, cls) => `<span class="${cls}">${m.cover ? `<img src="${esc(m.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
-const alOwnTag = x => (x.own ? `<span class="al-own">登録済み</span>` : "");
 /* 種類・形式・ジャンル・放送局／配信の札 */
 /* 札：種類・形式・放送局（ジャンルの札は出さない） */
 function alLabs(x, nG = 2, nN = 2) {
@@ -702,8 +701,9 @@ const alSmall = (x, dur) => {
   return t ? `<small>${esc(t)}</small>` : "";
 };
 /* カード（3つの一覧で同じ形）：ポスター・左上のシール・タイトル・2行目・札・開始日（登録済みは札） */
-const alCard = x => `<div ${alHit(x, "alc")}>${alImg(x.m, "alc-im")}${alTagHtml(x, "alc-tag")}
-    <div class="alc-tx"><b class="jbr">${jbr(alTitle(x.m))}</b>${alSmall(x)}${alMeta(x)}</div>${alOwnTag(x)}</div>`;
+/* グリッドの1作品（ライブラリ・来クールと同じ枠）：左上につながり・点数の札、右上に登録済、画像の下にいつからとタイトル。くわしくは押すと出る小窓 */
+const alOwnSt = own => (own ? `<span class="ptr"><span class="ncg-st">登録済</span></span>` : "");
+const alCard = x => `<div ${alHit(x, "pcell alg")}>${alTagHtml(x, "pseal alg-tag")}<span class="pimg">${alImg(x.m, "ncg-im")}${alOwnSt(x.own)}${gridCap(alTitle(x.m), `<span class="pcr ncg-w">${esc(alStart(x))}</span>`)}</span></div>`;
 /* 概要の小窓：大きめのポスター・シール・タイトル・2行目・札・開始日・あらすじ（ドラマだけ。AniList は英語しかないので出さない）・登録する／非表示 */
 let alPop = "";
 const alOv = new Map(); // TMDB の作品番号 → あらすじ／"busy"／"err"
@@ -771,7 +771,7 @@ const alRecOn = () => alView() === "rec" || (alView() === "up" && alTab === "now
 const alNotesRedraw = () => $(".alsheet") && !alRecOn() && alOpenNotes();
 const alModeSeg = () =>
   `<div class="u-seg aln-mode" role="tablist" aria-label="表示する一覧">${AL_VIEWS.map(([v, t]) => `<button type="button" role="tab" data-alnote="view" data-alview="${v}" aria-selected="${alView() === v}">${t}</button>`).join("")}</div>`;
-const alSec = (h, n, body, sub) => `<section class="aln-sec"><div class="aln-h"><h4>${h}</h4>${n == null ? "" : `<b>${n}</b>`}${sub ? `<small>${sub}</small>` : ""}</div>${body}</section>`;
+const alSec = (h, n, body, sub) => `<section class="aln-sec"><div class="aln-h"><h4>${h}</h4>${n == null ? "" : gCnt(n + "件")}${sub ? `<small>${sub}</small>` : ""}</div>${body}</section>`;
 /* 種類・登録済みの切り替えを当てた一覧 */
 const alShown = () => alNotes().filter(x => (alUI.kind === "all" || x.k === alUI.kind) && !(alUI.hideOwn && x.own));
 /* 「これから」の切り替え：放送中（おすすめの仕組みで描く）／これから始まる（件数は切り替えを当てたあとの数） */
@@ -790,7 +790,8 @@ function alMonHtml(l, v) {
     .map((o, k) => {
       const key = `${v}:${o.tab}`,
         open = alFold.has(key) ? alFold.get(key) : v === "seq" || k === 0;
-      return `<button type="button" class="aln-mh" data-alnote="fold" data-alfold="${key}" aria-expanded="${open}"><span class="aln-mhar">${FOLD_IC}</span>${alMonLab(o.tab)}<b>${o.l.length}</b></button>${open ? `<div class="aln-cards">${o.l.map(alCard).join("")}</div>` : ""}`;
+      /* 見出しはライブラリのまとまりの見出し（gHead）と同じ形 */
+      return `<section class="cgroup"><h2 class="ghd"><button type="button" class="gtog" data-alnote="fold" data-alfold="${key}" aria-expanded="${open}"><span class="chev">${FOLD_IC}</span>${alMonLab(o.tab)}${gCnt(o.l.length + "件")}</button></h2>${open ? `<div class="pgrid">${o.l.map(alCard).join("")}</div>` : ""}</section>`;
     })
     .join("");
 }
@@ -881,7 +882,7 @@ const AL_NOTE_ACTIONS = [
     el => {
       alFold.set(el.dataset.alfold, el.getAttribute("aria-expanded") !== "true");
       alOpenNotes();
-      $(`.aln-mh[data-alfold="${CSS.escape(el.dataset.alfold)}"]`)?.focus({ preventScroll: true });
+      $(`.gtog[data-alfold="${CSS.escape(el.dataset.alfold)}"]`)?.focus({ preventScroll: true });
     },
   ],
   [
@@ -1035,9 +1036,9 @@ const recImg = (m, cls) => {
   const u = m.coverImage?.large || m.coverImage?.medium;
   return `<span class="${cls}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
 };
+/* グリッドの1作品（続編の一覧と同じ形）：左上に点数、右上に登録済、画像の下に時期とタイトル */
 const recRowHtml = (m, o) =>
-  `<div class="alc" role="button" tabindex="0" data-alrec="info" data-alid="${m.id}" aria-label="「${esc(alTitle(m))}」の概要">${recImg(m, "alc-im")}<span class="alc-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span>
-    <div class="alc-tx"><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recSmall(m))}</small>${recMeta(m, 2, recWhen(m))}</div>${recIsOwn(m, o) ? `<span class="al-own">登録済み</span>` : ""}</div>`;
+  `<div class="pcell alg" role="button" tabindex="0" data-alrec="info" data-alid="${m.id}" aria-label="「${esc(alTitle(m))}」の概要"><span class="pseal alg-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><span class="pimg">${recImg(m, "ncg-im")}${alOwnSt(recIsOwn(m, o))}${gridCap(alTitle(m), `<span class="pcr ncg-w">${esc(recWhen(m))}</span>`)}</span></div>`;
 /* 絞り込みの札（年代） */
 const recFBtn = k => {
   const on = recYearOn();
@@ -1231,7 +1232,7 @@ function recPopClose() {
   const id = recPop;
   recPop = 0;
   recDrawPop();
-  $(`.alsheet.rec .alc[data-alid="${id}"]`)?.focus({ preventScroll: true });
+  $(`.alsheet.rec .alr-list [data-alid="${id}"]`)?.focus({ preventScroll: true });
 }
 const AL_REC_ACTIONS = [
   [
@@ -1260,7 +1261,7 @@ const AL_REC_ACTIONS = [
       saveMaster();
       recPop = 0;
       if (rec) rec.list = rec.list.filter(m => m.id !== id);
-      const row = $(`.alsheet.rec .alc[data-alid="${id}"]`),
+      const row = $(`.alsheet.rec .alr-list [data-alid="${id}"]`),
         box = $(".alsheet.rec .alr-list");
       if (row) row.remove();
       if (box) box.dataset.n = rec.list.length;
