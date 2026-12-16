@@ -18,7 +18,7 @@
 .ncg-p{position:relative;display:block}
 .ncg-im{display:block;width:100%;height:100%}
 .ncg-im img{display:block;width:100%;height:100%;object-fit:cover}
-.ncg-tag{position:absolute;z-index:1;left:-5px;top:8px;transform:rotate(-8deg);padding:1px 6px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap;pointer-events:none}
+.ncg-tag{position:absolute;z-index:2;left:-4px;top:-6px;transform:rotate(-6deg);padding:1px 6px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap;pointer-events:none}
 .ncg-tag.seq{background:var(--u-accent);color:var(--u-on)}
 .ncg-st{padding:1px 6px;border:1px solid var(--k);border-radius:var(--r-s);background:var(--u-ok);color:#fff;font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap}
 .ncg .pttl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -32,8 +32,8 @@
   .nc-pc .k7h{padding:5px 6px;gap:4px}
   .nc-pc .k7h i{display:none}
 }
-/* スマホ：3列ずつ。.nc-pc の data-p（0：月火水・1：木金土・2：土日未定）で出す列を選ぶ */
-@media (max-width:599px){
+/* スマホ・iPad縦（PCより狭い幅）：3列ずつ。.nc-pc の data-p（0：月火水・1：木金土・2：土日未定）で出す列を選ぶ */
+@media (max-width:1023px){
   .nc-pc{touch-action:pan-y}
   .nc-pc .k7g{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
   .nc-pc .k7h{padding:5px 8px;gap:5px}
@@ -1453,10 +1453,12 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .pimgi:not([src]){visibility:hidden}
 /* タイトルは途中で切らない（全部出す） */
 .pttl{font-family:var(--fd);font-weight:400;font-size:var(--fs-s);line-height:var(--lh-h);overflow-wrap:anywhere}
-/* 画像の下のほうに重ねる文字（タイトル・番組表の時刻・シリーズのバー）。下を暗くして、ライト・ダークどちらでも白い文字 */
+/* 画像の札：左上（ステータス・見た数・見た話数・新作／続編）は角から上に8px・左に6pxはみ出して左に6°傾ける。
+   右上（放送形態・投稿者・NEXT／ON AIR・登録済）は傾けず、画像の中の上6px・右6px（来クールは画像の枠の外側が基準なので2px内へ） */
+/* 画像の下のほうに重ねる文字（タイトル・番組表の時刻）。下を暗くして、ライト・ダークどちらでも白い文字 */
 .pcap{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;flex-direction:column;gap:3px;padding:32px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.82) 55%);color:#fff;pointer-events:none}
 .pcr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
-.pseal{position:absolute;z-index:1;left:-6px;top:10px;transform:rotate(-8deg);padding:2px 8px;border:2px solid var(--k);border-radius:var(--r-s);font-size:var(--fs-xs);font-weight:900;line-height:var(--lh-h);white-space:nowrap;pointer-events:none;color:var(--onpop);background:#fff}
+.pseal{position:absolute;z-index:2;left:-6px;top:-8px;transform:rotate(-6deg);padding:2px 8px;border:2px solid var(--k);border-radius:var(--r-s);font-size:var(--fs-xs);font-weight:900;line-height:var(--lh-h);white-space:nowrap;pointer-events:none;color:var(--onpop);background:#fff}
 /* 色は一覧の行・詳細のステータスと同じ（--st-*） */
 .pseal.s-未視聴{background:var(--st-want);color:#fff}
 .pseal.s-次に見る{background:var(--st-next);color:var(--onpop)}
@@ -1821,7 +1823,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* 時刻：画像の下の文字の段（タイトルの上）。暗い背景の上なので黄色 */
 .k7t{font:900 var(--fs-l)/var(--lh-1) var(--fn);color:var(--pop);font-variant-numeric:tabular-nums}
 .k7c.live .pcell{border-color:var(--u-live)}
-.k7p .wc-seal{top:-8px;right:-6px;z-index:2;font-size:var(--fs-xs);padding:1px 7px}
+.k7p .wc-seal{top:6px;right:6px;z-index:2;transform:none;font-size:var(--fs-xs);padding:1px 7px}
 /* 左上：見た話数／全話数（ライブラリのステータスの札と同じ場所・形）。時刻の右：放送済みで見ていない話数「未 N話」 */
 .k7n{background:var(--u-surface);color:var(--u-ink)}
 .k7b{padding:1px 6px;border:1px solid var(--k2);border-radius:var(--r-s);background:var(--u-accent);color:var(--u-on);font:900 var(--fs-xs)/var(--lh-h) var(--u-f);white-space:nowrap}
@@ -1835,9 +1837,9 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .wk7p .k7h{padding:5px 6px;gap:4px}
   .wk7p .k7h i{display:none}
 }
-/* スマホ：3日ずつ。.wk7p の data-p（0：今日から・1：4日目から・2：5日目から）で、出す3日を1〜3列目に置き直す */
+/* スマホ・iPad縦（PCより狭い幅）：3日ずつ。.wk7p の data-p（0：今日から・1：4日目から・2：5日目から）で、出す3日を1〜3列目に置き直す */
 .k7nav{display:none}
-@media (max-width:599px){
+@media (max-width:1023px){
   .k7nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
   .k7nav b{font:700 var(--fs-s)/var(--lh-1) var(--u-f);color:var(--u-sub);font-variant-numeric:tabular-nums}
   .k7nav button{display:grid;place-items:center;width:40px;height:32px;padding:0;border:2px solid var(--k);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);cursor:pointer}
@@ -1850,6 +1852,9 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .wk7p[data-p="0"] .k7d0,.wk7p[data-p="1"] .k7d3,.wk7p[data-p="2"] .k7d4{grid-column:1!important}
   .wk7p[data-p="0"] .k7d1,.wk7p[data-p="1"] .k7d4,.wk7p[data-p="2"] .k7d5{grid-column:2!important}
   .wk7p[data-p="0"] .k7d2,.wk7p[data-p="1"] .k7d5,.wk7p[data-p="2"] .k7d6{grid-column:3!important}
+}
+/* スマホ：編集画面の入力欄を少し小さく */
+@media (max-width:599px){
   .sheet:is(.form,:has(#formIn)){--h-in:34px;--h-m:36px;--h-s:30px;--h-chip:26px;--fs-base:13px;--fs-m:12px}
 }
 /* --- YouTubeの詳細の見出し：上に少し傾けた横長の画像（太枠＋影）、その下にラベル・タイトル・YouTubeで見る／まとめ動画 --- */

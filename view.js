@@ -309,7 +309,7 @@ function weekTable(g, liveIds, nxId, nowMs) {
   const at = (c, r) => `style="grid-column:${c + 1};grid-row:${r + 1}" `;
   const cols = days.map((x, c) => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map((i, r) => cell(x)(i).replace('<div class="k7c', `<div ${at(c, r)}class="k7d${c} k7c`)).join("") : `<p ${at(c, 0)}class="k7d${c} k7e">放送なし</p>`}</section>`).join("");
   const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
-  /* スマホは3日ずつ：上に「‹ 12/13〜12/15 ›」。ページ（K3P.w）は 0：今日から、1：4日目から、2：5日目から（最後の3日） */
+  /* スマホ・iPad縦（PCより狭い幅）は3日ずつ：上に「‹ 12/13〜12/15 ›」。ページ（K3P.w）は 0：今日から、1：4日目から、2：5日目から（最後の3日） */
   const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
   const rng = K3_START.map(s => days[s] && `${md(days[s].day)}〜${md(days[Math.min(s + 2, days.length - 1)].day)}`).join("|");
   const nav = k3Nav("w", rng, "3日");
