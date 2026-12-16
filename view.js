@@ -612,6 +612,8 @@ function setMode(m) {
 /* 画面を変えて先頭から表示 */
 let renderSeq = 0;
 const go = () => {
+  /* 画面の切り替えでは、押したものの位置を保つ処理（anc）は使わない（設定を開くと見出しが上にずれたため） */
+  anc = null;
   render();
   renderSeq++;
   scrollTo(0, 0);
