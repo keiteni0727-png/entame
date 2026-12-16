@@ -63,7 +63,7 @@ function ncCell(x) {
   const tag = x.seq ? x.seq.tag : "新作";
   const st = x.own ? `<span class="ptr"><span class="ncg-st">登録済</span></span>` : "";
   return `<div class="ncg${x.own ? " own" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}" data-nc="info" role="button" tabindex="0" aria-label="「${esc(alTitle(m))}」のくわしい情報">
-    <span class="ncg-p"><span class="ncg-tag${x.seq ? " seq" : ""}">${esc(tag)}</span>${st}<span class="pimg">${alImg(m, "ncg-im")}${gridCap(alTitle(m), `<span class="pcr ncg-w">${esc(ncStart(m))}${x.sl.hm ? `<b>${esc(x.sl.hm)}</b>` : ""}</span>`)}</span></span></div>`;
+    <span class="ncg-p"><span class="ncg-tag${x.seq ? " seq" : ""}">${esc(tag)}</span><span class="pimg">${alImg(m, "ncg-im")}${st}${gridCap(alTitle(m), `<span class="pcr ncg-w">${esc(ncStart(m))}${x.sl.hm ? `<b>${esc(x.sl.hm)}</b>` : ""}</span>`)}</span></span></div>`;
 }
 /* 来クールのドラマの放送局を TMDB に聞く（al-ui.js の tmNetsLoad。控えに残す）。届いたら来クールを開いていれば描き直す */
 const ncNetBusy = new Set();

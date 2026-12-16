@@ -17,3 +17,11 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
 
+/* ===== 試し中：画像に重ねる札の位置（2026-12-16） =====
+   右上（NEXT／ON AIR・放送形態・投稿者・登録済）：番組表の NEXT／ON AIR と同じ。枠の角から上に8px・右に6pxはみ出して、右に6°傾ける
+   左上（ステータス・見た数・見た話数・新作／続編）：傾き（−8°）と左の位置は今のまま。高さだけ NEXT にそろえて上に8px はみ出す
+   来クール（.ncg-p）は画像の枠の外側が基準なので2px内へ。右上の札は画像の枠（はみ出しを切る）の外へ lib-plus.js で移す */
+html .pseal{top:-8px;z-index:2}
+html .ncg-tag{top:-6px;z-index:2}
+html .pcell>.ptr{top:-8px;right:-6px;z-index:2;transform:rotate(6deg)}
+html .ncg-p>.ptr{top:-6px;right:-4px;z-index:2;transform:rotate(6deg)}

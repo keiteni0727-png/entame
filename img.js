@@ -368,7 +368,7 @@ const gridCap = (t, top = "", bot = "") => `<span class="pcap">${top}<span class
 /* グリッドの1作品：画像だけの枠。タイトルは画像の下のほうに重ねる。
    画像の左上に斜めのステータスのシール、右上に放送形態（YouTubeは投稿者） */
 const gridCell = (it, attr = "data-id", ik = it) =>
-  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}${gridTag(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridCap(it.t || "（タイトルなし）")}</span></button>`;
+  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${gridCap(it.t || "（タイトルなし）")}</span></button>`;
 
 /* ---------- YouTube ---------- */
 /* 詳細：上に横長で大きく（YouTube は横長の画像が多いので、設定に関係なくこの形） */
