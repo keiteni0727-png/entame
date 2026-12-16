@@ -371,6 +371,5 @@ const gridCell = (it, attr = "data-id", ik = it) =>
   `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${gridCap(it.t || "（タイトルなし）")}</span></button>`;
 
 /* ---------- YouTube ---------- */
-/* 詳細：上に横長で大きく（YouTube は横長の画像が多いので、設定に関係なくこの形） */
-const ytHeroHtml = x => (x.img ? `<button type="button" class="yimg" data-imgview="1" aria-label="画像を大きく表示">${imgTag(ytImgIt(x), "l", "yimgi")}</button>` : "");
+/* 詳細には画像を出さない（画像は一覧のグリッドで使う）。画像がまだなければ「＋ 画像を追加」 */
 const ytImgAddChip = x => (x.img ? "" : `<button type="button" class="u-chip add" data-imgadd="p">＋ 画像を追加</button>`);

@@ -1,7 +1,7 @@
 /* ===================== YouTube：詳細・追加と編集・操作（一覧と絞り込みは yt.js） ===================== */
 /* ---------- 詳細：作品の詳細と同じ形
-   上：前・次・編集・閉じる。その下に画像（横長）・投稿者・ジャンル・視聴ステータスのラベル・タイトルとコピー・YouTubeで見る／まとめ動画のボタン
-   YOUTUBEカード：「項目名　内容」を1行ずつ（再生リスト・まとめ動画も行の中）。中身を押しても編集しない。
+   上：視聴ステータス・前・次・編集・閉じる。その下にタイトルとコピー（画像は出さない）
+   作品情報のカード（アニメ・ドラマと同じ形）：「YouTube 投稿者」とジャンル、YouTubeで見る／まとめ動画（PVと同じ形）、アイコン付きの行。中身を押しても編集しない。
    編集はカードの見出しの右の「編集」から、そのカードの場所でまとめて編集（作品の ON AIR と同じ） ---------- */
 let ytOpen = null;
 let ytStMenu = false; // 視聴ステータスの選択肢を開いているか
@@ -20,43 +20,54 @@ function ytDetailHtml(x) {
   /* 要確認：項目名の横に「!」、押すと下に補足（作品の詳細と同じ形）。ms＝その行の未入力 */
   const miss = ytMissingOf(x);
   const wnTx = m => `<p>${esc(m.k)}が未入力です<button type="button" data-jump="${m.j}">入力する</button>${m.n ? `<button type="button" data-ynof="${m.n}">なし</button>` : ""}</p>`;
-  const row = (k, v) => {
+  /* 作品情報：アニメ・ドラマの詳細と同じ形（色つきの丸アイコン＋小さな項目名＋中身）。要確認は項目名の横に「!」、補足は一覧の下 */
+  const notes = [];
+  const row = (k, v, ic) => {
     const l = miss.filter(m => m.k === k);
     const key = "y:" + k;
-    return `<dt>${k}${l.length ? wnMark(key) : ""}</dt><dd>${v}</dd>${l.length ? wnNote(key, l.map(wnTx).join("")) : ""}`;
+    if (l.length) notes.push(wnNote(key, l.map(wnTx).join("")));
+    return `<div class="dinfo-row"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic]}</i><span class="dinfo-k">${k}${l.length ? wnMark(key) : ""}</span><div class="dinfo-v">${v}</div></div>`;
   };
   const st = x.s || "";
   const stCls = "s-" + (st || UNSEEN);
   const stBtn = `<span class="stw"><button type="button" class="pill dst ${stCls}" id="ytStOpen" aria-haspopup="true" aria-expanded="${ytStMenu}">${esc(stLabel(st || UNSEEN))}<span class="stv" aria-hidden="true">▾</span></button>${ytStMenu ? `<span class="stmenu" role="menu">${YT_ST.map(([v, l]) => `<button type="button" role="menuitemradio" data-yts="${v}" aria-checked="${st === v}" class="s-${l}">${stLabel(l)}</button>`).join("")}</span>` : ""}</span>`;
   const rows = [
-    row("初回投稿日", x.up ? `<span class="inum">${esc(fmtD(x.up))}</span>` : un("未設定")),
-    row("再生時間", x.dur ? `<span class="inum">${esc(x.dur)}</span>` : nf("dur") ? nn("なし") : un("未設定")),
-    row("パート数", n ? `<span class="inum">全${n}本</span>` : un("未設定")),
-    /* 再生リスト・まとめ動画は見出しのボタンで開く。ここには未入力のときだけ行を出す */
-    ...(miss.some(m => m.k === "再生リスト") ? [row("再生リスト", un("未設定"))] : []),
-    ...(miss.some(m => m.k === "まとめ動画") ? [row("まとめ動画", un("未設定"))] : []),
+    row("初回投稿日", x.up ? `<span class="inum">${esc(fmtD(x.up))}</span>` : un("未設定"), "per"),
+    row("再生時間", x.dur ? `<span class="inum">${esc(x.dur)}</span>` : nf("dur") ? nn("なし") : un("未設定"), "time"),
+    row("パート数", n ? `<span class="inum">全${n}本</span>` : un("未設定"), "ser"),
+    /* 再生リスト・まとめ動画は「YouTubeで見る」「まとめ動画」で開く。ここには未入力のときだけ行を出す */
+    ...(miss.some(m => m.k === "再生リスト") ? [row("再生リスト", un("未設定"), "lnk")] : []),
+    ...(miss.some(m => m.k === "まとめ動画") ? [row("まとめ動画", un("未設定"), "lnk")] : []),
   ];
-  /* YOUTUBE の見出しの横の札：投稿者 → ジャンル（押すとジャンルを編集）。視聴ステータスは上の段（← → の左） */
+  /* 見出しの行（アニメの「アニメ TV」と同じ形）：YouTube・投稿者の枠 → ジャンル（押すとジャンルを編集）。視聴ステータスは上の段 */
   const c = ytCat(x),
     sb = ytGrp(x);
   const gBtn = c ? `<button type="button" class="dmt lab s" data-jump="yfGenre" title="ジャンルを変える">${c}${sb ? `・${esc(sb)}` : ""}</button>` : "";
-  /* 投稿者・ジャンルの未入力：上のラベルの横に「!」 */
   const topMiss = miss.filter(m => m.k === "投稿者" || m.k === "ジャンル");
-  const ytTags = `<span class="meta dmeta ich-tags"><span class="kind yauth">${esc(x.a || "YouTube")}</span>${gBtn}${topMiss.length ? wnMark("y:top") : ""}</span>`;
+  const cat = `<span class="dcat"><b class="dcat-k">YouTube</b>${x.a ? `<span class="dcat-m">${esc(x.a)}</span>` : ""}</span>${gBtn}${topMiss.length ? wnMark("y:top") : ""}`;
   const ytTagNote = topMiss.length ? wnNote("y:top", topMiss.map(wnTx).join("")) : "";
-  const info = `<div class="icard ibc"><div class="ich"><span class="ilamp ytl">YOUTUBE</span>${ytTags}<button type="button" class="u-btn sm iedit" data-jump="ycard" aria-label="基本情報を編集">編集</button></div>${ytTagNote}<dl class="idl">${rows.join("")}</dl></div>`;
-  const prog = `<div class="icard iprog"><div class="ich"><span class="ilamp progl">PROGRESS</span><span class="inow">${n ? `${pw} / ${n}本 見た` : "パート数を入れると進み具合を記録できます"}</span></div>${
-    n
-      ? `<div class="prog"><i style="width:${Math.min(100, (pw / n) * 100)}%"></i></div>
-      <div class="ystep"><button type="button" data-ytp="-1" class="u-btn icon" aria-label="1本戻す" ${pw <= 0 ? "disabled" : ""}>−</button><span><b>${pw}</b>本目まで見た</span><button type="button" data-ytp="1" class="u-btn icon" aria-label="1本進める" ${pw >= n ? "disabled" : ""}>＋</button><button type="button" class="u-btn sm" data-ytp="all" ${pw >= n ? "disabled" : ""}>最後まで見た</button>${pw ? `<button type="button" class="u-btn sm" data-ytp="reset">リセット</button>` : ""}</div>`
-      : ""
-  }</div>`;
-  const lnk = [x.pl ? `<a class="u-btn dtb vod vc" style="--vc:var(--yt);--vt:#fff" href="${esc(x.pl)}" target="_blank" rel="noopener">${IC_PLAY}<span>YouTubeで見る</span></a>` : "", x.sm ? `<a class="u-btn dtb" href="${esc(x.sm)}" target="_blank" rel="noopener"><span>まとめ動画</span>${IC_EXT}</a>` : ""].join("");
+  /* YouTube へは、続編などの小窓の「PVを見る」と同じ形（サムネと▶）で */
+  const pv = [x.pl ? ytPvLink(x, x.pl, "YouTubeで見る") : "", x.sm ? ytPvLink(x, x.sm, "まとめ動画") : ""].filter(Boolean).join("");
+  const info = `<div class="icard ibc"><div class="ich">${cat}<button type="button" class="u-btn sm iedit" data-jump="ycard" aria-label="基本情報を編集">編集</button></div>${ytTagNote}${pv ? `<div class="ypv">${pv}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
+  /* 進み具合：アニメの話数と同じ形（「3 / 12本」とバー）。その下に1本ずつ進める・戻すボタン */
+  const prog = `<div class="icard iprog yprog"><div class="ich ep-ich">${
+    n ? `<span class="progrow"><span class="progn"><b>${pw}</b> / ${n}本</span><span class="prog"><i style="width:${Math.min(100, (pw / n) * 100)}%"></i></span></span>` : `<span class="inow">パート数を入れると進み具合を記録できます</span>`
+  }</div>${n ? `<div class="ystep"><button type="button" data-ytp="-1" class="u-btn icon" aria-label="1本戻す" ${pw <= 0 ? "disabled" : ""}>−</button><span><b>${pw}</b>本目まで見た</span><button type="button" data-ytp="1" class="u-btn icon" aria-label="1本進める" ${pw >= n ? "disabled" : ""}>＋</button><button type="button" class="u-btn sm" data-ytp="all" ${pw >= n ? "disabled" : ""}>最後まで見た</button>${pw ? `<button type="button" class="u-btn sm" data-ytp="reset">リセット</button>` : ""}</div>` : ""}</div>`;
   return `<div class="dhead ydhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}</span>${navBtns(neighbors(ytNavIds, x.id), ytBusy())}<button type="button" class="u-btn sm" id="ytEdit" aria-label="再生リストを編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
-    <div class="dtit dhx yhx">${ytHeroHtml(x)}<div class="dtc"><h3 class="jbr">${jbr(x.t)}<button type="button" class="tcopy" id="ytCopy" aria-label="タイトルをコピー" title="タイトルをコピー"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></h3>${lnk ? `<div class="dtbtns">${lnk}</div>` : ""}</div></div>
+    <div class="dtit dhx yhx"><div class="dtc"><h3 class="jbr">${jbr(x.t)}<button type="button" class="tcopy" id="ytCopy" aria-label="タイトルをコピー" title="タイトルをコピー"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></h3></div></div>
     <div class="ydbody">${info}${prog}
     <div class="links">${ytImgAddChip(x)}<button type="button" class="u-btn sm txt danger delsm" id="ytDel">削除</button></div></div>`;
 }
+/* YouTube の動画の URL からサムネ（i.ytimg.com）。動画の番号がない URL（再生リストだけなど）は、登録した画像を使う */
+const ytThumbOf = u => {
+  const m = String(u || "").match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);
+  return m ? `https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg` : "";
+};
+const ytPvLink = (x, u, lab) => {
+  const th = ytThumbOf(u);
+  const img = th ? `<img src="${esc(th)}" alt="" loading="lazy" onerror="this.remove()">` : x.img ? imgTag(ytImgIt(x), "s", "") : "";
+  return `<a class="alm-pv ypv-a" href="${esc(u)}" target="_blank" rel="noopener"><span class="alm-th">${img}<i aria-hidden="true">▶</i></span><span>${lab}</span></a>`;
+};
 /* 前・次の作品：詳細を開いた画面に出ていた並び（作品の詳細と同じ） */
 let ytNavIds = [];
 function ytDetailNav(d) {

@@ -1857,13 +1857,15 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 @media (max-width:599px){
   .sheet:is(.form,:has(#formIn)){--h-in:34px;--h-m:36px;--h-s:30px;--h-chip:26px;--fs-base:13px;--fs-m:12px}
 }
-/* --- YouTubeの詳細の見出し：上に少し傾けた横長の画像（太枠＋影）、その下にラベル・タイトル・YouTubeで見る／まとめ動画 --- */
-.yhx .yimg{display:block;width:calc(100% - 8px);aspect-ratio:16/9;margin:6px 0 16px 4px;padding:0;border:2px solid var(--k);border-radius:var(--r-l);overflow:hidden;background:var(--u-soft);transform:rotate(-1.5deg);cursor:zoom-in}
-.yimgi{display:block;width:100%;height:100%;object-fit:cover}
-.yimgi:not([src]){visibility:hidden}
-.yhx .dtbtns{flex-direction:row}
-.yhx .dtb.u-btn{flex:1 1 0}
-.yhx:not(:has(.yimg)){background:none}
+/* --- YouTubeの詳細（yt-detail.js）：画像は出さない。作品情報はアニメ・ドラマと同じ形。
+   YouTube で見る・まとめ動画は、続編などの小窓の「PVを見る」（.alm-pv：サムネと▶）と同じ形。スマホは縦に、広い画面は横に2つ --- */
+.yhx{background:none}
+.ypv{display:grid;gap:8px;margin:2px 0 8px}
+@media (min-width:600px){.ypv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ypv .alm-pv{min-width:0}
+.yprog .ystep{margin-top:10px}
+.ibc .ich>.dmt.lab{margin-left:8px}
+@media (max-width:599px){.ypv .alm-th{width:88px}}
 /* --- 一覧の上の道具の行（ライブラリ・YouTube）：ステッカーのボタン。絞り込みの条件があるときは黒地の札 --- */
 .sheet:not(.form) .u-btn.sm:not(.txt):not(.pri){border:2px solid var(--k);background:var(--u-surface);color:var(--u-ink);font-weight:900}
 /* 主題歌の「DL」：小さなステッカーのボタン */
