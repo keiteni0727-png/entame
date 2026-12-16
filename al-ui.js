@@ -940,7 +940,7 @@ document.addEventListener(
 
 /* ---------- 番組表：おすすめ（新作・続編の画面の「おすすめ」と「これから」の放送中） ----------
    AniList の日本のアニメを、基準ごとに20件ずつ並べる（おすすめ＝名作：75点以上・3万人以上がリストに入れた作品を点数順。年代で絞り込める。
-   これからの放送中＝今のクールで2,000人以上・65点以上〔点数がまだない作品も出す〕を点数順）。
+   これからの放送中＝今のクールで75点以上・1万人以上を点数順）。
    登録済みの作品（AniList の番号 → 番号のない作品はタイトル）は出さず、減った分は次のページから足す。
    続編・外伝（AniList のつながりに前の作品・本編がある作品）は、前の作品を登録済みのときだけ出す（見ていない作品の2期を勧めないため）。
    行を押すと話数・リスト数・放送期間の小窓（AniList のあらすじは英語しかないので出さない）。新作・続編と同じく「登録する」（追加画面）・「非表示」（master.alHide）。
@@ -956,7 +956,7 @@ const REC_TTL = 7 * 86400e3,
 /* 一覧：AniList の並び・基準（scoreMin／popMin は AniList で絞る、minScore は取ったあとに外す）・見出し・見出しの横の説明 */
 const REC_TABS = {
   best: { sort: "SCORE_DESC", scoreMin: 75, popMin: 30000, h: "名作アニメ", sub: "75点以上・3万人以上" },
-  season: { sort: "SCORE_DESC", popMin: 2000, minScore: 65, h: "放送中のアニメ", sub: "65点以上・2,000人以上" },
+  season: { sort: "SCORE_DESC", scoreMin: 75, minScore: 75, popMin: 10000, h: "放送中のアニメ", sub: "75点以上・1万人以上" },
 };
 const REC_FMT = ["TV", "MOVIE", "SPECIAL", "OVA", "ONA"];
 const REC_SEASON = { 冬: "WINTER", 春: "SPRING", 夏: "SUMMER", 秋: "FALL" };
@@ -988,7 +988,8 @@ let rec = null; // { key, at, list, buf, page, more, busy, err }
 let recFOpen = ""; // 開いている絞り込み（year＝年代）
 let recPop = 0; // 情報の小窓を開いている作品
 let recIO = null;
-const recKey = () => JSON.stringify([recSort(), recYearOn() ? recUI.era : 0, recSort() === "season" ? recCour().lab : ""]);
+/* 基準（sub）も入れる：基準を変えたら、端末の控えにある前の基準の一覧は使わない */
+const recKey = () => JSON.stringify([recSort(), recYearOn() ? recUI.era : 0, recSort() === "season" ? recCour().lab : "", recTab().sub]);
 const recSave = () => ls.set(K_REC, recUI);
 /* 登録済みか：AniList の番号が同じアニメ → 番号のないアニメはタイトルが同じ */
 function recOwnSets() {
