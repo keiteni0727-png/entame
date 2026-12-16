@@ -2,7 +2,7 @@
 /* ---------- 詳細：作品の詳細と同じ形
    上：視聴ステータス・前・次・編集・閉じる。その下にタイトルとコピー（画像は出さない）
    作品情報のカード（アニメ・ドラマと同じ形）：「YouTube 投稿者」とジャンル、YouTubeで見る／まとめ動画（PVと同じ形）、アイコン付きの行。中身を押しても編集しない。
-   編集はカードの見出しの右の「編集」から、そのカードの場所でまとめて編集（作品の ON AIR と同じ） ---------- */
+   編集は上の段の「編集」1つ（全体の編集。作品の詳細と同じ） ---------- */
 let ytOpen = null;
 let ytStMenu = false; // 視聴ステータスの選択肢を開いているか
 const YT_ST = [
@@ -39,21 +39,21 @@ function ytDetailHtml(x) {
     ...(miss.some(m => m.k === "再生リスト") ? [row("再生リスト", un("未設定"), "lnk")] : []),
     ...(miss.some(m => m.k === "まとめ動画") ? [row("まとめ動画", un("未設定"), "lnk")] : []),
   ];
-  /* 見出しの行（アニメの「アニメ TV」と同じ形）：YouTube・投稿者の枠 → ジャンル（押すとジャンルを編集）。視聴ステータスは上の段 */
+  /* 見出しの行（アニメの「アニメ TV」と同じ形）：YouTube・投稿者の枠 → ジャンル。編集は上の段の「編集」1つ（全体の編集）。視聴ステータスは上の段 */
   const c = ytCat(x),
     sb = ytGrp(x);
-  const gBtn = c ? `<button type="button" class="dmt lab s" data-jump="yfGenre" title="ジャンルを変える">${c}${sb ? `・${esc(sb)}` : ""}</button>` : "";
+  const gBtn = c ? `<span class="dmt lab s">${c}${sb ? `・${esc(sb)}` : ""}</span>` : "";
   const topMiss = miss.filter(m => m.k === "投稿者" || m.k === "ジャンル");
   const cat = `<span class="dcat"><b class="dcat-k">YouTube</b>${x.a ? `<span class="dcat-m">${esc(x.a)}</span>` : ""}</span>${gBtn}${topMiss.length ? wnMark("y:top") : ""}`;
   const ytTagNote = topMiss.length ? wnNote("y:top", topMiss.map(wnTx).join("")) : "";
   /* YouTube へは、続編などの小窓の「PVを見る」と同じ形（サムネと▶）で */
   const pv = [x.pl ? ytPvLink(x, x.pl, "YouTubeで見る") : "", x.sm ? ytPvLink(x, x.sm, "まとめ動画") : ""].filter(Boolean).join("");
-  const info = `<div class="icard ibc"><div class="ich">${cat}<button type="button" class="u-btn sm iedit" data-jump="ycard" aria-label="基本情報を編集">編集</button></div>${ytTagNote}${pv ? `<div class="ypv">${pv}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
+  const info = `<div class="icard ibc"><div class="ich">${cat}</div>${ytTagNote}${pv ? `<div class="ypv">${pv}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 進み具合：アニメの話数と同じ形（「3 / 12本」とバー）。その下に1本ずつ進める・戻すボタン */
   const prog = `<div class="icard iprog yprog"><div class="ich ep-ich">${
     n ? `<span class="progrow"><span class="progn"><b>${pw}</b> / ${n}本</span><span class="prog"><i style="width:${Math.min(100, (pw / n) * 100)}%"></i></span></span>` : `<span class="inow">パート数を入れると進み具合を記録できます</span>`
   }</div>${n ? `<div class="ystep"><button type="button" data-ytp="-1" class="u-btn icon" aria-label="1本戻す" ${pw <= 0 ? "disabled" : ""}>−</button><span><b>${pw}</b>本目まで見た</span><button type="button" data-ytp="1" class="u-btn icon" aria-label="1本進める" ${pw >= n ? "disabled" : ""}>＋</button><button type="button" class="u-btn sm" data-ytp="all" ${pw >= n ? "disabled" : ""}>最後まで見た</button>${pw ? `<button type="button" class="u-btn sm" data-ytp="reset">リセット</button>` : ""}</div>` : ""}</div>`;
-  return `<div class="dhead ydhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}</span>${navBtns(neighbors(ytNavIds, x.id), ytBusy())}<button type="button" class="u-btn sm" id="ytEdit" aria-label="再生リストを編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
+  return `<div class="dhead ydhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}</span>${navBtns(neighbors(ytNavIds, x.id), ytBusy())}<button type="button" class="u-btn sm" id="ytEdit" aria-label="編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
     <div class="dtit dhx yhx"><div class="dtc"><h3 class="jbr">${jbr(x.t)}<button type="button" class="tcopy" id="ytCopy" aria-label="タイトルをコピー" title="タイトルをコピー"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></h3></div></div>
     <div class="ydbody">${info}${prog}
     <div class="links">${ytImgAddChip(x)}<button type="button" class="u-btn sm txt danger delsm" id="ytDel">削除</button></div></div>`;
@@ -125,9 +125,8 @@ async function ytSave(id, patch, msg) {
 /* ---------- 追加・編集 ----------
    項目ごとの部品（P）を組み合わせて、全体の編集画面と「その項目だけ」の編集画面を作る（作品の編集画面と同じ作り） */
 let yform = null;
-/* その項目だけ編集するときの見出しと部品。詳細の中で開く（ycard＝YOUTUBEカードの「編集」、ほかは未入力アラートの項目ボタン） */
+/* その項目だけ編集するときの見出しと部品。詳細の中で開く（未入力アラートの「入力する」） */
 const ONLY_Y = {
-  ycard: ["基本情報", ["author", "genre", "up", "n", "dur", "pl", "sm"]],
   yfAuthor: ["投稿者", ["author"]],
   yfGenre: ["ジャンル", ["genre"]],
   "y-up": ["初回投稿日", ["up"]],
@@ -250,14 +249,13 @@ function ytOpenForm(x, target) {
     pcFocus(el);
   } else pcFocus($("#y-t"));
 }
-/* 詳細の中で編集：カードの「編集」はそのカードの場所がそのまま編集画面に、未入力アラートの項目は見出しのすぐ下に出す */
+/* 詳細の中で編集：未入力アラートの項目は見出しのすぐ下に出す */
 function ytOpenInline(target) {
   const inn = $("#ytIn");
   yform.only = target;
   yform.inline = true;
   inPopClear();
-  const card = target === "ycard" && inn.querySelector(".icard.ibc");
-  const anc = card || inn.querySelector(".yhx") || inn.querySelector(".ydhead");
+  const anc = inn.querySelector(".yhx") || inn.querySelector(".ydhead");
   if (!anc) {
     yform = null;
     return;
