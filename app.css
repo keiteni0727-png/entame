@@ -78,7 +78,7 @@ html body main>.lhtop,html body main>.rc-top{position:sticky;top:env(safe-area-i
 /* 本当に上で止まったときだけ上側まで塗り、下に線（止まる前に上の見出しを隠さないように） */
 html.stk-on body main>.lhtop,html.stk-on body main>.rc-top{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
 /* グループの見出しは固定した部分の真下に止める */
-html body .muh{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stk,0px));z-index:2;background:var(--u-bg);padding-block:6px;margin-top:-6px}
+html body .muh{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stk,0px));z-index:3;background:var(--u-bg);padding-block:6px;margin-top:-6px}
 /* 7列（スマホは3日）の表の曜日の見出しを固定 */
 html body :is(.wk7p>.k7top,.nc-pc .k7top){position:sticky;top:0;z-index:3;padding-top:8px;padding-bottom:8px;margin-top:-8px;background:var(--u-bg)}
 /* 番組表の見出し（押すと今週／来クールを選ぶ）：上で止まる前は、下の曜日タブの背景に下側が隠れないよう手前に出す */
@@ -726,7 +726,7 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
 .gtog{display:flex;gap:6px;border:0;background:transparent;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;align-items:center}
 .gtog .chev{display:inline-grid;place-items:center;width:var(--h-chip);height:var(--h-chip);flex:none;border:2px solid var(--k2);background:var(--u-surface);border-radius:var(--r-m);font-size:var(--fs-xs);color:var(--u-ink);transition:transform .15s}
 .gtog[aria-expanded="false"] .chev{background:var(--u-chip)}
-.ghd{display:flex;gap:8px;margin:0 0 6px;font-family:var(--u-f);font-weight:700;font-size:var(--fs-l);letter-spacing:.02em;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stk,0px));z-index:2;background:var(--u-bg);padding-block:6px;align-items:center}
+.ghd{display:flex;gap:8px;margin:0 0 6px;font-family:var(--u-f);font-weight:700;font-size:var(--fs-l);letter-spacing:.02em;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--stk,0px));z-index:3;background:var(--u-bg);padding-block:6px;align-items:center}
 .gbulk{display:inline-flex;align-items:center;gap:6px;margin:0;flex:none}
 /* 削除ボタン・YouTubeの詳細 */
 .delsm{margin-left:auto;text-underline-offset:3px}
