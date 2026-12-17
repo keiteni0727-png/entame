@@ -1166,7 +1166,6 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
 /* 件数と表示切替の行 */
 .count{font-size:var(--fs-s);color:var(--u-sub);display:flex;align-items:center;gap:10px;margin:8px 0 2px}
 /* ===== 主題歌 ===== */
-.mugrp{margin-top:12px}
 .muh{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-family:var(--fd);font-weight:400;font-size:var(--fs-l)}
 .muh small{font-size:var(--fs-s);color:var(--u-sub);font-weight:400;font-family:var(--u-f);font-variant-numeric:tabular-nums}
 /* ===== 設定（整理後） ===== */

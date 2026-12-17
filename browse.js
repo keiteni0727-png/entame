@@ -581,7 +581,14 @@ function renderSeries() {
   };
   const wrap = l => `<div class="pgrid">${l.map(gcardOf).join("")}</div>`;
   const shown = list.slice(0, state.limit);
-  const sec = (lab, l, all, unit) => (l.length ? `<section class="mugrp"><h3 class="muh">${esc(lab)}${gCnt(all.length + unit)}</h3>${wrap(l)}</section>` : "");
+  /* まとまりの見出し：ライブラリ・YouTube と同じ折りたたみ（gHead）。開け閉めは「sr:グループの種類:見出し」で覚える */
+  const keys = [];
+  const sec = (lab, l, all, unit) => {
+    if (!l.length) return "";
+    const key = `sr:${f.grp}:${lab}`;
+    keys.push(key);
+    return `<section class="cgroup">${gHead(key, esc(lab), all.length + unit)}${collapsed.has(key) ? "" : wrap(l)}</section>`;
+  };
   const typeSecs = (l, all, flat) => {
     const types = [...new Set(all.map(x => x.type))];
     if (flat && types.length === 1) return wrap(l);
@@ -613,7 +620,9 @@ function renderSeries() {
   const n = list.length;
   const more = n > state.limit ? `<button type="button" class="u-btn wide more" id="more">さらに表示（残り${n - state.limit}件）</button>` : "";
   if (!lhOpen) fd = null;
-  return lhTopHtml(n, n) + (lhOpen ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${srEnts.length ? "条件に合う作品・シリーズはありません。" : "シリーズ・単発が設定された作品はまだありません。"}</p>`);
+  const [b2, gall] = gallOf(bulkBtns(keys) + body);
+  body = b2;
+  return lhTopHtml(n, n, gall) + (lhOpen ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${srEnts.length ? "条件に合う作品・シリーズはありません。" : "シリーズ・単発が設定された作品はまだありません。"}</p>`);
 }
 
 const AD = () => ADS[state.mode] || AD_L;
