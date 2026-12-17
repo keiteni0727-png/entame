@@ -1460,7 +1460,8 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .pimgi{display:block;width:100%;height:100%;object-fit:cover}
 .pimgi:not([src]){visibility:hidden}
 /* タイトルは途中で切らない（全部出す） */
-.pttl{font-family:var(--fd);font-weight:400;font-size:var(--fs-s);line-height:var(--lh-h);overflow-wrap:anywhere}
+/* 作品名は3行まで（長いと画像が文字で埋まるため。4行目からは「…」。全部は詳細で） */
+.pttl{font-family:var(--fd);font-weight:400;font-size:var(--fs-s);line-height:var(--lh-h);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* 画像の札：左上（ステータス・見た数・見た話数・新作／続編）は角から上に8px・左に6pxはみ出して左に6°傾ける。
    右上（放送形態・投稿者・NEXT／ON AIR・登録済）は傾けず、画像の中の上6px・右6px（来クールは画像の枠の外側が基準なので2px内へ） */
 /* 画像の下のほうに重ねる文字（タイトル・番組表の時刻）。下を暗くして、ライト・ダークどちらでも白い文字 */
@@ -1836,8 +1837,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .wk7p :is(.k7g,.k7mg){grid-template-columns:repeat(8,minmax(0,1fr));gap:24px 12px;padding:0 10px;margin-left:-6px;margin-right:-6px}
   .sheet:not(.form){max-width:1040px}
 }
-/* PCより狭い表は1列が細いので、作品名は3行まで（長いと時刻が上の札に重なるため） */
-@media (max-width:1023px){.wk7p .k7p .pttl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+
 @media (min-width:600px) and (max-width:1023px){
   .wk7p .k7h{padding:5px 6px;gap:4px}
   .wk7p .k7h i{display:none}
