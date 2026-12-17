@@ -745,7 +745,14 @@ document.addEventListener(
       /* 開く・たたむだけ（たたんでも検索の言葉・絞り込みは消さない） */
       lhOpen = !lhOpen;
       fd = null;
+      /* 開いたら一番上へ（下までスクロールしていても、絞り込みの欄と一覧の先頭が見えるように）。
+         押した所の位置を保つ処理（anc）と、描き直したあとに元のスクロール位置へ戻す処理（renderSeq）は使わない */
+      if (lhOpen) anc = null;
       redraw();
+      if (lhOpen) {
+        renderSeq++;
+        window.scrollTo(0, 0);
+      }
       if (lhOpen && IS_PC()) setTimeout(() => $("#" + AD().qid)?.focus({ preventScroll: true }), 0);
       return;
     } else if (d.lhqx) {
