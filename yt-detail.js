@@ -477,7 +477,7 @@ const YT_DETAIL_ACTIONS = [
       close();
       render();
       mergeDoc("yt", id, { deleted: at }).catch(fail);
-      toastUndo(`「${x.t.slice(0, 18)}」をゴミ箱に移しました`, () => trashRestore("yt", id, true));
+      toastUndo("ゴミ箱に移しました", () => trashRestore("yt", id, true));
     },
   ],
 ];

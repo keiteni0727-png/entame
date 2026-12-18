@@ -827,7 +827,7 @@ const FORM_ACTIONS = [
       close();
       render();
       mergeDoc("titles", id, { deleted: at }).catch(fail);
-      toastUndo(`「${it.t.length > 18 ? it.t.slice(0, 18) + "…" : it.t}」をゴミ箱に移しました`, () => trashRestore("titles", id, true));
+      toastUndo("ゴミ箱に移しました", () => trashRestore("titles", id, true));
     },
   ],
   /* 関連作品を追加：編集中の内容を保存して詳細に戻り、関連作品の入力欄を開く（タイトル未入力などで保存できなければ編集画面のまま） */

@@ -519,7 +519,7 @@ U.applyTheme();
     U.toast(文, { html, undo, ms })
       html … true なら文をHTMLとして入れる（呼ぶ側で esc 済みのものだけ）
       undo … 関数を渡すと「元に戻す」ボタンを付ける
-      ms   … 出しておく時間（省略時は文の長さに合わせて 2.5〜6秒、undo つきは 8秒） */
+      ms   … 出しておく時間（省略時は文の長さに合わせて 2.5〜6秒、undo つきは 4秒） */
   let toastT = null;
   U.toastClose = () => {
     clearTimeout(toastT);
@@ -551,7 +551,7 @@ U.applyTheme();
     }
     if (!el.isConnected) document.body.appendChild(el);
     const len = (html ? sp.textContent : msg).length;
-    toastT = setTimeout(U.toastClose, ms ?? (undo ? 8000 : Math.min(6000, Math.max(2500, len * 90))));
+    toastT = setTimeout(U.toastClose, ms ?? (undo ? 4000 : Math.min(6000, Math.max(2500, len * 90))));
   };
 
   let conn = null;

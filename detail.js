@@ -614,7 +614,7 @@ function syncWatchToStatus(it, s, prevS) {
   if (!ch.length) return false;
   saveWatch(it, l, ch, "", true);
   /* 誤タップでも戻せるように「元に戻す」を出す（チェックとステータスの両方を戻す） */
-  toastUndo(on ? `放送済みの${ch.length}話をチェックしました` : `チェックを${ch.length}話外しました（見た日時も消えます）`, () => {
+  toastUndo(on ? `${ch.length}話をチェック` : `${ch.length}話のチェックを外しました`, () => {
     const cur = items.find(x => x.id === it.id);
     if (!cur) return;
     const cl = episodes(cur);
@@ -676,7 +676,7 @@ const DETAIL_ACTIONS = [
       const row = el.closest(".serit");
       if (row) row.remove();
       else refreshSheet();
-      toastUndo(`「${el.dataset.altitle}」を表示しないようにしました（新作・続編のお知らせにも出しません）`, () => set(prev));
+      toastUndo("非表示にしました", () => set(prev));
     },
   ],
   /* SERIES：未登録の作品を AniList の情報で追加（シリーズは開いている作品と同じ） */

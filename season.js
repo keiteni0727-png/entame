@@ -137,7 +137,7 @@ function ncClick(e) {
     alPick(alPid(id), { series: x && x.seq && x.seq.base.series });
   } else if (d.nc === "hide") {
     ncHide(id, true);
-    toastUndo(`「${x ? alTitle(x.m) : ""}」を見ないにしました`, () => ncHide(id, false));
+    toastUndo("見ないにしました", () => ncHide(id, false));
   }
   return true;
 }
