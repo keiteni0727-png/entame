@@ -1031,6 +1031,8 @@ const state = Object.assign(
     slot: "",
     missOnly: false,
     missKey: "",
+    alSc: "",
+    alPop: "",
     fm: {},
   },
   ls.get(K_UI) || {},
@@ -1049,6 +1051,7 @@ if (typeof state.vod !== "string") state.vod = "";
 if (typeof state.slot !== "string") state.slot = "";
 state.missOnly = !!state.missOnly;
 if (typeof state.missKey !== "string") state.missKey = "";
+["alSc", "alPop"].forEach(k => (state[k] = /^\d+$/.test(state[k] || "") ? state[k] : ""));
 /* 今の一覧のジャンル：all＝すべて、a＝アニメ、d＝ドラマ（映画では実写映画も）、x＝アニメ以外 */
 const curKind = () => (state.mode === "a" || state.mode === "d" ? state.mode : SUBS[state.mode] ? state.sub : "all");
 const saveUI = () =>
@@ -1059,6 +1062,8 @@ const saveUI = () =>
     slot: state.slot,
     missOnly: state.missOnly,
     missKey: state.missKey,
+    alSc: state.alSc,
+    alPop: state.alPop,
     sf: state.sf,
     era: state.era,
     type: state.type,
@@ -2047,6 +2052,21 @@ function missBadge(i) {
   const names = missingOf(i).map(x => x.k);
   return missPill(names, names.includes("話数"));
 }
+/* AniList の★（点数）・リスト数で絞り込む（アニメ・アニメ映画のとき。値は「◯以上」。数字のない作品は外す） */
+const AL_SC_OPTS = [85, 80, 75, 70, 65, 60];
+const AL_POP_OPTS = [100000, 50000, 20000, 10000, 5000, 1000];
+const alScLab = v => `★${v}以上`;
+const alPopLab = v => `${alPopFmt(+v)}以上`;
+const alFiltOn = () => !state.xser && (state.mode === "a" || (state.mode === "m" && state.sub !== "d"));
+const alScOk = (i, v) => {
+  const s = alStOf(i);
+  return !!s && s[0] >= +v;
+};
+const alPopOk = (i, v) => {
+  const s = alStOf(i);
+  return !!s && s[1] >= +v;
+};
+const alOk = i => !alFiltOn() || ((!state.alSc || alScOk(i, state.alSc)) && (!state.alPop || alPopOk(i, state.alPop)));
 function missOk(i) {
   if (!state.missOnly) return true;
   /* 「全項目」は絞り込みだけの項目（画像）を数えない。項目を選んだときだけ入れる */

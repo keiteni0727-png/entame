@@ -5,8 +5,8 @@
    ・ライブラリはシリーズを1つにまとめて表示（リストは行、グリッドは重なったカード） */
 /* ---------- タブ（ジャンルごとに別々。マスタ master.tabs に保存して端末をまたいで同じ。最初は1つもない） ----------
    ライブラリのタブに入るもの：絞り込み（TAB_F）・検索の文字・並び順・グループ・シリーズの表示。グリッド／リストは入れない */
-const TAB_F = ["sf", "era", "type", "cour", "series", "vod", "slot", "missOnly", "missKey", "sub", "q"];
-const TAB_BLANK = { sf: [], era: [], type: [], cour: [], series: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all", q: "" };
+const TAB_F = ["sf", "era", "type", "cour", "series", "vod", "slot", "missOnly", "missKey", "alSc", "alPop", "sub", "q"];
+const TAB_BLANK = { sf: [], era: [], type: [], cour: [], series: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: "", alPop: "", sub: "all", q: "" };
 const cp = v => (Array.isArray(v) ? [...v] : v);
 const tabSnapL = () => ({ ...Object.fromEntries(TAB_F.map(k => [k, cp(state[k])])), sort: state.sort, grp: state.grp });
 function tabApplyL(f) {
@@ -60,6 +60,8 @@ function svDesc(f) {
   arrOf(f.cour).forEach(v => p.push(courLabel(v)));
   if (f.vod) p.push(f.vod);
   if (f.missOnly) p.push(f.missKey ? `要確認：${f.missKey}` : "要確認あり");
+  if (f.alSc) p.push(alScLab(f.alSc));
+  if (f.alPop) p.push(alPopLab(f.alPop));
   const so = f.sort && f.sort !== "new" ? (SORTS.find(x => x[0] === f.sort) || [, ""])[1] : "";
   return p.join("・") + (so ? `（${so}）` : "");
 }
@@ -134,14 +136,16 @@ const FD_CATS_L = () =>
     ["era", "放送年"],
     ["series", "シリーズ"],
     ["miss", "要確認"],
+    alFiltOn() ? ["alSc", "AniListの★"] : null,
+    alFiltOn() ? ["alPop", "リスト数"] : null,
     ["sort", "並び順"],
     ["grp", "グループ"],
   ].filter(Boolean);
 /* 1つだけ選ぶ項目（選んだら閉じる）。並び順・グループは「全て」がない */
-const FD_ONE_L = k => ["sub", "miss", "sort", "grp"].includes(k);
+const FD_ONE_L = k => ["sub", "miss", "alSc", "alPop", "sort", "grp"].includes(k);
 const FD_FIX_L = k => k === "sort" || k === "grp";
 const FD_LIST = k => (k === "sort" ? SORTS : GROUPS);
-const FD_KEY = { st: "sf", type: "type", vod: "vod", slot: "slot", cour: "cour", era: "era", series: "series" };
+const FD_KEY = { st: "sf", type: "type", vod: "vod", slot: "slot", cour: "cour", era: "era", series: "series", alSc: "alSc", alPop: "alPop" };
 /* その項目だけ外したときの一覧（選択肢の横の数字用） */
 function fdBase(k) {
   const keys = k === "miss" ? ["missOnly", "missKey"] : [FD_KEY[k]];
@@ -151,7 +155,7 @@ function fdBase(k) {
   Object.assign(state, keep);
   return l;
 }
-const fdSelL = k => (k === "sort" ? [state.sort] : k === "grp" ? [state.grp] : k === "sub" ? (state.sub === "all" ? [] : [state.sub]) : k === "miss" ? (state.missOnly ? [state.missKey || "*"] : []) : k === "vod" || k === "slot" ? splitV(state[k]) : state[FD_KEY[k]]);
+const fdSelL = k => (k === "sort" ? [state.sort] : k === "grp" ? [state.grp] : k === "sub" ? (state.sub === "all" ? [] : [state.sub]) : k === "miss" ? (state.missOnly ? [state.missKey || "*"] : []) : k === "vod" || k === "slot" ? splitV(state[k]) : k === "alSc" || k === "alPop" ? (state[k] ? [state[k]] : []) : state[FD_KEY[k]]);
 function fdOptsL(k) {
   if (FD_FIX(k)) return FD_LIST(k).map(([v, lab]) => ({ v, lab }));
   const base = k === "sub" ? null : fdBase(k);
@@ -193,6 +197,8 @@ function fdOptsL(k) {
       ...names.map(v => ({ v, lab: v, n: cnt[v] || 0 })),
     ];
   }
+  if (k === "alSc") return AL_SC_OPTS.map(v => ({ v: String(v), lab: alScLab(v), n: c(i => alScOk(i, v)) }));
+  if (k === "alPop") return AL_POP_OPTS.map(v => ({ v: String(v), lab: alPopLab(v), n: c(i => alPopOk(i, v)) }));
   if (k === "miss") {
     const mc = {};
     base.forEach(i => missingOf(i, true).forEach(x => (mc[x.k] = (mc[x.k] || 0) + 1)));
@@ -209,7 +215,8 @@ function fdToggleL(k, v) {
     const on = state.missOnly && (state.missKey || "*") === v;
     state.missOnly = !on;
     state.missKey = on || v === "*" ? "" : v;
-  } else if (k === "vod" || k === "slot") {
+  } else if (k === "alSc" || k === "alPop") state[k] = state[k] === v ? "" : v;
+  else if (k === "vod" || k === "slot") {
     const l = splitV(state[k]);
     state[k] = joinV(l.includes(v) ? l.filter(x => x !== v) : [...l, v]);
   } else {
@@ -223,7 +230,7 @@ function fdClearL(k) {
   else if (k === "miss") Object.assign(state, { missOnly: false, missKey: "" });
   else state[FD_KEY[k]] = Array.isArray(state[FD_KEY[k]]) ? [] : "";
 }
-const fdLabL = (k, v) => (FD_FIX(k) ? (FD_LIST(k).find(x => x[0] === v) || [, v])[1] : k === "st" ? stLabel(v) : k === "type" ? MEDIA_LAB[v] || v : k === "sub" ? { a: "アニメ映画", d: "実写映画" }[v] : k === "cour" ? courLabel(v) : k === "series" ? serLab(v) : k === "miss" ? (v === "*" ? "あり" : v) : v);
+const fdLabL = (k, v) => (FD_FIX(k) ? (FD_LIST(k).find(x => x[0] === v) || [, v])[1] : k === "st" ? stLabel(v) : k === "type" ? MEDIA_LAB[v] || v : k === "sub" ? { a: "アニメ映画", d: "実写映画" }[v] : k === "cour" ? courLabel(v) : k === "series" ? serLab(v) : k === "miss" ? (v === "*" ? "あり" : v) : k === "alSc" ? alScLab(v) : k === "alPop" ? alPopLab(v) : v);
 /* 項目の欄（バクラクの絞り込みフォームの形）：上に項目名、欄の中に選んだものを札で（✕で外せる）。何も選んでいなければ「全て」。
    欄の高さはいつも1行（入りきらない分は「+2」）なので、選んでもまわりが動かない */
 const XS = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';

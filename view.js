@@ -353,7 +353,7 @@ function renderWeek() {
   return head + weekTable(g, liveIds, nxId, nowMs);
 }
 function filtered() {
-  let list = items.filter(i => ofKind(i) && vodOk(i) && slotOk(i) && typeOk(i) && courOk(i) && seriesOk(i) && sfOk(i) && eraOk(i) && missOk(i));
+  let list = items.filter(i => ofKind(i) && vodOk(i) && slotOk(i) && typeOk(i) && courOk(i) && seriesOk(i) && sfOk(i) && eraOk(i) && missOk(i) && alOk(i));
   if (state.q) {
     /* 全角・半角、ひらがな・カタカナ、大文字・小文字、記号のゆれをそろえて探す。空白で区切ると「どれも含む」 */
     const qs = state.q.split(/[\s　]+/).map(norm).filter(Boolean);
@@ -599,8 +599,8 @@ function renderNow() {
 }
 /* 画面の切り替え：左メニュー（番組表・アニメ…）を選ぶ。絞り込みとシリーズは外す */
 /* 絞り込みはメニューごとに別々に覚える（アニメの条件はアニメだけ。メニューを移っても引き継がない） */
-const FKEEP = ["sf", "era", "cour", "series", "type", "vod", "slot", "missOnly", "missKey", "sub"];
-const FEMPTY = { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all" };
+const FKEEP = ["sf", "era", "cour", "series", "type", "vod", "slot", "missOnly", "missKey", "alSc", "alPop", "sub"];
+const FEMPTY = { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: "", alPop: "", sub: "all" };
 function setMode(m) {
   if (state.mode === m) return;
   lui.q = "";
@@ -637,7 +637,7 @@ function showSeries(name, g) {
   if (!["a", "d", "m", "s", "sr"].includes(state.mode)) setMode(g === "d" ? "d" : "a");
   if (!state.xser)
     xserBack = { from, mode: state.mode, st: Object.fromEntries([...FKEEP, "sort", "limit"].map(k => [k, Array.isArray(state[k]) ? [...state[k]] : state[k]])), col: [...collapsed], y: prevY, id: prevId };
-  Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", sub: "all", limit: 200 });
+  Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: "", alPop: "", sub: "all", limit: 200 });
   go();
 }
 /* 作品詳細・AniList の「シリーズを見る」 */
