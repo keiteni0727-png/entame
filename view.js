@@ -600,7 +600,7 @@ function renderNow() {
 /* 画面の切り替え：左メニュー（番組表・アニメ…）を選ぶ。絞り込みとシリーズは外す */
 /* 絞り込みはメニューごとに別々に覚える（アニメの条件はアニメだけ。メニューを移っても引き継がない） */
 const FKEEP = ["sf", "era", "cour", "series", "type", "vod", "slot", "missOnly", "missKey", "alSc", "alPop", "sub"];
-const FEMPTY = { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: "", alPop: "", sub: "all" };
+const FEMPTY = { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: [], alPop: [], sub: "all" };
 function setMode(m) {
   if (state.mode === m) return;
   lui.q = "";
@@ -637,7 +637,7 @@ function showSeries(name, g) {
   if (!["a", "d", "m", "s", "sr"].includes(state.mode)) setMode(g === "d" ? "d" : "a");
   if (!state.xser)
     xserBack = { from, mode: state.mode, st: Object.fromEntries([...FKEEP, "sort", "limit"].map(k => [k, Array.isArray(state[k]) ? [...state[k]] : state[k]])), col: [...collapsed], y: prevY, id: prevId };
-  Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: "", alPop: "", sub: "all", limit: 200 });
+  Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: [], alPop: [], sub: "all", limit: 200 });
   go();
 }
 /* 作品詳細・AniList の「シリーズを見る」 */

@@ -6,7 +6,7 @@
 /* ---------- タブ（ジャンルごとに別々。マスタ master.tabs に保存して端末をまたいで同じ。最初は1つもない） ----------
    ライブラリのタブに入るもの：絞り込み（TAB_F）・検索の文字・並び順・グループ・シリーズの表示。グリッド／リストは入れない */
 const TAB_F = ["sf", "era", "type", "cour", "series", "vod", "slot", "missOnly", "missKey", "alSc", "alPop", "sub", "q"];
-const TAB_BLANK = { sf: [], era: [], type: [], cour: [], series: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: "", alPop: "", sub: "all", q: "" };
+const TAB_BLANK = { sf: [], era: [], type: [], cour: [], series: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: [], alPop: [], sub: "all", q: "" };
 const cp = v => (Array.isArray(v) ? [...v] : v);
 const tabSnapL = () => ({ ...Object.fromEntries(TAB_F.map(k => [k, cp(state[k])])), sort: state.sort, grp: state.grp });
 function tabApplyL(f) {
@@ -60,8 +60,8 @@ function svDesc(f) {
   arrOf(f.cour).forEach(v => p.push(courLabel(v)));
   if (f.vod) p.push(f.vod);
   if (f.missOnly) p.push(f.missKey ? `要確認：${f.missKey}` : "要確認あり");
-  if (f.alSc) p.push(alScLab(f.alSc));
-  if (f.alPop) p.push(alPopLab(f.alPop));
+  arrOf(f.alSc).forEach(v => p.push(alScLab(v)));
+  arrOf(f.alPop).forEach(v => p.push(alPopLab(v)));
   const so = f.sort && f.sort !== "new" ? (SORTS.find(x => x[0] === f.sort) || [, ""])[1] : "";
   return p.join("・") + (so ? `（${so}）` : "");
 }
@@ -142,7 +142,7 @@ const FD_CATS_L = () =>
     ["grp", "グループ"],
   ].filter(Boolean);
 /* 1つだけ選ぶ項目（選んだら閉じる）。並び順・グループは「全て」がない */
-const FD_ONE_L = k => ["sub", "miss", "alSc", "alPop", "sort", "grp"].includes(k);
+const FD_ONE_L = k => ["sub", "miss", "sort", "grp"].includes(k);
 const FD_FIX_L = k => k === "sort" || k === "grp";
 const FD_LIST = k => (k === "sort" ? SORTS : GROUPS);
 const FD_KEY = { st: "sf", type: "type", vod: "vod", slot: "slot", cour: "cour", era: "era", series: "series", alSc: "alSc", alPop: "alPop" };
@@ -155,7 +155,7 @@ function fdBase(k) {
   Object.assign(state, keep);
   return l;
 }
-const fdSelL = k => (k === "sort" ? [state.sort] : k === "grp" ? [state.grp] : k === "sub" ? (state.sub === "all" ? [] : [state.sub]) : k === "miss" ? (state.missOnly ? [state.missKey || "*"] : []) : k === "vod" || k === "slot" ? splitV(state[k]) : k === "alSc" || k === "alPop" ? (state[k] ? [state[k]] : []) : state[FD_KEY[k]]);
+const fdSelL = k => (k === "sort" ? [state.sort] : k === "grp" ? [state.grp] : k === "sub" ? (state.sub === "all" ? [] : [state.sub]) : k === "miss" ? (state.missOnly ? [state.missKey || "*"] : []) : k === "vod" || k === "slot" ? splitV(state[k]) : k === "alSc" || k === "alPop" ? arrOf(state[k]) : state[FD_KEY[k]]);
 function fdOptsL(k) {
   if (FD_FIX(k)) return FD_LIST(k).map(([v, lab]) => ({ v, lab }));
   const base = k === "sub" ? null : fdBase(k);
@@ -215,8 +215,10 @@ function fdToggleL(k, v) {
     const on = state.missOnly && (state.missKey || "*") === v;
     state.missOnly = !on;
     state.missKey = on || v === "*" ? "" : v;
-  } else if (k === "alSc" || k === "alPop") state[k] = state[k] === v ? "" : v;
-  else if (k === "vod" || k === "slot") {
+  } else if (k === "alSc" || k === "alPop") {
+    const l = arrOf(state[k]);
+    state[k] = l.includes(v) ? l.filter(x => x !== v) : [...l, v];
+  } else if (k === "vod" || k === "slot") {
     const l = splitV(state[k]);
     state[k] = joinV(l.includes(v) ? l.filter(x => x !== v) : [...l, v]);
   } else {
