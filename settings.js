@@ -121,7 +121,7 @@ function seriesSettingsHtml() {
   /* 探しているときは、名前が合うシリーズと、名前が合う大分類のシリーズ全部 */
   const pick = (k, l) => (q && !hitCat(k) ? l.filter(n => norm(n).includes(q)) : l);
   const groups = [...cats.map(k => [k, pick(k, rows.filter(n => serCatOf(n) === k))]), ["", pick("", rows.filter(n => !serCatOf(n) || !cats.includes(serCatOf(n))))]].filter(([k, l]) => l.length || (k && (!q || hitCat(k))));
-  const sortBtn = `<button type="button" class="smsort" data-sersort="${setSerSort === "count" ? "name" : "count"}" aria-label="並び順を切り替え">${SORT_IC}<span>${setSerSort === "count" ? "作品数" : "名前"}</span></button>`;
+  const sortBtn = `<button type="button" class="lhtog smsort" data-sersort="${setSerSort === "count" ? "name" : "count"}" aria-label="並び順を切り替え">${SORT_IC}<span>${setSerSort === "count" ? "作品数" : "名前"}</span></button>`;
   return `${qaddHtml("シリーズ・大分類を探す／追加", ["series", "シリーズ"], ["seriesCats", "大分類"], sortBtn)}
     ${groups.length ? `<div class="slgs">${groups.map(([k, l]) => groupHtml("seriesCats", k, k ? esc(k) : "未分類", l.length, "", l.map(row).join(""), false, !!q, "mlist slist", ccnt[k] || 0)).join("")}</div>` : `<p class="hint" style="padding:10px">${q ? "一致するものはありません" : "まだありません"}</p>`}`;
 }

@@ -969,7 +969,10 @@ function gpRender() {
     document.body.appendChild(box);
   }
   document.querySelectorAll("[data-gpick]").forEach(b => b.setAttribute("aria-expanded", String(!!gpk && gpk.g !== "wk")));
-  document.querySelectorAll("[data-wkk]").forEach(b => b.setAttribute("aria-expanded", String(!!gpk && gpk.g === "wk")));
+  document.querySelectorAll("[data-wkk]").forEach(b => {
+    b.setAttribute("aria-expanded", String(!!gpk && gpk.g === "wk"));
+    b.classList.toggle("open", !!gpk && gpk.g === "wk");
+  });
   if (!gpk) return (box.innerHTML = "");
   const row = m =>
     `<button type="button" class="gprow${state.mode === m ? " on" : ""}" role="menuitemradio" aria-checked="${state.mode === m}" data-gpm="${m}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${GP_IC[m]}</svg><span class="gpn">${MODE_NAME[m]}</span><b class="gpc">${modeCount(m).toLocaleString()}</b>${state.mode === m ? GP_CK : '<i class="gpck"></i>'}</button>`;
@@ -977,10 +980,11 @@ function gpRender() {
   const wrow = v =>
     `<button type="button" class="gprow${wkx.cour === v ? " on" : ""}" role="menuitemradio" aria-checked="${wkx.cour === v}" data-gpw="${v}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[v]}</svg><span class="gpn">${v === "now" ? "今週" : "来クール"}</span><b class="gpc">${(n => (n == null ? "" : n.toLocaleString()))(v === "now" ? weekPool("all").length : ncList() && ncList().length)}</b>${wkx.cour === v ? GP_CK : '<i class="gpck"></i>'}</button>`;
   /* 番組表・来クールの種類 */
+  const KK_IC = { all: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', a: LIB_IC.a, d: LIB_IC.d, r: LIB_IC.s };
   const krow = ([v, t]) => {
     const on = wkK() === v,
       n = wkkCount(v);
-    return `<button type="button" class="gprow${on ? " on" : ""}" role="menuitemradio" aria-checked="${on}" data-gpk="${v}"><span class="gpn">${t}</span><b class="gpc">${n == null ? "" : n.toLocaleString()}</b>${on ? GP_CK : '<i class="gpck"></i>'}</button>`;
+    return `<button type="button" class="gprow${on ? " on" : ""}" role="menuitemradio" aria-checked="${on}" data-gpk="${v}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${KK_IC[v]}</svg><span class="gpn">${t}</span><b class="gpc">${n == null ? "" : n.toLocaleString()}</b>${on ? GP_CK : '<i class="gpck"></i>'}</button>`;
   };
   const inner = gpk.g === "wk" ? WK_KK.map(krow).join("") : gpk.g === "w" ? ["now", "next"].map(wrow).join("") : `${["a", "d", "m", "s", "yt"].map(row).join("")}<div class="gp-sep"></div>${["sr", "rc"].map(row).join("")}`;
   const gh = gpk.g === "wk" ? "種類" : NAV_NAME[gpk.g];
