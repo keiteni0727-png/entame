@@ -69,7 +69,7 @@ function regListHtml(it, eps) {
     const st = e.x ? " skip" : e.w ? " seen" : fut ? " future" : " unseen";
     return `<div class="tl reg${st}" role="listitem"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(j.md)}の回を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb" role="button" tabindex="0" data-regmemo="${i}" aria-label="${esc(j.md)}の回のメモ・休み"><span class="tlmeta"><b class="tln">${when}</b>${fut ? `<b class="epskip">放送前</b>` : ""}${e.x ? `<b class="epskip">休み</b>` : ""}</span>${e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : ""}</div></div>`;
   };
-  /* 年ごとの見出し（編の見出しと同じ形）。新しい年が上。最初は今年だけ開く（開閉はこの作品を開いている間だけ覚える） */
+  /* 年ごとの見出し（アニメの編と同じ：古い年が上、開いた直後はすべてたたむ。開閉はこの作品を開いている間だけ覚える） */
   const yNow = String(jst(NOWMIN()).y);
   const years = [];
   eps.forEach((e, i) => {
@@ -79,15 +79,14 @@ function regListHtml(it, eps) {
     else years.push({ y, l: [i] });
   });
   const html = years
-    .reverse()
     .map(g => {
       const on = g.l.filter(i => aired(eps[i]) && !eps[i].x);
       const w = on.filter(i => eps[i].w).length;
       const done = on.length > 0 && w === on.length;
       const key = "y:" + g.y;
-      const open = arcFold.has(key) ? arcFold.get(key) : g.y === yNow || years.length === 1;
+      const open = arcFold.has(key) ? arcFold.get(key) : false;
       const rg = `${jst(eps[g.l[0]].t).md}〜${jst(eps[g.l[g.l.length - 1]].t).md}`;
-      return `<button type="button" class="archd${done ? " done" : ""}${g.y === yNow ? " cur" : ""}" data-arc="${key}" aria-expanded="${open}"><span class="arcar">${FOLD_IC}</span><span class="arctx"><span class="arcnm">${g.y}年</span><span class="arcrg">${rg}</span></span><span class="arcct">${done ? "✓ " : ""}${w}/${on.length}</span></button>${open ? [...g.l].reverse().map(row).join("") : ""}`;
+      return `<button type="button" class="archd${done ? " done" : ""}${g.y === yNow ? " cur" : ""}" data-arc="${key}" aria-expanded="${open}"><span class="arcar">${FOLD_IC}</span><span class="arctx"><span class="arcnm">${g.y}年</span><span class="arcrg">${rg}</span></span><span class="arcct">${done ? "✓ " : ""}${w}/${on.length}</span></button>${open ? g.l.map(row).join("") : ""}`;
     })
     .join("");
   return `<div class="eps nosub reg" role="list">${html}</div>`;
@@ -325,10 +324,11 @@ function askSub(it, idx, reg) {
     box.id = "subPop";
     document.body.appendChild(box);
   }
-  box.innerHTML = `<div class="spop-scrim" data-spopx></div><div class="spop" role="dialog" aria-modal="true" aria-label="サブタイトルを入力">
-    <p class="spop-h"><small>${esc(it.t)}</small><b>${esc(e.n)}</b>${reg ? "の回のメモ" : "のサブタイトル"}</p>
-    <input id="spopIn" autocomplete="off" enterkeyhint="done" placeholder="${reg ? "ゲスト・企画など" : "サブタイトルを入力"}" aria-label="${reg ? "メモ" : "サブタイトル"}" value="${reg ? esc(e.sub || "") : ""}">
-    <div class="spop-f">${reg ? `<button type="button" class="u-btn txt spop-skip" data-spopskip>${e.x ? "休みを外す" : "休みにする"}</button>` : ""}<button type="button" class="u-btn" data-spopx>あとで</button><button type="button" class="u-btn pri primary" data-spopok>保存</button></div></div>`;
+  /* 閉じるのは右上の ✕・外側・Esc（「あとで」は持たない）。ボタン・欄はアプリ共通の部品（.u-btn・.u-input）のまま */
+  box.innerHTML = `<div class="spop-scrim" data-spopx></div><div class="spop" role="dialog" aria-modal="true" aria-label="${reg ? "メモ" : "サブタイトルを入力"}">
+    <div class="spop-hd"><p class="spop-h"><small>${esc(it.t)}</small><b>${esc(e.n)}</b>${reg ? "の回のメモ" : "のサブタイトル"}</p><button type="button" class="u-btn icon close" data-spopx aria-label="閉じる">✕</button></div>
+    <input id="spopIn" class="u-input" autocomplete="off" enterkeyhint="done" placeholder="${reg ? "ゲスト・企画など" : "サブタイトルを入力"}" aria-label="${reg ? "メモ" : "サブタイトル"}" value="${reg ? esc(e.sub || "") : ""}">
+    <div class="spop-f">${reg ? `<button type="button" class="u-btn txt" data-spopskip>${e.x ? "休みを外す" : "休みにする"}</button>` : ""}<button type="button" class="u-btn pri" data-spopok>保存</button></div></div>`;
   if (!TOUCH) setTimeout(() => $("#spopIn")?.focus({ preventScroll: true }), 30);
 }
 function closeSub() {

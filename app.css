@@ -43,7 +43,7 @@
 .rc-host .aln-body{overflow:visible;padding:0 0 12px}
 .rc-host .alp,.nc-popwrap .alp{position:fixed;z-index:60}
 /* 共通：太い枠と白い地（カード・ボタン・小窓） */
-.alm-pv,.lhtog,.gp,.fd,.vseg,.qebtn,.vt,:is(#pkPop,#ddPop) .dd-box{border:2px solid var(--k);background:var(--u-surface)}
+.alm-pv,.lhtog,.gp,.fd,.spop,.vseg,.qebtn,.vt,:is(#pkPop,#ddPop) .dd-box{border:2px solid var(--k);background:var(--u-surface)}
 #ddPop .dd-seas .dd-row svg{width:14px;height:14px}
 .alm{display:grid;gap:10px;padding:12px 0 0;border-top:1px solid var(--u-line)}
 .alm-l{display:grid;gap:6px;margin:0}
@@ -831,14 +831,14 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .sernew button{flex:none;border:1px solid var(--u-line);background:var(--u-bg);padding:0 14px;font-weight:700;font-size:var(--fs-base);border-radius:var(--r-m)}
 /* サブタイトル入力の小さな画面 */
 .spop-scrim{position:fixed;inset:0;z-index:40;background:var(--u-scrim)}
-.spop{position:fixed;z-index:41;left:50%;top:38%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 40px));background:var(--u-surface);border-radius:var(--r-l);padding:16px}
-.spop-h{margin:0 0 10px;font-size:var(--fs-base)}
+.spop{position:fixed;z-index:41;left:50%;top:38%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 40px));border-radius:var(--r-l);padding:16px}
+.spop-hd{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px}
+.spop-h{flex:1;min-width:0;margin:0;font-size:var(--fs-base)}
 .spop-h small{display:block;color:var(--u-sub);font-size:var(--fs-s);margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spop-h b{font-family:var(--u-f);margin-right:4px;font-variant-numeric:tabular-nums}
-#spopIn{width:100%;border:1px solid var(--u-line);background:var(--u-bg);color:var(--u-ink);border-radius:var(--r-m);padding:10px;font:inherit;font-size:var(--fs-l)}
-.spop-f{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-.spop-f button{padding:8px 16px;font-weight:700}
-.spop-f .spop-skip{margin-right:auto}
+/* 下：左に「休みにする」（毎週の番組だけ）、右に保存 */
+.spop-f{display:flex;align-items:center;gap:8px;margin-top:12px}
+.spop-f [data-spopok]{margin-left:auto}
 .sv{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .sv i{width:8px;height:8px;border-radius:var(--r-full);background:currentColor}
 .sv.ok{color:var(--u-ok)}
