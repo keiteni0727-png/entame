@@ -45,6 +45,7 @@ const NAV_ACTIONS = [
 function onSubPopClick(e) {
   if (!e.target.closest("#subPop")) return false;
   if (e.target.closest("[data-spopok]")) saveSub();
+  else if (e.target.closest("[data-spopskip]")) regSkipSub();
   else if (e.target.closest("[data-spopx]")) closeSub();
   return true;
 }

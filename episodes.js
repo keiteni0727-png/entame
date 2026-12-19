@@ -67,7 +67,7 @@ function regListHtml(it, eps) {
     const rel = { "-1": "昨日", 0: "今日", 1: "明日" }[rd];
     const when = `${rel ? `<b class="tlrel${rd === 0 ? " today" : ""}">${rel}</b> ` : ""}${j.md}（${j.dow}）${noTime(e, it) ? "" : " " + j.hm}`;
     const st = e.x ? " skip" : e.w ? " seen" : fut ? " future" : " unseen";
-    return `<div class="tl reg${st}" role="listitem"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(j.md)}の回を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb"><span class="tlmeta"><b class="tln">${when}</b>${fut ? `<b class="epskip">放送前</b>` : ""}${e.x ? `<b class="epskip">休み</b>` : ""}</span>${e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : ""}</div><span class="regb"><button type="button" class="u-btn sm txt" data-regmemo="${i}">${e.sub ? "メモを直す" : "メモ"}</button><button type="button" class="u-btn sm txt${e.x ? " on" : ""}" data-regskip="${i}" aria-pressed="${e.x}">${e.x ? "休みを外す" : "休み"}</button></span></div>`;
+    return `<div class="tl reg${st}" role="listitem"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(j.md)}の回を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb" role="button" tabindex="0" data-regmemo="${i}" aria-label="${esc(j.md)}の回のメモ・休み"><span class="tlmeta"><b class="tln">${when}</b>${fut ? `<b class="epskip">放送前</b>` : ""}${e.x ? `<b class="epskip">休み</b>` : ""}</span>${e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : ""}</div></div>`;
   };
   return `<div class="eps nosub reg" role="list">${eps.map((e, i) => i).reverse().map(row).join("")}</div>`;
 }
@@ -307,7 +307,7 @@ function askSub(it, idx, reg) {
   box.innerHTML = `<div class="spop-scrim" data-spopx></div><div class="spop" role="dialog" aria-modal="true" aria-label="サブタイトルを入力">
     <p class="spop-h"><small>${esc(it.t)}</small><b>${esc(e.n)}</b>${reg ? "の回のメモ" : "のサブタイトル"}</p>
     <input id="spopIn" autocomplete="off" enterkeyhint="done" placeholder="${reg ? "ゲスト・企画など" : "サブタイトルを入力"}" aria-label="${reg ? "メモ" : "サブタイトル"}" value="${reg ? esc(e.sub || "") : ""}">
-    <div class="spop-f"><button type="button" class="u-btn" data-spopx>あとで</button><button type="button" class="u-btn pri primary" data-spopok>保存</button></div></div>`;
+    <div class="spop-f">${reg ? `<button type="button" class="u-btn txt spop-skip" data-spopskip>${e.x ? "休みを外す" : "休みにする"}</button>` : ""}<button type="button" class="u-btn" data-spopx>あとで</button><button type="button" class="u-btn pri primary" data-spopok>保存</button></div></div>`;
   if (!TOUCH) setTimeout(() => $("#spopIn")?.focus({ preventScroll: true }), 30);
 }
 function closeSub() {
@@ -328,6 +328,21 @@ function saveSub() {
   if (!l[idx] || l[idx].sub === v) return;
   l[idx].sub = v;
   saveEps(it, l, reg ? (v ? "メモを保存しました" : "メモを消しました") : "サブタイトルを保存しました");
+}
+/* 毎週の番組：メモの小窓の「休みにする／休みを外す」（打ったメモも一緒に残す） */
+function regSkipSub() {
+  if (!subAsk) return;
+  const v = ($("#spopIn")?.value || "").trim();
+  const it = items.find(x => x.id === subAsk.id);
+  const idx = subAsk.idx;
+  closeSub();
+  const l = it && episodes(it);
+  const e = l && l[idx];
+  if (!e) return;
+  e.sub = v;
+  e.x = !e.x;
+  if (e.x) e.w = false;
+  saveEps(it, l, `${e.n}の回を${e.x ? "休みにしました" : "休みから外しました"}`);
 }
 function nextEp(it, list) {
   const last = list[list.length - 1];

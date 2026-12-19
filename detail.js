@@ -807,19 +807,8 @@ const DETAIL_ACTIONS = [
       if (e) toggleEp(it, i, !e.w);
     },
   ],
-  /* 毎週の番組：回のメモ・休み */
+  /* 毎週の番組：回を押すとメモ・休みの小窓 */
   ["[data-regmemo]", (el, it) => askSub(it, +el.dataset.regmemo, true)],
-  [
-    "[data-regskip]",
-    (el, it) => {
-      const l = episodes(it),
-        e = l[+el.dataset.regskip];
-      if (!e) return;
-      e.x = !e.x;
-      if (e.x) e.w = false;
-      saveEps(it, l, `${e.n}の回を${e.x ? "休みにしました" : "休みから外しました"}`);
-    },
-  ],
   /* 編（〇〇編）の登録 */
   [null, (el, it, e) => !!arcEdit && runActions(ARC_ACTIONS, e, it)],
   /* 放送枠の変更の登録 */
