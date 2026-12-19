@@ -854,9 +854,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .fsdrop .fgroup:last-child{display:block;margin-top:6px}
 .fsdrop .fgroup>input,.fsdrop .fgroup>.chips{grid-column:2}
 .fsdrop .fgroup>h5{grid-column:1;grid-row:1}
-@media (max-width:899px){
-  .sseg{flex:none}
-}
 /* ログアウト */
 .bkbox{border-top:1px solid var(--u-line);margin-top:14px;padding-top:12px;flex:none}
 .bkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -908,10 +905,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .mlist{border:2px solid var(--k);border-radius:var(--r-card);overflow:hidden;max-height:52vh;overflow-y:auto;overscroll-behavior:none}
 .mrow2{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;background:var(--u-surface);gap:8px;align-items:center;padding:6px 10px;border-top:1px solid var(--u-line)}
 .mrow2:first-child{border-top:0}
-.sseg{display:flex;gap:2px;background:var(--u-chip);border-radius:var(--r-m);padding:3px}
-.sseg button{border:0;background:none;color:var(--u-sub);border-radius:var(--r-s);padding:5px 10px;font:inherit;font-size:var(--fs-m);font-weight:700;white-space:nowrap}
-.sseg button small{font-family:var(--u-f);font-size:var(--fs-xs);font-weight:700;font-variant-numeric:tabular-nums}
-.sseg button[aria-checked="true"]{background:var(--u-surface);color:var(--u-ink)}
 .slist{display:grid;grid-template-columns:1fr;background:var(--u-line);gap:1px}
 .srow{display:flex;align-items:center;gap:6px;background:var(--u-surface);padding:3px 8px;min-width:0}
 .srow .sname{flex:1;min-width:0;border:0;background:none;text-align:left;font:inherit;font-size:var(--fs-base);font-weight:700;color:var(--u-ink);padding:5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1236,14 +1229,9 @@ button.setrow:hover{background:var(--u-soft)}
 .setgseg{display:flex;margin:4px 0 10px}
 .setgseg button{flex:1}
 .setgseg small{margin-left:4px;font-size:var(--fs-xs);color:var(--u-sub)}
-/* シリーズの管理：1行に収める */
-.smbar{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
-.smbar .sseg{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.smbar .sseg button{white-space:nowrap;font-size:var(--fs-m);padding:6px 2px}
-.smbar .sseg small{font-family:var(--u-f);font-size:var(--fs-xs);opacity:.7;margin-left:3px;font-variant-numeric:tabular-nums}
-.smsort{flex:none;display:flex;align-items:center;gap:4px;height:34px;padding:0 10px;border:1px solid var(--u-line);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-full);font:inherit;font-size:var(--fs-m);font-weight:700;cursor:pointer;white-space:nowrap}
+/* シリーズの管理：並び順の切り替え（探す・追加の欄の右） */
+.smsort{flex:none;display:flex;align-items:center;gap:4px;height:var(--h-in);padding:0 10px;border:1px solid var(--u-line);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-full);font:inherit;font-size:var(--fs-m);font-weight:700;cursor:pointer;white-space:nowrap}
 .slist .srow .sname{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slist .srow .kind{flex:none}
 .slist .srow .mcnt{flex:none}
 .ghd .gtog span:not(.gcnt){margin-left:0}
 .slist .srow{display:flex;align-items:center;gap:8px;min-height:46px;height:auto;padding:4px 10px;box-sizing:border-box;border-top:1px solid var(--u-soft)}
@@ -1258,7 +1246,6 @@ button.setrow:hover{background:var(--u-soft)}
 /* 設定の編集モード：名前を押すと変更、ジャンルは押すと切り替え */
 .sname.ed,.mname.ed{text-decoration:underline dotted;text-underline-offset:4px;cursor:text}
 span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.kindsw{border:0;cursor:pointer;font:inherit;font-size:var(--fs-xs);font-weight:700}
 /* 編集ボタンは設定と同じ形（角丸の普通のボタン）にそろえる：作品詳細・YouTube・設定 */
 .setedit{flex:none}
 /* PC：絞り込み・並び替えはボタンのすぐ下に出す */

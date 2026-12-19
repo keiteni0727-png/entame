@@ -44,22 +44,12 @@ function commitRename(cancel) {
     return;
   }
   const l = M(key);
-  /* シリーズのメインのジャンルと大分類も新しい名前に引き継ぐ */
-  if (key === "series") {
-    const patchM = {};
-    if (master.seriesMain && master.seriesMain[from]) {
-      const sm = { ...master.seriesMain };
-      if (!sm[to]) sm[to] = sm[from];
-      delete sm[from];
-      patchM.seriesMain = sm;
-    }
-    if (master.seriesCat && master.seriesCat[from]) {
-      const sc = { ...master.seriesCat };
-      if (!sc[to]) sc[to] = sc[from];
-      delete sc[from];
-      patchM.seriesCat = sc;
-    }
-    if (Object.keys(patchM).length) master = { ...master, ...patchM };
+  /* シリーズの大分類も新しい名前に引き継ぐ */
+  if (key === "series" && master.seriesCat && master.seriesCat[from]) {
+    const sc = { ...master.seriesCat };
+    if (!sc[to]) sc[to] = sc[from];
+    delete sc[from];
+    master = { ...master, seriesCat: sc };
   }
   if (key === "slots" && master.slotSt && from in master.slotSt) {
     const ss = { ...master.slotSt };
@@ -75,10 +65,8 @@ function commitRename(cancel) {
     `「${from}」を「${to}」に変えました${k ? `（${k}件）` : ""}${l.includes(to) ? "・同じ名前とまとめました" : ""}`,
   );
 }
-/* 設定のシリーズ：数が多いので並び替えはせず、ジャンル・大分類で分けて五十音順／作品数順。名前を押すとその作品一覧、✎で名前の変更 */
-let setSerG = "all",
-  setSerCat = "all",
-  setSerSort = "kana";
+/* 設定のシリーズ：数が多いので並び替えはせず、大分類で分けて五十音順／作品数順。名前を押すとその作品一覧、✎で名前の変更 */
+let setSerSort = "kana";
 /* 設定の見出しの開閉（端末に覚える。シリーズは最初たたむ、放送枠は最初開く） */
 const K_SETFOLD = "entame.setfold.v1";
 let setFold = ls.get(K_SETFOLD) || {};
@@ -105,10 +93,10 @@ function groupHtml(gk, k, lab, n, unit, body, def, force, cls, dc = n) {
   return `<div class="slg ed${open ? " open" : ""}" data-sortrow data-gi="${M(gk).indexOf(k)}" data-gk="${gk}"><div class="slgh">${GRIP("grp")}<button type="button" class="u-btn icon sm txt slgf" data-setfold="${esc(fk)}" data-def="${def ? 1 : 0}" aria-expanded="${open}" aria-label="開閉">${FOLD_IC}</button>${nm}<small>${n}${unit}</small>${delBtn(k, dc, gk)}</div>${open ? `<div class="${cls}">${body}</div>` : ""}</div>`;
 }
 /* 上の欄：探す・追加を1つに。名前が一致しなければ「＋ 追加」（a＝項目、g＝まとまり） */
-function qaddHtml(ph, a, g) {
+function qaddHtml(ph, a, g, tail = "") {
   const v = setQ.trim();
   const has = v && (M(a[0]).includes(v) || M(g[0]).includes(v));
-  return `<div class="ftools mqbox"><input id="mq" type="search" class="u-input mq" enterkeyhint="done" placeholder="${ph}" value="${esc(setQ)}" autocomplete="off" aria-label="${ph}">${setQ ? `<button type="button" class="u-btn txt fq-x" data-mqclr="1">キャンセル</button>` : ""}</div>
+  return `<div class="ftools mqbox"><input id="mq" type="search" class="u-input mq" enterkeyhint="done" placeholder="${ph}" value="${esc(setQ)}" autocomplete="off" aria-label="${ph}">${setQ ? `<button type="button" class="u-btn txt fq-x" data-mqclr="1">キャンセル</button>` : tail}</div>
     ${v && !has ? `<div class="qadd"><button type="button" class="u-btn sm pri" data-qadd="${a[0]}">＋ 「${esc(v)}」を${a[1]}に追加</button><button type="button" class="u-btn sm" data-qadd="${g[0]}">${g[1]}に追加</button></div>` : ""}`;
 }
 /* シリーズの管理：大分類ごとのまとまり（押すと開閉）。上にジャンル・並び順と、探す・追加の欄。名前を押すと作品一覧。
@@ -120,27 +108,22 @@ function seriesSettingsHtml() {
   const ccnt = usedNames("seriesCats");
   const q = norm(setQ);
   const all = M("series");
-  const nG = g => all.filter(n => g === "all" || smap[n] === g).length;
   const hitCat = k => q && norm(k).includes(q);
-  let rows = all.filter(n => setSerG === "all" || smap[n] === setSerG);
+  const rows = [...all];
   rows.sort(setSerSort === "count" ? (a, b) => (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b, "ja") : (a, b) => a.localeCompare(b, "ja"));
   const row = n => {
     const c = cnt[n] || 0;
     const curCat = serCatOf(n);
-    const kind = smap[n] === "a" ? "a" : "d";
     const name = setRen === n && !setRenK ? renIn(n) : setEdit ? `<button type="button" class="sname ed" data-mrename="${esc(n)}" aria-label="${esc(n)}の名前を変更">${esc(n)}</button>` : `<button type="button" class="sname" data-seropen="${esc(n)}" title="作品一覧を開く">${esc(n)}</button>`;
-    if (!setEdit) return `<div class="srow${c ? "" : " zero"}">${name}${setSerG === "all" ? `<span class="kind ${kind}">${kind === "a" ? "アニメ" : "ドラマ"}</span>` : ""}<small class="mcnt">${c}作品</small></div>`;
+    if (!setEdit) return `<div class="srow${c ? "" : " zero"}">${name}<small class="mcnt">${c}作品</small></div>`;
     const catSel = `<select class="sercat-sel${curCat ? " on" : ""}" data-sercat="${esc(n)}" aria-label="${esc(n)}の大分類"><option value="">未分類</option>${cats.map(k => `<option value="${esc(k)}"${curCat === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select>`;
-    return `<div class="srow ed${c ? "" : " zero"}">${name}${catSel}<button type="button" class="kind ${kind} kindsw" data-sermain="${esc(n)}" aria-label="ジャンルを切り替え">${kind === "a" ? "アニメ" : "ドラマ"} ⇄</button>${kind === "d" ? `<button type="button" class="u-btn sm txt toslot" data-toslot="${esc(n)}" title="このシリーズの作品をまとめて放送枠に移します">放送枠へ</button>` : ""}${delBtn(n, c)}</div>`;
+    return `<div class="srow ed${c ? "" : " zero"}">${name}${catSel}${smap[n] === "d" ? `<button type="button" class="u-btn sm txt toslot" data-toslot="${esc(n)}" title="このシリーズの作品をまとめて放送枠に移します">放送枠へ</button>` : ""}${delBtn(n, c)}</div>`;
   };
   /* 探しているときは、名前が合うシリーズと、名前が合う大分類のシリーズ全部 */
   const pick = (k, l) => (q && !hitCat(k) ? l.filter(n => norm(n).includes(q)) : l);
   const groups = [...cats.map(k => [k, pick(k, rows.filter(n => serCatOf(n) === k))]), ["", pick("", rows.filter(n => !serCatOf(n) || !cats.includes(serCatOf(n))))]].filter(([k, l]) => l.length || (setEdit && k && (!q || hitCat(k))));
-  return `<div class="smbar">
-      <div class="sseg" role="radiogroup" aria-label="ジャンル">${[["all", "すべて"], ["a", "アニメ"], ["d", "ドラマ"]].map(([v, l]) => `<button type="button" role="radio" data-serg="${v}" aria-checked="${setSerG === v}">${l}<small>${nG(v)}</small></button>`).join("")}</div>
-      <button type="button" class="smsort" data-sersort="${setSerSort === "count" ? "name" : "count"}" aria-label="並び順を切り替え">${SORT_IC}<span>${setSerSort === "count" ? "作品数" : "名前"}</span></button>
-    </div>
-    ${qaddHtml("シリーズ・大分類を探す／追加", ["series", "シリーズ"], ["seriesCats", "大分類"])}
+  const sortBtn = `<button type="button" class="smsort" data-sersort="${setSerSort === "count" ? "name" : "count"}" aria-label="並び順を切り替え">${SORT_IC}<span>${setSerSort === "count" ? "作品数" : "名前"}</span></button>`;
+  return `${qaddHtml("シリーズ・大分類を探す／追加", ["series", "シリーズ"], ["seriesCats", "大分類"], sortBtn)}
     ${groups.length ? `<div class="slgs">${groups.map(([k, l]) => groupHtml("seriesCats", k, k ? esc(k) : "未分類", l.length, "", l.map(row).join(""), false, !!q, "mlist slist", ccnt[k] || 0)).join("")}</div>` : `<p class="hint" style="padding:10px">${q ? "一致するものはありません" : "まだありません"}</p>`}`;
 }
 /* 放送局・放送枠：放送局ごとのまとまり（押すと開閉）に放送枠。⠿で並び替え。上に探す・追加の欄。
@@ -518,10 +501,6 @@ document.addEventListener("change", e => {
     toast(v ? "TMDBのAPIキーを保存しました" : "TMDBのAPIキーを消しました");
   }
   if (e.target.id === "bkFile" && e.target.files[0]) backupRead(e.target.files[0]);
-  if (e.target.id === "setSerCatSel") {
-    setSerCat = e.target.value;
-    refreshSettings(false);
-  }
   if (e.target.matches("[data-slotst]")) {
     const name = e.target.dataset.slotst;
     const v = e.target.value;
@@ -858,14 +837,7 @@ const SETTINGS_ACTIONS = [
       backupRestore();
     },
   ],
-  /* シリーズ：ジャンルで分ける・並び順 */
-  [
-    "[data-serg]",
-    el => {
-      setSerG = el.dataset.serg;
-      refreshSettings(false);
-    },
-  ],
+  /* シリーズ：並び順 */
   [
     "[data-sersort]",
     el => {
@@ -893,17 +865,6 @@ const SETTINGS_ACTIONS = [
       render();
       refreshSettings();
       toast(`「${n}」を放送枠に移しました${ch.length ? `（${ch.length}作品）` : ""}`);
-    },
-  ],
-  /* シリーズのメインのジャンルを切り替え */
-  [
-    "[data-sermain]",
-    el => {
-      const n = el.dataset.sermain;
-      const cur = seriesMainMap().map[n] || "a";
-      master = { ...master, seriesMain: { ...(master.seriesMain || {}), [n]: cur === "a" ? "d" : "a" } };
-      saveMaster();
-      refreshSettings();
     },
   ],
   /* 名前の変更（入力欄を出す） */

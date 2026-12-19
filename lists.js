@@ -1,12 +1,13 @@
 /* ===================== シリーズ（ライブラリの「シリーズ」） ===================== */
 
 /* ---------- 共通：並び順・グループ（端末に覚える）と検索の文字 ---------- */
-const lst = { sr: Object.assign({ kind: "all", cat: "all", g: "all", prog: "all", sort: "count", grp: "none" }, (ls.get("adb.v3.lists") || {}).sr) };
+const lst = { sr: Object.assign({ kind: "all", cat: "all", prog: "all", sort: "count", grp: "none" }, (ls.get("adb.v3.lists") || {}).sr) };
+if (lst.sr.grp === "genre") lst.sr.grp = "none"; // 前の版の「ジャンル別」は「分けない」に
 const lui = { q: "" }; // 端末に覚えない
 const saveLists = () => ls.set("adb.v3.lists", { sr: lst.sr });
 /* 上の部分（タブ・絞り込み・検索の箱）と一覧は browse.js の renderSeries */
 /* ---------- シリーズ ---------- */
-const SR_GRPS = [["none", "分けない"], ["cat", "大分類別"], ["genre", "ジャンル別"]];
+const SR_GRPS = [["none", "分けない"], ["cat", "大分類別"]];
 const SR_SORTS = [["count", "作品数の多い順"], ["name", "名前順"], ["new", "新しい作品がある順"], ["left", "未視聴が多い順"]];
 function seriesStats() {
   const m = new Map();

@@ -528,15 +528,11 @@ function renderYt() {
 }
 
 /* ===== シリーズ ===== */
-const srx = lsArrs("adb.v3.srx", ["kind", "cat", "g", "prog"]);
+const srx = lsArrs("adb.v3.srx", ["kind", "cat", "prog"]);
 const SR_KL = [
   ["ser", "シリーズ"],
   ["single", "単発"],
   ["unset", "未登録"],
-];
-const SR_GL = [
-  ["a", "アニメ"],
-  ["d", "ドラマ・実写"],
 ];
 const SR_PL = [
   ["left", "未視聴あり"],
@@ -552,7 +548,6 @@ const srBuild = () => {
 const srPass = (x, skip) =>
   (skip === "kind" || !srx.kind.length || srx.kind.includes(x.type)) &&
   (skip === "cat" || !srx.cat.length || (x.type === "ser" && srx.cat.includes(x.cat || "none"))) &&
-  (skip === "g" || !srx.g.length || srx.g.includes(x.main)) &&
   (skip === "prog" || !srx.prog.length || srx.prog.some(p => (p === "left" ? srLeft(x) : srDone(x)))) &&
   (!lui.q || norm(x.name + " " + (x.cat || "")).includes(norm(lui.q)));
 const srOpts = (k, list, f) => list.map(([v, lab]) => ({ v, lab, n: cntBy(srPass, k, srEnts, x => f(x, v)) }));
@@ -574,7 +569,6 @@ ADS.sr = mkAD({
       lab: v => (v === "none" ? "未分類" : v),
       opts: () => srOpts("cat", [...M("seriesCats").map(c => [c, c]), ["none", "未分類"]], (x, v) => x.type === "ser" && (x.cat || "none") === v),
     },
-    g: { name: "ジャンル", get: () => srx.g, set: l => (srx.g = l), list: SR_GL, opts: () => srOpts("g", SR_GL, (x, v) => x.main === v) },
     prog: { name: "見た作品", get: () => srx.prog, set: l => (srx.prog = l), list: SR_PL, opts: () => srOpts("prog", SR_PL, (x, v) => (v === "left" ? srLeft(x) : srDone(x))) },
     sort: { name: "並び順", fix: true, list: SR_SORTS, get: () => [lst.sr.sort], set: l => (lst.sr.sort = l[0] || "count"), def: ["count"] },
     sgrp: { name: "グループ", fix: true, list: SR_GRPS, get: () => [lst.sr.grp], set: l => (lst.sr.grp = l[0] || "none"), def: ["none"] },
@@ -632,8 +626,6 @@ function renderSeries() {
         list.filter(x => x.type !== "ser"),
         false,
       );
-  } else if (f.grp === "genre") {
-    body = SR_GL.map(([g, lab]) => sec(lab, shown.filter(x => x.main === g), list.filter(x => x.main === g), "件")).join("");
   } else body = typeSecs(shown, list, true);
   const n = list.length;
   const more = n > state.limit ? `<button type="button" class="u-btn wide more" id="more">さらに表示（残り${n - state.limit}件）</button>` : "";

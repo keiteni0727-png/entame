@@ -53,7 +53,7 @@ function ddRows(k, q = "") {
       other = sort(names.filter(n => map[n] !== grp));
     const r = n => {
       const cat = serCatOf(n);
-      return row(n, `${esc(n)}<small>${n0(n)}</small>${cat ? `<em class="dd-cat">${esc(cat)}</em>` : ""}${map[n] !== grp ? `<em>${SER_GL[map[n]]}</em>` : ""}`, form.series === n);
+      return row(n, `${esc(n)}<small>${n0(n)}</small>${cat ? `<em class="dd-cat">${esc(cat)}</em>` : ""}`, form.series === n);
     };
     const exact = names.some(n => norm(n) === nq);
     return (
@@ -168,13 +168,9 @@ function onDDClick(e) {
     $("#ddList").innerHTML = ddRows("cour");
   }
   else if (e.target.closest("[data-ddsernew]")) {
-    /* シリーズの検索欄に入れた名前で、新しいシリーズを作って選ぶ（メインのジャンルは作った作品のジャンル） */
+    /* シリーズの検索欄に入れた名前で、新しいシリーズを作って選ぶ */
     const n = e.target.closest("[data-ddsernew]").dataset.ddsernew;
-    if (n && !M("series").includes(n)) {
-      master = { ...master, seriesMain: { ...(master.seriesMain || {}), [n]: serGroup(form.k) } };
-      saveMaster();
-      toast(`シリーズ「${n}」を作りました`);
-    }
+    if (n && !M("series").includes(n)) toast(`シリーズ「${n}」を作りました`);
     ddPick(n, false);
   } else if (e.target.closest("[data-ddslotnew]")) {
     /* 放送枠の検索欄に入れた名前で、新しい放送枠を作って選ぶ（設定の放送枠の一覧の最後に足す） */

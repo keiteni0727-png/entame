@@ -1,9 +1,7 @@
 /* ===================== 作品の追加・編集（詳細の中でその項目だけ編集するときも） ===================== */
 let form = null;
-/* シリーズのメインのジャンル（裏で持つ）：a=アニメ、d=ドラマ・実写（ドラマ・実写映画・配信番組）
-   設定で決めたもの → 使っている作品で多い方 → アニメ */
+/* シリーズのジャンル（画面には出さない。候補の並び・シリーズを開く画面に使う）：a=アニメ、d=ドラマ・実写。使っている作品で多い方 → アニメ */
 const serGroup = k => (k === "a" ? "a" : "d");
-const SER_GL = { a: "アニメ", d: "ドラマ・実写" };
 function seriesMainMap() {
   const cnt = {};
   items.forEach(i => {
@@ -11,11 +9,10 @@ function seriesMainMap() {
     const c = (cnt[i.series] = cnt[i.series] || { a: 0, d: 0 });
     c[serGroup(i.k)]++;
   });
-  const set = master.seriesMain || {};
   const map = {};
   M("series").forEach(n => {
     const c = cnt[n];
-    map[n] = set[n] || (c && (c.a || c.d) ? (c.a >= c.d ? "a" : "d") : "a");
+    map[n] = c && (c.a || c.d) ? (c.a >= c.d ? "a" : "d") : "a";
   });
   return { map, cnt };
 }
