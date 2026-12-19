@@ -266,18 +266,19 @@ function ncPopClose() {
    ・ライブラリ（アニメ・ドラマ・映画・バラエティ・YouTube）・シリーズ・主題歌：上の「名前・件数・検索・表示」とタブ。グループの見出しはその下に
    ・次に見る：種類の切り替え
    ・おすすめ：見出しと、その右の続編・新シーズン／今期の話題作／名作の切り替え
+   スマホのライブラリなどは名前・件数の行だけ（タブなどはスクロールで流れる）
    固定した部分の高さを --stk に入れて、グループの見出しをその真下に止める。少しでも下にスクロールしたら下に線を出す */
-const STK_SEL = "main>.lhtop, main>.rc-top";
+const STK_SEL = () => (IS_PC() ? "main>.lhtop, main>.rc-top" : "main>.lhtop>.lhrow1, main>.rc-top");
+const stkEl = () => [...document.querySelectorAll(STK_SEL())].find(e => e.offsetHeight && getComputedStyle(e).position === "sticky");
 function stkUpd() {
-  const el = document.querySelector(STK_SEL);
-  const h = el && getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0;
-  document.documentElement.style.setProperty("--stk", h + "px");
+  const el = stkEl();
+  document.documentElement.style.setProperty("--stk", (el ? el.offsetHeight : 0) + "px");
   document.documentElement.classList.toggle("stk-down", scrollY > 4);
   stkOn();
 }
 /* 上に残す部分が本当に上で止まっているか（止まっているときだけ上側を背景で塗る） */
 function stkOn() {
-  const el = [...document.querySelectorAll(STK_SEL)].find(e => e.offsetHeight && getComputedStyle(e).position === "sticky");
+  const el = stkEl();
   let on = false;
   if (el) on = scrollY > 0 && el.getBoundingClientRect().top <= (parseFloat(getComputedStyle(el).top) || 0) + 0.5;
   document.documentElement.classList.toggle("stk-on", on);

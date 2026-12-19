@@ -673,17 +673,22 @@ const clampX = (x, w, pad) => Math.max(pad, Math.min(x, innerWidth - w - pad));
 /* 欄のすぐ下に出した一覧を、画面の大きさの変化・スクロールで閉じてよいか（スマホでキーボードが出たとき・一覧の中の欄に入力中は閉じない） */
 U.popKeep = box => U.TOUCH || !!(document.activeElement && document.activeElement.closest && document.activeElement.closest(box));
 /* 選ぶ一覧の箱（U.pick の #pkPop と、アプリ側の #ddPop で共通）。スマホは下から出るシート（見出しと ✕ 付き）、PCは欄のすぐ下。ck＝閉じるボタンの data-○○ */
+/* スマホは、選ぶものが7つ以上ならドックの上から出る箱（上に持ち手。下に引くと閉じる。helpers.js）、6つまでは欄のそばの小さなメニュー */
 U.popBox = (id, sheet, ck, title, sub, inner) => {
+  const mob = matchMedia("(max-width:899px)").matches;
+  const big = mob && (inner.match(/role="option"/g) || []).length > 6;
+  sheet = sheet || big;
   const box = document.createElement("div");
   box.id = id;
-  box.className = sheet ? "sheetmode" : "popmode";
-  box.innerHTML = `<div class="dd-scrim" data-${ck}="1"></div><div class="dd-box" role="dialog" aria-label="${title}">${sheet ? `<div class="dd-h"><b>${title}</b><span>${sub}</span><button type="button" class="u-btn icon close" data-${ck}="1" aria-label="閉じる">✕</button></div>` : ""}${inner}</div>`;
+  box.className = big ? "popmode ios-big" : sheet ? "sheetmode" : "popmode";
+  box.innerHTML = `<div class="dd-scrim" data-${ck}="1"></div><div class="dd-box${big ? " ios-sheet ios-in" : mob && !sheet ? " ios-menu" : ""}" role="dialog" aria-label="${title}">${sheet ? `<div class="dd-h"><b>${title}</b><span>${sub}</span><button type="button" class="u-btn icon close" data-${ck}="1" aria-label="閉じる">✕</button></div>` : ""}${inner}</div>`;
   document.body.appendChild(box);
   if (sheet) document.documentElement.classList.add("pkopen");
   return box;
 };
 /* PC：一覧の箱を欄のすぐ下（下に場所がなければ上）に出す。r＝欄の位置、left(w)＝左端（省略で欄の左端）、need＝下にこれだけあれば下に出す */
 U.popPlace = (b, r, { minW, maxH, need, left }) => {
+  if (b.classList.contains("ios-sheet")) return;
   const w = Math.min(Math.max(r.width, minW), 420);
   b.style.width = w + "px";
   b.style.left = clampX(left ? left(w) : r.left, w, 8) + "px";
@@ -695,6 +700,11 @@ U.popPlace = (b, r, { minW, maxH, need, left }) => {
   } else {
     b.style.bottom = innerHeight - r.top + 6 + "px";
     b.style.maxHeight = Math.min(maxH, above) + "px";
+  }
+  /* スマホの小さなメニューは欄のほうから弾んで開く */
+  if (b.classList.contains("ios-menu")) {
+    b.style.transformOrigin = b.style.top ? "50% 0" : "50% 100%";
+    b.classList.add("ios-in");
   }
 };
 /* PC：画面の大きさが変わったり、後ろをスクロールしたら一覧を閉じる（欄からずれるため）。sel＝一覧の箱 */

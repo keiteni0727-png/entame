@@ -276,6 +276,7 @@ function fdRender() {
   const pill = fd && document.querySelector(`#main [data-fdk="${fd.k}"]`);
   document.documentElement.classList.toggle("fdopen", !!(fd && pill));
   if (!fd || !pill) return (box.innerHTML = "");
+  const first = !box.querySelector(".fd"); // 開いたときだけ動かす（選ぶたびに描き直すため）
   const old = box.querySelector(".fd-list"),
     sc = old ? old.scrollTop : 0,
     oq = box.querySelector("#fdq"),
@@ -297,6 +298,7 @@ function fdRender() {
     <div class="fd-list" role="listbox" aria-multiselectable="${!one}">${rows || '<p class="fd-none">選べるものがありません</p>'}</div>
     <div class="fd-ft"><button type="button" class="fd-go" data-fdclose="1">${fdGoLab()}</button></div></div>`;
   fdPlace(box.querySelector(".fd"));
+  if (first && !IS_PC()) box.querySelector(".fd").classList.add("ios-in");
   const l = box.querySelector(".fd-list");
   l.scrollTop = sc;
   if (qv) fdFilter(qv);
@@ -318,7 +320,14 @@ function fdSync() {
   fdPlace(el);
 }
 /* プルダウンの位置：開いた項目のボタンのすぐ下 */
+/* スマホは、選ぶものが7つ以上ならドックの上から出る箱、6つまでは札のそばの小さなメニュー */
 function fdPlace(el) {
+  const mob = !IS_PC();
+  if (mob && el.querySelectorAll('[role="option"]').length > 6) return el.classList.add("ios-sheet");
+  if (mob) {
+    el.classList.add("ios-menu");
+    el.style.transformOrigin = "50% 0";
+  }
   const pill = document.querySelector(`#main [data-fdk="${fd.k}"]`);
   if (!pill) return;
   const r = pill.getBoundingClientRect();

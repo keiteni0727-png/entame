@@ -63,17 +63,25 @@ function ddRows(k, q = "") {
       (!nq ? `<p class="dd-hint">名前を入れると、なければ新しく作れます</p>` : "")
     );
   }
-  /* 放送枠（ドラマだけ）：設定の並び順。名前を入れて探し、なければ新しく作れる（シリーズと同じ） */
+  /* 放送枠（ドラマだけ）：放送局ごとの見出しで、選んだ放送局の枠だけ（選んでいる枠はほかの局でも残す）。下の「ほかの放送局の枠も出す」で全部。
+     名前を入れたら全部から探し、なければ新しく作れる（シリーズと同じ） */
   if (k === "slot") {
     const nq = norm(q);
     const cnt = usedNames("slots");
-    const names = M("slots").filter(n => !nq || norm(n).includes(nq));
-    const exact = names.some(n => norm(n) === nq);
+    const r = n => row(n, `${esc(n)}<small>${cnt[n] || 0}</small>`, form.slot === n);
+    if (nq) {
+      const names = M("slots").filter(n => norm(n).includes(nq));
+      const exact = names.some(n => norm(n) === nq);
+      return names.map(r).join("") + (!exact ? `<button type="button" class="dd-row add" data-ddslotnew="${esc(q.trim())}"><span class="dd-l">＋「${esc(q.trim())}」を新しく作る</span></button>` : "");
+    }
+    const mine = form.stations || [];
+    let gs = slotGroups().sort((a, b) => mine.includes(b[0]) - mine.includes(a[0]));
+    if (!ddSlotAll && mine.length) gs = gs.map(([st, l]) => [st, mine.includes(st) ? l : l.filter(n => n === form.slot)]).filter(([, l]) => l.length);
     return (
-      (nq ? "" : none((form.noF || []).includes("slot"))) +
-      names.map(n => row(n, `${esc(n)}<small>${cnt[n] || 0}</small>`, form.slot === n)).join("") +
-      (nq && !exact ? `<button type="button" class="dd-row add" data-ddslotnew="${esc(q.trim())}"><span class="dd-l">＋「${esc(q.trim())}」を新しく作る</span></button>` : "") +
-      (!nq ? `<p class="dd-hint">名前を入れると、なければ新しく作れます（月9・日曜劇場など）</p>` : "")
+      none((form.noF || []).includes("slot")) +
+      (gs.length ? gs.map(([st, l]) => `<p class="dd-gh">${st ? esc(st) : "放送局なし"}</p>${l.map(r).join("")}`).join("") : `<p class="dd-hint">${esc(mine.join("・"))}の放送枠はまだありません</p>`) +
+      (mine.length ? `<button type="button" class="dd-row dd-more" data-ddslotall="1"><span class="dd-l">${ddSlotAll ? `${esc(mine.join("・"))}の枠だけにする` : "ほかの放送局の枠も出す"}</span></button>` : "") +
+      `<p class="dd-hint">名前を入れると、なければ新しく作れます（月9・日曜劇場など）</p>`
     );
   }
   const a = ddArr(k),
@@ -84,9 +92,11 @@ function ddRows(k, q = "") {
 }
 const ddTitle = k => DD_TITLE[k];
 const ddBtnOf = k => document.querySelector(`[data-fdd="${k}"]`);
+let ddSlotAll = false; // 放送枠の一覧：ほかの放送局の枠も出しているか（開くたびに戻す）
 function openDD(k, btn) {
   closeDD();
   ddOpen = k;
+  ddSlotAll = false;
   btn.setAttribute("aria-expanded", "true");
   const sheet = U.sheetMode();
   const q = k === "ser" || k === "slot" ? `<label class="dd-q"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ddq" type="search" autocomplete="off" placeholder="${k === "ser" ? "シリーズ名" : "放送枠"}で探す・新しく作る" aria-label="${ddTitle(k)}を探す"></label>` : "";
@@ -149,6 +159,10 @@ function onDDClick(e) {
   const p = e.target.closest("[data-ddpick]");
   if (p) ddPick(p.dataset.ddpick, false);
   else if (e.target.closest("[data-ddnone]")) ddPick("", true);
+  else if (e.target.closest("[data-ddslotall]")) {
+    ddSlotAll = !ddSlotAll;
+    $("#ddList").innerHTML = ddRows("slot");
+  }
   else if (e.target.closest("[data-ddcy]")) {
     form.cy = (+form.cy || new Date().getFullYear()) + +e.target.closest("[data-ddcy]").dataset.ddcy;
     $("#ddList").innerHTML = ddRows("cour");

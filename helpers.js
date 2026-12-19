@@ -64,7 +64,7 @@ const ARROWS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 const navOk = el =>
   el.tagName === "INPUT" &&
   !["checkbox", "radio", "hidden", "date", "range", "file", "color", "button", "submit"].includes(el.type) &&
-  !el.classList.contains("dtpick") &&
+  !el.classList.contains("osd-pk") &&
   !el.disabled &&
   !el.readOnly &&
   el.offsetParent !== null;
@@ -267,44 +267,102 @@ document.addEventListener(
   },
   true,
 );
-/* カレンダーのボタン：隠した日付入力のカレンダーを開き、選んだ日を入力欄へ */
+/* 日付・時刻の欄：押すと OS のカレンダー・時刻の選択（スマホは欄の上に透明の日付・時刻の入力を重ねる。PC は押すと選択を開き、打ち込みもできる）。
+   時刻は 0〜4時を選ぶと 24〜28時（深夜）にして入れる */
+const OSD = "input.dtx, input.dto, #f-time";
+const osdTime = t => t.id === "f-time";
+const osdWrap = t => {
+  if (t.parentElement.classList.contains("osd-w")) return;
+  const w = document.createElement("span");
+  w.className = "osd-w";
+  t.replaceWith(w);
+  w.append(t);
+  w.insertAdjacentHTML("beforeend", `<input type="${osdTime(t) ? "time" : "date"}" class="osd-pk" tabindex="-1" aria-hidden="true">`);
+};
+const osdScan = () => document.querySelectorAll(OSD).forEach(osdWrap);
+new MutationObserver(osdScan).observe(document.documentElement, { childList: true, subtree: true });
+osdScan();
+const osdTxt = pk => pk.parentElement.querySelector("input:not(.osd-pk)");
+/* 開く前に、いまの値を入れておく */
+const osdSeed = pk => {
+  const t = osdTxt(pk);
+  if (osdTime(t)) {
+    const m = String(t.value || "").match(/(\d{1,2})\D?(\d{2})/);
+    pk.value = m ? `${String(+m[1] % 24).padStart(2, "0")}:${m[2]}` : "";
+  } else pk.value = normDate(t.value, t.dataset.ref) || "";
+};
+const osdPk = e => e.target.closest && e.target.closest(".osd-pk");
+document.addEventListener("touchstart", e => osdPk(e) && osdSeed(osdPk(e)), { passive: true, capture: true });
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-dtcal]");
-  if (!b) return;
-  const id = b.dataset.dtcal;
-  const t = document.getElementById(id);
-  const pk = b.parentElement.querySelector(`[data-dtfor="${id}"]`);
-  if (!t || !pk) return;
-  pk.value = normDate(t.value) || "";
+  const t = e.target.closest && e.target.closest(OSD);
+  const pk = t && !U.TOUCH && t.parentElement.querySelector(".osd-pk");
+  if (!pk) return;
+  osdSeed(pk);
   try {
     pk.showPicker();
-  } catch (_) {
-    pk.focus();
-    pk.click();
+  } catch (_) {}
+});
+/* 選んだ値を欄へ（日付は 2018/08/25 の形） */
+document.addEventListener(
+  "change",
+  e => {
+    const pk = osdPk(e);
+    if (!pk) return;
+    e.stopPropagation();
+    const t = osdTxt(pk);
+    let v = "";
+    if (pk.value && osdTime(t)) {
+      let [h, m] = pk.value.split(":").map(Number);
+      if (h < 5) h += 24;
+      v = `${h}:${String(m).padStart(2, "0")}`;
+    } else if (pk.value) v = dtShow(pk.value);
+    t.value = v;
+    t.dataset.prev = "";
+    t.dispatchEvent(new Event("input", { bubbles: true }));
+    t.dispatchEvent(new Event("change", { bubbles: true }));
+  },
+  true,
+);
+document.addEventListener("input", e => osdPk(e) && e.stopPropagation(), true);
+/* 7つ以上の選ぶ箱（スマホ・.ios-sheet）：上（持ち手・見出し）を下に引くと閉じる */
+let iosDg = null;
+addEventListener(
+  "touchstart",
+  e => {
+    iosDg = null;
+    const s = e.target.closest && e.target.closest(".ios-sheet");
+    if (!s || e.touches.length > 1) return;
+    const y = e.touches[0].clientY;
+    if (y - s.getBoundingClientRect().top <= 56) iosDg = { s, y0: y, dy: 0 };
+  },
+  { passive: true },
+);
+addEventListener(
+  "touchmove",
+  e => {
+    if (!iosDg) return;
+    iosDg.dy = Math.max(0, e.touches[0].clientY - iosDg.y0);
+    if (iosDg.dy < 4) return;
+    e.preventDefault();
+    iosDg.s.classList.remove("ios-in");
+    iosDg.s.style.transition = "none";
+    iosDg.s.style.transform = `translateY(${iosDg.dy}px)`;
+  },
+  { passive: false },
+);
+addEventListener("touchend", () => {
+  const g = iosDg;
+  iosDg = null;
+  if (!g || g.dy < 4) return;
+  if (g.dy > 90) {
+    g.s.style.transition = "transform .22s ease-in";
+    g.s.style.transform = "translateY(calc(100% + 120px))";
+    setTimeout(() => g.s.parentElement?.querySelector("[data-ddclose],[data-pkclose],[data-fdclose]")?.click(), 200);
+  } else {
+    g.s.style.transition = "transform .4s cubic-bezier(.25,1.3,.45,1)";
+    g.s.style.transform = "";
   }
 });
-/* スマホ：カレンダーのボタンの上に透明の日付入力を重ね、直接タップでiPhoneのカレンダーを開く。開く前に今の日付を入れておく */
-/* 押した透明の日付入力と、その相手の日付欄 */
-const dtPair = e => {
-  const pk = e.target.closest && e.target.closest("[data-dtfor]");
-  return pk ? [pk, document.getElementById(pk.dataset.dtfor)] : [];
-};
-const dtSeed = e => {
-  const [pk, t] = dtPair(e);
-  if (t) pk.value = normDate(t.value) || "";
-};
-document.addEventListener("touchstart", dtSeed, { passive: true, capture: true });
-document.addEventListener("pointerdown", dtSeed, true);
-const dtTake = e => {
-  const [pk, t] = dtPair(e);
-  if (!t || !pk.value) return;
-  t.value = pk.value;
-  t.dataset.prev = "";
-  t.dispatchEvent(new Event("input", { bubbles: true }));
-  t.dispatchEvent(new Event("change", { bubbles: true }));
-};
-document.addEventListener("change", dtTake);
-document.addEventListener("input", dtTake);
 /* 配信URL：共有の文からURLを取り出し、NetflixのURLは作品ページ（/title/番号）の形に直す
    browse・検索・ジャンル画面の ?jbv=番号（PCで作品を開いたとき）・title/番号?…（共有リンク）を変換。watch/番号は1話分なのでそのまま */
 function normVurl(u) {
