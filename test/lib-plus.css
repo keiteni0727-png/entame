@@ -44,9 +44,16 @@ html[data-td] .osd-pk{position:absolute;inset:0;width:100%;height:100%;margin:0;
 }
 
 /* ===== 試し中：設定の整理（test/settings.js） ===== */
-/* 放送局・放送枠：放送局ごとの見出し */
-html[data-td] .slgh{display:flex;align-items:baseline;gap:6px;margin:16px 4px 6px;font-size:var(--fs-base);font-weight:900}
+/* シリーズ・放送局と放送枠：まとまりの見出し（押すと開閉）と、上の「大分類を管理」などの行 */
+html[data-td] .slg{margin-top:8px}
+html[data-td] .slgh{display:flex;align-items:center;gap:8px;width:100%;min-height:var(--h-l);padding:0 10px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);color:var(--u-ink);font:900 var(--fs-base)/var(--lh-1) var(--u-f);text-align:left;cursor:pointer}
+html[data-td] .slgh span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-td] .slgh small{font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
+html[data-td] .slg.open .slgh{border-radius:var(--r-l) var(--r-l) 0 0}
+html[data-td] .slg>.mlist{margin-top:0;border-top:0;border-radius:0 0 var(--r-l) var(--r-l)}
+html[data-td] .setbar2{display:flex;align-items:center;gap:8px;margin:8px 2px 2px;font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
+html[data-td] .setbar2 span{flex:1}
+html[data-td] .srow.ed{flex-wrap:wrap}
 /* グループ：一人実況・コラボの切り替え */
 html[data-td] .setgseg{display:flex;margin:4px 0 10px}
 html[data-td] .setgseg button{flex:1}

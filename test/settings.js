@@ -76,64 +76,50 @@ function commitRename(cancel) {
 let setSerG = "all",
   setSerCat = "all",
   setSerSort = "kana";
-/* シリーズの管理：検索・ジャンル・大分類・並び順。名前を押すと作品一覧、大分類はその場で1タップ設定、削除は右上の「編集」から */
+/* 設定の見出しの開閉（端末に覚える。シリーズは最初たたむ、放送枠は最初開く） */
+const K_SETFOLD = "entame.setfold.v1";
+let setFold = ls.get(K_SETFOLD) || {};
+const setOpen = (k, def) => (k in setFold ? setFold[k] : def);
+/* まとまりの見出し（押すと開閉）と中身 */
+const setGroup = (k, def, lab, n, unit, body, force, cls = "mlist") => {
+  const open = force || setOpen(k, def);
+  return `<div class="slg${open ? " open" : ""}"><button type="button" class="slgh" data-setfold="${esc(k)}" data-def="${def ? 1 : 0}" aria-expanded="${open}">${FOLD_IC}<span>${lab}</span><small>${n}${unit}</small></button>${open ? `<div class="${cls}">${body}</div>` : ""}</div>`;
+};
+/* シリーズの管理：大分類ごとのまとまり（押すと開閉）。上にジャンル・並び順・検索。名前を押すと作品一覧。
+   大分類・ジャンルの変更、名前の変更、削除は右上の「編集」のときだけ（ふだんは名前・ジャンル・作品数だけで見やすく） */
 function seriesSettingsHtml() {
   const cnt = usedNames("series");
   const smap = seriesMainMap().map;
   const cats = M("seriesCats");
   const q = norm(setQ);
   const all = M("series");
-  if (setSerCat !== "all" && setSerCat !== "none" && !cats.includes(setSerCat)) setSerCat = "all";
   const nG = g => all.filter(n => g === "all" || smap[n] === g).length;
-  const gBase = all.filter(n => setSerG === "all" || smap[n] === setSerG);
-  const catOk = n => (setSerCat === "all" ? true : setSerCat === "none" ? !serCatOf(n) : serCatOf(n) === setSerCat);
-  let rows = gBase.filter(n => catOk(n) && (!q || norm(n).includes(q) || norm(serCatOf(n)).includes(q)));
+  let rows = all.filter(n => (setSerG === "all" || smap[n] === setSerG) && (!q || norm(n).includes(q) || norm(serCatOf(n)).includes(q)));
   rows.sort(setSerSort === "count" ? (a, b) => (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b, "ja") : (a, b) => a.localeCompare(b, "ja"));
-  const catBar = `<div class="sercat-bar">
-      ${
-        cats.length
-          ? `<select class="sercat-f${setSerCat !== "all" ? " on" : ""}" id="setSerCatSel" aria-label="大分類で絞り込む">
-              <option value="all"${setSerCat === "all" ? " selected" : ""}>大分類：すべて（${gBase.length}）</option>
-              ${cats.map(c => `<option value="${esc(c)}"${setSerCat === c ? " selected" : ""}>${esc(c)}（${gBase.filter(n => serCatOf(n) === c).length}）</option>`).join("")}
-              <option value="none"${setSerCat === "none" ? " selected" : ""}>未分類（${gBase.filter(n => !serCatOf(n)).length}）</option>
-            </select>`
-          : `<span class="hint" style="flex:1">大分類を作るとシリーズをまとめて管理できます</span>`
-      }
-      <button type="button" class="u-btn sm sercat-mgr" data-setpg="seriesCats">${cats.length ? "大分類を管理" : "＋ 大分類を作る"}</button>
-    </div>`;
+  const row = n => {
+    const c = cnt[n] || 0;
+    const curCat = serCatOf(n);
+    const kind = smap[n] === "a" ? "a" : "d";
+    const name =
+      setRen === n
+        ? `<input class="mren" data-mold="${esc(n)}" value="${esc(n)}" autocomplete="off" aria-label="新しい名前">`
+        : setEdit
+          ? `<button type="button" class="sname ed" data-mrename="${esc(n)}" aria-label="${esc(n)}の名前を変更">${esc(n)}</button>`
+          : `<button type="button" class="sname" data-seropen="${esc(n)}" title="作品一覧を開く">${esc(n)}</button>`;
+    if (!setEdit) return `<div class="srow${c ? "" : " zero"}">${name}${setSerG === "all" ? `<span class="kind ${kind}">${kind === "a" ? "アニメ" : "ドラマ"}</span>` : ""}<small class="mcnt">${c}作品</small></div>`;
+    const catSel = `<select class="sercat-sel${curCat ? " on" : ""}" data-sercat="${esc(n)}" aria-label="${esc(n)}の大分類"><option value="">未分類</option>${cats.map(k => `<option value="${esc(k)}"${curCat === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select>`;
+    return `<div class="srow ed${c ? "" : " zero"}">${name}${catSel}<button type="button" class="kind ${kind} kindsw" data-sermain="${esc(n)}" aria-label="ジャンルを切り替え">${kind === "a" ? "アニメ" : "ドラマ"} ⇄</button>${kind === "d" ? `<button type="button" class="u-btn sm txt toslot" data-toslot="${esc(n)}" title="このシリーズの作品をまとめて放送枠に移します">放送枠へ</button>` : ""}<button type="button" class="u-btn sm txt danger delsm${setDel === n ? " pri armed" : ""}" data-mdel="${esc(n)}">${setDel === n ? (c ? `${c}件から外して削除` : "もう一度押すと削除") : "削除"}</button></div>`;
+  };
+  const groups = [...cats.map(k => [k, rows.filter(n => serCatOf(n) === k)]), ["", rows.filter(n => !serCatOf(n) || !cats.includes(serCatOf(n)))]].filter(([, l]) => l.length);
   return `<div class="smbar">
       <div class="sseg" role="radiogroup" aria-label="ジャンル">${[["all", "すべて"], ["a", "アニメ"], ["d", "ドラマ"]].map(([v, l]) => `<button type="button" role="radio" data-serg="${v}" aria-checked="${setSerG === v}">${l}<small>${nG(v)}</small></button>`).join("")}</div>
       <button type="button" class="smsort" data-sersort="${setSerSort === "count" ? "name" : "count"}" aria-label="並び順を切り替え">${SORT_IC}<span>${setSerSort === "count" ? "作品数" : "名前"}</span></button>
     </div>
-    ${catBar}
     <div class="ftools mqbox"><input id="mq" type="search" class="u-input mq" enterkeyhint="search" placeholder="シリーズ名・大分類で検索" value="${esc(setQ)}" autocomplete="off" aria-label="シリーズ名・大分類で検索">${setQ ? `<button type="button" class="u-btn txt fq-x" data-mqclr="1">キャンセル</button>` : ""}</div>
-    <div class="mlist slist">${
-      rows.length
-        ? rows
-            .map(n => {
-              const c = cnt[n] || 0;
-              const curCat = serCatOf(n);
-              const catSel = cats.length
-                ? `<select class="sercat-sel${curCat ? " on" : ""}" data-sercat="${esc(n)}" aria-label="${esc(n)}の大分類"><option value="">未分類</option>${cats.map(k => `<option value="${esc(k)}"${curCat === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select>`
-                : "";
-              return `<div class="srow${c ? "" : " zero"}">
-      ${
-        setRen === n
-          ? `<input class="mren" data-mold="${esc(n)}" value="${esc(n)}" autocomplete="off" aria-label="新しい名前">`
-          : setEdit
-            ? `<button type="button" class="sname ed" data-mrename="${esc(n)}" aria-label="${esc(n)}の名前を変更">${esc(n)}</button>`
-            : `<button type="button" class="sname" data-seropen="${esc(n)}" title="作品一覧を開く">${esc(n)}</button>`
-      }
-      ${catSel}
-      ${setEdit ? `<button type="button" class="kind ${smap[n] === "a" ? "a" : "d"} kindsw" data-sermain="${esc(n)}" aria-label="ジャンルを切り替え">${smap[n] === "a" ? "アニメ" : "ドラマ"} ⇄</button>` : `<span class="kind ${smap[n] === "a" ? "a" : "d"}">${smap[n] === "a" ? "アニメ" : "ドラマ"}</span>`}
-      <small class="mcnt">${c}作品</small>
-      ${setEdit && smap[n] !== "a" ? `<button type="button" class="u-btn sm txt toslot" data-toslot="${esc(n)}" title="このシリーズの作品をまとめて放送枠に移します">放送枠へ</button>` : ""}${setEdit ? `<button type="button" class="u-btn sm txt danger delsm${setDel === n ? " pri armed" : ""}" data-mdel="${esc(n)}">${setDel === n ? (c ? `${c}件から外して削除` : "もう一度で削除") : "削除"}</button>` : ""}</div>`;
-            })
-            .join("")
-        : `<p class="hint" style="padding:10px">${q ? "一致するシリーズはありません" : "まだありません"}</p>`
-    }</div>`;
+    <div class="setbar2"><span>大分類 ${cats.length}</span><button type="button" class="u-btn sm" data-setpg="seriesCats">大分類を管理</button></div>
+    ${groups.length ? groups.map(([k, l]) => setGroup("ser:" + k, false, k ? esc(k) : "未分類", l.length, "", l.map(row).join(""), !!q, "mlist slist")).join("") : `<p class="hint" style="padding:10px">${q ? "一致するシリーズはありません" : "まだありません"}</p>`}`;
 }
-/* 放送局・放送枠：放送局ごとのまとまりに放送枠（⠿で並び替え、右のプルダウンで放送局を変える）。放送局の追加・並び替えは「放送局を管理」 */
+/* 放送局・放送枠：放送局ごとのまとまり（押すと開閉）に放送枠。⠿で並び替え。放送局の変更・名前の変更・削除は右上の「編集」のときだけ。放送局の追加・並び替えは「放送局を管理」 */
 function slotSettingsHtml() {
   const cnt = usedNames("slots");
   const all = M("slots");
@@ -141,15 +127,14 @@ function slotSettingsHtml() {
   const row = n => {
     const i = all.indexOf(n);
     const cur = slotStOf(n);
-    return `<div class="mrow2" data-mi="${i}" data-sortrow>
-      ${GRIP("master")}
-      ${setRen === n ? `<input class="mren" data-mold="${esc(n)}" value="${esc(n)}" autocomplete="off" aria-label="新しい名前">` : setEdit ? `<button type="button" class="mname ed" data-mrename="${esc(n)}" aria-label="${esc(n)}の名前を変更">${esc(n)}</button>` : `<span class="mname">${esc(n)}</span>`}
-      <select class="sercat-sel${cur ? " on" : ""}" data-slotst="${esc(n)}" aria-label="${esc(n)}の放送局"><option value="">放送局なし</option>${st.map(k => `<option value="${esc(k)}"${cur === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select>
-      <small class="mcnt">${cnt[n] || 0}作品</small>
-      ${setEdit ? `<button type="button" class="u-btn sm txt danger delsm${setDel === n ? " pri armed" : ""}" data-mdel="${esc(n)}">${setDel === n ? (cnt[n] ? `${cnt[n]}件から外して削除` : "もう一度押すと削除") : "削除"}</button>` : ""}</div>`;
+    const name = setRen === n ? `<input class="mren" data-mold="${esc(n)}" value="${esc(n)}" autocomplete="off" aria-label="新しい名前">` : setEdit ? `<button type="button" class="mname ed" data-mrename="${esc(n)}" aria-label="${esc(n)}の名前を変更">${esc(n)}</button>` : `<span class="mname">${esc(n)}</span>`;
+    const ed = setEdit
+      ? `<select class="sercat-sel${cur ? " on" : ""}" data-slotst="${esc(n)}" aria-label="${esc(n)}の放送局"><option value="">放送局なし</option>${st.map(k => `<option value="${esc(k)}"${cur === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select><button type="button" class="u-btn sm txt danger delsm${setDel === n ? " pri armed" : ""}" data-mdel="${esc(n)}">${setDel === n ? (cnt[n] ? `${cnt[n]}件から外して削除` : "もう一度押すと削除") : "削除"}</button>`
+      : `<small class="mcnt">${cnt[n] || 0}作品</small>`;
+    return `<div class="mrow2" data-mi="${i}" data-sortrow>${GRIP("master")}${name}${ed}</div>`;
   };
-  return `<div class="sercat-bar"><span style="flex:1"></span><button type="button" class="u-btn sm sercat-mgr" data-setpg="stations">放送局を管理（${st.length}）</button></div>
-    ${all.length ? slotGroups().map(([s, l]) => `<div class="slgh">${s ? esc(s) : "放送局なし"}<small>${l.length}枠</small></div><div class="mlist">${l.map(row).join("")}</div>`).join("") : `<p class="hint">まだありません</p>`}`;
+  return `<div class="setbar2"><span>放送局 ${st.length}・放送枠 ${all.length}</span><button type="button" class="u-btn sm" data-setpg="stations">放送局を管理</button></div>
+    ${all.length ? slotGroups().map(([s, l]) => setGroup("slot:" + s, true, s ? esc(s) : "放送局なし", l.length, "枠", l.map(row).join(""))).join("") : `<p class="hint">まだありません</p>`}`;
 }
 /* 設定のシリーズ以外（シリーズ大分類・放送局・配信サイト・投稿者・グループ）：⠿で並び替え、名前を押すと変更 */
 function masterListHtml() {
@@ -703,6 +688,16 @@ const SETTINGS_ACTIONS = [
     () => {
       setEdit = !setEdit;
       setDel = null;
+      refreshSettings();
+    },
+  ],
+  /* まとまりの見出しを押して開閉（端末に覚える） */
+  [
+    "[data-setfold]",
+    el => {
+      const k = el.dataset.setfold;
+      setFold = { ...setFold, [k]: el.getAttribute("aria-expanded") !== "true" };
+      ls.set(K_SETFOLD, setFold);
       refreshSettings();
     },
   ],
