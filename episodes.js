@@ -55,7 +55,24 @@ function arcKeys(arcs, eps) {
     return k;
   });
 }
+/* 毎週の番組の回：新しい回から。左の印で見た、右に「メモ」「休み」（休みの回は見ていない数に入れない） */
+function regListHtml(it, eps) {
+  if (!eps.length) return `<div class="ep-empty"><p class="ep-empty-t">記録を始める日がまだありません</p><div class="ep-empty-btns"><button type="button" class="u-btn pri" data-jump="f-from">記録を始める日を入れる</button></div></div>`;
+  const today = jstDay(NOWMIN());
+  const row = i => {
+    const e = eps[i];
+    const fut = !aired(e);
+    const j = jst(e.t);
+    const rd = jstDay(e.t) - today;
+    const rel = { "-1": "昨日", 0: "今日", 1: "明日" }[rd];
+    const when = `${rel ? `<b class="tlrel${rd === 0 ? " today" : ""}">${rel}</b> ` : ""}${j.md}（${j.dow}）${noTime(e, it) ? "" : " " + j.hm}`;
+    const st = e.x ? " skip" : e.w ? " seen" : fut ? " future" : " unseen";
+    return `<div class="tl reg${st}" role="listitem"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(j.md)}の回を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb"><span class="tlmeta"><b class="tln">${when}</b>${fut ? `<b class="epskip">放送前</b>` : ""}${e.x ? `<b class="epskip">休み</b>` : ""}</span>${e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : ""}</div><span class="regb"><button type="button" class="u-btn sm txt" data-regmemo="${i}">${e.sub ? "メモを直す" : "メモ"}</button><button type="button" class="u-btn sm txt${e.x ? " on" : ""}" data-regskip="${i}" aria-pressed="${e.x}">${e.x ? "休みを外す" : "休み"}</button></span></div>`;
+  };
+  return `<div class="eps nosub reg" role="list">${eps.map((e, i) => i).reverse().map(row).join("")}</div>`;
+}
 function epListHtml(it, eps) {
+  if (isReg(it)) return regListHtml(it, eps);
   const A = it.k === "a";
   if (!eps.length)
     return A
@@ -277,9 +294,9 @@ function toggleEp(it, idx, val) {
 }
 /* サブタイトルが空の話を視聴済みにしたら、その場で入力できる小さな画面を出す（アニメのみ） */
 let subAsk = null;
-function askSub(it, idx) {
+function askSub(it, idx, reg) {
   const e = episodes(it)[idx];
-  if (it.k !== "a" || !e || (e.sub || "").trim()) return;
+  if (!e || (!reg && (it.k !== "a" || (e.sub || "").trim()))) return;
   subAsk = { id: it.id, idx };
   let box = $("#subPop");
   if (!box) {
@@ -288,8 +305,8 @@ function askSub(it, idx) {
     document.body.appendChild(box);
   }
   box.innerHTML = `<div class="spop-scrim" data-spopx></div><div class="spop" role="dialog" aria-modal="true" aria-label="サブタイトルを入力">
-    <p class="spop-h"><small>${esc(it.t)}</small><b>${esc(e.n)}</b>のサブタイトル</p>
-    <input id="spopIn" autocomplete="off" enterkeyhint="done" placeholder="サブタイトルを入力" aria-label="サブタイトル">
+    <p class="spop-h"><small>${esc(it.t)}</small><b>${esc(e.n)}</b>${reg ? "の回のメモ" : "のサブタイトル"}</p>
+    <input id="spopIn" autocomplete="off" enterkeyhint="done" placeholder="${reg ? "ゲスト・企画など" : "サブタイトルを入力"}" aria-label="${reg ? "メモ" : "サブタイトル"}" value="${reg ? esc(e.sub || "") : ""}">
     <div class="spop-f"><button type="button" class="u-btn" data-spopx>あとで</button><button type="button" class="u-btn pri primary" data-spopok>保存</button></div></div>`;
   if (!TOUCH) setTimeout(() => $("#spopIn")?.focus({ preventScroll: true }), 30);
 }
@@ -304,11 +321,13 @@ function saveSub() {
   const it = items.find(x => x.id === subAsk.id);
   const idx = subAsk.idx;
   closeSub();
-  if (!v || !it) return;
+  if (!it) return;
+  const reg = isReg(it);
+  if (!v && !reg) return;
   const l = episodes(it);
-  if (!l[idx]) return;
+  if (!l[idx] || l[idx].sub === v) return;
   l[idx].sub = v;
-  saveEps(it, l, "サブタイトルを保存しました");
+  saveEps(it, l, reg ? (v ? "メモを保存しました" : "メモを消しました") : "サブタイトルを保存しました");
 }
 function nextEp(it, list) {
   const last = list[list.length - 1];

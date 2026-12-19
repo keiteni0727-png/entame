@@ -9,7 +9,7 @@ const DD_CHEV = `<svg class="fdd-cv" viewBox="0 0 24 24" width="16" height="16" 
 const DD_CHECK = U.IC.check;
 let ddOpen = null; // 開いているプルダウン（media・st・plat・vods・ser）
 const ddArr = k => (k === "st" ? form.stations : k === "plat" ? form.plat : form.vods);
-const ddMedia = () => (form.k === "r" ? MEDIA.filter(([m]) => m === "tv" || m === "stream") : MEDIA);
+const ddMedia = () => (form.k === "r" ? MEDIA.filter(([m]) => m === "tv" || m === "stream" || (m === "reg" && REG_ON)) : MEDIA.filter(([m]) => m !== "reg"));
 const ddChip = (v, vod) => (vod && VOD_COLOR[v] ? `<span class="fdd-c vc"${vcStyle(v)}>${esc(v)}</span>` : `<span class="fdd-c">${esc(v)}</span>`);
 /* 閉じているときの中身：選んだもの（前に2つ以上入れた作品は「ほか○」）・なし・未選択
    まだ何も選んでいない欄は薄い文字の「未選択」（放送クールも同じ）。一覧の「なし」を選んだ欄は、ほかの値と同じ濃い文字の「なし」 */

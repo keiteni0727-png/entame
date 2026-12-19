@@ -66,7 +66,7 @@ function renderSidebar() {
 /* 作品詳細のシリーズ名から開いたときは、アニメ・ドラマ・映画・バラエティをまたいでそのシリーズを全部出す（xser） */
 const ofKind = i =>
   (state.xser && state.series.length && state.mode !== "w" && state.mode !== "yt") ||
-  ((state.mode !== "w" || i.k === "a" || i.k === "d") &&
+  ((state.mode !== "w" || i.k === "a" || i.k === "d" || isReg(i)) &&
   ((k => k === "all" || i.k === k || (state.mode === "m" && k === "d" && i.k === "f") || (k === "x" && i.k !== "a"))(curKind())) &&
   (state.mode !== "m" || mediaOf(i).media === "movie") &&
   (state.mode !== "s" || i.k === "r"));
@@ -92,7 +92,8 @@ const fmtDW = d => {
   return y && m && dd ? `${fmtD(d)}（${DOW[(new Date(Date.UTC(y, m - 1, dd)).getUTCDay() + 6) % 7]}）` : fmtD(d);
 };
 function periodOf(it) {
-  if (mediaOf(it).media === "movie" || mediaOf(it).media === "sp") return fmtDW(it.from || "");
+  /* 毎週の番組は記録を始めた日だけ（終わりがないため） */
+  if (["movie", "sp", "reg"].includes(mediaOf(it).media)) return fmtDW(it.from || "");
   const eps = episodes(it).filter(e => e.t);
   const last = eps.length ? jst(eps[eps.length - 1].t).day : it.to;
   const first = it.from || (eps.length ? jst(eps[0].t).day : "");

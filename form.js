@@ -102,6 +102,11 @@ function schedText() {
   if (f.media === "movie") return f.from ? `${fmtD(f.from)} 公開` : "公開日を入れてください";
   if (f.media === "sp") return f.from ? `${fmtD(f.from)}${(f.time || "").trim() ? " <b>" + esc(f.time.trim()) + "</b>" : ""} 放送（TV SP）` : "放送日を入れてください";
   if (f.media === "ova") return f.from ? `${fmtD(f.from)}から発売` : "発売日を入れてください";
+  if (f.media === "reg") {
+    if (!f.from) return "記録を始める日（見始めた回の放送日）を入れると、放送曜日が自動で決まります";
+    const t = (f.time || "").trim();
+    return `毎週 <b>${DOW[dowOfDate(f.from)]}曜${t ? " " + esc(t) : ""}</b> 放送　${fmtD(f.from)}の回から記録`;
+  }
   if (!f.from) return "開始日を入れると、放送曜日が自動で決まります";
   /* 放送時間なし＝毎週の放送ではない（一挙配信・不定期など）：曜日を決めない */
   if ((f.noF || []).includes("time")) return `${fmtD(f.from)}から ${f.media === "stream" ? "配信" : "放送"}（曜日・時間なし）`;
@@ -209,7 +214,7 @@ function formHtml() {
       ${f.k === "d" ? `<div class="field" id="fSlot"><span>放送枠</span>${ddBtn("slot")}</div>` : ""}</div>`,
     /* 配信：配信サイトは入れず、配信URLから決める（URLの欄をいつも出し、分かったサイトを下に出す） */
     mvod: `<div class="field full fchk vurl-one"><label class="field" for="f-vurl"><span>配信URL</span></label><input id="f-vurl" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(f.vurl || "")}">${nofBox("vurl")}<small class="vurl-hint">${vurlHint(f.vurl)}</small></div>`,
-    from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日<small class=\"fl-sub\">（第1話）</small>", sp: "放送日" }[f.media] || "開始日<small class=\"fl-sub\">（第1話）</small>"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span></label>`,
+    from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日<small class=\"fl-sub\">（第1話）</small>", sp: "放送日", reg: "記録を始める日" }[f.media] || "開始日<small class=\"fl-sub\">（第1話）</small>"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span></label>`,
     time:
       !hasAirT(f.media)
         ? ""
@@ -275,7 +280,7 @@ function formHtml() {
     <div class="dinfo dp-info">${info}</div>
     <div class="dnote-wrap">
       <div class="dtabs dnote-tabs" role="tablist">
-        <button type="button" role="tab" data-dtab="ep">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>
+        ${f.media === "reg" ? "" : `<button type="button" role="tab" data-dtab="ep">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>`}
         <button type="button" role="tab" data-dtab="mu">主題歌${ta.length ? ` <small>${ta.length}</small>` : ""}${MS.songs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
         <button type="button" role="tab" data-dtab="sr">シリーズ${f.series ? ` <small>✓</small>` : (f.noF || []).includes("ser") ? ` <small>単発</small>` : ""}</button>
       </div>
@@ -307,7 +312,7 @@ function formHtml() {
       return `<div class="dnote-wrap fnote-wrap">
         <div class="dtabs dnote-tabs fnote-tabs" role="tablist">
           <button type="button" role="tab" data-ftab="info" aria-selected="${ftab === "info"}">作品情報</button>
-          <button type="button" role="tab" data-ftab="ep" aria-selected="${ftab === "ep"}">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>
+          ${f.media === "reg" ? "" : `<button type="button" role="tab" data-ftab="ep" aria-selected="${ftab === "ep"}">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>`}
           <button type="button" role="tab" data-ftab="mu" aria-selected="${ftab === "mu"}">主題歌${songCnt ? ` <small>${songCnt}</small>` : ""}${MS.songs && f.id ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
           <button type="button" role="tab" data-ftab="sr" aria-selected="${ftab === "sr"}">シリーズ${f.series ? ` <small>✓</small>` : (f.noF || []).includes("ser") ? ` <small>単発</small>` : ""}</button>
         </div>
@@ -642,7 +647,8 @@ function buildPatch(f) {
     stations: hasSt(f.media) ? f.stations : [],
     plat: f.media === "stream" ? f.plat : [],
     vods: f.media === "stream" ? [] : f.vods,
-    cours: hasCour(f.media) ? f.cours : [],
+    /* 毎週の番組は通年（番組表にいつも出す・ライブラリは「通年」に） */
+    cours: hasCour(f.media) ? f.cours : f.media === "reg" ? [ALLYEAR] : [],
     songs,
     noSongs: songs.length ? [] : f.noSongs || [],
     noF: [],

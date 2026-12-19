@@ -103,7 +103,6 @@ function qaddHtml(ph, a, g, tail = "") {
    右上の「編集」で、シリーズの大分類・ジャンル・名前・削除と、大分類の並び替え・名前・削除（見出し） */
 function seriesSettingsHtml() {
   const cnt = usedNames("series");
-  const smap = seriesMainMap().map;
   const cats = M("seriesCats");
   const ccnt = usedNames("seriesCats");
   const q = norm(setQ);
@@ -117,11 +116,11 @@ function seriesSettingsHtml() {
     const name = setRen === n && !setRenK ? renIn(n) : setEdit ? `<button type="button" class="sname ed" data-mrename="${esc(n)}" aria-label="${esc(n)}の名前を変更">${esc(n)}</button>` : `<button type="button" class="sname" data-seropen="${esc(n)}" title="作品一覧を開く">${esc(n)}</button>`;
     if (!setEdit) return `<div class="srow${c ? "" : " zero"}">${name}<small class="mcnt">${c}作品</small></div>`;
     const catSel = `<select class="sercat-sel${curCat ? " on" : ""}" data-sercat="${esc(n)}" aria-label="${esc(n)}の大分類"><option value="">未分類</option>${cats.map(k => `<option value="${esc(k)}"${curCat === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select>`;
-    return `<div class="srow ed${c ? "" : " zero"}">${name}${catSel}${smap[n] === "d" ? `<button type="button" class="u-btn sm txt toslot" data-toslot="${esc(n)}" title="このシリーズの作品をまとめて放送枠に移します">放送枠へ</button>` : ""}${delBtn(n, c)}</div>`;
+    return `<div class="srow ed${c ? "" : " zero"}">${name}${catSel}${delBtn(n, c)}</div>`;
   };
   /* 探しているときは、名前が合うシリーズと、名前が合う大分類のシリーズ全部 */
   const pick = (k, l) => (q && !hitCat(k) ? l.filter(n => norm(n).includes(q)) : l);
-  const groups = [...cats.map(k => [k, pick(k, rows.filter(n => serCatOf(n) === k))]), ["", pick("", rows.filter(n => !serCatOf(n) || !cats.includes(serCatOf(n))))]].filter(([k, l]) => l.length || (setEdit && k && (!q || hitCat(k))));
+  const groups = [...cats.map(k => [k, pick(k, rows.filter(n => serCatOf(n) === k))]), ["", pick("", rows.filter(n => !serCatOf(n) || !cats.includes(serCatOf(n))))]].filter(([k, l]) => l.length || (k && (!q || hitCat(k))));
   const sortBtn = `<button type="button" class="smsort" data-sersort="${setSerSort === "count" ? "name" : "count"}" aria-label="並び順を切り替え">${SORT_IC}<span>${setSerSort === "count" ? "作品数" : "名前"}</span></button>`;
   return `${qaddHtml("シリーズ・大分類を探す／追加", ["series", "シリーズ"], ["seriesCats", "大分類"], sortBtn)}
     ${groups.length ? `<div class="slgs">${groups.map(([k, l]) => groupHtml("seriesCats", k, k ? esc(k) : "未分類", l.length, "", l.map(row).join(""), false, !!q, "mlist slist", ccnt[k] || 0)).join("")}</div>` : `<p class="hint" style="padding:10px">${q ? "一致するものはありません" : "まだありません"}</p>`}`;
@@ -147,7 +146,7 @@ function slotSettingsHtml() {
   const g = new Map(slotGroups().map(([k, l]) => [k, l]));
   const groups = [...st.map(k => [k, g.get(k) || []]), ["", g.get("") || []]]
     .map(([k, l]) => [k, q && !hitSt(k) ? l.filter(n => norm(n).includes(q)) : l])
-    .filter(([k, l]) => l.length || (setEdit && k && (!q || hitSt(k))));
+    .filter(([k, l]) => l.length || (k && (!q || hitSt(k))));
   return `${qaddHtml("放送局・放送枠を探す／追加", ["slots", "放送枠"], ["stations", "放送局"])}
     ${groups.length ? `<div class="slgs">${groups.map(([k, l]) => groupHtml("stations", k, k ? esc(k) : "放送局なし", l.length, "枠", l.map(row).join(""), true, !!q, "mlist", scnt[k] || 0)).join("")}</div>` : `<p class="hint">${q ? "一致するものはありません" : "まだありません"}</p>`}`;
 }
@@ -847,26 +846,6 @@ const SETTINGS_ACTIONS = [
   ],
   /* シリーズ名：その作品一覧を開く */
   ["[data-seropen]", el => showSeries(el.dataset.seropen, seriesMainMap().map[el.dataset.seropen])],
-  /* シリーズに入れていた放送枠（月9など）を、放送枠に移す：そのシリーズの作品は放送枠をその名前にしてシリーズを外し、シリーズの一覧から消す */
-  [
-    "[data-toslot]",
-    el => {
-      const n = el.dataset.toslot;
-      const ch = items.filter(i => i.series === n).map(i => [i.id, { series: "", slot: n }]);
-      ch.forEach(([id, p]) => (over[id] = { ...(over[id] || {}), ...p }));
-      const sm = { ...(master.seriesMain || {}) };
-      delete sm[n];
-      const sc = { ...(master.seriesCat || {}) };
-      delete sc[n];
-      master = { ...master, series: M("series").filter(x => x !== n), seriesMain: sm, seriesCat: sc, slots: M("slots").includes(n) ? M("slots") : [...M("slots"), n] };
-      rebuild();
-      ch.forEach(([id, p]) => mergeDoc("titles", id, p).catch(fail));
-      saveMaster();
-      render();
-      refreshSettings();
-      toast(`「${n}」を放送枠に移しました${ch.length ? `（${ch.length}作品）` : ""}`);
-    },
-  ],
   /* 名前の変更（入力欄を出す） */
   [
     "[data-mrename]",

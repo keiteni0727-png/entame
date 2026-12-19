@@ -115,7 +115,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   }
 
   /* 2. 放送期間（シンプルな文字表示のみ・放送中バッジなし） */
-  const perLab = mv ? "公開日" : md === "sp" ? "放送日" : md === "ova" ? "発売日" : md === "stream" ? "配信期間" : "放送期間";
+  const perLab = mv ? "公開日" : md === "sp" ? "放送日" : md === "ova" ? "発売日" : md === "stream" ? "配信期間" : md === "reg" ? "記録開始" : "放送期間";
   const dd = x => x.replace(/（.）/, "").trim();
   {
     const sp = md === "sp";
@@ -362,12 +362,12 @@ function renderDetail(it) {
           <div class="links"><button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認${IC_EXT}</button>${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div>`;
   const note = `<div class="dnote-wrap">
         <div class="dtabs dnote-tabs" role="tablist">
-          ${noEp ? "" : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
+          ${noEp ? "" : isReg(it) ? `<button type="button" role="tab" data-dtab="ep">放送回${(n => (n ? ` <small>未視聴${n}</small>` : ""))(nextInfo(it).back.length)}</button>` : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
           <button type="button" role="tab" data-dtab="mu">主題歌${sl.length ? ` <small>${sl.length}</small>` : ""}${muMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
           ${hasSr ? `<button type="button" role="tab" data-dtab="sr">シリーズ</button>` : ""}
         </div>
         <div class="dnote">
-          <div class="dpane dp-ep">${eps.length && !arcEdit && !slotEdit && !subPaste ? `<div class="ich ep-ich"><span class="progrow"><span class="progn"><b>${w}</b> / ${countable(eps).length}話</span><span class="prog"><i style="width:${Math.round((w / (countable(eps).length || 1)) * 100)}%"></i></span></span></div>` : ""}
+          <div class="dpane dp-ep">${eps.length && !isReg(it) && !arcEdit && !slotEdit && !subPaste ? `<div class="ich ep-ich"><span class="progrow"><span class="progn"><b>${w}</b> / ${countable(eps).length}話</span><span class="prog"><i style="width:${Math.round((w / (countable(eps).length || 1)) * 100)}%"></i></span></span></div>` : ""}
           <div id="epArea">${subPaste ? subPasteHtml(it) : arcEdit ? arcEditHtml() : slotEdit ? slotEditHtml(it) : epListHtml(it, eps)}</div></div>
           <div class="dpane dp-mu">${cards.mu}</div>
           ${hasSr ? `<div class="dpane dp-sr">${cards.sr}</div>` : ""}
@@ -573,7 +573,8 @@ function autoStatus(it, list) {
   if (it.s === "見ない" || !list.length) return null;
   const all = list.every(done),
     any = list.some(e => e.w);
-  if (all) return it.s !== "視聴済み" ? "視聴済み" : null;
+  /* 毎週の番組は終わりがないので、全部見ても視聴済みにしない */
+  if (all) return it.s !== "視聴済み" && !isReg(it) ? "視聴済み" : null;
   if (any && it.s !== "視聴中") return "視聴中";
   if (!any && it.s === "視聴済み") return "視聴中";
   return null;
@@ -803,6 +804,19 @@ const DETAIL_ACTIONS = [
       const i = +el.dataset.ep;
       const e = episodes(it)[i];
       if (e) toggleEp(it, i, !e.w);
+    },
+  ],
+  /* 毎週の番組：回のメモ・休み */
+  ["[data-regmemo]", (el, it) => askSub(it, +el.dataset.regmemo, true)],
+  [
+    "[data-regskip]",
+    (el, it) => {
+      const l = episodes(it),
+        e = l[+el.dataset.regskip];
+      if (!e) return;
+      e.x = !e.x;
+      if (e.x) e.w = false;
+      saveEps(it, l, `${e.n}の回を${e.x ? "休みにしました" : "休みから外しました"}`);
     },
   ],
   /* 編（〇〇編）の登録 */

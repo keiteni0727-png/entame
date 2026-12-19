@@ -938,7 +938,10 @@ const MEDIA = [
   ["movie", "映画"],
   ["ova", "OVA"],
   ["stream", "配信"],
+  ["reg", "毎週（レギュラー）"],
 ];
+/* 毎週（レギュラー）はいまはテスト環境だけで選べる（test.html が ENTAME_TEST を付ける） */
+const REG_ON = !!window.ENTAME_TEST;
 const SONG_TYPES = ["OP", "ED", "主題歌", "挿入歌"];
 const SEASONS = ["冬", "春", "夏", "秋"];
 const ALLYEAR = "通年";
@@ -1100,10 +1103,12 @@ const mediaOf = i => ({ media: i.media || "tv", stations: i.stations || [], plat
 const noSched = m => m === "movie" || m === "ova" || m === "sp";
 /* 放送時間を持つ形態：毎週の放送（TV・配信）と、1回だけ放送する TV SP（曜日・クールはなしで時刻だけ） */
 const hasAirT = m => !noSched(m) || m === "sp";
-const hasSt = m => m === "tv" || m === "sp";
+const hasSt = m => m === "tv" || m === "sp" || m === "reg";
 /* 放送クールを持つのは TV だけ（TV SP・映画・OVA・配信は入力も確認もしない） */
 const hasCour = m => (m || "tv") === "tv";
-const MEDIA_LAB = { tv: "TV", sp: "TV SP", stream: "配信", movie: "映画", ova: "OVA" };
+const MEDIA_LAB = { tv: "TV", sp: "TV SP", stream: "配信", movie: "映画", ova: "OVA", reg: "毎週" };
+/* 毎週の番組（バラエティのレギュラー）：終わりがなく、話数は登録しない。回は記録を始めた日から毎週の放送日で作る（regEps） */
+const isReg = i => !!i && (i.media || "tv") === "reg";
 /* 映画の公開：rel＝"stream" なら配信で公開（Netflix映画など）。放送形態は映画のまま */
 const relStream = i => mediaOf(i).media === "movie" && i.rel === "stream";
 /* 放送形態のラベル [文字, 色クラス]。ジャンル映画の劇場公開はジャンルと同じなので出さない */
@@ -1745,7 +1750,34 @@ function epKeys(list) {
   });
 }
 const hasWMap = p => !!(p && p.w && typeof p.w === "object" && !Array.isArray(p.w));
+/* 毎週の番組の回：記録を始めた日（開始日）から毎週、次の放送（1週間先まで）まで。回の名前は放送日（12/17）。
+   見た（w の印）・休み（見ない話 x）・メモ（サブタイトル s）は話数と同じ形で progress に持ち、放送日の回ごとに当てはめる */
+function regEps(it, p) {
+  const f = normDate(String(it.from || "").slice(0, 10));
+  if (!f) return [];
+  const saved = p && Array.isArray(p.eps) ? p.eps : [];
+  const sk = epKeys(saved),
+    sm = {};
+  saved.forEach((e, i) => (sm[sk[i]] = e));
+  const wm = hasWMap(p) ? p.w : {};
+  const end = NOWMIN() + WEEK;
+  const [y, m, d] = f.split("-").map(Number);
+  const out = [];
+  for (let k = 0; k < 1000; k++) {
+    const dt = new Date(Date.UTC(y, m - 1, d + 7 * k));
+    const t = dayTimeToT(dt.toISOString().slice(0, 10), it.time);
+    if (t > end) break;
+    out.push({ n: `${dt.getUTCMonth() + 1}/${dt.getUTCDate()}`, t });
+  }
+  const ks = epKeys(out);
+  return out.map((e, i) => {
+    const s = sm[ks[i]] || {},
+      v = +wm[ks[i]] || 0;
+    return { n: e.n, sub: s.s || "", t: e.t, w: v > 0, nt: !hasTime(it), wt: v > 1 ? v : 0, sp: true, x: !!s.x, na: false, go: 0 };
+  });
+}
 function episodes(it) {
+  if (isReg(it)) return regEps(it, prog[it.id]);
   const p = prog[it.id];
   if (!p || !Array.isArray(p.eps)) return [];
   const m = hasWMap(p) ? p.w : null;

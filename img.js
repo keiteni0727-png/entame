@@ -354,6 +354,8 @@ DETAIL_ACTIONS.push(["[data-imgadd]", (el, it) => pickImage(it.id)], ["[data-img
 const gridSeal = (it, attr) => (s => (s ? `<span class="pseal s-${esc(s)}">${esc(stLabel(s))}</span>` : ""))(attr === "data-yt" ? ytSt(it) || UNSEEN : attr === "data-id" ? it.s : "");
 /* 番組表のカードの左上の札：見た話数／全話数（話数のない作品は出さない） */
 const gridEps = it => {
+  /* 毎週の番組は、見ていない放送済みの回の数だけ */
+  if (isReg(it)) return (n => (n ? `<span class="pseal k7n">未視聴${n}回</span>` : ""))(nextInfo(it).back.length);
   const l = countable(episodes(it));
   return l.length ? `<span class="pseal k7n">${l.filter(e => e.w).length}/${l.length}話</span>` : "";
 };

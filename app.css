@@ -911,9 +911,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .srow .sname:hover{text-decoration:underline}
 .srow .mren{flex:1;min-width:0}
 .srow.zero .sname,.srow.zero .mcnt{color:var(--u-sub);opacity:.6}
-@media (min-width:900px){
-  .slist{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 .mname{border:0;background:none;text-align:left;font:inherit;font-size:var(--fs-base);font-weight:700;color:var(--u-ink);padding:4px 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mren{border:2px solid var(--u-ink);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-m);padding:5px 8px;font:inherit;font-size:var(--fs-base);min-width:0}
 .mcnt{color:var(--u-sub);font-family:var(--u-f);font-size:var(--fs-xs);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1278,6 +1275,8 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 .tl.sp .tld{border-radius:var(--r-s);transform:rotate(45deg)}
 .tl.sp .tld svg{transform:rotate(-45deg)}
 .tlb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:9px 6px 9px 10px;margin:3px 0;border-radius:var(--r-m)}
+/* 毎週の番組の回：右に「メモ」「休み」 */
+.regb{flex:none;display:flex;align-items:center;gap:2px}
 .tl.next .tlb{background:var(--pop2)}
 .tlmeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:var(--fs-s);color:var(--u-sub)}
 .tln{font-variant-numeric:tabular-nums;font-family:var(--u-f);font-weight:900;color:var(--u-ink)}
@@ -1442,7 +1441,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .ftbl .fgrid>.field:has(>.cours)>span:first-child,.ftbl .frow3>.field:has(>.cours)>span:first-child{grid-column:1/-1}
   .ftbl .fgrid>.field:has(>.cours)>.nofl,.ftbl .frow3>.field:has(>.cours)>.nofl{grid-column:2;grid-row:2}
 }
-.toslot{color:var(--drama)}
 /* ===== 作品の画像（img.js） ===== */
 /* 一覧：日付の右に縦長のサムネ（画像のない作品は灰色の枠） */
 .thb{display:block;width:44px;aspect-ratio:2/3;border-radius:var(--r-s);overflow:hidden;background:var(--u-chip)}
