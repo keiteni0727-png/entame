@@ -156,6 +156,21 @@
 /* ===== 試し中：放送枠のプルダウン（作品の編集）を放送局ごとに分ける。いま選んでいる放送局のまとまりを先に（test/settings.js の slotGroups） ===== */
 (() => {
   const ddRows0 = ddRows;
+  let slotAll = false;
+  /* 放送枠の一覧：ほかの放送局の枠も出す／選んだ放送局の枠だけ */
+  document.addEventListener("click", e => {
+    if (!e.target.closest("[data-slotall]")) return;
+    e.stopPropagation();
+    slotAll = !slotAll;
+    const l = $("#ddList");
+    if (l) l.innerHTML = ddRows("slot");
+  }, true);
+  /* 一覧を開き直したら、選んだ放送局の枠だけに戻す */
+  const openDD0 = openDD;
+  openDD = (k, btn) => {
+    if (k === "slot") slotAll = false;
+    return openDD0(k, btn);
+  };
   ddRows = (k, q = "") => {
     if (k !== "slot" || norm(q)) return ddRows0(k, q);
     const cnt = usedNames("slots");
@@ -164,11 +179,15 @@
       return `<button type="button" class="dd-row${on ? " on" : ""}" role="option" aria-selected="${on}" data-ddpick="${esc(n)}"><span class="dd-l">${esc(n)}<small>${cnt[n] || 0}</small></span>${on ? DD_CHECK : ""}</button>`;
     };
     const noneOn = (form.noF || []).includes("slot");
-    const mySt = (form.stations || [])[0] || "";
-    const gs = slotGroups().sort((a, b) => (b[0] === mySt) - (a[0] === mySt));
+    /* 放送局を選んでいたら、その放送局の枠だけ（選んでいる枠はほかの局でも残す）。下の「ほかの放送局の枠も出す」で全部 */
+    const mine = form.stations || [];
+    const all = slotAll || !mine.length;
+    let gs = slotGroups().sort((a, b) => mine.includes(b[0]) - mine.includes(a[0]));
+    if (!all) gs = gs.map(([st, l]) => [st, mine.includes(st) ? l : l.filter(n => n === form.slot)]).filter(([, l]) => l.length);
     return (
       `<button type="button" class="dd-row none${noneOn ? " on" : ""}" role="option" aria-selected="${noneOn}" data-ddnone="1"><span class="dd-l">${DD_NONE.slot}</span>${noneOn ? DD_CHECK : ""}</button>` +
-      gs.map(([st, l]) => `<p class="dd-gh">${st ? esc(st) : "放送局なし"}</p>${l.map(row).join("")}`).join("") +
+      (gs.length ? gs.map(([st, l]) => `<p class="dd-gh">${st ? esc(st) : "放送局なし"}</p>${l.map(row).join("")}`).join("") : `<p class="dd-hint">${esc(mine.join("・"))}の放送枠はまだありません</p>`) +
+      (mine.length ? `<button type="button" class="dd-row dd-more" data-slotall="1"><span class="dd-l">${slotAll ? `${esc(mine.join("・"))}の枠だけにする` : "ほかの放送局の枠も出す"}</span></button>` : "") +
       `<p class="dd-hint">名前を入れると、なければ新しく作れます（月9・日曜劇場など）</p>`
     );
   };

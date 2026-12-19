@@ -63,3 +63,4 @@ html[data-td] .setgseg button{flex:1}
 html[data-td] .setgseg small{margin-left:4px;font-size:var(--fs-xs);color:var(--u-sub)}
 /* 放送枠のプルダウン：放送局の見出し */
 html[data-td] .dd-gh{margin:0;padding:10px 16px 4px;font-size:var(--fs-s);font-weight:900;color:var(--u-sub);border-top:1px solid var(--u-soft)}
+html[data-td] .dd-more .dd-l{color:var(--u-acct);font-weight:900}
