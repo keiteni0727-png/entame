@@ -152,3 +152,25 @@
     stkOn();
   };
 })();
+
+/* ===== 試し中：放送枠のプルダウン（作品の編集）を放送局ごとに分ける。いま選んでいる放送局のまとまりを先に（test/settings.js の slotGroups） ===== */
+(() => {
+  const ddRows0 = ddRows;
+  ddRows = (k, q = "") => {
+    if (k !== "slot" || norm(q)) return ddRows0(k, q);
+    const cnt = usedNames("slots");
+    const row = n => {
+      const on = form.slot === n;
+      return `<button type="button" class="dd-row${on ? " on" : ""}" role="option" aria-selected="${on}" data-ddpick="${esc(n)}"><span class="dd-l">${esc(n)}<small>${cnt[n] || 0}</small></span>${on ? DD_CHECK : ""}</button>`;
+    };
+    const noneOn = (form.noF || []).includes("slot");
+    const mySt = (form.stations || [])[0] || "";
+    const gs = slotGroups().sort((a, b) => (b[0] === mySt) - (a[0] === mySt));
+    return (
+      `<button type="button" class="dd-row none${noneOn ? " on" : ""}" role="option" aria-selected="${noneOn}" data-ddnone="1"><span class="dd-l">${DD_NONE.slot}</span>${noneOn ? DD_CHECK : ""}</button>` +
+      gs.map(([st, l]) => `<p class="dd-gh">${st ? esc(st) : "放送局なし"}</p>${l.map(row).join("")}`).join("") +
+      `<p class="dd-hint">名前を入れると、なければ新しく作れます（月9・日曜劇場など）</p>`
+    );
+  };
+})();
+

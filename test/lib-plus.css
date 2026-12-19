@@ -42,3 +42,14 @@ html[data-td] .osd-pk{position:absolute;inset:0;width:100%;height:100%;margin:0;
   html[data-td].stk-on body main>.lhtop>.lhrow1{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
   html[data-td].stk-on main>.lhtop .lhd{font-size:var(--fs-l)}
 }
+
+/* ===== 試し中：設定の整理（test/settings.js） ===== */
+/* 放送局・放送枠：放送局ごとの見出し */
+html[data-td] .slgh{display:flex;align-items:baseline;gap:6px;margin:16px 4px 6px;font-size:var(--fs-base);font-weight:900}
+html[data-td] .slgh small{font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
+/* グループ：一人実況・コラボの切り替え */
+html[data-td] .setgseg{display:flex;margin:4px 0 10px}
+html[data-td] .setgseg button{flex:1}
+html[data-td] .setgseg small{margin-left:4px;font-size:var(--fs-xs);color:var(--u-sub)}
+/* 放送枠のプルダウン：放送局の見出し */
+html[data-td] .dd-gh{margin:0;padding:10px 16px 4px;font-size:var(--fs-s);font-weight:900;color:var(--u-sub);border-top:1px solid var(--u-soft)}
