@@ -938,7 +938,7 @@ const MEDIA = [
   ["movie", "映画"],
   ["ova", "OVA"],
   ["stream", "配信"],
-  ["reg", "毎週（レギュラー）"],
+  ["reg", "毎週"],
 ];
 const SONG_TYPES = ["OP", "ED", "主題歌", "挿入歌"];
 const SEASONS = ["冬", "春", "夏", "秋"];

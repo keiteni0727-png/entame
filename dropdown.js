@@ -80,7 +80,7 @@ function ddRows(k, q = "") {
     }
     const inC = sort(names.filter(n => catOf(n) === ddSerCat));
     return (
-      `<button type="button" class="dd-row dd-back" data-ddsertop="1"><span class="dd-l">‹ 大分類</span></button><p class="dd-gh">${ddSerCat ? esc(ddSerCat) : "未分類"}</p>` +
+      `<button type="button" class="dd-row dd-back" data-ddsertop="1"><span class="dd-l">‹ 大分類</span><span class="dd-bc">${ddSerCat ? esc(ddSerCat) : "未分類"}</span></button>` +
       (inC.length ? inC.map(n => row(n, `${esc(n)}<small>${n0(n)}</small>`, form.series === n)).join("") : `<p class="dd-hint">この大分類のシリーズはまだありません</p>`)
     );
   }

@@ -214,7 +214,7 @@ function formHtml() {
       ${f.k === "d" ? `<div class="field" id="fSlot"><span>放送枠</span>${ddBtn("slot")}</div>` : ""}</div>`,
     /* 配信：配信サイトは入れず、配信URLから決める（URLの欄をいつも出し、分かったサイトを下に出す） */
     mvod: `<div class="field full fchk vurl-one"><label class="field" for="f-vurl"><span>配信URL</span></label><input id="f-vurl" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(f.vurl || "")}">${nofBox("vurl")}<small class="vurl-hint">${vurlHint(f.vurl)}</small></div>`,
-    from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日<small class=\"fl-sub\">（第1話）</small>", sp: "放送日", reg: "記録を始める日" }[f.media] || "開始日<small class=\"fl-sub\">（第1話）</small>"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span></label>`,
+    from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日<small class=\"fl-sub\">（第1話）</small>", sp: "放送日", reg: "記録開始日" }[f.media] || "開始日<small class=\"fl-sub\">（第1話）</small>"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span></label>`,
     time:
       !hasAirT(f.media)
         ? ""
@@ -545,8 +545,9 @@ function startFullEdit(it) {
   erArcFold = new Map();
   erShiftOn = false;
   erSeqOn = false;
-  epEdit = { list: episodes(it).map(x => ({ ...x })) };
-  epEdit.init = JSON.stringify(epEdit.list);
+  /* 毎週の番組は放送回を日付から作るので、話数の編集は持たない */
+  epEdit = isReg(it) ? null : { list: episodes(it).map(x => ({ ...x })) };
+  if (epEdit) epEdit.init = JSON.stringify(epEdit.list);
   stMenu = false;
   refreshSheet();
   readForm();

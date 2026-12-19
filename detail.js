@@ -506,8 +506,8 @@ function setDTab(t) {
   const sh = $("#layer .sheet");
   if (!sh) return;
   let tab = DTABS.includes(t) ? t : "info";
-  /* 情報はタブの外（いつも見える）。情報タブを選んでいたら、あるタブの最初へ */
-  if (tab === "info") tab = ["ep", "mu", "sr"].find(k => sh.querySelector(`.dtabs [data-dtab="${k}"]`)) || "mu";
+  /* 情報はタブの外（いつも見える）。情報タブ・ないタブ（毎週の番組の話数など）を選んでいたら、あるタブの最初へ */
+  if (tab === "info" || !sh.querySelector(`.dtabs [data-dtab="${tab}"]`)) tab = ["ep", "mu", "sr"].find(k => sh.querySelector(`.dtabs [data-dtab="${k}"]`)) || "mu";
   DTABS.forEach(k => sh.classList.toggle("t-" + k, k === tab));
   sh.querySelectorAll(".dtabs [data-dtab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.dtab === tab)));
   /* 画面は上へ戻さない。下へ送っていてタブが上に止まっているときだけ、選んだタブの中身の頭をタブの真下にそろえる */

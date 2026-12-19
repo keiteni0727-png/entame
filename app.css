@@ -551,7 +551,10 @@ html.pkopen,html.pkopen body{overflow:hidden}
 .dd-more .dd-l{color:var(--u-acct);font-weight:900}
 /* シリーズの一覧：大分類の行（右に › で中へ）と「‹ 大分類」 */
 .dd-nx{flex:none;color:var(--u-sub)}
-.dd-back .dd-l{color:var(--u-acct);font-weight:900}
+/* 「‹ 大分類」と今の大分類の名前は1行で、一覧を送っても上に残す */
+.dd-back{position:sticky;top:0;z-index:1;background:var(--u-surface);border-top:0;box-shadow:0 1px 0 var(--u-soft)}
+.dd-back .dd-l{flex:none;color:var(--u-acct);font-weight:900}
+.dd-bc{flex:1;min-width:0;text-align:right;font-size:var(--fs-s);font-weight:900;color:var(--u-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* スマホの選ぶ一覧（U.popBox・絞り込み）：7つ以上はドックの上から出る箱（上に持ち手。下に引くと閉じる）、6つまでは欄のそばから弾んで開く小さなメニュー */
 @keyframes iosUp{from{transform:translateY(calc(100% + 120px))}}
 @keyframes iosPop{from{transform:scale(.55);opacity:0}}
@@ -2099,7 +2102,7 @@ html.th-d .dnote{background-color:var(--u-surface)}
   .dinfo-row+.dinfo-row{padding-left:14px;border-top:0;border-left:1px dashed var(--u-line)}
   .dinfo .links{padding-top:6px}
 }
-.di-time{display:inline-flex;align-items:baseline;gap:6px;font-size:var(--fs-base);font-weight:900;color:var(--u-ink)}
+.di-time{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;font-size:var(--fs-base);font-weight:900;color:var(--u-ink)}
 .di-cour{display:inline-flex;align-items:center;padding:2px 9px;border-radius:var(--r-full);background:var(--pop2);color:var(--u-warn);font-size:var(--fs-xs);font-weight:900;line-height:var(--lh-h)}
 html.th-d .di-cour{background:rgba(255,210,63,.18);color:var(--pop)}
 .di-per{display:inline-flex;align-items:baseline;gap:4px;font-size:var(--fs-base);font-weight:900;color:var(--u-ink)}
