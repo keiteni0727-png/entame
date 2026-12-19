@@ -17,15 +17,7 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
 
-/* ===== 試し中：iOS らしい見た目と動き（①ガラスのドック ②ガラスの上の帯 ③大きな見出しが縮む ④下から出るシート ⑧ばねの動き ⑩iOS のスイッチ）。動きは lib-plus.js ===== */
-/* ① ガラスのドック（濃いガラス）：下の一覧がぼやけて透ける */
-@media (max-width:899px){
-  html[data-td] .u-app .tabbar{background:color-mix(in srgb,var(--kbg) 52%,transparent);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.32),0 8px 24px rgba(0,0,0,.22)}
-  html[data-td] .u-app .dk-add{border-color:rgba(255,255,255,.55);box-shadow:0 6px 16px rgba(0,0,0,.28)}
-}
-/* ② ガラスの上の帯：上で止まったら、帯をすりガラスに（帯の外の左右・上まで塗るのは ::before） */
-html[data-td].stk-on body main>.lhtop,html[data-td].stk-on body main>.rc-top{background:transparent;box-shadow:none;clip-path:none;isolation:isolate}
-html[data-td].stk-on body main>.lhtop::before,html[data-td].stk-on body main>.rc-top::before{content:"";position:absolute;z-index:-1;top:calc(-1 * env(safe-area-inset-top,0px) - 8px);bottom:0;left:-100vw;right:-100vw;background:color-mix(in srgb,var(--u-bg) 62%,transparent);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);box-shadow:0 1px 0 color-mix(in srgb,var(--u-ink) 12%,transparent)}
+/* ===== 試し中：iOS らしい見た目と動き（③大きな見出しが縮む ④下から出るシート ⑧ばねの動き ⑩iOS のスイッチ）。動きは lib-plus.js ===== */
 /* ③ 大きな見出しが縮む（スマホ）：上で止まったら「アニメ」などの名前を小さく */
 @media (max-width:899px){
   html[data-td] .lhd{transition:font-size .25s ease}
