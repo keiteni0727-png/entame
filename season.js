@@ -7,7 +7,7 @@
 
 /* ========== ① 来クールの番組表 ========== */
 const K_WKX = "adb.v3.wkx";
-const wkx = Object.assign({ cour: "now", k: "a", day: "" }, ls.get(K_WKX) || {});
+const wkx = Object.assign({ cour: "now", k: "a", kk: "all", day: "" }, ls.get(K_WKX) || {});
 const wkxSave = () => ls.set(K_WKX, wkx);
 
 /* 来クール：今のクールの次（12月なら翌年の冬＝1〜3月）。番組表と同じく朝5時で日付を切りかえる（元日の0〜5時はまだ前の年の秋） */
@@ -83,9 +83,10 @@ function renderNextCour() {
     .map(([k, t]) => `<button type="button" data-nck="${k}" aria-pressed="${wkx.k === k}">${t}<b>${kOf(k).length}</b></button>`)
     .join("");
   /* アニメ／ドラマの切り替えは見出しの右。今週の表と曜日の位置をそろえる */
-  const head = weekHead(`<span class="aln-seg nc-seg" role="group" aria-label="種類">${seg}</span>`);
-  const l = kOf(wkx.k);
-  if (wkx.k === "d" && !alFeed.tmOn && !l.length) return head + `<p class="empty">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>`;
+  const kk = wkkOn() ? wkK() : wkx.k;
+  const head = wkkOn() ? weekHead() : weekHead(`<span class="aln-seg nc-seg" role="group" aria-label="種類">${seg}</span>`);
+  const l = kk === "all" ? all : kOf(kk);
+  if (kk === "d" && !alFeed.tmOn && !l.length) return head + `<p class="empty">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>`;
   if (!l.length) return head + `<p class="empty">来クールに始まる作品はまだありません</p>`;
   const by = d => l.filter(x => x.sl.d === d).sort(ncSort);
   const days = DOW.map((t, d) => ({ d, t, l: by(d) }));

@@ -165,8 +165,8 @@ const spDay = i => {
 };
 /* TV SP で話数を登録していない作品は、ステータスで見たかどうかを決める（放送後で視聴中なら「見た」ボタン） */
 const spUnseen = i => isSp(i) && !episodes(i).length && i.s === "視聴中" && spT(i) && spT(i) <= NOWMIN();
-function weekPool() {
-  return items.filter(i => ofKind(i) && i.s === "視聴中" && onAirNow(i));
+function weekPool(kk = wkK()) {
+  return items.filter(i => ofKind(i) && i.s === "視聴中" && onAirNow(i) && (kk === "all" || i.k === kk));
 }
 /* 日ごとにまとめる：[{k:その日0時のms or "free", day:Date, list:[作品]}]（今日から7日分はいつも。曜日なしは最後に「その他」） */
 function weekGroups() {
@@ -227,9 +227,27 @@ const WK_IC = {
   now: '<rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/>',
   next: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5m-2-2 2 2-2 2"/>',
 };
+/* 番組表・来クールの種類のプルダウン（すべてが最初）。テスト環境だけ（確認がすんだら wkkOn を外す） */
+const WK_KK = [
+  ["all", "すべて"],
+  ["a", "アニメ"],
+  ["d", "ドラマ"],
+  ["r", "バラエティ"],
+];
+const wkkOn = () => typeof TEST_DB !== "undefined";
+const wkK = () => (wkkOn() && WK_KK.some(x => x[0] === wkx.kk) ? wkx.kk : "all");
+const wkkLab = () => WK_KK.find(x => x[0] === wkK())[1];
+/* 選べる種類ごとの件数（来クールを読み込む前は出さない） */
+const wkkCount = k => {
+  if (wkx.cour !== "next") return weekPool(k).length;
+  const l = ncList();
+  return l ? l.filter(x => k === "all" || x.k === k).length : null;
+};
 /* r：見出しの右に置くもの（来クールのアニメ／ドラマの切り替え） */
 const weekHead = (r = "") => {
   const c = wkx.cour === "next" ? "next" : "now";
+  if (wkkOn())
+    return `<div class="lhrow solo wkkrow${c === "next" ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_LAB[c]}</span>${GP_CV}</button><span class="lhr"><button type="button" class="wkk${wkK() === "all" ? "" : " on"}" data-wkk="1" aria-haspopup="menu" aria-expanded="false" aria-label="種類：${wkkLab()}">${wkkLab()}${GP_CV}</button></span>${topGear()}</div>`;
   return `<div class="lhrow solo${r ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_LAB[c]}</span>${GP_CV}</button>${topGear()}${r ? `<span class="lhr">${r}</span>` : ""}</div>`;
 };
 /* 番組表：今日から7日分の表（PC・iPad は7列、スマホは3日ずつ）。
@@ -349,6 +367,7 @@ function renderWeek() {
   /* 見出し（今週の番組表。押すと来クールに切り替え）の下に表 */
   const head = weekHead();
   if (!g.some(x => x.list.length)) {
+    if (wkK() !== "all") return head + `<p class="empty">放送中の視聴中の${wkkLab()}はありません</p>`;
     return head + `<p class="empty">放送中の視聴中の作品はありません。アニメ・ドラマのライブラリで作品を開き「視聴中」にすると、放送期間中はここに曜日ごとに並びます。</p>`;
   }
   return head + weekTable(g, liveIds, nxId, nowMs);

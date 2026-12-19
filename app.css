@@ -2,6 +2,12 @@
 .nc-seg button{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 14px;font-size:var(--fs-m)}
 .nc-seg button b{font:900 var(--fs-m)/var(--lh-1) var(--u-f);color:var(--u-accent)}
 .nc-seg [aria-pressed="true"] b{color:var(--onpop)}
+/* 番組表・来クールの種類のプルダウン（見出しの右。選んでいるときは塗り）。テスト環境だけ：スマホも見出しと同じ行に置く */
+.wkk{position:relative;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 10px 0 14px;border:2px solid var(--k);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);font:900 var(--fs-m)/var(--lh-1) var(--u-f);white-space:nowrap;cursor:pointer}
+.wkk .lhcv{width:16px;height:16px;transition:transform .15s}
+.wkk[aria-expanded="true"] .lhcv{transform:rotate(180deg)}
+.wkk.on{background:var(--pop);color:var(--onpop)}
+#wkhd.wkkrow>.lhr{order:0;flex-basis:auto;margin-left:auto}
 /* スマホ：見出し「来クールの番組表」と1行に収める */
 @media (max-width:420px){
   html body #wkhd .nc-seg{gap:4px}

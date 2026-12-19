@@ -968,17 +968,25 @@ function gpRender() {
     box.id = "gpBox";
     document.body.appendChild(box);
   }
-  document.querySelectorAll("[data-gpick]").forEach(b => b.setAttribute("aria-expanded", String(!!gpk)));
+  document.querySelectorAll("[data-gpick]").forEach(b => b.setAttribute("aria-expanded", String(!!gpk && gpk.g !== "wk")));
+  document.querySelectorAll("[data-wkk]").forEach(b => b.setAttribute("aria-expanded", String(!!gpk && gpk.g === "wk")));
   if (!gpk) return (box.innerHTML = "");
   const row = m =>
     `<button type="button" class="gprow${state.mode === m ? " on" : ""}" role="menuitemradio" aria-checked="${state.mode === m}" data-gpm="${m}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${GP_IC[m]}</svg><span class="gpn">${MODE_NAME[m]}</span><b class="gpc">${modeCount(m).toLocaleString()}</b>${state.mode === m ? GP_CK : '<i class="gpck"></i>'}</button>`;
   /* 番組表：今週・来クール */
   const wrow = v =>
-    `<button type="button" class="gprow${wkx.cour === v ? " on" : ""}" role="menuitemradio" aria-checked="${wkx.cour === v}" data-gpw="${v}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[v]}</svg><span class="gpn">${v === "now" ? "今週" : "来クール"}</span><b class="gpc">${(n => (n == null ? "" : n.toLocaleString()))(v === "now" ? weekPool().length : ncList() && ncList().length)}</b>${wkx.cour === v ? GP_CK : '<i class="gpck"></i>'}</button>`;
-  const inner = gpk.g === "w" ? ["now", "next"].map(wrow).join("") : `${["a", "d", "m", "s", "yt"].map(row).join("")}<div class="gp-sep"></div>${["sr", "rc"].map(row).join("")}`;
-  box.innerHTML = `<div class="gp-bg" data-gpclose="1"></div><div class="gp" role="menu" aria-label="${NAV_NAME[gpk.g]}"><p class="gp-h">${NAV_NAME[gpk.g]}</p>${inner}</div>`;
+    `<button type="button" class="gprow${wkx.cour === v ? " on" : ""}" role="menuitemradio" aria-checked="${wkx.cour === v}" data-gpw="${v}"><svg class="gpic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[v]}</svg><span class="gpn">${v === "now" ? "今週" : "来クール"}</span><b class="gpc">${(n => (n == null ? "" : n.toLocaleString()))(v === "now" ? weekPool("all").length : ncList() && ncList().length)}</b>${wkx.cour === v ? GP_CK : '<i class="gpck"></i>'}</button>`;
+  /* 番組表・来クールの種類 */
+  const krow = ([v, t]) => {
+    const on = wkK() === v,
+      n = wkkCount(v);
+    return `<button type="button" class="gprow${on ? " on" : ""}" role="menuitemradio" aria-checked="${on}" data-gpk="${v}"><span class="gpn">${t}</span><b class="gpc">${n == null ? "" : n.toLocaleString()}</b>${on ? GP_CK : '<i class="gpck"></i>'}</button>`;
+  };
+  const inner = gpk.g === "wk" ? WK_KK.map(krow).join("") : gpk.g === "w" ? ["now", "next"].map(wrow).join("") : `${["a", "d", "m", "s", "yt"].map(row).join("")}<div class="gp-sep"></div>${["sr", "rc"].map(row).join("")}`;
+  const gh = gpk.g === "wk" ? "種類" : NAV_NAME[gpk.g];
+  box.innerHTML = `<div class="gp-bg" data-gpclose="1"></div><div class="gp" role="menu" aria-label="${gh}"><p class="gp-h">${gh}</p>${inner}</div>`;
   const gp = box.querySelector(".gp");
-  const anc = gpk.from === "head" ? document.querySelector("#main .lhd") : document.querySelector(`${IS_PC() ? "#sb" : "#bnav"} [data-nav="${gpk.g}"]`);
+  const anc = gpk.from === "kind" ? document.querySelector("#main [data-wkk]") : gpk.from === "head" ? document.querySelector("#main .lhd") : document.querySelector(`${IS_PC() ? "#sb" : "#bnav"} [data-nav="${gpk.g}"]`);
   if (!anc) return;
   const r = anc.getBoundingClientRect();
   gp.classList.toggle("up", gpk.from === "nav" && !IS_PC());
@@ -990,7 +998,8 @@ function gpRender() {
     gp.style.left = clampX(r.left + r.width / 2 - gp.offsetWidth / 2, gp.offsetWidth, 12) + "px";
     gp.style.top = nav.top - gp.offsetHeight - 26 + "px";
   } else {
-    gp.style.left = clampX(r.left, gp.offsetWidth, 12) + "px";
+    /* 種類のプルダウンは右寄せ（ボタンが見出しの右にあるため） */
+    gp.style.left = clampX(gpk.from === "kind" ? r.right - gp.offsetWidth : r.left, gp.offsetWidth, 12) + "px";
     gp.style.top = r.bottom + 6 + "px";
   }
   (gp.querySelector(".gprow.on") || gp.querySelector(".gprow")).focus({ preventScroll: true });
@@ -1005,11 +1014,11 @@ const gpClose = () => {
   gpRender();
 };
 addEventListener("resize", () => gpk && gpRender());
-addEventListener("scroll", () => gpk && gpk.from === "head" && gpClose(), { passive: true });
+addEventListener("scroll", () => gpk && gpk.from !== "nav" && gpClose(), { passive: true });
 document.addEventListener(
   "click",
   e => {
-    const t = e.target.closest && e.target.closest('[data-nav="w"],[data-nav="lib"],[data-gpick],[data-gpm],[data-gpw],[data-gpclose]');
+    const t = e.target.closest && e.target.closest('[data-nav="w"],[data-nav="lib"],[data-gpick],[data-gpm],[data-gpw],[data-wkk],[data-gpk],[data-gpclose]');
     if (!t) return;
     e.stopPropagation();
     e.preventDefault();
@@ -1031,6 +1040,14 @@ document.addEventListener(
       wkxSave();
       return go();
     }
+    if (d.gpk) {
+      gpClose();
+      if (wkK() === d.gpk) return;
+      wkx.kk = d.gpk;
+      wkxSave();
+      return render();
+    }
+    if (d.wkk) return gpk ? gpClose() : gpOpen("kind", "wk");
     if (d.gpick) return gpk ? gpClose() : gpOpen("head");
     /* メニューの「番組表」「ライブラリ」：ほかの画面からなら前に見ていたもの（ジャンル・今週／来クール）を開くだけ。もう一度押すと選ぶメニュー */
     if (gpk) return gpClose();
