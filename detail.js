@@ -109,9 +109,9 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
     const tLab = md === "stream" ? "配信日時" : "放送日時";
     const dowS = it.dow >= 0 ? `毎週 ${DOW[it.dow]}曜` : "";
     const big = it.time ? `<span class="di-time">${dowS ? `<span>${dowS}</span>` : ""}<b class="inum">${esc(it.time)}</b></span>` : "";
-    const t = big || (nofHas(it, "time") ? `<span class="nosong">なし</span>` : `<span class="tk-chip miss">未設定</span>`);
     const m2 = mk("r:時間", TIMEK);
-    addRow(tLab, `${t}${m2}`, "time");
+    /* 「なし」にした項目は行ごと出さない */
+    if (big || !nofHas(it, "time") || m2) addRow(tLab, `${big || (nofHas(it, "time") ? "" : `<span class="tk-chip miss">未設定</span>`)}${m2}`, "time");
   }
 
   /* 2. 放送期間（シンプルな文字表示のみ・放送中バッジなし） */
@@ -132,7 +132,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   /* 3. 放送局（TV / TV SP）・ドラマの放送枠 */
   const listVal = (l, html, nofKey, lab, ks) =>
     l.length ? html() : nofHas(it, nofKey) ? `<span class="nosong">なし</span>` : tkMiss("未設定", "r:" + lab, ks);
-  if (md !== "stream" && hasSt(md)) {
+  if (md !== "stream" && hasSt(md) && !(!m.stations.length && nofHas(it, "st") && !(it.k === "d" && it.slot))) {
     const stHtml = listVal(
       m.stations,
       () => m.stations.map(x => `<span class="di-stchip">${logoImg(x)}${esc(x)}</span>`).join("") + mk("r:放送局", ["放送局"]),

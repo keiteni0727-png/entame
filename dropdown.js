@@ -5,6 +5,8 @@
 const DD_NOF = { st: "st", plat: "plat", vods: "vods", ser: "ser", slot: "slot" };
 const DD_TITLE = { cour: "ほかのクール", media: "放送形態", st: "放送局", plat: "配信サイト", vods: "配信サイト", ser: "シリーズ", slot: "放送枠" };
 const DD_NONE = { st: "なし（放送局なし）", plat: "なし（配信なし）", vods: "なし（配信なし）", ser: "単発（シリーズなし）", slot: "なし（放送枠なし）" };
+/* 大分類の行の右の印（押すと中へ） */
+const DD_NEXT = `<svg class="dd-nx" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
 const DD_CHEV = `<svg class="fdd-cv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 const DD_CHECK = U.IC.check;
 let ddOpen = null; // 開いているプルダウン（media・st・plat・vods・ser）
@@ -56,11 +58,30 @@ function ddRows(k, q = "") {
       return row(n, `${esc(n)}<small>${n0(n)}</small>${cat ? `<em class="dd-cat">${esc(cat)}</em>` : ""}`, form.series === n);
     };
     const exact = names.some(n => norm(n) === nq);
+    if (nq)
+      return (
+        [...mine, ...other].slice(0, 60).map(r).join("") +
+        (!exact ? `<button type="button" class="dd-row add" data-ddsernew="${esc(q.trim())}"><span class="dd-l">＋「${esc(q.trim())}」を新しく作る</span></button>` : "")
+      );
+    /* 探していないときは 大分類 → 中のシリーズ（設定の大分類の並び、最後に未分類） */
+    const cats = M("seriesCats");
+    const catOf = n => (cats.includes(serCatOf(n)) ? serCatOf(n) : "");
+    if (ddSerCat == null) {
+      const curC = form.series ? catOf(form.series) : null;
+      return (
+        none((form.noF || []).includes("ser")) +
+        [...cats, ""]
+          .map(c => [c, names.filter(n => catOf(n) === c).length])
+          .filter(([c, n]) => n || c)
+          .map(([c, n]) => `<button type="button" class="dd-row dd-go${curC === c ? " on" : ""}" role="option" aria-selected="${curC === c}" data-ddsercat="${esc(c)}"><span class="dd-l">${c ? esc(c) : "未分類"}<small>${n}</small></span>${DD_NEXT}</button>`)
+          .join("") +
+        `<p class="dd-hint">名前を入れると、すべてから探せます。なければ新しく作れます</p>`
+      );
+    }
+    const inC = sort(names.filter(n => catOf(n) === ddSerCat));
     return (
-      (nq ? "" : none((form.noF || []).includes("ser"))) +
-      [...mine, ...other].slice(0, 60).map(r).join("") +
-      (nq && !exact ? `<button type="button" class="dd-row add" data-ddsernew="${esc(q.trim())}"><span class="dd-l">＋「${esc(q.trim())}」を新しく作る</span></button>` : "") +
-      (!nq ? `<p class="dd-hint">名前を入れると、なければ新しく作れます</p>` : "")
+      `<button type="button" class="dd-row dd-back" data-ddsertop="1"><span class="dd-l">‹ 大分類</span></button><p class="dd-gh">${ddSerCat ? esc(ddSerCat) : "未分類"}</p>` +
+      (inC.length ? inC.map(n => row(n, `${esc(n)}<small>${n0(n)}</small>`, form.series === n)).join("") : `<p class="dd-hint">この大分類のシリーズはまだありません</p>`)
     );
   }
   /* 放送枠（ドラマだけ）：放送局ごとの見出しで、選んだ放送局の枠だけ（選んでいる枠はほかの局でも残す）。下の「ほかの放送局の枠も出す」で全部。
@@ -93,10 +114,12 @@ function ddRows(k, q = "") {
 const ddTitle = k => DD_TITLE[k];
 const ddBtnOf = k => document.querySelector(`[data-fdd="${k}"]`);
 let ddSlotAll = false; // 放送枠の一覧：ほかの放送局の枠も出しているか（開くたびに戻す）
+let ddSerCat = null; // シリーズの一覧：開いている大分類（null＝大分類の一覧、""＝未分類）。開くときは選んでいるシリーズの大分類
 function openDD(k, btn) {
   closeDD();
   ddOpen = k;
   ddSlotAll = false;
+  ddSerCat = k === "ser" && form.series ? (M("seriesCats").includes(serCatOf(form.series)) ? serCatOf(form.series) : "") : null;
   btn.setAttribute("aria-expanded", "true");
   const sheet = U.sheetMode();
   const q = k === "ser" || k === "slot" ? `<label class="dd-q"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ddq" type="search" autocomplete="off" placeholder="${k === "ser" ? "シリーズ名" : "放送枠"}で探す・新しく作る" aria-label="${ddTitle(k)}を探す"></label>` : "";
@@ -159,6 +182,12 @@ function onDDClick(e) {
   const p = e.target.closest("[data-ddpick]");
   if (p) ddPick(p.dataset.ddpick, false);
   else if (e.target.closest("[data-ddnone]")) ddPick("", true);
+  else if (e.target.closest("[data-ddsercat],[data-ddsertop]")) {
+    const c = e.target.closest("[data-ddsercat]");
+    ddSerCat = c ? c.dataset.ddsercat : null;
+    $("#ddList").innerHTML = ddRows("ser");
+    $("#ddList").scrollTop = 0;
+  }
   else if (e.target.closest("[data-ddslotall]")) {
     ddSlotAll = !ddSlotAll;
     $("#ddList").innerHTML = ddRows("slot");

@@ -546,9 +546,12 @@ html.pkopen,html.pkopen body{overflow:hidden}
 .dd-l{flex:1;min-width:0;overflow-wrap:anywhere}
 .dd-l small{font-family:var(--u-f);font-size:var(--fs-xs);color:var(--u-sub);margin-left:6px;font-weight:400;font-variant-numeric:tabular-nums}
 .dd-hint{margin:0;padding:12px 16px;font-size:var(--fs-s);color:var(--u-sub);border-top:1px solid var(--u-soft)}
-/* 放送枠の一覧：放送局の見出しと「ほかの放送局の枠も出す」 */
+/* 放送枠・シリーズの一覧：見出しと「ほかの放送局の枠も出す」 */
 .dd-gh{margin:0;padding:10px 16px 4px;font-size:var(--fs-s);font-weight:900;color:var(--u-sub);border-top:1px solid var(--u-soft)}
 .dd-more .dd-l{color:var(--u-acct);font-weight:900}
+/* シリーズの一覧：大分類の行（右に › で中へ）と「‹ 大分類」 */
+.dd-nx{flex:none;color:var(--u-sub)}
+.dd-back .dd-l{color:var(--u-acct);font-weight:900}
 /* スマホの選ぶ一覧（U.popBox・絞り込み）：7つ以上はドックの上から出る箱（上に持ち手。下に引くと閉じる）、6つまでは欄のそばから弾んで開く小さなメニュー */
 @keyframes iosUp{from{transform:translateY(calc(100% + 120px))}}
 @keyframes iosPop{from{transform:scale(.55);opacity:0}}
