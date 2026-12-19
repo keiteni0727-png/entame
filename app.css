@@ -72,7 +72,7 @@ html.stk-on body main>.lhtop,html.stk-on body main>.rc-top{box-shadow:0 0 0 100v
 /* スマホのライブラリなどは名前・件数の行だけ止める（タブなどはスクロールで流れる） */
 @media (max-width:899px){
   html body main>.lhtop{display:contents}
-  html body main>.lhtop>.lhrow1{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax);padding-block:6px;margin-top:2px}
+  html body main>.lhtop>.lhrow1{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax);padding-block:6px;margin-top:-6px}
   html.stk-on body main>.lhtop>.lhrow1{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
 }
 /* グループの見出しは固定した部分の真下に止める */
@@ -1196,7 +1196,7 @@ button.setrow:hover{background:var(--u-soft)}
 .setcv{flex:none;color:var(--u-sub)}
 .setrow.danger,.setrow.danger .seti{color:var(--u-danger)}
 .setthm3{margin-left:auto}
-.whd.sethd{gap:6px}
+.whd.sethd{gap:6px;margin-bottom:8px}
 .setback{margin-left:-8px}
 /* 設定の画面：番組表・ライブラリと同じ1つの画面。見出しは .whd（画面の見出し） */
 .setpage .mlist{max-height:none}
@@ -1214,6 +1214,8 @@ button.setrow:hover{background:var(--u-soft)}
 .slgh>span:not(.mgrip),.slgh>.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slgh small{font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
 .slg.ed .slgh{cursor:default;padding:0 6px;gap:4px}
+/* 編集中の開閉の印：ふだんの見出しと同じ印（色・大きさ）のまま、押せる幅だけ広げる */
+.slgf{flex:none;display:grid;place-items:center;width:28px;height:32px;padding:0;border:0;background:none;cursor:pointer}
 .slg.ed .slgh .mname{font-weight:900;text-align:left}
 .slg.ed .slgh .mren{flex:1;min-width:0}
 .slg.open .slgh{border-radius:var(--r-l) var(--r-l) 0 0}
@@ -1812,10 +1814,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* 上のラベル（ジャンル・放送形態・視聴ステータス）：細い枠 */
 .dmeta .kind,.dmeta .dmt{border:1px solid var(--k2)}
 .dmeta .pill.dst,.dmeta button.dmt{border:2px solid var(--k2)}
-/* iPad・PC：前の大きな見出し（「アニメ 16」）と同じくらいの大きさ。選んでいるタブの名前は見出しの書体 */
-@media (min-width:900px){
-  .whd{align-items:flex-end}
-}
 /* --- 番組表：上の見出し。スマホは「今夜の番組表」1行だけ（中身をすぐ見せる）。新作チェックの札は同じ行の右端。PCは小さな TONIGHT ＋大きな見出し --- */
 .whd-t{flex:1 1 auto;min-width:0}
 .whd h1{display:flex;align-items:center;min-height:var(--h-l);margin:0;font-family:var(--u-f);font-weight:900;font-size:var(--fs-2xl);line-height:var(--lh-h);white-space:nowrap}

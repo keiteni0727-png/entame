@@ -90,7 +90,7 @@ function groupHtml(gk, k, lab, n, unit, body, def, force, cls, dc = n) {
   if (!setEdit || !k) return setGroup(fk, def, lab, n, unit, body, force, cls);
   const open = force || setOpen(fk, def);
   const nm = setRen === k && setRenK === gk ? renIn(k) : `<button type="button" class="mname ed" data-mrename="${esc(k)}"${mkA(gk)} aria-label="${esc(k)}の名前を変更">${esc(k)}</button>`;
-  return `<div class="slg ed${open ? " open" : ""}" data-sortrow data-gi="${M(gk).indexOf(k)}" data-gk="${gk}"><div class="slgh">${GRIP("grp")}<button type="button" class="u-btn icon sm txt slgf" data-setfold="${esc(fk)}" data-def="${def ? 1 : 0}" aria-expanded="${open}" aria-label="開閉">${FOLD_IC}</button>${nm}<small>${n}${unit}</small>${delBtn(k, dc, gk)}</div>${open ? `<div class="${cls}">${body}</div>` : ""}</div>`;
+  return `<div class="slg ed${open ? " open" : ""}" data-sortrow data-gi="${M(gk).indexOf(k)}" data-gk="${gk}"><div class="slgh">${GRIP("grp")}<button type="button" class="slgf" data-setfold="${esc(fk)}" data-def="${def ? 1 : 0}" aria-expanded="${open}" aria-label="開閉">${FOLD_IC}</button>${nm}<small>${n}${unit}</small>${delBtn(k, dc, gk)}</div>${open ? `<div class="${cls}">${body}</div>` : ""}</div>`;
 }
 /* 上の欄：探す・追加を1つに。名前が一致しなければ「＋ 追加」（a＝項目、g＝まとまり） */
 function qaddHtml(ph, a, g, tail = "") {
@@ -203,7 +203,7 @@ function settingsHtml() {
   const th = U.theme();
   if (setPage) {
     const isM = MKEYS.some(([k]) => k === setPage) || setPage === "grp";
-    const head = `<div class="whd sethd"><button type="button" class="u-btn icon txt setback" data-setpg="${SET_BACK[setPage] || ""}" aria-label="戻る"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><div class="whd-t"><h1>${esc(SET_TITLE[setPage] || "設定")}</h1></div>${isM ? `<button type="button" class="u-btn sm setedit${setEdit ? " pri" : ""}" data-setedit="1">${setEdit ? "完了" : "編集"}</button>` : ""}</div>`;
+    const head = `<div class="whd sethd"><button type="button" class="u-btn icon txt setback" data-setpg="${SET_BACK[setPage] || ""}" aria-label="戻る"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><div class="whd-t"><h1>${esc(SET_TITLE[setPage] || "設定")}</h1></div>${isM ? `<button type="button" class="u-btn setedit${setEdit ? " pri" : ""}" data-setedit="1">${setEdit ? "完了" : "編集"}</button>` : ""}</div>`;
     if (setPage === "bk") return head + backupHtml() + backupImgHtml();
     if (setPage === "trash") return head + trashHtml();
     if (setPage === "usage") return head + `<div class="setgrp">${usageRows()}</div>`;
