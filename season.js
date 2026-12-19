@@ -7,7 +7,7 @@
 
 /* ========== ① 来クールの番組表 ========== */
 const K_WKX = "adb.v3.wkx";
-const wkx = Object.assign({ cour: "now", k: "a", kk: "all", day: "" }, ls.get(K_WKX) || {});
+const wkx = Object.assign({ cour: "now", kk: "all", day: "" }, ls.get(K_WKX) || {});
 const wkxSave = () => ls.set(K_WKX, wkx);
 
 /* 来クール：今のクールの次（12月なら翌年の冬＝1〜3月）。番組表と同じく朝5時で日付を切りかえる（元日の0〜5時はまだ前の年の秋） */
@@ -76,15 +76,9 @@ function renderNextCour() {
   const all = ncList();
   if (!all) return weekHead() + (alFailing() ? alFailHtml() : `<p class="empty">AniListから来クールの番組を読み込み中…</p>`);
   const kOf = k => all.filter(x => x.k === k);
-  const seg = [
-    ["a", "アニメ"],
-    ["d", "ドラマ"],
-  ]
-    .map(([k, t]) => `<button type="button" data-nck="${k}" aria-pressed="${wkx.k === k}">${t}<b>${kOf(k).length}</b></button>`)
-    .join("");
-  /* アニメ／ドラマの切り替えは見出しの右。今週の表と曜日の位置をそろえる */
-  const kk = wkkOn() ? wkK() : wkx.k;
-  const head = wkkOn() ? weekHead() : weekHead(`<span class="aln-seg nc-seg" role="group" aria-label="種類">${seg}</span>`);
+  /* 種類は見出しの右のプルダウン（今週と同じ） */
+  const kk = wkK();
+  const head = weekHead();
   const l = kk === "all" ? all : kOf(kk);
   if (kk === "d" && !alFeed.tmOn && !l.length) return head + `<p class="empty">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>`;
   if (!l.length) return head + `<p class="empty">来クールに始まる作品はまだありません</p>`;
@@ -109,16 +103,10 @@ function ncHide(id, on) {
   render();
 }
 function ncClick(e) {
-  const t = e.target.closest && e.target.closest("[data-nck],[data-nc]");
+  const t = e.target.closest && e.target.closest("[data-nc]");
   if (t && t.dataset.nc === "info" && e.target.closest("a")) return false;
   if (!t) return false;
   const d = t.dataset;
-  if (d.nck) {
-    wkx.k = d.nck;
-    wkxSave();
-    render();
-    return true;
-  }
   const row = t.closest("[data-alid]");
   const id = row.dataset.alid,
     k = row.dataset.alk;

@@ -1,18 +1,9 @@
 /* ========== ① 来クールの番組表 ========== */
-.nc-seg button{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 14px;font-size:var(--fs-m)}
-.nc-seg button b{font:900 var(--fs-m)/var(--lh-1) var(--u-f);color:var(--u-accent)}
-.nc-seg [aria-pressed="true"] b{color:var(--onpop)}
-/* 番組表・来クールの種類のプルダウン（見出しの右。選んでいるときは塗り）。テスト環境だけ：スマホも見出しと同じ行に置く */
+/* 番組表・来クールの種類のプルダウン（見出しの右。選んでいるときは塗り） */
 .wkk{position:relative;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 10px 0 14px;border:2px solid var(--k);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);font:900 var(--fs-m)/var(--lh-1) var(--u-f);white-space:nowrap;cursor:pointer}
 .wkk .lhcv{width:16px;height:16px;transition:transform .15s}
 .wkk[aria-expanded="true"] .lhcv{transform:rotate(180deg)}
 .wkk.on{background:var(--pop);color:var(--onpop)}
-#wkhd.wkkrow>.lhr{order:0;flex-basis:auto;margin-left:auto}
-/* スマホ：見出し「来クールの番組表」と1行に収める */
-@media (max-width:420px){
-  html body #wkhd .nc-seg{gap:4px}
-  html body #wkhd .nc-seg button{padding:0 8px}
-}
 /* 月〜日と曜日未定の8列（今週の表と同じ形）。カードはライブラリのグリッドと同じ形（画像の下のほうに開始日・時刻とタイトル、左上に新作・続編の札、右上に登録済） */
 .nc-pc{margin-top:16px}
 .nc-pc .k7g{grid-template-columns:repeat(8,minmax(0,1fr));gap:16px 8px}
@@ -2283,13 +2274,13 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .dhx:not(.yhx) .dhrow{display:block}
 /* ジャンルを選ぶメニュー：アニメ〜YouTube と シリーズ・おすすめ の間の線 */
 .gp-sep{height:2px;margin:6px 8px;background:var(--u-line)}
-/* スマホ：見出しの行の右端の設定（PCは左のレールの下）。見出しの右に置いていたもの（来クールの切り替え・おすすめの切り替え）は2段目へ */
+/* スマホ：見出しの行の右端の設定（PCは左のレールの下）。おすすめの見出しの右に置いていた切り替えは2段目へ */
 .tgear{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -8px 0 auto;padding:0;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);cursor:pointer}
 .lhr+.tgear{margin-left:2px}
 .tgear svg{width:24px;height:24px}
 .tgear[aria-current="page"]{color:var(--u-accent)}
 @media (max-width:899px){
-  #wkhd,.rc-top{flex-wrap:wrap;row-gap:8px}
-  #wkhd>.lhr,.rc-top>.rc-mode{order:1;flex-basis:100%;margin-left:0}
+  .rc-top{flex-wrap:wrap;row-gap:8px}
+  .rc-top>.rc-mode{order:1;flex-basis:100%;margin-left:0}
   .vtabs>.lhr{margin-left:6px}
 }
