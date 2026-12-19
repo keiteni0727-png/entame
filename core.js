@@ -2017,14 +2017,14 @@ const MISS_CHECKS = [
   /* 話数の抜け（1・2・4話…）・重複（同じ話数が2つ）。数字の話数だけ見る（5.5話などは抜けに数えない） */
   { g: "話数", k: "話数の抜け", test: c => c.gd.gap.size > 0 },
   { g: "話数", k: "話数の重複", test: c => c.gd.dup.size > 0 },
-  { g: "基本情報", k: ["開始日", "公開日", "発売日", "放送日"], j: "f-from", test: c => !c.i.from && ({ movie: "公開日", ova: "発売日", sp: "放送日" }[c.md] || "開始日") },
+  { g: "基本情報", k: ["開始日", "公開日", "発売日", "放送日", "記録開始日"], j: "f-from", test: c => !c.i.from && ({ movie: "公開日", ova: "発売日", sp: "放送日", reg: "記録開始日" }[c.md] || "開始日") },
   { g: "基本情報", k: ["放送時間", "配信時間"], j: "f-time", n: "time", test: c => hasAirT(c.md) && !(c.i.time || "").trim() && (c.md === "stream" ? "配信時間" : "放送時間") },
   { g: "基本情報", k: "放送局", j: "fMedia", n: "st", test: c => hasSt(c.md) && !c.m.stations.length },
   { g: "基本情報", k: "放送クール", j: "coursBox", n: "cours", test: c => hasCour(c.i.media) && !coursOf(c.i).length },
   /* クールと開始日が合わない（最初のクールが開始日の季節と違う。9月末スタートの秋アニメなどは2週間までずれてよい） */
   { g: "ずれ", k: "クールのずれ", j: "coursBox", test: c => hasCour(c.i.media) && c.i.from && courMismatch(c.i) },
   /* 曲が1曲もなく「なし」にもしていないときだけ（OP・ED・主題歌まとめて1項目） */
-  { g: "曲", k: "OP・ED・主題歌", j: "sgList", ns: 1, test: c => !c.sl.some(x => (x.s || "").trim()) && !(c.i.noSongs || []).length },
+  { g: "曲", k: "OP・ED・主題歌", j: "sgList", ns: 1, test: c => c.md !== "reg" && !c.sl.some(x => (x.s || "").trim()) && !(c.i.noSongs || []).length },
   /* 曲名・アーティストのどちらかだけ入っている曲（編集画面の2つの入力欄と同じ中身で判定） */
   { g: "曲", k: "アーティスト", j: "sgList", test: c => c.ta.some(x => x.st && !x.ar) },
   { g: "曲", k: "曲名", j: "sgList", test: c => c.ta.some(x => !x.st && x.ar) },

@@ -278,9 +278,9 @@ function formHtml() {
     const epCnt = epEdit ? epEdit.list.length : 0;
     return `<form id="titleF"${upcoming(f) ? ' class="fup"' : ""} novalidate>${head}
     <div class="dinfo dp-info">${info}</div>
-    <div class="dnote-wrap">
+    ${f.media === "reg" ? "" : `<div class="dnote-wrap">
       <div class="dtabs dnote-tabs" role="tablist">
-        ${f.media === "reg" ? "" : `<button type="button" role="tab" data-dtab="ep">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>`}
+        <button type="button" role="tab" data-dtab="ep">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>
         <button type="button" role="tab" data-dtab="mu">主題歌${ta.length ? ` <small>${ta.length}</small>` : ""}${MS.songs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
         <button type="button" role="tab" data-dtab="sr">シリーズ${f.series ? ` <small>✓</small>` : (f.noF || []).includes("ser") ? ` <small>単発</small>` : ""}</button>
       </div>
@@ -289,7 +289,7 @@ function formHtml() {
         <div class="dpane dp-mu">${mu}</div>
         <div class="dpane dp-sr"><div class="fsec ftbl"><div class="fgrid">${P.series}</div></div></div>
       </div>
-    </div>
+    </div>`}
     <div class="fdel"><button type="button" class="fdel-b" id="delItem">この作品を削除</button><small>30日間はゴミ箱から戻せます</small></div>
     </form>`;
   }
@@ -298,7 +298,9 @@ function formHtml() {
     <form id="titleF"${(c => (c.length ? ` class="${c.join(" ")}"` : ""))([upcoming(f) && "fup", !f.id && "fnew"].filter(Boolean))} novalidate>
     ${head}
     ${(() => {
-      const ftab = f.tab || "info";
+      /* 毎週の番組は作品情報だけ（話数・主題歌・シリーズは持たない） */
+      const reg = f.media === "reg";
+      const ftab = reg ? "info" : f.tab || "info";
       const songCnt = ta.length;
       const epCnt = (f.eps || []).length;
       const fPane =
@@ -310,12 +312,12 @@ function formHtml() {
               ? `<div class="fsec ftbl"><div class="fgrid">${P.series}</div></div>`
               : infoTiles(P, f);
       return `<div class="dnote-wrap fnote-wrap">
-        <div class="dtabs dnote-tabs fnote-tabs" role="tablist">
+        ${reg ? "" : `<div class="dtabs dnote-tabs fnote-tabs" role="tablist">
           <button type="button" role="tab" data-ftab="info" aria-selected="${ftab === "info"}">作品情報</button>
-          ${f.media === "reg" ? "" : `<button type="button" role="tab" data-ftab="ep" aria-selected="${ftab === "ep"}">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>`}
+          <button type="button" role="tab" data-ftab="ep" aria-selected="${ftab === "ep"}">話数${epCnt ? ` <small>${epCnt}</small>` : ""}</button>
           <button type="button" role="tab" data-ftab="mu" aria-selected="${ftab === "mu"}">主題歌${songCnt ? ` <small>${songCnt}</small>` : ""}${MS.songs && f.id ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
           <button type="button" role="tab" data-ftab="sr" aria-selected="${ftab === "sr"}">シリーズ${f.series ? ` <small>✓</small>` : (f.noF || []).includes("ser") ? ` <small>単発</small>` : ""}</button>
-        </div>
+        </div>`}
         <div class="dnote fnote">${fPane}</div>
       </div>`;
     })()}

@@ -117,7 +117,8 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   /* 2. 放送期間（シンプルな文字表示のみ・放送中バッジなし） */
   const perLab = mv ? "公開日" : md === "sp" ? "放送日" : md === "ova" ? "発売日" : md === "stream" ? "配信期間" : md === "reg" ? "記録開始" : "放送期間";
   const dd = x => x.replace(/（.）/, "").trim();
-  {
+  /* 毎週の番組は放送回の一覧があるので、記録を始めた日は出さない */
+  if (md !== "reg") {
     const sp = md === "sp";
     const pm = mk("r:期間", ["開始日", "公開日", "発売日", "放送日", ...(sp ? ["放送時間"] : [])]);
     /* TV SP：放送日の横に放送時間（1回だけの放送なので曜日はなし） */
@@ -153,8 +154,8 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
 
   /* 配信サイトの行は出さない（配信URLから決まる。上の「〇〇で見る」ボタンだけにする） */
 
-  /* 5. シリーズ（アニメは専用タブにあるため、アニメ以外のみ表示） */
-  if (it.k !== "a") {
+  /* 5. シリーズ（アニメは専用タブにあるため、アニメ以外のみ表示。毎週の番組は持たない） */
+  if (it.k !== "a" && md !== "reg") {
     const serHtml = it.series
       ? `<button type="button" class="tk-chip tk-go" data-series="${esc(it.series)}">${esc(it.series)} ›</button>`
       : nofHas(it, "ser")
@@ -174,7 +175,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   /* 見出し行：大きなジャンル名＋放送形態の枠、右端にクール */
   const mlab = mediaLabOf(it);
   const kName = KIND_LAB[it.k] || "ドラマ";
-  const cat = `<span class="dcat"><b class="dcat-k">${esc(kName)}</b>${mlab ? `<span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>${!ns && cour ? `<span class="di-cour">${esc(cour)}</span>` : ""}`;
+  const cat = `<span class="dcat"><b class="dcat-k">${esc(kName)}</b>${mlab ? `<span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>${!ns && cour && md !== "reg" ? `<span class="di-cour">${esc(cour)}</span>` : ""}`;
   /* 配信・公式サイトのボタンは、カテゴリの行のすぐ下 */
   const bc = `<div class="icard ibc"><div class="ich">${cat}${alStDetail(it)}</div>${lnk ? `<div class="dtbtns ilnk">${lnk}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
@@ -363,8 +364,8 @@ function renderDetail(it) {
   const note = `<div class="dnote-wrap">
         <div class="dtabs dnote-tabs" role="tablist">
           ${noEp ? "" : isReg(it) ? `<button type="button" role="tab" data-dtab="ep">放送回${(n => (n ? ` <small>未視聴${n}</small>` : ""))(nextInfo(it).back.length)}</button>` : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
-          <button type="button" role="tab" data-dtab="mu">主題歌${sl.length ? ` <small>${sl.length}</small>` : ""}${muMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>
-          ${hasSr ? `<button type="button" role="tab" data-dtab="sr">シリーズ</button>` : ""}
+          ${isReg(it) ? "" : `<button type="button" role="tab" data-dtab="mu">主題歌${sl.length ? ` <small>${sl.length}</small>` : ""}${muMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
+          ${hasSr && !isReg(it) ? `<button type="button" role="tab" data-dtab="sr">シリーズ</button>` : ""}
         </div>
         <div class="dnote">
           <div class="dpane dp-ep">${eps.length && !isReg(it) && !arcEdit && !slotEdit && !subPaste ? `<div class="ich ep-ich"><span class="progrow"><span class="progn"><b>${w}</b> / ${countable(eps).length}話</span><span class="prog"><i style="width:${Math.round((w / (countable(eps).length || 1)) * 100)}%"></i></span></span></div>` : ""}
@@ -862,9 +863,9 @@ const DETAIL_ACTIONS = [
   /* 各話リスト（サブタイトル）の貼り付け */
   ["#spOpen", (el, it) => openPaste(it)],
   [null, (el, it, e) => !!subPaste && runActions(PASTE_ACTIONS, e, it)],
-  /* 話数のない映画・OVA・TV SP：番組情報の下の「＋ 話数を追加」から全体の編集の話数タブを開く */
+  /* 話数のない映画・OVA・TV SP の「＋ 話数を追加」と、話数タブの「＋ 話数を登録」：全体の編集の話数タブを開く */
   [
-    "#epAddMv",
+    "#epAddMv,[data-epadd]",
     (el, it) => {
       openForm(it, "full");
       setDTab("ep");
