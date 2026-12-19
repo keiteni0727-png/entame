@@ -940,8 +940,6 @@ const MEDIA = [
   ["stream", "配信"],
   ["reg", "毎週（レギュラー）"],
 ];
-/* 毎週（レギュラー）はいまはテスト環境だけで選べる（test.html が ENTAME_TEST を付ける） */
-const REG_ON = !!window.ENTAME_TEST;
 const SONG_TYPES = ["OP", "ED", "主題歌", "挿入歌"];
 const SEASONS = ["冬", "春", "夏", "秋"];
 const ALLYEAR = "通年";
