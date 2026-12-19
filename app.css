@@ -169,7 +169,7 @@ html.qeopen,html.fdopen{overflow:hidden}
 /* ===== ① ジャンルの見出し（今のジャンル名。押すとジャンルを選ぶメニュー）＋絞り込み・並び替えを1行に ===== */
 .u-app .lhrow{margin-top:10px}
 .u-app .lhrow.solo{display:flex;align-items:center}
-.lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:var(--h-l);margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);font:900 var(--fs-2xl)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap}
+.lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:var(--h-l);margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);font:900 var(--fs-2xl)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap;transition:font-size .25s ease}
 .lhd .lhn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* 設定の見出し：ほかの画面の見出し（.lhd）と同じ形・位置。押してもメニューは出ない */
 .lhd-st{cursor:default}
@@ -178,6 +178,8 @@ html.qeopen,html.fdopen{overflow:hidden}
 @media (max-width:899px){
   .lhd{gap:5px}
   .lhd .lhic{width:20px;height:20px}
+  /* スクロールして上の帯が止まったら、名前（アニメ など）を小さく */
+  html.stk-on main>:is(.lhtop,.rc-top) .lhd{font-size:var(--fs-l)}
   .gp-bg{background:var(--u-scrim)}
 }
 @media (max-width:420px){
@@ -771,7 +773,7 @@ html,body{overflow-x:clip;max-width:100%;overscroll-behavior:none}
   .ttl .lab{font-size:var(--fs-xs);line-height:var(--lh-b)}
   .ttl .pill{font-size:var(--fs-xs);padding:1px 7px}
   .ttl .next{font-size:var(--fs-xs);gap:5px;margin-top:3px}
-  .sheet:not(.form){border-radius:var(--r-l);width:calc(100% - 20px);top:calc(56px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 56px - 12px - env(safe-area-inset-top,0px))}
+  #alLayer .sheet:not(.form){border-radius:var(--r-l);width:calc(100% - 20px);top:calc(56px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 56px - 12px - env(safe-area-inset-top,0px))}
 }
 .onlyh small{display:block;font-size:var(--fs-s);color:var(--u-sub);font-weight:400;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
 .fgrid.only{margin-top:12px}
@@ -966,7 +968,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .dmeta .kind{font-size:var(--fs-s);padding:4px 8px;border-radius:var(--r-s);align-self:center}
 @media (max-width:560px){.dmeta .kind{font-size:var(--fs-s);padding:4px 7px}}
 /* 作品・YouTubeの詳細（PC）：スマホと同じく上端を固定し、中身の量で下の長さだけ変わる。いちばん長いときの大きさは今までどおり（上下24pxずつあける） */
-@media (min-width:601px){.sheet:not(.form){top:calc(24px + env(safe-area-inset-top,0px));transform:translateX(-50%);scrollbar-gutter:stable}}
+@media (min-width:900px){.sheet:not(.form){top:calc(24px + env(safe-area-inset-top,0px));transform:translateX(-50%);scrollbar-gutter:stable}}
 /* 一覧：画面の上に貼りついたグループ見出し */
 .ghd.stuck{box-shadow:0 1px 0 var(--u-line)}
 /* ---------- 作品の詳細：上の段の放送形態ラベル・ON AIR・MUSIC ---------- */
@@ -1160,6 +1162,13 @@ button.imt[aria-expanded="false"]+.imt,button.imt[aria-expanded="false"]+button.
   :is(#layer,#alLayer)>.scrim{bottom:calc(-1 * var(--dockh))}
   #layer .sheet.form:has(.fnote-wrap){--fh-max:calc(100% - 46px - env(safe-area-inset-top,0px))}
   .sheet.form{top:calc(34px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 46px - env(safe-area-inset-top,0px))}
+  /* 作品・動画の詳細は下から出る箱（ドックは出したまま、その上から）。上に持ち手。半分で開き、引くと全部・閉じる（位置は helpers.js の「下から出るシート」が transform で決める） */
+  #layer>.sheet:not(.form){top:calc(10px + env(safe-area-inset-top,0px));bottom:6px;left:10px;right:10px;width:auto;max-width:none;max-height:none;border-radius:var(--r-l);transform:translateY(calc(100% + var(--dockh)));will-change:transform}
+  #layer>.sheet.ios-half{overflow:hidden}
+  .ios-grab{position:sticky;top:0;z-index:6;display:block;height:0}
+  .ios-grab::after{content:"";position:absolute;top:5px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:var(--r-full);background:var(--u-line)}
+  /* 左の端から引いて戻るとき、引いている画面の左に線 */
+  .ios-edge{box-shadow:-2px 0 0 var(--k)}
 }
 .dd-l .dd-dot{display:inline-block;margin-right:10px;vertical-align:0}
 /* --- 2026-11-17 手直し --- */
@@ -1915,6 +1924,9 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .sheet:not(.form) .ined .ffoot{background:none}
 /* 見出しの行だけのカード（PROGRESS でパート数がないときなど）：上下のすき間をそろえる */
 .icard>.ich:last-child{margin-bottom:0}
+/* ===== 押したときの動き：少し縮んで、離すと弾んで戻る（ばね） ===== */
+:is(.u-btn,.dk-it,.dk-add,.pcell,.fdf,.u-chip){transition:transform .5s cubic-bezier(.3,1.9,.5,1)}
+:is(.u-btn,.dk-it,.dk-add,.pcell,.fdf,.u-chip):active{transform:scale(.94);transition-duration:.1s;transition-timing-function:ease-out}
 /* ===== 全体の見た目・枠・上下余白バランスの統一 ===== */
 /* ボタン・札・切り替え・プルダウンの文字を上下ど真ん中にそろえる */
 .u-btn,.u-chip,.u-seg>button{line-height:var(--lh-1);align-items:center}
