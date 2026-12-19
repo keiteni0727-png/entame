@@ -17,34 +17,21 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
 
-/* ===== 試し中：iOS らしい見た目と動き（③大きな見出しが縮む ④下から出るシート ⑧ばねの動き ⑩iOS のスイッチ）。動きは lib-plus.js ===== */
+/* ===== 試し中：iOS らしい動き（③大きな見出しが縮む ④下から出るシート ⑤ばねの動き ⑦左の端から引いて戻る）。動きは lib-plus.js ===== */
 /* ③ 大きな見出しが縮む（スマホ）：上で止まったら「アニメ」などの名前を小さく */
 @media (max-width:899px){
   html[data-td] .lhd{transition:font-size .25s ease}
   html[data-td].stk-on main>.lhtop .lhd,html[data-td].stk-on main>.rc-top .lhd{font-size:var(--fs-l)}
 }
-/* ④ 下から出るシート（スマホの作品・動画の詳細）：画面の下に付けて、上に持ち手。位置（半分・全部）は lib-plus.js が transform で決める */
+/* ④ 下から出るシート（スマホの作品・動画の詳細）：ドックの上から出る白い箱（ドックは出したまま。太い枠と角の丸みはほかの箱と同じ）、上に持ち手。位置（半分・全部）は lib-plus.js が transform で決める */
 @media (max-width:899px){
-  html[data-td] #layer>.sheet:not(.form){top:calc(10px + env(safe-area-inset-top,0px));bottom:0;left:0;right:0;width:100%;max-width:none;max-height:none;border-radius:16px 16px 0 0;transform:translateY(100%);box-shadow:0 -6px 30px rgba(0,0,0,.18);will-change:transform}
+  html[data-td] #layer>.sheet:not(.form){top:calc(10px + env(safe-area-inset-top,0px));bottom:6px;left:10px;right:10px;width:auto;max-width:none;max-height:none;border:2px solid var(--k);border-radius:var(--r-l);transform:translateY(calc(100% + var(--dockh)));will-change:transform}
   html[data-td] #layer>.sheet.ios-half{overflow:hidden}
   html[data-td] .ios-grab{position:sticky;top:0;z-index:6;display:block;height:0}
-  html[data-td] .ios-grab::after{content:"";position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:color-mix(in srgb,var(--u-ink) 25%,transparent)}
-  html[data-td] #main{transition:transform .45s cubic-bezier(.3,1.1,.5,1),border-radius .45s}
-  html[data-td].ios-sh body{background:#000}
-  html[data-td] .u-app .tbwrap{transition:transform .35s,opacity .25s}
-  html[data-td].ios-sh .u-app .tbwrap{transform:translateY(24px);opacity:0;pointer-events:none}
-  html[data-td].ios-sh #main{transform:scale(.93);border-radius:14px;overflow:clip;background:var(--u-bg)}
+  html[data-td] .ios-grab::after{content:"";position:absolute;top:5px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:var(--r-full);background:var(--u-line)}
 }
-/* ⑧ ばねの動き：押すと少し縮んで、離すと弾んで戻る */
+/* ⑤ ばねの動き：押すと少し縮んで、離すと弾んで戻る */
 html[data-td] :is(.u-btn,.dk-it,.dk-add,.pcell,.fdf,.u-chip){transition:transform .5s cubic-bezier(.3,1.9,.5,1)}
 html[data-td] :is(.u-btn,.dk-it,.dk-add,.pcell,.fdf,.u-chip):active{transform:scale(.94);transition-duration:.1s;transition-timing-function:ease-out}
-/* ⑩ iOS のスイッチ：オン・オフのチェックの四角をスイッチに（iPhone の Safari は本物のスイッチ（switch）で、押すと震える。ほかのブラウザは同じ形に描く） */
-html[data-td] input[type=checkbox][switch]{accent-color:#34c759}
-@supports not selector(::thumb){
-  html[data-td] input[type=checkbox][switch]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:44px;height:26px;margin:0;border-radius:13px;background:color-mix(in srgb,var(--u-ink) 16%,transparent);cursor:pointer;transition:background .25s}
-  html[data-td] input[type=checkbox][switch]::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18),0 1px 1px rgba(0,0,0,.16);transition:left .3s cubic-bezier(.3,1.3,.5,1),width .15s}
-  html[data-td] input[type=checkbox][switch]:checked{background:#34c759}
-  html[data-td] input[type=checkbox][switch]:checked::after{left:20px}
-  html[data-td] input[type=checkbox][switch]:active::after{width:28px}
-  html[data-td] input[type=checkbox][switch]:checked:active::after{left:14px}
-}
+/* ⑦ 左の端から引いて戻る：引いている間、画面の左に影 */
+html[data-td] .ios-edge{box-shadow:-2px 0 0 var(--k)}
