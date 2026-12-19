@@ -1,6 +1,6 @@
 /* テスト環境だけで試す改修（本番の関数を上書きして試す）。いまは入っていない */
 
-/* ===== 試し中：iOS らしい選ぶ画面（①プルダウン ②時刻のホイール）。見た目は lib-plus.css ===== */
+/* ===== 試し中：iOS らしい選ぶ画面（①プルダウン ②日付・時刻は OS の選択 ③上の帯は名前・件数だけ止める）。見た目は lib-plus.css ===== */
 (() => {
   const mq = matchMedia("(max-width:899px)");
   const nOpt = s => (s.match(/role="option"/g) || []).length;
@@ -81,45 +81,74 @@
     }
   });
 
-  /* ---------- ② 放送時間の欄：右に時計のボタン。スマホは押すと iPhone の時刻のホイール。深夜（0〜4時）は 24〜28時に直して入れる ---------- */
-  const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-  const addClock = () => {
-    const t = document.getElementById("f-time");
-    if (!t || t.closest(".tmw")) return;
+  /* ---------- ② 日付・時刻の欄：押すと OS のカレンダー・時刻の選択（スマホは欄の上に透明の日付・時刻の入力を重ねる。PC は押すと選択を開き、打ち込みもできる）。
+     時刻は 0〜4時を選ぶと 24〜28時（深夜）にして入れる ---------- */
+  const OSD = "input.dtx, input.dto, #f-time";
+  const isTime = t => t.id === "f-time";
+  const wrapOne = t => {
+    if (t.parentElement.classList.contains("osd-w")) return;
     const w = document.createElement("span");
-    w.className = "tmw";
+    w.className = "osd-w";
     t.replaceWith(w);
     w.append(t);
-    w.insertAdjacentHTML("beforeend", `<button type="button" class="tmcal" data-tmcal="1" aria-label="時刻を選ぶ">${CLOCK}</button><input type="time" class="tmpick" tabindex="-1" aria-hidden="true" data-tmfor="f-time">`);
+    w.insertAdjacentHTML("beforeend", `<input type="${isTime(t) ? "time" : "date"}" class="osd-pk" tabindex="-1" aria-hidden="true">`);
   };
-  new MutationObserver(addClock).observe(document.documentElement, { childList: true, subtree: true });
-  /* 開く前に今の時刻を入れておく（25:30 → 01:30） */
+  const scan = () => document.querySelectorAll(OSD).forEach(wrapOne);
+  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+  scan();
+  const txtOf = pk => pk.parentElement.querySelector("input:not(.osd-pk)");
   const seed = pk => {
-    const m = String(document.getElementById("f-time")?.value || "").match(/(\d{1,2})\D?(\d{2})/);
-    pk.value = m ? `${String(+m[1] % 24).padStart(2, "0")}:${m[2]}` : "";
+    const t = txtOf(pk);
+    if (isTime(t)) {
+      const m = String(t.value || "").match(/(\d{1,2})\D?(\d{2})/);
+      pk.value = m ? `${String(+m[1] % 24).padStart(2, "0")}:${m[2]}` : "";
+    } else pk.value = normDate(t.value, t.dataset.ref) || "";
   };
-  const pkOf = e => e.target.closest && e.target.closest("[data-tmfor]");
+  const pkOf = e => e.target.closest && e.target.closest(".osd-pk");
   document.addEventListener("touchstart", e => pkOf(e) && seed(pkOf(e)), { passive: true, capture: true });
+  /* PC：欄を押したら選択を開く（打ち込みもそのままできる） */
   document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("[data-tmcal]");
-    if (!b) return;
-    const pk = b.parentElement.querySelector("[data-tmfor]");
+    const t = e.target.closest && e.target.closest(OSD);
+    if (!t || U.TOUCH) return;
+    const pk = t.parentElement.querySelector(".osd-pk");
+    if (!pk) return;
     seed(pk);
     try {
       pk.showPicker();
-    } catch (_) {
-      pk.focus();
-    }
+    } catch (_) {}
   });
   const take = e => {
     const pk = pkOf(e);
-    if (!pk || !pk.value) return;
-    const t = document.getElementById(pk.dataset.tmfor);
-    let [h, m] = pk.value.split(":").map(Number);
-    if (h < 5) h += 24;
-    t.value = `${h}:${String(m).padStart(2, "0")}`;
+    if (!pk) return;
+    e.stopPropagation();
+    const t = txtOf(pk);
+    let v = "";
+    if (pk.value && isTime(t)) {
+      let [h, m] = pk.value.split(":").map(Number);
+      if (h < 5) h += 24;
+      v = `${h}:${String(m).padStart(2, "0")}`;
+    } else if (pk.value) v = dtShow(pk.value);
+    t.value = v;
+    t.dataset.prev = "";
     t.dispatchEvent(new Event("input", { bubbles: true }));
     t.dispatchEvent(new Event("change", { bubbles: true }));
   };
   document.addEventListener("change", take, true);
+  document.addEventListener("input", e => pkOf(e) && e.stopPropagation(), true);
+
+  /* ---------- 上の帯（スマホ）：止めるのは名前・件数の行だけ（タブなどはスクロールで流れる） ---------- */
+  const mqS = matchMedia("(max-width:899px)");
+  const stkEl = () => [...document.querySelectorAll(mqS.matches ? "main>.lhtop>.lhrow1, main>.rc-top" : "main>.lhtop, main>.rc-top")].find(e => e.offsetHeight && getComputedStyle(e).position === "sticky");
+  stkOn = function () {
+    const el = stkEl();
+    let on = false;
+    if (el) on = scrollY > 0 && el.getBoundingClientRect().top <= (parseFloat(getComputedStyle(el).top) || 0) + 0.5;
+    document.documentElement.classList.toggle("stk-on", on);
+  };
+  stkUpd = function () {
+    const el = stkEl();
+    document.documentElement.style.setProperty("--stk", (el ? el.offsetHeight : 0) + "px");
+    document.documentElement.classList.toggle("stk-down", scrollY > 4);
+    stkOn();
+  };
 })();

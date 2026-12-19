@@ -17,7 +17,7 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
 
-/* ===== 試し中：iOS らしい選ぶ画面（①プルダウン ②時刻のホイール）。動きは lib-plus.js ===== */
+/* ===== 試し中：iOS らしい選ぶ画面（①プルダウン ②日付・時刻は OS の選択 ③上の帯は名前・件数だけ止める）。動きは lib-plus.js ===== */
 @keyframes iosUp{from{transform:translateY(calc(100% + 120px))}}
 @keyframes iosPop{from{transform:scale(.55);opacity:0}}
 @media (max-width:899px){
@@ -29,10 +29,16 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
   /* 6つまで：欄のそばに浮かぶ小さなメニュー（欄のほうから弾んで開く） */
   html[data-td] .ios-menu.ios-in{animation:iosPop .4s cubic-bezier(.3,1.45,.5,1)}
 }
-/* ② 時刻の欄の右に時計のボタン（スマホは押すと iPhone のホイール） */
-html[data-td] .tmw{position:relative;display:block}
-html[data-td] .tmw>input:not(.tmpick){width:100%;padding-right:30px}
-html[data-td] .tmcal,html[data-td] .tmpick{position:absolute;top:50%;right:3px;width:28px;height:28px;margin-top:-14px;padding:0;border:0;border-radius:var(--r-s);background:transparent;color:var(--u-sub);display:grid;place-items:center}
-html[data-td] .tmcal svg{width:17px;height:17px}
-html[data-td] .tmpick{opacity:0;pointer-events:none}
-@media (hover:none),(pointer:coarse){html[data-td] .tmpick{pointer-events:auto;z-index:1;-webkit-appearance:none;appearance:none;font-size:var(--fs-l);cursor:pointer}}
+/* ② 日付・時刻の欄：カレンダーの印は出さず、欄を押すと OS の選択（透明の入力を欄の上に重ねる。スマホだけ押せる） */
+html[data-td] .dtw>.dtcal,html[data-td] .dtw>.dtpick{display:none}
+html[data-td] .osd-w{position:relative;display:block;flex:1;min-width:0}
+html[data-td] .osd-w>input:not(.osd-pk){width:100%}
+html[data-td] .osd-pk{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;pointer-events:none;-webkit-appearance:none;appearance:none;font-size:var(--fs-l)}
+@media (hover:none),(pointer:coarse){html[data-td] .osd-pk{pointer-events:auto;z-index:1;cursor:pointer}}
+/* ③ 上の帯（スマホ）：止めるのは名前・件数の行だけ */
+@media (max-width:899px){
+  html[data-td] body main>.lhtop{display:contents}
+  html[data-td] body main>.lhtop>.lhrow1{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax);padding-block:6px;margin-top:2px}
+  html[data-td].stk-on body main>.lhtop>.lhrow1{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
+  html[data-td].stk-on main>.lhtop .lhd{font-size:var(--fs-l)}
+}
