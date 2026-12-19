@@ -487,11 +487,12 @@ function scrollInSheet(el, { block = "nearest", behavior = "auto" } = {}) {
   function attach(s) {
     sh = s;
     if (!s.querySelector(":scope>.ios-grab")) s.insertAdjacentHTML("afterbegin", '<i class="ios-grab" aria-hidden="true"></i>');
-    /* 編集から戻ったときなど、閉じてすぐ開き直したときは、前の高さのまま出す */
-    if (performance.now() - gone.at < 1500) return snap(gone.state, "");
+    /* 編集から戻ったときなど、閉じてすぐ開き直したときは、前の高さのまま出す。次に見る話へ送るとき（data-full）は全部で開く */
+    const to = s.dataset.full ? "full" : "";
+    if (performance.now() - gone.at < 1500) return snap(to || gone.state, "");
     setY(OUT());
     void s.offsetHeight;
-    snap("half");
+    snap(to || "half");
   }
   let y0 = 0,
     p0 = 0,

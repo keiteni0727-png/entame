@@ -479,8 +479,9 @@ function openDetail(id, dir, keepNav) {
   slotEdit = null;
   arcFold = new Map();
   wnOpen.clear();
+  const goEp = !dTabBack && nextEpOpen(it);
   if (sh) {
-    const tab = curDTab(sh);
+    const tab = goEp ? "ep" : curDTab(sh);
     sh.setAttribute("aria-label", it.t);
     const w = $("#sheetIn");
     w.innerHTML = renderDetail(it);
@@ -495,12 +496,25 @@ function openDetail(id, dir, keepNav) {
   $("#layer").innerHTML =
     `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(it.t)}"><div class="wrap" id="sheetIn">${renderDetail(it)}</div></div>`;
   syncDhh();
-  setDTab(dTabBack || "info");
+  setDTab(goEp ? "ep" : dTabBack || "info");
   dTabBack = "";
   /* スクロールしたら上の段に地の色を付ける（スクロール前は透明で、ポスターが上の段の横まで上がる） */
   const sh2 = $("#layer .sheet");
+  if (goEp) sh2.dataset.full = "1";
   sh2.addEventListener("scroll", () => sh2.classList.toggle("scrolled", sh2.scrollTop > 4), { passive: true });
   pcFocus($(".sheet .close"));
+}
+/* 番組表から開いたときは次に見る話の編を開いておく（話数タブでその話まで送る）。テスト環境だけ（確認がすんだら nextEpOn を外す） */
+const nextEpOn = () => typeof TEST_DB !== "undefined";
+function nextEpOpen(it) {
+  if (!nextEpOn() || state.mode !== "w" || isReg(it)) return false;
+  const eps = episodes(it),
+    i = nextIdx(eps);
+  if (i < 0) return false;
+  const arcs = arcsOf(it),
+    k = arcs.length ? arcKeys(arcs, eps)[i] : -1;
+  if (k >= 0) arcFold.set(arcKey(arcs[k]), true);
+  return true;
 }
 /* 詳細を「基本／話数／曲／シリーズ」の付箋タブで切り替え（タブの状態はシート自体のクラスで持つ） */
 function setDTab(t) {
