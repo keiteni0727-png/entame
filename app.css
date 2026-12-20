@@ -1075,6 +1075,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .field:has(>.nofl)>*{flex:1 1 100%;order:2;min-width:0}
 .field:has(>.nofl)>span:first-child,.field:has(>.nofl)>label.field:first-child{flex:0 0 auto;order:0;width:auto}
 .field>.nofl{font-size:var(--fs-s);gap:5px;margin:0;color:var(--u-sub);padding:0;position:static;order:1;flex:0 0 auto;top:auto;right:auto}
+/* 入力済みの欄の「なし」は隠す（空の欄・「なし」にした欄だけ出す） */
+.field:not(:has(>.nofl input:checked)):is(:has(>input:not(:placeholder-shown)),:has(>.osd-w>input[placeholder]:not(:placeholder-shown)),:has(.cours-l .tag))>.nofl{display:none}
 .field:has(>.nofl input:checked)>span:not(.dtw)::after,.field:has(>.nofl input:checked)>label.field>span::after{color:var(--u-sub);font-weight:700;content:none}
 /* ---- 折りたたみの印（FOLD_IC）：どこでも同じ。たたむと右向き、開くと下向き ---- */
 .fic{display:inline-block;flex:none;vertical-align:-1px;transition:transform .15s;color:var(--u-sub)}

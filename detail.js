@@ -547,10 +547,9 @@ function openDetail(id, dir, keepNav) {
   sh2.addEventListener("scroll", () => sh2.classList.toggle("scrolled", sh2.scrollTop > 4), { passive: true });
   pcFocus($(".sheet .close"));
 }
-/* 番組表から開いたときは次に見る話の編を開いておく（話数タブでその話まで送る）。テスト環境だけ（確認がすんだら nextEpOn を外す） */
-const nextEpOn = () => typeof TEST_DB !== "undefined";
+/* 番組表から開いたときは次に見る話の編を開いておく（話数タブでその話まで送る） */
 function nextEpOpen(it) {
-  if (!nextEpOn() || state.mode !== "w" || isReg(it)) return false;
+  if (state.mode !== "w" || isReg(it)) return false;
   const eps = episodes(it),
     i = nextIdx(eps);
   if (i < 0) return false;

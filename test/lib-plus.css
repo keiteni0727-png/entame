@@ -16,6 +16,3 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn{min-height:48px;padding:8px 14px;line-height:1.4;border:2px solid var(--k);border-radius:14px;box-shadow:none;background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-base) var(--u-f);cursor:pointer}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
-
-/* 検証中：入力済みの欄の「なし」を隠す（空の欄・「なし」にした欄だけ出す）。本番に移すときは app.css の .field>.nofl の近くへ */
-.field:not(:has(>.nofl input:checked)):is(:has(>input:not(:placeholder-shown)),:has(>.osd-w>input[placeholder]:not(:placeholder-shown)),:has(.cours-l .tag))>.nofl{display:none}
