@@ -195,10 +195,9 @@ const WK = {
               .join("")}</div></details>`
           : "";
       const l1 = big || tx ? `<div class="wk-l1">${big}${tx}</div>` : "";
-      const l2b = cour || per || px ? `<div class="wk-l2">${cour}${per}${px}</div>` : "";
+      /* クールは放送期間の下の行 */
+      const l2b = (per || px ? `<div class="wk-l2">${per}${px}</div>` : "") + (cour ? `<div class="wk-l2">${cour}</div>` : "");
       rows.push(WK.row(DI_IC.time, "ic-time", o.md === "stream" ? "配信" : "放送", `<div class="wk-col">${l1}${l2b}${sl}</div>`, "r-air"));
-      /* PCはクールを放送の右の列に（スマホは放送の中のまま） */
-      if (cour) rows.push(WK.row(DI_IC.per, "ic-per", "クール", `<div class="wk-col"><div class="wk-l1">${cour}</div></div>`, "r-cour"));
       tmRow?.remove();
       prRow?.remove();
     }
