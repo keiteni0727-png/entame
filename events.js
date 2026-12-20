@@ -129,39 +129,6 @@ document.addEventListener("submit", e => {
 });
 /* 値を決めたとき（選択・チェック・日付・入力欄を離れたとき） */
 const CHANGE_ACTIONS = [
-  /* 話数の編集：日付を変えたとき、後の話も1週間おきにずらすか */
-  [
-    "#erShift",
-    t => {
-      erShiftOn = !!t.checked;
-    },
-  ],
-  /* 話数の編集：話数を変えたとき、後の話も連番にするか */
-  [
-    "#erSeq",
-    t => {
-      erSeqOn = !!t.checked;
-    },
-  ],
-  /* 話数の編集：話数を変えたら、その後の数字の話を連番にする（名前の話はそのまま・数えない） */
-  [
-    ".er-n",
-    t => {
-      if (!epEdit) return false;
-      /* 連番スイッチがオフのときは、この話だけ変える */
-      if (!erSeqOn) return;
-      const i = +t.closest("[data-er]").dataset.er;
-      const l = epEdit.list;
-      const nv = epVal(l[i].n);
-      if (nv === "" || epVal(t.dataset.orig || "") === nv) return;
-      let nx = +nv;
-      for (let k = i + 1; k < l.length; k++) {
-        if (epVal(l[k].n) === "") continue;
-        nx += 1;
-        l[k].n = String(Math.round(nx * 100) / 100);
-      }
-    },
-  ],
   /* 編へ移動：その編を開いて先頭までスクロール */
   [
     "#arcJump",
@@ -207,7 +174,7 @@ const CHANGE_ACTIONS = [
       updSched();
     },
   ],
-  /* 話数の編集：日付を変えたら、その後の話も1週間おきにずらす（時刻はそれぞれのまま） */
+  /* 話数の編集：日付を変えたら、その話の日付を変える（時刻はそのまま） */
   [
     ".er-d",
     t => {
@@ -223,19 +190,9 @@ const CHANGE_ACTIONS = [
       const hm = l[i].t ? jst(l[i].t).hm : hasTime(it) ? it.time : "9:00";
       if (!l[i].t) l[i].nt = !hasTime(it);
       const t0 = dayTimeToT(day, hm);
+      /* この話だけ変える（後の話もずらすかは、直した直後に行の下で聞く。ER） */
       l.forEach(x => (x.moved = false));
-      /* ずらすスイッチがオフのときは、この話だけ変える */
-      if (!erShiftOn) {
-        l[i].t = t0;
-        return refreshEditor();
-      }
-      /* 未放送の話は飛ばす（日付を入れず、週も数えない） */
-      for (let k = i, wk = 0; k < l.length; k++) {
-        if (l[k].na) continue;
-        const keep = l[k].t ? jst(l[k].t).hm : hm;
-        l[k].t = t0 + WEEK * wk++ - (mins(hm) - mins(keep));
-        l[k].moved = k > i;
-      }
+      l[i].t = t0;
       refreshEditor();
     },
   ],

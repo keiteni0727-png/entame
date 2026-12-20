@@ -70,27 +70,62 @@ function wnText(it, x) {
   const nb = x.ns ? `<button type="button" data-nosong="all">なし</button>` : x.n ? `<button type="button" data-nof="${x.n}">なし</button>` : "";
   return `<p>${esc(tx)}${go}${nb}</p>`;
 }
-/* 作品情報の各行のアイコン（時刻・期間・放送局・シリーズ・リンク） */
+/* 作品情報の各行のアイコン（作品・時刻・期間・放送局・シリーズ・評価・リンク） */
 const DI_SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const DI_IC = {
+  tag: DI_SVG('<path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>'),
   time: DI_SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   per: DI_SVG('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
   st: DI_SVG('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 3l4 3 4-3"/>'),
   ser: DI_SVG('<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'),
+  star: DI_SVG('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
   lnk: DI_SVG('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
 };
+/* 作品の札「✦ アニメ｜📺 TV」の大分類・放送形態（mediaLabOf の2つ目）のアイコン */
+const KIND_IC = {
+  a: DI_SVG('<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>'),
+  d: DI_SVG('<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l3-5 4 4 4-4 4 4"/>'),
+  f: DI_SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>'),
+  r: DI_SVG('<circle cx="12" cy="12" r="9"/><path d="M8 14a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/>'),
+};
+const MEDIA_IC = {
+  tv: DI_IC.st,
+  sp: DI_IC.st,
+  stream: DI_SVG('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2z"/><path d="M8 21h8"/>'),
+  movie: DI_SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16"/>'),
+  ova: DI_SVG('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>'),
+  reg: DI_SVG('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),
+};
+/* 放送枠の移り変わり [{a, d（その枠の最初の放送日）, e（最後の放送日）, dow, time}]（1つ目は開始日から） */
+function slotHist(it) {
+  const f = normDate(it.from || "");
+  const l = episodes(it);
+  const h = [{ a: 1, d: f, dow: it.dow >= 0 ? it.dow : f ? (dayNo(f) + 3) % 7 : -1, time: it.time || "" }];
+  slotsOf(it).forEach(r => {
+    const p = h[h.length - 1];
+    h.push({ a: r.a, d: slotDayOf(l, r.a) || r.d || "", dow: r.dow >= 0 ? r.dow : p.dow, time: r.time || p.time });
+  });
+  /* 終わりの日＝次の枠の前の、日付のある最後の話 */
+  h.forEach((r, i) => {
+    const nx = h[i + 1];
+    if (!nx) return;
+    const pv = l.filter(e => e.t && !e.na && epNum(e.n) != null && epNum(e.n) < nx.a).pop();
+    r.e = pv ? jst(pv.t).day : "";
+  });
+  return h;
+}
+/* 2010/03/30（同じ年の終わりの日は 03/30） */
+const ymdShow = (d, same) => (same && same.slice(0, 4) === d.slice(0, 4) ? d.slice(5) : d).replace(/-/g, "/");
 function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   const un = t => `<span class="unset">${t}</span>`;
   const nn = t => `<span class="nosong">${t}</span>`;
   const per = periodOf(it);
   const cour = cs.map(courLabel).join("・");
-  /* ON AIR：「項目名　内容」を1行ずつ */
   const m = mediaOf(it);
   /* 中身を押しても編集画面は出さない（編集は見出しの右の「編集」ボタンから） */
   /* ks＝この行に出す要確認の項目名。あれば項目名の横に「!」、押すと下に補足 */
   const ms = missingOf(it);
-  /* ON AIR（チケットの形）：項目名は出さず、大きな時刻・期間・札で見せる。
-     未入力は点線の札、要確認は「!」（押すとカードの中に補足）。ks＝その場所に出す要確認の項目名 */
+  /* 未入力は点線の札、要確認は「!」（押すとカードの中に補足）。ks＝その場所に出す要確認の項目名 */
   const notes = [];
   const mk = (key, ks) => {
     const l = ms.filter(x => ks.includes(x.k));
@@ -101,26 +136,54 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   const tkMiss = (t, key, ks) => `<span class="tk-chip miss">${t}</span>${mk(key, ks)}`;
   const TIMEK = ["放送時間", "配信時間", "放送クール", "クールのずれ"];
   const rows = [];
-  /* 1行＝色つきの丸アイコン（ic＝種類）＋小さな項目名＋中身 */
-  const addRow = (lab, val, ic) => rows.push(`<div class="dinfo-row"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic]}</i><span class="dinfo-k">${lab}</span><div class="dinfo-v">${val}</div></div>`);
-
-  /* 1. 放送日時・クール（文字サイズは統一・枠なしスッキリ） */
-  if (!ns) {
-    const tLab = md === "stream" ? "配信日時" : "放送日時";
-    const dowS = it.dow >= 0 ? `毎週 ${DOW[it.dow]}曜` : "";
-    const big = it.time ? `<span class="di-time">${dowS ? `<span>${dowS}</span>` : ""}<b class="inum">${esc(it.time)}</b></span>` : "";
-    const m2 = mk("r:時間", TIMEK);
-    /* 「なし」にした項目は行ごと出さない */
-    if (big || !nofHas(it, "time") || m2) addRow(tLab, `${big || (nofHas(it, "time") ? "" : `<span class="tk-chip miss">未設定</span>`)}${m2}`, "time");
-  }
-
-  /* 2. 放送期間（シンプルな文字表示のみ・放送中バッジなし） */
-  const perLab = mv ? "公開日" : md === "sp" ? "放送日" : md === "ova" ? "発売日" : md === "stream" ? "配信期間" : md === "reg" ? "記録開始" : "放送期間";
+  /* 1行＝色つきの丸アイコン（ic＝種類）＋小さな項目名＋中身。c＝行の種類（PCの列の幅） */
+  const addRow = (lab, val, ic, c) => rows.push(`<div class="dinfo-row${c ? ` ${c}` : ""}"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic]}</i><span class="dinfo-k">${lab}</span><div class="dinfo-v">${val}</div></div>`);
   const dd = x => x.replace(/（.）/, "").trim();
-  /* 毎週の番組は放送回の一覧があるので、記録を始めた日は出さない */
-  if (md !== "reg") {
+  const listVal = (l, html, nofKey, lab, ks) =>
+    l.length ? html() : nofHas(it, nofKey) ? `<span class="nosong">なし</span>` : tkMiss("未設定", "r:" + lab, ks);
+
+  /* 1. 作品：つながった札「✦ アニメ｜📺 TV」と、その下に放送局（ドラマは放送枠も） */
+  const mlab = mediaLabOf(it);
+  const kName = KIND_LAB[it.k] || "ドラマ";
+  const pill = `<span class="wkj"><b>${KIND_IC[it.k] || ""}${esc(kName)}</b>${mlab ? `<span>${MEDIA_IC[mlab[1]] || ""}${esc(mlab[0])}</span>` : ""}</span>`;
+  let st = "";
+  if (md !== "stream" && hasSt(md) && !(!m.stations.length && nofHas(it, "st") && !(it.k === "d" && it.slot))) {
+    st =
+      listVal(m.stations, () => m.stations.map(x => `<span class="di-stchip">${logoImg(x)}${esc(x)}</span>`).join("") + mk("r:放送局", ["放送局"]), "st", "放送局", ["放送局"]) +
+      (it.k === "d" ? (it.slot ? `<span class="di-slot">${esc(it.slot)}</span>` : nofHas(it, "slot") ? "" : tkMiss("枠 未設定", "r:放送枠", [])) : "");
+  }
+  addRow("作品", `<div class="wk-col"><div class="wk-l1">${pill}</div>${st ? `<div class="wk-l2"><span class="wk-st">${st}</span></div>` : ""}</div>`, "tag", "r-work");
+
+  /* 2. 放送：毎週の作品（TV・配信）は「毎週 日曜 16:30」、その下に「開始日 〜 終了日」（同じ年なら終了日の年を省く）、その下にクール。
+     放送枠が変わった作品は、たためる「これまでの放送枠」（曜日・時刻と、その枠の日付） */
+  const airRow = ["tv", "stream"].includes(md) && !ns;
+  const perLab = mv ? "公開日" : md === "sp" ? "放送日" : md === "ova" ? "発売日" : md === "stream" ? "配信期間" : md === "reg" ? "記録開始" : "放送期間";
+  const perKs = ["開始日", "公開日", "発売日", "放送日", ...(md === "sp" ? ["放送時間"] : [])];
+  if (airRow) {
+    const h = slotHist(it),
+      cur = h[h.length - 1];
+    const big = cur.dow >= 0 || cur.time ? `<b class="inum wk-big nw">毎週${cur.dow >= 0 ? ` ${DOW[cur.dow]}曜` : ""}${cur.time ? ` ${esc(cur.time)}` : ""}</b>` : "";
+    const tx = (it.time || nofHas(it, "time") ? "" : `<span class="tk-chip miss">未設定</span>`) + mk("r:時間", TIMEK);
+    const [p1, p2] = per ? per.split(" 〜 ") : [];
+    const f = normDate(it.from || "");
+    const s1 = f ? fmtDW(f) : p1 ? dd(p1) : "";
+    let s2 = p2 ? dd(p2) : "";
+    if (s2 && s1 && s2.slice(0, 5) === s1.slice(0, 5)) s2 = s2.slice(5);
+    const pm = mk("r:期間", perKs);
+    const pv = s1 ? `<span class="inum nw">${esc(s1)}</span><span class="inum nw"><span class="wk-tl">〜</span>${s2 ? esc(s2) : "未定"}</span>${pm}` : `${tkMiss("未設定", "r:期間0", [])}${pm}`;
+    const sl =
+      h.length > 1
+        ? `<details class="wk-sl"><summary>${FOLD_IC}これまでの放送枠 ${h.length - 1}回変更</summary><div class="wk-slh">${h
+            .slice()
+            .reverse()
+            .map((x, i) => `<div class="${i ? "" : "now"}"><b>${x.dow >= 0 ? DOW[x.dow] : ""} ${esc(x.time)}</b><span class="inum">${x.d ? ymdShow(x.d) : `${x.a}話`}〜${x.e ? ymdShow(x.e, x.d) : ""}</span></div>`)
+            .join("")}</div></details>`
+        : "";
+    addRow(md === "stream" ? "配信" : "放送", `<div class="wk-col">${big || tx ? `<div class="wk-l1">${big}${tx}</div>` : ""}<div class="wk-l2">${pv}</div>${cour ? `<div class="wk-l2"><span class="wk-cour">${esc(cour)}</span></div>` : ""}${sl}</div>`, "time", "r-air");
+  } else if (md !== "reg") {
+    /* 毎週でない作品：放送日・公開日などの1行（毎週の番組は放送回の一覧があるので、記録を始めた日は出さない） */
     const sp = md === "sp";
-    const pm = mk("r:期間", ["開始日", "公開日", "発売日", "放送日", ...(sp ? ["放送時間"] : [])]);
+    const pm = mk("r:期間", perKs);
     /* TV SP：放送日の横に放送時間（1回だけの放送なので曜日はなし） */
     const spT = !sp ? "" : it.time ? ` <b class="inum">${esc(it.time)}</b>` : nofHas(it, "time") ? "" : ` <span class="tk-chip miss">時間 未設定</span>`;
     if (!per) addRow(perLab, `${tkMiss("未設定", "r:期間0", [])}${pm}`, "per");
@@ -130,31 +193,13 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
     } else addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(per))}</b>${spT}</span>${pm}`, "per");
   }
 
-  /* 3. 放送局（TV / TV SP）・ドラマの放送枠 */
-  const listVal = (l, html, nofKey, lab, ks) =>
-    l.length ? html() : nofHas(it, nofKey) ? `<span class="nosong">なし</span>` : tkMiss("未設定", "r:" + lab, ks);
-  if (md !== "stream" && hasSt(md) && !(!m.stations.length && nofHas(it, "st") && !(it.k === "d" && it.slot))) {
-    const stHtml = listVal(
-      m.stations,
-      () => m.stations.map(x => `<span class="di-stchip">${logoImg(x)}${esc(x)}</span>`).join("") + mk("r:放送局", ["放送局"]),
-      "st",
-      "放送局",
-      ["放送局"],
-    );
-    const slotHtml =
-      it.k === "d"
-        ? it.slot
-          ? `<span class="di-slot">${esc(it.slot)}</span>`
-          : nofHas(it, "slot")
-            ? ""
-            : tkMiss("枠 未設定", "r:放送枠", [])
-        : "";
-    addRow("放送局", stHtml + slotHtml, "st");
-  }
+  /* 3. 評価：AniList の点数とリスト数 */
+  const av = alStOf(it);
+  if (av) addRow("評価", `<div class="wk-col">${av[0] ? `<div class="wk-l1"><span class="wk-sc">★${av[0]}</span></div>` : ""}${av[1] ? `<div class="wk-sub">リスト ${alPopFmt(av[1])}</div>` : ""}</div>`, "star", "r-rate");
 
   /* 配信サイトの行は出さない（配信URLから決まる。上の「〇〇で見る」ボタンだけにする） */
 
-  /* 5. シリーズ（アニメは専用タブにあるため、アニメ以外のみ表示。毎週の番組は持たない） */
+  /* 4. シリーズ（アニメは専用タブにあるため、アニメ以外のみ表示。毎週の番組は持たない） */
   if (it.k !== "a" && md !== "reg") {
     const serHtml = it.series
       ? `<button type="button" class="tk-chip tk-go" data-series="${esc(it.series)}">${esc(it.series)} ›</button>`
@@ -166,18 +211,16 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
     if (serHtml) addRow("シリーズ", serHtml, "ser");
   }
 
-  /* 6. 公式サイト・配信URLの要確認があるときだけ行を追加 */
+  /* 5. 公式サイト・配信URLの要確認があるときだけ行を追加 */
   const missLnk = [];
   if (ms.some(x => x.k === "公式サイト")) missLnk.push(tkMiss("公式サイト 未設定", "r:公式サイト", ["公式サイト"]));
   if (ms.some(x => x.k === "配信URL" || x.k === "配信URLのずれ")) missLnk.push(tkMiss(`配信URL ${it.vurl ? "確認" : "未設定"}`, "r:配信URL", ["配信URL", "配信URLのずれ"]));
   if (missLnk.length) addRow("リンク確認", missLnk.join(""), "lnk");
 
-  /* 見出し行：大きなジャンル名＋放送形態の枠、右端にクール */
-  const mlab = mediaLabOf(it);
-  const kName = KIND_LAB[it.k] || "ドラマ";
-  const cat = `<span class="dcat"><b class="dcat-k">${esc(kName)}</b>${mlab ? `<span class="dcat-m">${esc(mlab[0])}</span>` : ""}</span>${!ns && cour && md !== "reg" ? `<span class="di-cour">${esc(cour)}</span>` : ""}`;
-  /* 配信・公式サイトのボタンは、カテゴリの行のすぐ下 */
-  const bc = `<div class="icard ibc"><div class="ich">${cat}${alStDetail(it)}</div>${lnk ? `<div class="dtbtns ilnk">${lnk}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
+  /* 見出しの行：クールだけ（放送の行がない作品）。ジャンルは作品の行、評価は評価の行 */
+  const hdCour = !airRow && !ns && cour && md !== "reg" ? `<span class="di-cour">${esc(cour)}</span>` : "";
+  /* 配信・公式サイトのボタンは、作品情報の上 */
+  const bc = `<div class="icard ibc">${hdCour ? `<div class="ich">${hdCour}</div>` : ""}${lnk ? `<div class="dtbtns ilnk">${lnk}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
   const sgMax = Math.max(0, ...episodes(it).filter(e => !e.sp).map(e => epNum(e.n)).filter(n => n != null));
   const sgOver = x => sgMax > 0 && [x.a, x.b, ...exOf(x).flatMap(r => [r.a, r.b])].some(v => v != null && +v > sgMax);

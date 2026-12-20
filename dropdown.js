@@ -3,7 +3,7 @@
    一覧は詳細・編集のシートの外（body直下の #ddPop）に出す：シートの中だとはみ出して切れるため。
    スマホは下から出る一覧、PCはボタンのすぐ下（下に場所がなければ上）に小さく出す */
 const DD_NOF = { st: "st", plat: "plat", vods: "vods", ser: "ser", slot: "slot" };
-const DD_TITLE = { cour: "ほかのクール", media: "放送形態", st: "放送局", plat: "配信サイト", vods: "配信サイト", ser: "シリーズ", slot: "放送枠" };
+const DD_TITLE = { km: "ジャンル", cour: "ほかのクール", media: "放送形態", st: "放送局", plat: "配信サイト", vods: "配信サイト", ser: "シリーズ", slot: "放送枠" };
 const DD_NONE = { st: "なし（放送局なし）", plat: "なし（配信なし）", vods: "なし（配信なし）", ser: "単発（シリーズなし）", slot: "なし（放送枠なし）" };
 /* 大分類の行の右の印（押すと中へ） */
 const DD_NEXT = `<svg class="dd-nx" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
@@ -29,10 +29,36 @@ const ddBtn = k =>
   `<button type="button" class="fdd" data-fdd="${k}" aria-haspopup="listbox" aria-expanded="${ddOpen === k}" aria-label="${DD_TITLE[k]}を選ぶ"><span class="fdd-v">${ddValue(k)}</span>${DD_CHEV}</button>`;
 /* 一覧の行 */
 /* q＝シリーズの検索欄に入れた文字（シリーズのプルダウンだけ） */
+/* ジャンル（km）：大分類 → 中分類。中分類の値は「放送形態|公開」。選んだときの決まりは前と同じ（映画は放送形態も映画、バラエティは TV・配信・毎週） */
+const KM = {
+  cat: null, // 開いている大分類（null＝大分類の一覧）。開くときは今の大分類
+  K: [
+    ["a", "アニメ", "ka"],
+    ["d", "ドラマ", "kd"],
+    ["f", "映画", "kf"],
+    ["r", "バラエティ", "kr"],
+  ],
+  subs: k =>
+    k === "f"
+      ? [["movie|", "映画館"], ["movie|stream", "配信"]]
+      : k === "r"
+        ? [["tv|", "TV"], ["stream|", "配信"], ["reg|", "毎週"]]
+        : [["tv|", "TV"], ["sp|", "TV SP"], ["stream|", "配信"], ["movie|", "映画館"], ["movie|stream", "映画（配信）"], ["ova|", "OVA"]],
+  cur: f => `${f.media}|${f.media === "movie" && f.rel === "stream" ? "stream" : ""}`,
+  lab: f => {
+    const s = KM.subs(f.k).find(x => x[0] === KM.cur(f));
+    return (KM.K.find(x => x[0] === f.k) || KM.K[0])[1] + (s ? ` › ${s[1]}` : "");
+  },
+};
 function ddRows(k, q = "") {
   const row = (v, lab, on, extra = "") =>
     `<button type="button" class="dd-row${on ? " on" : ""}" role="option" aria-selected="${on}" data-ddpick="${esc(v)}">${extra}<span class="dd-l">${lab}</span>${on ? DD_CHECK : ""}</button>`;
   const none = on => `<button type="button" class="dd-row none${on ? " on" : ""}" role="option" aria-selected="${on}" data-ddnone="1"><span class="dd-l">${DD_NONE[k]}</span>${on ? DD_CHECK : ""}</button>`;
+  if (k === "km") {
+    if (KM.cat == null) return KM.K.map(([c, l]) => `<button type="button" class="dd-row dd-go${form.k === c ? " on" : ""}" role="option" aria-selected="${form.k === c}" data-kmcat="${c}"><span class="dd-l">${l}</span>${DD_NEXT}</button>`).join("");
+    const l = KM.K.find(x => x[0] === KM.cat)[1];
+    return `<button type="button" class="dd-row dd-back" data-kmtop="1"><span class="dd-l">‹ 大分類</span><span class="dd-bc">${l}</span></button>` + KM.subs(KM.cat).map(([v, lab]) => row(`${KM.cat}|${v}`, lab, form.k === KM.cat && KM.cur(form) === v)).join("");
+  }
   if (k === "media") return ddMedia().map(([v, l]) => row(v, esc(l), form.media === v)).join("");
   /* ほかのクール：上で年を切り替え、季節を選ぶと追加（付いているものを選ぶと外す）。下に「＋次のクール（2クール目）」と「通年」（めったに使わないので、ここだけに置く） */
   if (k === "cour") {
@@ -119,6 +145,7 @@ function openDD(k, btn) {
   closeDD();
   ddOpen = k;
   ddSlotAll = false;
+  KM.cat = k === "km" ? form.k : null;
   ddSerCat = k === "ser" && form.series ? (M("seriesCats").includes(serCatOf(form.series)) ? serCatOf(form.series) : "") : null;
   btn.setAttribute("aria-expanded", "true");
   const sheet = U.sheetMode();
@@ -152,7 +179,12 @@ function ddPick(v, none) {
   if (!k || !form) return closeDD();
   readForm();
   if (k === "media") form.media = v;
-  else if (k === "cour" && v === ALLYEAR) toggleAllYear();
+  else if (k === "km") {
+    const [kk, media, rel] = v.split("|");
+    form.k = kk;
+    form.media = media;
+    form.rel = media === "movie" ? rel : "";
+  } else if (k === "cour" && v === ALLYEAR) toggleAllYear();
   else if (k === "cour") {
     const key = v.startsWith("@") ? v.slice(1) : `${form.cy}${v}`;
     form.cours = form.cours.includes(key) ? form.cours.filter(c => c !== key) : [...form.cours.filter(c => c !== ALLYEAR), key].sort();
@@ -186,6 +218,12 @@ function onDDClick(e) {
     const c = e.target.closest("[data-ddsercat]");
     ddSerCat = c ? c.dataset.ddsercat : null;
     $("#ddList").innerHTML = ddRows("ser");
+    $("#ddList").scrollTop = 0;
+  }
+  else if (e.target.closest("[data-kmcat],[data-kmtop]")) {
+    /* ジャンル：大分類 ⇄ 中分類の行き来（一覧は閉じない） */
+    KM.cat = e.target.closest("[data-kmcat]")?.dataset.kmcat || null;
+    $("#ddList").innerHTML = ddRows("km");
     $("#ddList").scrollTop = 0;
   }
   else if (e.target.closest("[data-ddslotall]")) {

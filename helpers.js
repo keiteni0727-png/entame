@@ -324,6 +324,75 @@ document.addEventListener(
   true,
 );
 document.addEventListener("input", e => osdPk(e) && e.stopPropagation(), true);
+/* 作品の登録・編集の「放送日時」で、日付を押すと日付と時刻を一緒に選ぶ（OS の日付と時刻の選択 datetime-local） */
+/* 放送時間の欄がある作品（TV・TV SP・配信など）だけ。選んだ時刻が0〜4時なら前の日の24〜28時にする（金曜 1:30 → 木曜 25:30）。
+   開くときは今の放送日と放送時間を入れておく（木曜 25:30 → 金曜 1:30）。打ち込み・放送時間の欄だけを押すのは今までどおり。
+   上の日付の選択（.osd-pk）の型を変え、値の出し入れだけをここで受け持つ */
+const DTL = {
+  on: () => !!($("#f-from") && $("#f-time") && !$("#f-time").closest(".fchk")?.querySelector(".nof:checked")),
+  pk: () => $("#f-from")?.parentElement.querySelector(".osd-pk"),
+  /* 放送日・放送時間 → 選択の値（2026-12-24 と 25:30 → 2026-12-25T01:30） */
+  seed(pk) {
+    const d = normDate($("#f-from").value);
+    if (!d) return (pk.value = "");
+    const m = String($("#f-time").value || "").match(/(\d{1,2})\D?(\d{2})/);
+    let h = m ? +m[1] : 0;
+    const mi = m ? m[2] : "00";
+    const dt = new Date(d + "T00:00:00");
+    if (h >= 24) {
+      h -= 24;
+      dt.setDate(dt.getDate() + 1);
+    }
+    const ymd = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    pk.value = `${ymd}T${String(h).padStart(2, "0")}:${mi}`;
+  },
+};
+/* 欄ができたら・放送形態が変わったら選択の型を合わせる */
+new MutationObserver(() => {
+  const pk = DTL.pk();
+  if (!pk) return;
+  const t = DTL.on() ? "datetime-local" : "date";
+  if (pk.type !== t) pk.type = t;
+}).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["checked"] });
+document.addEventListener("change", e => e.target.classList?.contains("nof") && DTL.pk() && (DTL.pk().type = DTL.on() ? "datetime-local" : "date"));
+/* スマホ：押したとき今の値を入れる（上の osdSeed が日付だけを入れたあとに入れ直す） */
+document.addEventListener("touchstart", e => {
+  const pk = e.target.closest && e.target.closest(".osd-pk");
+  if (pk && pk === DTL.pk() && pk.type === "datetime-local") DTL.seed(pk);
+}, { passive: true, capture: true });
+/* PC：押したら日付と時刻の選択を開く（上の日付だけの選択より先に受ける） */
+addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("#f-from");
+  const pk = t && !U.TOUCH && DTL.pk();
+  if (!pk || pk.type !== "datetime-local") return;
+  e.stopPropagation();
+  DTL.seed(pk);
+  try {
+    pk.showPicker();
+  } catch (_) {}
+}, true);
+/* 選んだ値を放送日・放送時間の欄へ（0〜4時は前の日の24〜28時） */
+addEventListener("change", e => {
+  const pk = e.target.closest && e.target.closest(".osd-pk");
+  if (!pk || pk !== DTL.pk() || pk.type !== "datetime-local" || !pk.value) return;
+  e.stopPropagation();
+  const [d, tm] = pk.value.split("T");
+  let [h, mi] = tm.split(":").map(Number);
+  const dt = new Date(d + "T00:00:00");
+  if (h < 5) {
+    h += 24;
+    dt.setDate(dt.getDate() - 1);
+  }
+  const put = (el, v) => {
+    el.value = v;
+    el.dataset.prev = "";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  put($("#f-from"), `${dt.getFullYear()}/${String(dt.getMonth() + 1).padStart(2, "0")}/${String(dt.getDate()).padStart(2, "0")}`);
+  put($("#f-time"), `${h}:${String(mi).padStart(2, "0")}`);
+}, true);
+addEventListener("input", e => e.target.closest?.(".osd-pk") === DTL.pk() && DTL.pk()?.type === "datetime-local" && e.stopPropagation(), true);
 /* 7つ以上の選ぶ箱（スマホ・.ios-sheet）：上（持ち手・見出し）を下に引くと閉じる */
 let iosDg = null;
 addEventListener(

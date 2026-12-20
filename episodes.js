@@ -186,30 +186,18 @@ function epNumInput(cls, n, sp) {
   const bad = !v && !sp;
   return `<input class="${cls}${bad ? " epbad" : ""}" type="text" value="${esc(v && !sp ? v : n)}" data-orig="${esc(n)}" placeholder="話数" aria-label="話数（数字か、SP・総集編などの名前）" autocomplete="off" autocapitalize="off" spellcheck="false"${bad ? ' title="数字以外の古い書き方の話数です。数字か名前を入れ直してください"' : ""}>`;
 }
-let erPanel = null; // 話数の編集：開いている操作パネル（"misc" | null。開くたびに閉じた状態から）
 let erArcFold = new Map(); // 話数の編集：編ごとに見出しをたたんだ状態（編のキー → たたんでいるか。無い編は「見終わった編か」で決める）
-let erShiftOn = false; // 日付を変えたら、後の話も1週間おきにずらすか（話数の編集を開くたびにオフに戻る）
-let erSeqOn = false; // 話数を変えたら、後の話も連番にするか（話数の編集を開くたびにオフに戻る）
 function epEditorHtml(it) {
   const l = epEdit.list;
   const A = it.k === "a";
   const gd = epGD(it, l);
   const n = l.length;
-  /* 上の操作：追加（1話・まとめて）／並び替え・番号／日付。畳まず全部出し、グループ名を付ける。
-     貼り付けは話数タブの上の段にだけ出す（編集画面では出さない） */
-  /* 操作は形がばらばらだと分かりにくいので、全部「名前＋何が起きるかの説明＋操作」の同じ形の行にそろえる */
-  /* 操作はボタンを並べ、中身の要るもの（並び替え・日付など）は押すと下に開く形にする */
-  const panBtn = (key, lab) => `<button type="button" class="u-btn sm edact" data-erpanel="${key}" aria-expanded="${erPanel === key}">${lab}<span class="chev" aria-hidden="true">${FOLD_IC}</span></button>`;
-  /* 全体の編集中は、アニメの各話リストの貼り付けもここ（右端） */
+  /* 上の段は「編を編集」「放送枠」（登録の数）「貼り付け」だけ。並べ替え・連番・ずらすなどは使う場面にだけ出す（ER）。
+     貼り付けは全体の編集中だけ（右端） */
+  const ns = slotsOf(it).length;
   const top = `<div class="edacts">
     <button type="button" class="u-btn sm edact" id="erArc">編を${arcsOf(it).length ? "編集" : "追加"}</button>
-    ${panBtn("misc", "その他")}${form && form.full && A ? `<button type="button" class="u-btn sm edact edpaste" id="spOpen">${PASTE_IC}<span>貼り付け</span></button>` : ""}
-    ${erPanel === "misc" ? `<div class="edpan">
-    ${n > 1 ? `<div class="edt-t"><span class="edt-tx"><b>番号順に並べ替え</b></span><button type="button" class="u-btn sm" id="erSort">並べ替え</button></div>
-    <label class="edt-t"><span class="edt-tx"><b>後の話も連番にする</b></span><input type="checkbox" id="erSeq" class="edm-big" ${erSeqOn ? "checked" : ""}></label>
-    <label class="edt-t"><span class="edt-tx"><b>後の話も1週間おきにずらす</b></span><input type="checkbox" id="erShift" class="edm-big" ${erShiftOn ? "checked" : ""}></label>
-    <div class="edt-t"><span class="edt-tx"><b>全話を1話と同じ日付にする</b></span><button type="button" class="u-btn sm" id="erAlign">そろえる</button></div>` : ""}
-    <div class="edt-t"><span class="edt-tx"><b>放送枠の変更を${slotsOf(it).length ? "編集" : "登録"}</b></span><button type="button" class="u-btn sm" id="erSlot">開く</button></div></div>` : ""}
+    <button type="button" class="u-btn sm edact" id="erSlot">放送枠${ns ? ` <small>${ns}</small>` : ""}</button>${form && form.full && A ? `<button type="button" class="u-btn sm edact edpaste" id="spOpen">${PASTE_IC}<span>貼り付け</span></button>` : ""}
   </div>`;
   const rowArr = n
     ? l
@@ -255,9 +243,14 @@ function epEditorHtml(it) {
       })
       .join("");
   }
-  return `${top}<div class="eped${A ? "" : " nosub"}">${rows}</div>
+  return ER.dress(
+    "e",
+    it,
+    l,
+    `${top}<div class="eped${A ? "" : " nosub"}">${rows}</div>
     <div class="edaddb"><span class="edt-in"><input id="erAddN" type="number" min="1" max="200" value="1" inputmode="numeric" aria-label="追加する話数"><span>話</span></span><button type="button" class="u-btn edaddbtn" id="erAddGo">話を追加</button></div>
-    ${form && form.full ? "" : ffootHtml('id="erCancel"', 'type="button" id="erSave"', "話数を保存")}`;
+    ${form && form.full ? "" : ffootHtml('id="erCancel"', 'type="button" id="erSave"', "話数を保存")}`,
+  ).innerHTML;
 }
 /* undo＝通知に「元に戻す」を付けるときの戻し方 */
 function epsChanged(it, msg, undo) {
@@ -272,11 +265,15 @@ async function saveEps(it, list, msg, undo) {
     if (openId === it.id && !epEdit) refreshSheet();
     return;
   }
+  const before = ER.sug(it, episodes(it));
   fillEpTime(it, list);
   msg = applyAutoStatus(it, list, msg);
   const p = progDoc(list);
   prog[it.id] = p;
   epsChanged(it, msg, undo);
+  /* 曜日が途中から変わったのに放送枠がないときは、知らせに「放送枠に登録」 */
+  const sg = ER.sug(it, list);
+  if (sg && !(before && before.a === sg.a && before.dow === sg.dow)) setTimeout(() => ER.slotToast(it, sg), 600);
   try {
     await saveDoc("progress", it.id, p);
   } catch (e) {
@@ -366,6 +363,12 @@ function regSkipSub() {
   saveEps(it, l, `${e.n}の回を${e.x ? "休みにしました" : "休みから外しました"}`);
 }
 function nextEp(it, list) {
+  /* 「話を追加」で一挙のときは、前の話と同じ日付（貼り付け・抜けた話の追加は毎週のまま） */
+  const last0 = list[list.length - 1];
+  if (ER.adding && last0 && last0.t && ER.modeOf(it) === "b") return { ...nextEpW(it, list), t: last0.t, nt: !!last0.nt };
+  return nextEpW(it, list);
+}
+function nextEpW(it, list) {
   const last = list[list.length - 1];
   const n = last ? epNum(last.n) : null;
   const ova = mediaOf(it).media === "ova";
@@ -397,27 +400,35 @@ function slotSuggest(it) {
   const j = jst(l[i0].t);
   return { a, dow: (w1 + 6) % 7, time: j && !l[i0].nt ? j.hm : "" };
 }
+/* 放送枠の編集：「◯話から」ではなく「変わった日から」を日付で入れる（保存は slotAOf で話の番号 a に。入れた日付も d に残す） */
+let slotIt = null; // 放送枠を編集している作品
+const slotList = it => (epEdit && epEdit.list) || episodes(it); // 今の話の並び（話数の編集中は編集中のもの）
 function slotEditHtml(it) {
+  slotIt = it;
+  const l = slotList(it);
   const sug = !slotsOf(it).length && !slotEdit.some(r => r.a != null) ? slotSuggest(it) : null;
+  const sd = sug && slotDayOf(l, sug.a);
+  const dv = r => (r.a != null && slotDayOf(l, r.a)) || r.d || "";
   const row = (r, i) => `<div class="slr" data-sl="${i}">
-      <input class="sl-a" type="number" min="1" inputmode="numeric" value="${r.a ?? ""}" placeholder="話数" aria-label="何話から"><span>話から</span>
+      <span class="sl-dw"><input class="sl-d" type="date" value="${esc(dv(r))}" aria-label="変わった日"><span>から</span></span>
       <select class="sl-dow" aria-label="放送曜日"><option value="-1"${r.dow == null || r.dow < 0 ? " selected" : ""}>曜日は同じ</option>${DOW.map((d, k) => `<option value="${k}"${r.dow === k ? " selected" : ""}>${d}曜</option>`).join("")}</select>
       <input class="sl-time" type="text" inputmode="numeric" autocomplete="off" value="${esc(r.time || "")}" placeholder="時刻は同じ" aria-label="放送時刻（例：23:00）">
       <button type="button" class="u-btn icon sm txt del" data-sldel="${i}" aria-label="この変更を削除">✕</button></div>`;
   return `<div class="spaste arced sled">
-    <p class="hint" style="margin:0 0 8px">途中で放送の曜日・時間が変わった作品に。「○話から」で、その話以降の枠を変えます（曜日チェックと、時刻の自動入力に使います）。</p>
-    ${sug ? `<div class="slsug"><p>日付を見ると、<b>${sug.a}話から${DOW[sug.dow]}曜</b>に変わっているようです。</p><button type="button" class="u-btn sm" id="slotSugGo">この内容で入れる</button></div>` : ""}
+    <p class="hint" style="margin:0 0 8px">途中で放送の曜日・時間が変わった作品に。変わった日から後の話の枠を変えます（曜日チェックと、時刻の自動入力に使います）。</p>
+    ${sug ? `<div class="slsug"><p>日付を見ると、<b>${sd ? mdShow(sd) : `${sug.a}話`}から${DOW[sug.dow]}曜</b>に変わっているようです。</p><button type="button" class="u-btn sm" id="slotSugGo">この内容で入れる</button></div>` : ""}
     <div class="sll">${slotEdit.length ? slotEdit.map(row).join("") : `<p class="empty" style="padding:10px 0;text-align:left">まだ変更がありません。下のボタンで追加してください。</p>`}</div>
     <button type="button" class="u-btn sm" id="slotAdd">＋ 枠の変更を追加</button>
     ${ffootHtml('id="slotCancel"', 'type="button" id="slotSave"', "保存")}</div>`;
 }
 function slotSync() {
   if (!slotEdit) return;
+  const it = slotIt;
   document.querySelectorAll("[data-sl]").forEach(el => {
     const r = slotEdit[+el.dataset.sl];
     if (!r) return;
-    const v = el.querySelector(".sl-a").value.trim();
-    r.a = v === "" ? null : Math.max(1, parseInt(v, 10) || 0) || null;
+    r.d = el.querySelector(".sl-d").value;
+    r.a = it ? slotAOf(it, slotList(it), r.d) : null;
     r.dow = +el.querySelector(".sl-dow").value;
     r.time = el.querySelector(".sl-time").value.trim();
   });
@@ -460,8 +471,9 @@ const SLOT_ACTIONS = [
     "#slotSave",
     (el, it) => {
       slotSync();
+      if (slotEdit.some(r => !r.d && (r.dow >= 0 || r.time))) return toast("変わった日を入れてください");
       const l = slotEdit.filter(r => r.a != null || r.dow >= 0 || r.time);
-      if (l.some(r => r.a == null)) return toast("何話からか入れてください");
+      if (l.some(r => r.a == null)) return toast("変わった日を入れてください");
       if (l.some(r => r.dow < 0 && !r.time)) return toast("曜日か時刻のどちらかは変えてください");
       for (const r of l) {
         if (!r.time) continue;
@@ -525,15 +537,6 @@ const ARC_ACTIONS = [
 ];
 /* 話数の編集中 */
 const EPEDIT_ACTIONS = [
-  /* 操作パネルの開閉（開けるのは1つだけ） */
-  [
-    "[data-erpanel]",
-    el => {
-      const k = el.dataset.erpanel;
-      erPanel = erPanel === k ? null : k;
-      refreshEditor();
-    },
-  ],
   /* 編・放送枠の編集：下書き（epEdit）は残したまま開き、閉じると話数の編集に戻る */
   [
     "#erArc",
@@ -543,14 +546,7 @@ const EPEDIT_ACTIONS = [
       refreshSheet();
     },
   ],
-  [
-    "#erSlot",
-    (el, it) => {
-      slotEdit = slotsOf(it).map(r => ({ ...r }));
-      if (!slotEdit.length) slotEdit.push({ a: null, dow: -1, time: "" });
-      refreshSheet();
-    },
-  ],
+  ["#erSlot", (el, it) => ER.openSlot(it)],
   /* まとめてチェック（下書きに付ける。保存は「話数を保存」） */
   [
     "#erCancel",
@@ -569,23 +565,6 @@ const EPEDIT_ACTIONS = [
       saveEps(it, l, "話数を保存しました");
     },
   ],
-  /* 日付のない話を、前の日付のある話から1週間おきに埋める（最初の話に日付がなければ開始日から） */
-  /* 全話を1話と同じ日付にする（1話の放送日時をそのまま全話にコピー。一挙配信の作品など） */
-  [
-    "#erAlign",
-    () => {
-      const l = epEdit.list;
-      const f = l[0];
-      if (!f || !f.t) return toast("先に1話の日付を入れてください");
-      l.forEach(x => {
-        x.moved = x !== f && (x.t !== f.t || !!x.nt !== !!f.nt);
-        x.t = f.t;
-        x.nt = !!f.nt;
-      });
-      toast(`全話を1話と同じ日付にしました（${l.length}話）。「話数を保存」で保存されます`);
-      refreshEditor();
-    },
-  ],
   /* 一番下の話数の下にも「＋ 1話追加」（長いリストで下まで来たとき、その場で足せるように。足したら新しい行が見える位置まで寄せる） */
   [
     "#erAddGo",
@@ -595,15 +574,6 @@ const EPEDIT_ACTIONS = [
       erOpenLastArc(it);
       refreshEditor(true);
       scrollInSheet(document.querySelector(`#epArea .er[data-er="${epEdit.list.length - 1}"]`), { block: "nearest" });
-    },
-  ],
-  /* 番号順に並べ替え：数字の話数は番号順に。名前の話（SPなど）は、直前の話の後ろに付いたままにする */
-  [
-    "#erSort",
-    (el, it) => {
-      epEdit.list = epSorted(epEdit.list);
-      refreshEditor();
-      toast("番号順に並べ替えました");
     },
   ],
   /* 編集画面：抜けている話数を、抜けた場所に足す（保存するまで反映しない） */
@@ -662,3 +632,243 @@ SORT_DONE.ep = (box, rows) => {
   epEdit.list = nl;
   refreshEditor();
 };
+/* ---------- 話数の編集をシンプルに：便利な操作は使う場面にだけ出す（ER） ----------
+   ・日付を直した直後：その行の下に「後のN話も [1週間ずらす] [同じ日にする]」。話数を直した直後：「[連番にする]」。ほかを押すと消える・押したら「元に戻す」
+   ・番号順になっていないときだけ上に「番号順になっていません [並べ替え]」、曜日のずれが続くときは「11/5から水曜になっています [放送枠に登録]」
+   ・追加の段に「毎週｜一挙」（一挙は前の話と同じ日付。配信の作品は一挙から）。日付の横に曜日
+   ・作品の登録（formEpsHtml）も同じ。話がないときは「話数を作る」 */
+const ER = {
+  hint: null, // {c:"e"（話数の編集）|"f"（登録・全体編集の話数タブ）, i, k:"d"|"n"}
+  mode: {}, // 作品ごと：追加の日付 w 毎週 / b 一挙
+  adding: false,
+  ctx(c) {
+    if (c === "e") {
+      const it = items.find(x => x.id === openId);
+      return epEdit && it ? { c, it, l: epEdit.list, set: l => (epEdit.list = l), draw: () => refreshEditor(), row: i => `.er[data-er="${i}"]`, mv: true } : null;
+    }
+    return form && form.eps ? { c, it: form, l: form.eps, set: l => ((form.eps = l), (form.epsDirty = true)), draw: () => redrawForm(), row: i => `.fer[data-fer="${i}"]` } : null;
+  },
+  key: it => it.id || "new",
+  modeOf: it => ER.mode[ER.key(it)] || (mediaOf(it).media === "stream" ? "b" : "w"),
+  segHtml: it => `<div class="u-seg ermode" role="group" aria-label="追加する話の日付">${[["w", "毎週"], ["b", "一挙"]].map(([v, l]) => `<button type="button" data-ermode="${v}" aria-pressed="${ER.modeOf(it) === v}">${l}</button>`).join("")}</div>`,
+  dow: t => "日月火水木金土"[new Date(jst(t).day.slice(0, 10)).getUTCDay()],
+  isNum: e => !e.sp && Number.isInteger(epNum(e.n)),
+  /* 話数を直したあと：後の数字の話を続きの番号に（直した話が数字でなければ、その前の数字の話から） */
+  renum(l, i) {
+    let base = 0;
+    for (let k = i; k >= 0; k--)
+      if (ER.isNum(l[k])) {
+        base = epNum(l[k].n);
+        break;
+      }
+    const out = [];
+    for (let k = i + 1; k < l.length; k++) {
+      if (!ER.isNum(l[k])) continue;
+      base += 1;
+      if (epNum(l[k].n) !== base) out.push([k, base]);
+    }
+    return out;
+  },
+  /* 放送枠の候補：編集中の話の並び（l）で、曜日が途中から変わってそのまま続いているところ（登録済みの放送枠の曜日と比べる。登録済みと同じなら出さない） */
+  sug(it, l) {
+    const f = normDate(it.from || "");
+    if (!f || !l.length || noSched(mediaOf(it).media)) return null;
+    const md = d => (dayNo(d) + 3) % 7; // 月＝0
+    const sm = epSlotMap(it, l);
+    const exp = l.map((e, i) => (sm[i] && sm[i].dow >= 0 ? sm[i].dow : null));
+    let base = md(f);
+    const ds = l.map(e => (e.t && !e.na ? md(jst(e.t).day) : null));
+    let i0 = -1;
+    for (let i = 0; i < l.length; i++) {
+      if (exp[i] != null) base = exp[i];
+      if (ds[i] != null && ds[i] !== base) {
+        i0 = i;
+        break;
+      }
+    }
+    if (i0 < 0) return null;
+    const w = ds[i0];
+    for (let i = i0; i < l.length; i++) if (ds[i] != null && ds[i] !== w) return null;
+    const a = epNum(l[i0].n);
+    if (a == null) return null;
+    const j = jst(l[i0].t);
+    const tm = j && !l[i0].nt ? j.hm : "";
+    return { a, d: j ? j.day : "", dow: w, time: mins(tm) === mins(it.time) ? "" : tm };
+  },
+  sugTx: s => `${s.d ? mdShow(s.d) : `${s.a}話`}から${DOW[s.dow]}曜${s.time ? ` ${s.time}` : ""}`,
+  /* 放送枠の編集を、候補を入れて開く */
+  openSlot(it, s) {
+    slotEdit = slotsOf(it).map(r => ({ ...r }));
+    if (s && !slotEdit.some(r => r.a === s.a)) slotEdit.push({ a: s.a, d: s.d, dow: s.dow, time: s.time });
+    if (!slotEdit.length) slotEdit.push({ a: null, dow: -1, time: "" });
+    refreshSheet();
+  },
+  later: (l, i) => l.slice(i + 1).filter(e => !e.na).length,
+  hintHtml(x, l) {
+    const close = `<button type="button" class="u-btn icon sm txt" data-erh="x" aria-label="閉じる">✕</button>`;
+    if (x.k === "d") {
+      const n = ER.later(l, x.i);
+      return n && l[x.i] && l[x.i].t ? `<div class="erhint"><span>↳ 後の${n}話も</span><button type="button" class="u-btn sm" data-erh="wk">1週間ずらす</button><button type="button" class="u-btn sm" data-erh="same">同じ日にする</button>${close}</div>` : "";
+    }
+    const r = ER.renum(l, x.i);
+    return r.length ? `<div class="erhint"><span>↳ 後の話を連番に（${r[0][1]}話〜）</span><button type="button" class="u-btn sm" data-erh="seq">連番にする</button>${close}</div>` : "";
+  },
+  notes(c, it, l) {
+    const o = [];
+    if (l.length > 1 && epSorted(l).some((e, k) => e !== l[k])) o.push(`<div class="ernote"><span>⚠ 番号順になっていません</span><button type="button" class="u-btn sm" data-erh="sort">並べ替え</button></div>`);
+    if (c === "e") {
+      const s = ER.sug(it, l);
+      if (s) o.push(`<div class="ernote"><span>⚠ ${ER.sugTx(s)}になっています</span><button type="button" class="u-btn sm" data-erh="slot">放送枠に登録</button></div>`);
+    }
+    return o.join("");
+  },
+  /* 描いた HTML に、曜日・直した直後の補助・上の注意・毎週｜一挙を入れる */
+  dress(c, it, l, h) {
+    const t = document.createElement("template");
+    t.innerHTML = h;
+    const d = t.content;
+    const rs = c === "e" ? "[data-er]" : "[data-fer]",
+      ds = c === "e" ? ".er-d" : ".fer-d";
+    d.querySelectorAll(rs).forEach(r => {
+      const e = l[+(r.dataset.er ?? r.dataset.fer)];
+      const di = r.querySelector(ds);
+      if (di) di.insertAdjacentHTML("afterend", `<span class="er-dow" aria-hidden="true">${e && e.t ? ER.dow(e.t) : ""}</span>`);
+    });
+    if (ER.hint && ER.hint.c === c) d.querySelector(c === "e" ? `[data-er="${ER.hint.i}"]` : `[data-fer="${ER.hint.i}"]`)?.insertAdjacentHTML("afterend", ER.hintHtml(ER.hint, l));
+    const nt = ER.notes(c, it, l);
+    if (nt) d.querySelector(c === "e" ? ".eped" : ".fep-rows")?.insertAdjacentHTML("beforebegin", `<div class="ernotes">${nt}</div>`);
+    d.querySelector(c === "e" ? ".edaddb .edt-in" : ".fep-add .edt-in")?.insertAdjacentHTML("afterend", ER.segHtml(it));
+    return t;
+  },
+  /* 補助のボタン */
+  act(a) {
+    const x = ER.hint;
+    const c = ER.ctx(a === "sort" || a === "slot" ? (epEdit ? "e" : "f") : x && x.c);
+    if (!c) return;
+    if (c.c === "f") readForm();
+    const l = c.l;
+    const snap = l.map(e => ({ ...e }));
+    const undo = () => {
+      const cc = ER.ctx(c.c);
+      if (!cc) return;
+      cc.set(snap.map(e => ({ ...e })));
+      cc.draw();
+    };
+    ER.hint = null;
+    if (a === "x") return c.draw();
+    if (a === "slot") return ER.openSlot(c.it, ER.sug(c.it, l));
+    if (a === "sort") {
+      c.set(epSorted(l));
+      c.draw();
+      return toastUndo("番号順に並べ替えました", undo);
+    }
+    const i = x.i,
+      f = l[i];
+    let msg = "";
+    if (a === "seq") {
+      const r = ER.renum(l, i);
+      r.forEach(([k, v]) => {
+        Object.assign(l[k], parseEpIn(String(v)));
+        if (c.mv) l[k].moved = true;
+      });
+      msg = `${r.length}話の番号を直しました`;
+    } else {
+      const hm = jst(f.t).hm;
+      let wk = 1,
+        n = 0;
+      for (let k = i + 1; k < l.length; k++) {
+        const e = l[k];
+        if (e.na) continue;
+        if (a === "same") {
+          e.t = f.t;
+          e.nt = !!f.nt;
+        } else {
+          const keep = e.t && !e.nt ? jst(e.t).hm : hm;
+          if (!e.t) e.nt = !!f.nt;
+          e.t = f.t + WEEK * wk++ - (mins(hm) - mins(keep));
+        }
+        if (c.mv) e.moved = true;
+        n++;
+      }
+      msg = a === "same" ? `後の${n}話を同じ日にしました` : `後の${n}話を1週間おきにずらしました`;
+    }
+    c.set(l);
+    c.draw();
+    toastUndo(msg, undo);
+  },
+  /* 保存したあとの知らせ「◯◯に変わりました［放送枠に登録］」。押すと詳細の話数タブで候補を入れた放送枠の欄を開く */
+  slotToast(it, s) {
+    U.toast(`${ER.sugTx(s)}に変わりました`, { undo: () => {}, ms: 8000 });
+    const b = document.querySelector(".u-toast button");
+    if (!b) return;
+    b.textContent = "放送枠に登録";
+    b.onclick = ev => {
+      ev.stopPropagation();
+      U.toastClose();
+      const cur = items.find(x => x.id === it.id) || it;
+      if (openId !== cur.id) openDetail(cur.id);
+      setDTab("ep");
+      ER.openSlot(cur, s);
+      /* スマホの半分のシートは全部の高さにしてから、放送枠の欄まで送る */
+      const sh = $("#layer>.sheet");
+      if (sh && sh.classList.contains("ios-half")) {
+        sh.classList.remove("ios-half");
+        sh.style.transition = "transform .4s ease";
+        sh.style.transform = "translateY(0)";
+      }
+      setTimeout(() => $("#epArea") && scrollInSheet($("#epArea"), { block: "start" }), 420);
+    };
+  },
+};
+/* 追加のボタン：一挙のときだけ前の話と同じ日付（貼り付け・抜けた話の追加は今のまま） */
+addEventListener(
+  "click",
+  e => {
+    const b = e.target.closest && e.target.closest("#erAddGo,#fEpAddGo");
+    if (b) {
+      ER.adding = true;
+      setTimeout(() => (ER.adding = false));
+    }
+    /* 直した直後の補助は、ほかを押したら消す */
+    if (ER.hint && !(e.target.closest && e.target.closest(".erhint"))) {
+      ER.hint = null;
+      document.querySelectorAll(".erhint").forEach(x => x.remove());
+    }
+  },
+  true,
+);
+addEventListener("click", e => {
+  const m = e.target.closest && e.target.closest("[data-ermode]");
+  if (m) {
+    const c = ER.ctx(epEdit ? "e" : "f");
+    if (!c) return;
+    ER.mode[ER.key(c.it)] = m.dataset.ermode;
+    m.parentElement.querySelectorAll("[data-ermode]").forEach(b => b.setAttribute("aria-pressed", b === m));
+    return;
+  }
+  const h = e.target.closest && e.target.closest("[data-erh]");
+  if (h) ER.act(h.dataset.erh);
+});
+/* 日付・話数を直したら（欄を離れたとき）その行の下に補助を出す。次の欄へ移ったフォーカスは描き直したあとも保つ */
+addEventListener("change", e => {
+  const t = e.target;
+  const cl = t.classList;
+  if (!cl) return;
+  const c = cl.contains("er-d") || cl.contains("er-n") ? "e" : cl.contains("fer-d") || cl.contains("fer-n") ? "f" : "";
+  if (!c) return;
+  const r = t.closest(c === "e" ? "[data-er]" : "[data-fer]");
+  if (!r) return;
+  const i = +(r.dataset.er ?? r.dataset.fer);
+  setTimeout(() => {
+    const cc = ER.ctx(c);
+    if (!cc) return;
+    if (c === "f") readForm();
+    ER.hint = { c, i, k: cl.contains("er-d") || cl.contains("fer-d") ? "d" : "n" };
+    if (!ER.hintHtml(ER.hint, cc.l)) ER.hint = null;
+    const a = document.activeElement;
+    const ar = a && a.closest && a.closest("[data-er],[data-fer]");
+    const sel = ar && a.className ? `${ar.dataset.er != null ? `[data-er="${ar.dataset.er}"]` : `[data-fer="${ar.dataset.fer}"]`} .${a.classList[0]}` : "";
+    cc.draw();
+    if (sel) document.querySelector(sel)?.focus();
+  });
+});

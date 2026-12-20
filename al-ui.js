@@ -1353,11 +1353,6 @@ const alStOf = i => {
   const v = alSt.m[String(i.al)];
   return v && (v[0] || v[1]) ? v : null;
 };
-/* 詳細：タイトル（と配信・公式サイトのボタン）の下 */
-const alStDetail = i => {
-  const v = alStOf(i);
-  return v ? `<div class="ast-d">${v[0] ? `<b>★${v[0]}</b>` : ""}${v[1] ? `<span>リスト ${alPopFmt(v[1])}</span>` : ""}</div>` : "";
-};
 /* 前に使っていた「詳細の上の帯（横長の画像）」の控えを消す（機能はやめた） */
 try {
   localStorage.removeItem("entame.al.bnr.v1");

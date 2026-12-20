@@ -1682,6 +1682,25 @@ const noTime = (e, it) => e.nt || (e.t % 1440 === 0 && !(it && mins(it.time) ===
 /* 放送枠の変更：作品の slots = [{a:その話から, dow:曜日（DOWの番号。-1＝変えない）, time:時刻（""＝変えない）}]。
    最初の枠は作品の開始日・放送時間のまま。長編で途中に曜日・時間が変わっても、アラートや時刻の自動入力が追いつくようにする */
 const slotsOf = it => (it.slots || []).filter(x => x && x.a != null).slice().sort((x, y) => x.a - y.a);
+/* 放送枠は「変わった日」で見せる・入れる（保存は a＝その話から と、入れた日付 d）。a話の放送日（28時までは前の日） */
+function slotDayOf(l, a) {
+  const e = l.find(e => e.t && !e.na && epNum(e.n) === a);
+  return e ? jst(e.t).day : "";
+}
+/* 日付 → その日より後で最初の話の番号。話がまだないときは開始日からの週数で数える */
+function slotAOf(it, l, d) {
+  if (!d) return null;
+  for (const e of l) {
+    const n = epNum(e.n);
+    if (n != null && e.t && !e.na && jst(e.t).day >= d) return Math.ceil(n);
+  }
+  const ns = l.map(e => epNum(e.n)).filter(n => n != null);
+  if (ns.length) return Math.floor(Math.max(...ns)) + 1;
+  const f = normDate(it.from || "");
+  return f && d > f ? Math.floor((dayNo(d) - dayNo(f)) / 7) + 1 : 1;
+}
+/* 11/5 */
+const mdShow = d => d.slice(5).split("-").map(Number).join("/");
 /* 話ごとの「その時点で効いている枠の変更」（数字でない話は直前の話と同じ。なければ null） */
 function epSlotMap(it, l) {
   const sl = slotsOf(it);

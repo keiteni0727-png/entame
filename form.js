@@ -144,13 +144,26 @@ function formEpsHtml(f) {
       </div>`;
     })
     .join("");
-  return `<div id="fEpList" class="fep-wrap">
-    ${l.length ? `<div class="fep-rows">${rows}</div>` : `<div class="ep-empty"><p class="ep-empty-t">話数がまだ登録されていません</p><p class="ep-empty-s">下のボタンから話数を追加できます（開始日を入れておくと日付も自動入力されます）</p></div>`}
+  /* 話がないときは「話数を作る」（アニメ・ドラマは12話から。1話の日付は開始日から） */
+  if (!l.length) {
+    const n = ["a", "d"].includes(f.k) && !noSched(f.media) ? 12 : 1;
+    const from = normDate(f.from || "");
+    return `<div id="fEpList" class="fep-wrap"><div class="epmake"><b class="epmake-h">話数を作る</b>
+      <div class="epmake-r"><span class="edt-in"><input id="fEpAddN" type="number" min="1" max="200" value="${n}" inputmode="numeric" aria-label="作る話数"><span>話</span></span>${ER.segHtml(f)}<button type="button" class="u-btn pri" id="fEpAddGo">作る</button></div>
+      <p class="epmake-s">1話の日付：${from ? `開始日（${fmtDW(from)}${hasTime(f) ? ` ${esc(f.time)}` : ""}）から` : "開始日を入れると入ります"}</p></div></div>`;
+  }
+  return ER.dress(
+    "f",
+    f,
+    l,
+    `<div id="fEpList" class="fep-wrap">
+    <div class="fep-rows">${rows}</div>
     <div class="fep-add">
       <span class="edt-in"><input id="fEpAddN" type="number" min="1" max="200" value="1" inputmode="numeric" aria-label="追加する話数"><span>話</span></span>
       <button type="button" class="u-btn pri" id="fEpAddGo">＋ 話を追加</button>
     </div>
-  </div>`;
+  </div>`,
+  ).innerHTML;
 }
 /* 配信URLの下の説明：入れたURLから分かった配信サイト（そのボタンになる）。空のときは何も出さない */
 const vurlHint = u => {
@@ -205,13 +218,9 @@ function formHtml() {
       f.s,
     )}</div></div>`,
     series: `<div class="field full" id="fSeries"><span>シリーズ</span><div class="fser-row"><button type="button" class="u-chip fser-single${(f.noF || []).includes("ser") ? " on" : ""}" data-fsingle="1" aria-pressed="${(f.noF || []).includes("ser")}">単発</button>${ddBtn("ser")}</div></div>`,
-    /* 放送形態：ジャンル映画は出さず「公開（映画館／配信）」だけ。バラエティは TV／配信 の2つ。どのジャンルでも映画なら公開を選べる */
-    /* 放送形態・放送局：PCでは1行に横並び（スマホは縦） */
-    mtype: `<div class="frow3 full">${f.k === "f" ? "" : `<div class="field" id="fMedia"><span>放送形態</span>${ddBtn("media")}</div>`}
-      ${f.media === "movie" ? `<div class="field"${f.k === "f" ? ' id="fMedia"' : ""}><span>公開</span><div class="u-seg segc" role="group" aria-label="公開">${seg("data-frel", [["", "映画館"], ["stream", "配信"]], f.rel || "")}</div></div>` : ""}</div>`,
-    mst: `<div class="frow3 full">
-      ${hasSt(f.media) ? `<div class="field${fm("st")}"><span>放送局</span>${ddBtn("st")}</div>` : ""}
-      ${f.k === "d" ? `<div class="field" id="fSlot"><span>放送枠</span>${ddBtn("slot")}</div>` : ""}</div>`,
+    /* ジャンル：大分類（アニメ・ドラマ・映画・バラエティ）→ 中分類（TV・TV SP・配信・映画館・OVA・毎週…）の1つのプルダウン（dropdown.js の km） */
+    mtype: `<div class="field full"><span>ジャンル</span><button type="button" class="fdd" data-fdd="km" aria-haspopup="listbox" aria-expanded="${ddOpen === "km"}" aria-label="ジャンル：${esc(KM.lab(f))}"><span class="fdd-v"><span class="fdd-c">${esc(KM.lab(f))}</span></span>${DD_CHEV}</button></div>`,
+    mst: `${hasSt(f.media) ? `<div class="field full${fm("st")}"><span>放送局</span>${ddBtn("st")}</div>` : ""}${f.k === "d" ? `<div class="field full" id="fSlot"><span>放送枠</span>${ddBtn("slot")}</div>` : ""}`,
     /* 配信：配信サイトは入れず、配信URLから決める（URLの欄をいつも出し、分かったサイトを下に出す） */
     mvod: `<div class="field full fchk vurl-one"><label class="field" for="f-vurl"><span>配信URL</span></label><input id="f-vurl" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(f.vurl || "")}">${nofBox("vurl")}<small class="vurl-hint">${vurlHint(f.vurl)}</small></div>`,
     from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日<small class=\"fl-sub\">（第1話）</small>", sp: "放送日", reg: "記録開始日" }[f.media] || "開始日<small class=\"fl-sub\">（第1話）</small>"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span></label>`,
@@ -239,7 +248,11 @@ function formHtml() {
   };
   /* 配信URLだけを編集するときは配信の欄。ほかは配信の欄（mvod）に入っているので出さない */
   P.vurl = f.only === "f-vurl" ? P.mvod : "";
-  P.media = P.mtype + P.mst + P.mvod;
+  /* 放送日時：放送時間の欄がある作品は、日付｜時刻を1つの枠に（日付を押すと日付と時刻を一緒に選ぶ。下の DTL） */
+  P.dt = !hasAirT(f.media)
+    ? ""
+    : `<div class="field fchk fdt"><label class="field" for="f-from"><span>${f.media === "sp" ? "放送日" : "初回"}</span></label><div class="dtpair"><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span><input id="f-time" placeholder="23:30　深夜は 25:00" inputmode="numeric" autocomplete="off" value="${esc(f.time)}" aria-label="${f.media === "stream" ? "配信時間" : "放送時間"}（深夜は 25:00）"></div>${nofBox("time", f.media === "stream" ? "配信時間" : "放送時間")}</div>`;
+  P.media = P.mst + P.mvod;
   if (f.only && ONLY_A[f.only]) {
     let [lab, keys] = ONLY_A[f.only];
     /* OP・ED・主題歌の「なし」は見出しの行の右に（曲が1曲もないときだけ） */
@@ -253,21 +266,14 @@ function formHtml() {
     <form id="titleF"${upcoming(f) ? ' class="fup"' : ""} novalidate>${body}
     <div class="ffoot">${f.only === "relb" && f.rbK !== "new" ? `<button type="button" class="u-btn sm txt danger delsm" id="rbDel" aria-label="この関連作品を削除">削除</button>` : ""}<button type="button" class="u-btn" data-back="1">キャンセル</button><button class="u-btn pri primary" type="submit">保存する</button></div></form>`;
   }
-  /* 作品情報の入力：詳細と同じ色つきアイコンのタイルにまとめる（放送・期間・放送局・配信と公式サイト）。中が空のタイルは出さない */
-  const tile = (ic, h, body) => (body.replace(/<div class="frow3 full">\s*<\/div>/g, "").trim() ? `<div class="ftile ft-${ic}"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic]}</i><div class="ftile-b"><b class="ftile-h">${h}</b><div class="fgrid">${body}</div></div></div>` : "");
+  /* 作品情報の入力：詳細と同じ並び・色つきアイコンのタイル（作品＝ジャンル・放送局（ドラマは放送枠も）、放送＝放送日時・クール、配信・公式サイト）。中が空のタイルは出さない */
+  const tile = (cl, ic, h, body) => (body.trim() ? `<div class="ftile ft-${cl}"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic === "ser" ? "tag" : ic]}</i><div class="ftile-b"><b class="ftile-h">${h}</b><div class="fgrid">${body}</div></div></div>` : "");
   const infoTiles = (P, f) =>
-    `<div class="ftiles">${tile("time", f.media === "stream" ? "配信" : f.media === "movie" ? "公開" : "放送", P.mtype + P.time)}${tile("per", f.media === "movie" ? "公開日" : "期間", P.from + P.cours)}${tile("st", "放送局", P.mst)}${tile("lnk", "配信・公式サイト", P.mvod + P.vurl + P.url)}</div>`;
-  /* 上：タイトル、その下にジャンル・ステータス（色付きの札。押すと選択肢が開く） */
-  const KINDS = [
-    ["a", "アニメ", "ka"],
-    ["d", "ドラマ", "kd"],
-    ["f", "映画", "kf"],
-    ["r", "バラエティ", "kr"],
-  ];
-  const ck = KINDS.find(x => x[0] === f.k) || KINDS[0];
+    `<div class="ftiles">${tile("ser", "ser", "作品", P.mtype + P.mst)}${P.dt ? tile("per", "time", f.media === "stream" ? "配信" : "放送", P.dt + P.cours) : tile("per", "per", f.media === "movie" ? "公開日" : "期間", P.from + P.cours)}${tile("lnk", "lnk", "配信・公式サイト", P.mvod + P.vurl + P.url)}</div>`;
+  /* 上：タイトル、その下にステータス（色付きの札。押すと選択肢が開く）。ジャンルは作品情報の「作品」のプルダウン */
   const head = `<div class="fhead"><input id="f-t" class="ftitle" autocomplete="off" placeholder="タイトル" aria-label="タイトル" value="${esc(f.t)}">
-    <div class="fchips"><button type="button" class="u-chip fchip ${ck[2]}" data-fx="kind" aria-expanded="${f.fx === "kind"}" aria-label="ジャンル：${ck[1]}">${ck[1]}${DD_CHEV}</button><button type="button" class="u-chip fchip s-${esc(f.s)}" data-fx="status" aria-expanded="${f.fx === "status"}" aria-label="ステータス：${esc(stLabel(f.s))}">${esc(stLabel(f.s))}${DD_CHEV}</button></div>
-    ${f.fx === "kind" ? `<div class="u-seg segc fxopt" role="group" aria-label="ジャンル">${seg("data-fk", KINDS, f.k)}</div>` : ""}${f.fx === "status" ? `<div class="u-seg segc fxopt fxst" role="group" aria-label="ステータス">${seg("data-fs", STATUSES.map(x => [x, stLabel(x), "s-" + x]), f.s)}</div>` : ""}</div>`;
+    <div class="fchips"><button type="button" class="u-chip fchip s-${esc(f.s)}" data-fx="status" aria-expanded="${f.fx === "status"}" aria-label="ステータス：${esc(stLabel(f.s))}">${esc(stLabel(f.s))}${DD_CHEV}</button></div>
+    ${f.fx === "status" ? `<div class="u-seg segc fxopt fxst" role="group" aria-label="ステータス">${seg("data-fs", STATUSES.map(x => [x, stLabel(x), "s-" + x]), f.s)}</div>` : ""}</div>`;
   /* 作品の詳細の中での全体の編集（詳細と同じ並び）：タイトル・ジャンル・ステータス、作品情報（タブの外）、
      話数（話数の編集。貼り付けもここ）・主題歌・シリーズのタブ、いちばん下に削除。保存・キャンセルは詳細の上の段 */
   if (f.full) {
@@ -543,10 +549,7 @@ function startFullEdit(it) {
   subPaste = null;
   arcEdit = null;
   slotEdit = null;
-  erPanel = null;
   erArcFold = new Map();
-  erShiftOn = false;
-  erSeqOn = false;
   /* 毎週の番組は放送回を日付から作るので、話数の編集は持たない */
   epEdit = isReg(it) ? null : { list: episodes(it).map(x => ({ ...x })) };
   if (epEdit) epEdit.init = JSON.stringify(epEdit.list);
