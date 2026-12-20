@@ -70,58 +70,10 @@ addEventListener("change", e => {
 }, true);
 addEventListener("input", e => e.target.closest?.(".osd-pk") === DTL.pk() && DTL.pk()?.type === "datetime-local" && e.stopPropagation(), true);
 
-/* ---------- 検証中：番組表の縦を時刻にそろえる（ポスターのカードは今のまま）。view.js の weekTable を上書き ---------- */
-/* 段＝放送の始まる時刻（30分ごと）。同じ時刻の番組はどの曜日でも同じ段に並び、段の上に時刻の線（「18:00」）。
-   時刻が空くところは線の上を少しあける（1時間ごとに少し・3時間まで）。今日の今の時刻には橙の線（「今 23:31」）。
-   時刻のない作品（配信など）はいちばん下の「時刻なし」の段。スマホの3日ずつ（.wk7p の data-p）は今のまま */
-weekTable = function (g, liveIds, nxId, nowMs) {
-  const t0 = t0Today();
-  const days = g.filter(x => x.day && x.day.getTime() < t0 + 7 * 86400e3);
-  const rest = g.filter(x => !days.includes(x) && x.list.length);
-  const cell = x => i => {
-    const key = i.id + "@" + x.k;
-    const st = x.day && mins(i.time) < 9999 ? x.day.getTime() + mins(i.time) * 60000 : null;
-    return weekCell(x, i, key === nxId, liveIds.has(key), st != null && x.k === String(t0) && st + airLen(i) * 60000 <= nowMs && !liveIds.has(key));
-  };
-  const heads = days
-    .map(x => {
-      const today = x.k === String(t0);
-      return `<h2 class="k7h k7d${days.indexOf(x)}${today ? " today" : ""}"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>`;
-    })
-    .join("");
-  /* 段：30分ごとの時刻（9999＝時刻なし） */
-  const slotOf = i => (mins(i.time) < 9999 ? Math.floor(mins(i.time) / 30) * 30 : 9999);
-  const slots = [...new Set(days.flatMap(x => x.list.map(slotOf)))].sort((a, b) => a - b);
-  const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
-  const nowM = (nowMs - t0) / 60000;
-  let row = 1,
-    html = "",
-    prev = null,
-    nowDone = false;
-  const line = (cls, lab, gap) => `<div class="tl-line ${cls}" style="grid-row:${row++};${gap ? `margin-top:${gap}px` : ""}"><b>${lab}</b></div>`;
-  for (const s of slots) {
-    /* 今の線：今の時刻がこの段より前なら、この段の前に */
-    if (!nowDone && s !== 9999 && nowM < s && nowM >= (prev ?? 0)) {
-      html += line("now", `今 ${hm(Math.floor(nowM))}`, 0);
-      nowDone = true;
-    }
-    const gap = s === 9999 || prev == null ? 0 : Math.min(3, Math.max(0, Math.floor((s - prev) / 60) - 0)) * 14;
-    html += line("", s === 9999 ? "時刻なし" : hm(s), gap);
-    const per = days.map(x => x.list.filter(i => slotOf(i) === s));
-    const n = Math.max(...per.map(l => l.length));
-    per.forEach((l, c) => l.forEach((i, r) => (html += cell(days[c])(i).replace('<div class="k7c', `<div style="grid-column:${c + 1};grid-row:${row + r}" class="k7d${c} k7c`))));
-    row += n;
-    if (s !== 9999) prev = s;
-  }
-  if (!nowDone && slots.length && nowM >= (prev ?? 0) && nowM < 29 * 60) html += line("now", `今 ${hm(Math.floor(nowM))}`, 0);
-  const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
-  const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
-  const rng = K3_START.map(s => days[s] && `${md(days[s].day)}〜${md(days[Math.min(s + 2, days.length - 1)].day)}`).join("|");
-  return `<div class="wk7 wk7p tl" data-k3k="w" data-p="${K3P.w}" data-rng="${rng}"><div class="k7top">${k3Nav("w", rng, "3日")}<div class="k7g k7hd">${heads}</div></div><div class="k7g">${html}</div>${more}</div>`;
-};
-
 /* ---------- 検証中：作品の詳細で、放送日時と放送期間を1つの行に（「2025/01/01（水） 25:00 〜 2025/03/26」）。detail.js の infoCards を上書き ---------- */
 /* 毎週放送する作品（TV・配信）だけ。曜日は開始日の曜日で分かるので「毎週 ○曜」は出さない。要確認の「!」・未設定の札は残す */
+/* 放送日時のアイコン：カレンダーに時計 */
+DI_IC.air = DI_SVG('<path d="M20.5 11V8a3 3 0 0 0-3-3h-11a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3H11"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="17.5" cy="17.5" r="4"/><path d="M17.5 15.8v1.8l1.2.8"/>');
 {
   const _infoCards = infoCards;
   infoCards = function (it, o) {
@@ -136,7 +88,7 @@ weekTable = function (g, liveIds, nxId, nowMs) {
     let v = pr[1];
     if (start) v = v.replace(/<b class="inum">[^<]*<\/b>/, `<b class="inum">${esc(start)}${it.time ? ` ${esc(it.time)}` : ""}</b>`);
     const lab = o.md === "stream" ? "配信日時" : "放送日時";
-    const merged = pr[0].replace(/<span class="dinfo-k">[^<]*<\/span>/, `<span class="dinfo-k">${lab}</span>`).replace(pr[1], v + extra);
+    const merged = pr[0].replace(/(<i class="dinfo-ic ic-per"[^>]*>)[\s\S]*?<\/i>/, `$1${DI_IC.air}</i>`).replace(/<span class="dinfo-k">[^<]*<\/span>/, `<span class="dinfo-k">${lab}</span>`).replace(pr[1], v + extra);
     return { ...r, bc: r.bc.replace(tm[0], "").replace(pr[0], merged) };
   };
 }
@@ -175,7 +127,7 @@ DD_TITLE.km = "ジャンル";
     h = h.replace(/<button type="button" class="u-chip fchip [^"]*" data-fx="kind"[\s\S]*?<\/button>/, `<button type="button" class="u-chip fchip ${ck[2]}" data-fdd="km" aria-haspopup="listbox" aria-expanded="${ddOpen === "km"}" aria-label="ジャンル：${esc(KM.lab(f))}">${esc(KM.lab(f))}${DD_CHEV}</button>`);
     h = h.replace(/<div class="field"(?: id="fMedia")?><span>公開<\/span>[\s\S]*?<\/div><\/div>/, "");
     h = h.replace(/<div class="field" id="fMedia"><span>放送形態<\/span>[\s\S]*?<\/button><\/div>/, "");
-    return h.replace(/<div class="frow3 full">\s*<\/div>/g, "");
+    return dtOne(h.replace(/<div class="frow3 full">\s*<\/div>/g, ""), f);
   };
   const _ddRows = ddRows;
   ddRows = function (k, q) {
@@ -216,4 +168,27 @@ DD_TITLE.km = "ジャンル";
     },
     true,
   );
+}
+
+/* ---------- 検証中：作品の編集で、放送日と放送時間を1つの枠に（「放送日時」のタイル。左が日付・右が時刻の1つの枠） ---------- */
+/* 放送時間の欄がある作品だけ。日付を押すと日付と時刻を一緒に選ぶ（上の DTL）、時刻だけを押すと時刻だけ。「なし」は時刻の「なし」 */
+function dtOne(h, f) {
+  if (!h.includes('class="ftile ft-time"') || !h.includes('id="f-from"')) return h;
+  const t = document.createElement("template");
+  t.innerHTML = h;
+  const d = t.content;
+  const tt = d.querySelector(".ftile.ft-time"), tp = d.querySelector(".ftile.ft-per");
+  const fromL = d.querySelector("#f-from")?.closest("label.field"), tf = d.querySelector("#f-time")?.closest(".field");
+  if (!tt || !tp || !fromL || !tf) return h;
+  const lab = f.media === "stream" ? "配信日時" : "放送日時";
+  const box = document.createElement("div");
+  box.className = "field fchk fdt";
+  box.innerHTML = `<label class="field" for="f-from"><span>${f.media === "sp" ? "放送日" : "初回"}</span></label><div class="dtpair"></div>`;
+  box.querySelector(".dtpair").append(fromL.querySelector(".dtw"), d.querySelector("#f-time"));
+  tf.querySelectorAll(":scope>.nofl").forEach(n => box.append(n));
+  fromL.replaceWith(box);
+  tt.remove();
+  tp.querySelector(".ftile-h").textContent = lab;
+  tp.querySelector(".dinfo-ic").innerHTML = DI_IC.air;
+  return t.innerHTML;
 }

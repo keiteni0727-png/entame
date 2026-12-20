@@ -20,18 +20,19 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 /* 検証中：入力済みの欄の「なし」を隠す（空の欄・「なし」にした欄だけ出す）。本番に移すときは app.css の .field>.nofl の近くへ */
 .field:not(:has(>.nofl input:checked)):is(:has(>input:not(:placeholder-shown)),:has(>.osd-w>input[placeholder]:not(:placeholder-shown)),:has(.cours-l .tag))>.nofl{display:none}
 
-/* 検証中：番組表の縦を時刻にそろえる（test/lib-plus.js の weekTable）。段の上の時刻の線は表の端から端まで。本番に移すときは app.css の今週の表（.wk7p）へ */
-.tl-line{grid-column:1 / -1;display:flex;align-items:center;gap:8px;color:var(--u-sub);font-size:var(--fs-s);font-variant-numeric:tabular-nums}
-.tl-line::after{content:"";flex:1;border-top:1px dashed var(--u-strong)}
-.tl-line b{font-weight:900}
-.tl-line.now{color:var(--u-acct)}
-.tl-line.now::after{border-top:2px solid var(--u-accent)}
-.tl-line.now b{padding:1px 8px;border-radius:var(--r-full);background:var(--u-accent);color:var(--u-on);font-size:var(--fs-xs)}
-.wk7p.tl .k7g:not(.k7hd){row-gap:10px}
-
 /* 検証中：編集のジャンルの札（大分類 › 中分類のプルダウン km）。本番に移すときは app.css の .fhead .fchip[data-fx="kind"] の指定をこの札に書き換える */
 .fhead .fchip[data-fdd="km"]{--chip-bg:transparent;--chip-fg:var(--u-ink);max-width:none;padding:0 4px 0 0;border:0;font-family:var(--u-f);font-weight:700;font-size:var(--fs-s)}
 .fhead .fchip[data-fdd="km"]+.fchip{margin-left:auto}
 /* 検証中：詳細の放送日時（開始日・時刻 〜 終了日）。狭いときは「〜 終了日」を次の行へ。本番に移すときは app.css の .di-per へ */
 .di-per{flex-wrap:wrap}
 .di-per b{white-space:nowrap}
+/* 検証中：編集の放送日時（日付｜時刻を1つの枠に。test/lib-plus.js の dtOne）。「なし」にしたときは時刻だけ隠す。本番に移すときは app.css の .ftile の近くへ */
+.fdt .dtpair{display:flex;min-width:0}
+.fdt .dtpair>.dtw{flex:1 1 auto;min-width:0}
+.fdt .dtpair #f-from{border-top-right-radius:0;border-bottom-right-radius:0}
+.fdt .dtpair>:last-child{flex:0 0 96px}
+.fdt .dtpair #f-time{border-top-left-radius:0;border-bottom-left-radius:0;border-left-width:0;text-align:center;font-variant-numeric:tabular-nums}
+.fdt:has(>.nofl input:checked)>.dtpair{display:flex}
+.fdt:has(>.nofl input:checked) .dtpair>:last-child{display:none}
+.fdt:has(>.nofl input:checked) #f-from{border-radius:var(--r-m)}
+.fdt:not(:has(>.nofl input:checked)):has(#f-time:not(:placeholder-shown))>.nofl{display:none}
