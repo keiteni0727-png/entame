@@ -57,7 +57,7 @@ function alToForm(m) {
     from,
     time,
     /* 最初のクールは AniList の季節（9月末に先行放送した秋アニメなどを「夏」にしないため） */
-    cours: weekly && hasCour(media) ? alCours(from, to, m.season && m.seasonYear ? `${m.seasonYear}${AL_SEASON[m.season]}` : "") : [],
+    cours: weekly && courOn(media, from) ? alCours(from, to, m.season && m.seasonYear ? `${m.seasonYear}${AL_SEASON[m.season]}` : "") : [],
     url: off ? off.url : "",
     netflix: !!nf,
     vurl: nf ? nf.url : "",
@@ -429,7 +429,7 @@ async function alChkApply() {
       patch.vods = v.media === "stream" ? [] : l;
     }
     if (!hasAirT(v.media)) patch.time = "";
-    if (!hasCour(v.media)) patch.cours = [];
+    if (!courOn(v.media, v.from)) patch.cours = [];
   }
   if (on.has("from")) patch.from = v.from;
   if (on.has("time")) patch.time = v.time;

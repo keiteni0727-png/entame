@@ -1104,6 +1104,12 @@ const hasAirT = m => !noSched(m) || m === "sp";
 const hasSt = m => m === "tv" || m === "sp" || m === "reg";
 /* 放送クールを持つのは TV だけ（TV SP・映画・OVA・配信は入力も確認もしない） */
 const hasCour = m => (m || "tv") === "tv";
+/* テスト環境だけ：クールは2024年以降に始まった TV だけ（2023年以前の作品はクールを持たない）。「通年」はなくす。確認がすんだら COUR24() を外す */
+const COUR24 = () => typeof TEST_DB !== "undefined";
+const COUR_FROM = "2024";
+const oldCour = from => COUR24() && /^\d{4}/.test(String(from || "")) && String(from).slice(0, 4) < COUR_FROM;
+/* その作品がクールを持つか（放送形態と開始日で決める） */
+const courOn = (media, from) => hasCour(media) && !oldCour(from);
 const MEDIA_LAB = { tv: "TV", sp: "TV SP", stream: "配信", movie: "映画", ova: "OVA", reg: "毎週" };
 /* 毎週の番組（バラエティのレギュラー）：終わりがなく、話数は登録しない。回は記録を始めた日から毎週の放送日で作る（regEps） */
 const isReg = i => !!i && (i.media || "tv") === "reg";
@@ -1166,7 +1172,7 @@ function rebuild() {
 }
 
 /* ---------- 放送クール：「2026秋」の形。クールに関係なく続く作品は「通年」 ---------- */
-const coursOf = i => i.cours || [];
+const coursOf = i => (!COUR24() ? i.cours || [] : oldCour(i.from) ? [] : (i.cours || []).filter(c => c !== ALLYEAR));
 const courLabel = c =>
   c === ALLYEAR ? "通年" : /^\d{4}/.test(c) ? `${c.slice(0, 4)}年${c.slice(4)}` : c;
 
@@ -2030,7 +2036,7 @@ const MISS_CHECKS = [
   { g: "話数", k: "話数", test: c => !c.ns && !c.eps.length },
   /* アニメ：放送済みの話のうち、1話でもサブタイトルが空なら（「なし」にはできない。サブタイトル欄はアニメだけ）
      今クール・通年の作品はサブタイトル未定が多いので対象外 */
-  { g: "話数", k: "サブタイトル", test: c => c.i.k === "a" && !(c.ns && c.eps.length < 2) && !coursOf(c.i).some(x => x === ALLYEAR || x === nowCour()) && c.eps.some(subMiss) },
+  { g: "話数", k: "サブタイトル", test: c => c.i.k === "a" && !(c.ns && c.eps.length < 2) && !coursOf(c.i).some(x => x === ALLYEAR || x === nowCour()) && !(COUR24() && onAirNow(c.i)) && c.eps.some(subMiss) },
   { g: "話数", k: "話数の表記", test: c => c.eps.some(e => !epVal(e.n) && !e.sp) },
   { g: "話数", k: "日付の確認", test: c => epDateCheck(c.i).n > 0 },
   /* 話数の抜け（1・2・4話…）・重複（同じ話数が2つ）。数字の話数だけ見る（5.5話などは抜けに数えない） */
@@ -2039,9 +2045,9 @@ const MISS_CHECKS = [
   { g: "基本情報", k: ["開始日", "公開日", "発売日", "放送日", "記録開始日"], j: "f-from", test: c => !c.i.from && ({ movie: "公開日", ova: "発売日", sp: "放送日", reg: "記録開始日" }[c.md] || "開始日") },
   { g: "基本情報", k: ["放送時間", "配信時間"], j: "f-time", n: "time", test: c => hasAirT(c.md) && !(c.i.time || "").trim() && (c.md === "stream" ? "配信時間" : "放送時間") },
   { g: "基本情報", k: "放送局", j: "fMedia", n: "st", test: c => hasSt(c.md) && !c.m.stations.length },
-  { g: "基本情報", k: "放送クール", j: "coursBox", n: "cours", test: c => hasCour(c.i.media) && !coursOf(c.i).length },
+  { g: "基本情報", k: "放送クール", j: "coursBox", n: "cours", test: c => courOn(c.i.media, c.i.from) && !coursOf(c.i).length },
   /* クールと開始日が合わない（最初のクールが開始日の季節と違う。9月末スタートの秋アニメなどは2週間までずれてよい） */
-  { g: "ずれ", k: "クールのずれ", j: "coursBox", test: c => hasCour(c.i.media) && c.i.from && courMismatch(c.i) },
+  { g: "ずれ", k: "クールのずれ", j: "coursBox", test: c => courOn(c.i.media, c.i.from) && c.i.from && courMismatch(c.i) },
   /* 曲が1曲もなく「なし」にもしていないときだけ（OP・ED・主題歌まとめて1項目） */
   { g: "曲", k: "OP・ED・主題歌", j: "sgList", ns: 1, test: c => c.md !== "reg" && !c.sl.some(x => (x.s || "").trim()) && !(c.i.noSongs || []).length },
   /* 曲名・アーティストのどちらかだけ入っている曲（編集画面の2つの入力欄と同じ中身で判定） */

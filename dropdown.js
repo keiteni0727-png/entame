@@ -68,7 +68,7 @@ function ddRows(k, q = "") {
     const si = last ? SEASONS.indexOf(last.slice(4)) : -1;
     const nx = si < 0 || form.cours.includes(ALLYEAR) ? "" : si === 3 ? `${+last.slice(0, 4) + 1}${SEASONS[0]}` : `${last.slice(0, 4)}${SEASONS[si + 1]}`;
     const nxRow = nx && !form.cours.includes(nx) ? row(`@${nx}`, `＋ ${courLabel(nx)}（続けて2クール目）`, false) : "";
-    return `<div class="dd-year"><button type="button" class="dd-yb" data-ddcy="-1" aria-label="前の年">‹</button><b>${y}年</b><button type="button" class="dd-yb" data-ddcy="1" aria-label="次の年">›</button></div><div class="dd-seas">${SEASONS.map(x => row(x, x, form.cours.includes(`${y}${x}`)).replace('role="option"', `role="option" aria-label="${y}年${x}"`)).join("")}</div>${nxRow}${row(ALLYEAR, "通年", form.cours.includes(ALLYEAR))}`;
+    return `<div class="dd-year"><button type="button" class="dd-yb" data-ddcy="-1" aria-label="前の年">‹</button><b>${y}年</b><button type="button" class="dd-yb" data-ddcy="1" aria-label="次の年">›</button></div><div class="dd-seas">${SEASONS.map(x => row(x, x, form.cours.includes(`${y}${x}`)).replace('role="option"', `role="option" aria-label="${y}年${x}"`)).join("")}</div>${nxRow}${COUR24() ? "" : row(ALLYEAR, "通年", form.cours.includes(ALLYEAR))}`;
   }
   if (k === "ser") {
     const grp = serGroup(form.k);

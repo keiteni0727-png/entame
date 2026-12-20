@@ -196,7 +196,7 @@ function formHtml() {
   const ta = (f.songs || []).filter(x => (x.s || x.st || x.ar || "").trim()).map(songTA);
   const MS = {
     st: hasSt(f.media) && !f.stations.length && !nf("st"),
-    cours: hasCour(f.media) && ((!f.cours.length && !nf("cours")) || (!!f.from && courMismatch({ from: f.from, cours: f.cours }))),
+    cours: courOn(f.media, f.from) && ((!f.cours.length && !nf("cours")) || (!!f.from && courMismatch({ from: f.from, cours: f.cours }))),
     songs: (!ta.length && !(f.noSongs || []).length) || ta.some(x => !x.st.trim() !== !x.ar.trim()),
   };
   const fm = k => (MS[k] ? " fmiss" : "");
@@ -231,7 +231,7 @@ function formHtml() {
     sched: `<div class="field full"><div class="sched" id="schedHint">${schedText()}</div>
         </div>`,
     cours:
-      !hasCour(f.media)
+      !courOn(f.media, f.from)
         ? ""
         : `<div class="field full${fm("cours")}"><span>放送クール</span>
         <div class="cours" id="coursBox"><div class="cours-l">${f.cours.includes(ALLYEAR) ? `<button type="button" class="u-chip tag" data-courall="1" aria-label="通年を外す">通年</button>` : ""}${dyn.map(c => `<button type="button" class="u-chip tag" data-courdel="${c}" aria-label="${courLabel(c)}を外す">${courLabel(c)}</button>`).join("")}${!f.cours.length ? `<span class="none">未選択</span>` : ""}
@@ -654,7 +654,7 @@ function buildPatch(f) {
     plat: f.media === "stream" ? f.plat : [],
     vods: f.media === "stream" ? [] : f.vods,
     /* 毎週の番組は通年（番組表にいつも出す・ライブラリは「通年」に） */
-    cours: hasCour(f.media) ? f.cours : f.media === "reg" ? [ALLYEAR] : [],
+    cours: courOn(f.media, f.from) ? f.cours.filter(c => !COUR24() || c !== ALLYEAR) : f.media === "reg" && !COUR24() ? [ALLYEAR] : [],
     songs,
     noSongs: songs.length ? [] : f.noSongs || [],
     noF: [],

@@ -139,11 +139,11 @@ let weekSig = "";
    ・放送期間（開始日〜終了日）で判断：開始日の1週間前〜終了日の14日後（見逃した分を追いかける猶予）。話数の日付は使わない
    ・終了日がない作品は開始日から半年まで。ただし話数リストの最後の放送日が半年より後なら、そこまで延ばす（2クール以上の作品）。開始日がない作品は出さない
    ・TV SP は放送日（開始日）の1日だけの放送として同じように判断
-   ・通年の作品は、視聴中ならいつでも出す */
+   ・通年の作品と毎週の番組は、視聴中ならいつでも出す */
 const AIR_GRACE = 14 * 1440,
   AIR_SOON = 7 * 1440;
 function onAirNow(i) {
-  if (coursOf(i).includes(ALLYEAR)) return true;
+  if (isReg(i) || coursOf(i).includes(ALLYEAR)) return true;
   const now = NOWMIN();
   const dm = d => (d ? Math.floor(new Date(d.slice(0, 10) + "T00:00:00+09:00").getTime() / 60000) : null);
   const f = dm(i.from);
