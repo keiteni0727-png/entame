@@ -70,7 +70,7 @@ addEventListener("change", e => {
 }, true);
 addEventListener("input", e => e.target.closest?.(".osd-pk") === DTL.pk() && DTL.pk()?.type === "datetime-local" && e.stopPropagation(), true);
 
-/* ---------- 検証中：作品の詳細で、放送日時と放送期間を1つの行に（「2025/01/01（水） 25:00 〜 2025/03/26」）。detail.js の infoCards を上書き ---------- */
+/* ---------- 検証中：作品の詳細で、放送日時と放送期間を1つの行に（「2025/01/01（水） 25:00」の次の行に「〜 2025/03/26」）。detail.js の infoCards を上書き ---------- */
 /* 毎週放送する作品（TV・配信）だけ。曜日は開始日の曜日で分かるので「毎週 ○曜」は出さない。要確認の「!」・未設定の札は残す */
 /* 放送日時のアイコン：カレンダーに時計 */
 DI_IC.air = DI_SVG('<path d="M20.5 11V8a3 3 0 0 0-3-3h-11a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3H11"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="17.5" cy="17.5" r="4"/><path d="M17.5 15.8v1.8l1.2.8"/>');
@@ -87,6 +87,8 @@ DI_IC.air = DI_SVG('<path d="M20.5 11V8a3 3 0 0 0-3-3h-11a3 3 0 0 0-3 3v9a3 3 0 
     const start = it.from ? fmtDW(it.from) : "";
     let v = pr[1];
     if (start) v = v.replace(/<b class="inum">[^<]*<\/b>/, `<b class="inum">${esc(start)}${it.time ? ` ${esc(it.time)}` : ""}</b>`);
+    /* 「〜 終了日」は次の行（〜は終了日の頭） */
+    v = v.replace(/(<span class="di-tilde">〜<\/span><b [^>]*>[^<]*<\/b>)/, '<span class="di-to">$1</span>');
     const lab = o.md === "stream" ? "配信日時" : "放送日時";
     const merged = pr[0].replace(/(<i class="dinfo-ic ic-per"[^>]*>)[\s\S]*?<\/i>/, `$1${DI_IC.air}</i>`).replace(/<span class="dinfo-k">[^<]*<\/span>/, `<span class="dinfo-k">${lab}</span>`).replace(pr[1], v + extra);
     return { ...r, bc: r.bc.replace(tm[0], "").replace(pr[0], merged) };
