@@ -647,7 +647,7 @@ slotSync = function () {
   };
 }
 
-/* ---------- 検証中：作品の編集も詳細と同じ並びに（WK）。上のタイル「作品」にジャンル（つながった札）と放送局（ドラマは放送枠も）、
+/* ---------- 検証中：作品の編集も詳細と同じ並びに（WK）。上のタイル「作品」にジャンル（プルダウン「アニメ › TV」）と放送局（ドラマは放送枠も）、
    次に「放送」（放送日時・クール）、「配信・公式サイト」。見出しの行のジャンルの札と、放送局だけのタイルはなくす ---------- */
 function edWk(h, f) {
   if (!h.includes('class="ftiles"')) return h;
@@ -657,17 +657,13 @@ function edWk(h, f) {
   const tiles = d.querySelector(".ftiles"),
     km = d.querySelector('[data-fdd="km"]');
   if (!tiles || !km) return h;
-  const s = KM.subs(f.k).find(x => x[0] === KM.cur(f));
-  const mk = f.media === "movie" ? "movie" : f.media;
-  const kn = (KM.K.find(x => x[0] === f.k) || KM.K[0])[1];
-  const pill = `<span class="wkj"><b>${WK.K[f.k] || ""}${esc(kn)}</b>${s ? `<span>${WK.M[mk] || ""}${esc(s[1])}</span>` : ""}</span>`;
   const st = d.querySelector(".ftile.ft-st");
-  const stF = st ? [...st.querySelectorAll(".fgrid>.field, .fgrid>.frow3>.field")].map(x => x.outerHTML).join("") : "";
+  const stF = st ? [...st.querySelectorAll(".fgrid>.field, .fgrid>.frow3>.field")].map(x => (x.classList.add("full"), x.outerHTML)).join("") : "";
   st?.remove();
   km.remove();
   const work = document.createElement("div");
   work.className = "ftile ft-ser";
-  work.innerHTML = `<i class="dinfo-ic ic-ser" aria-hidden="true">${WK.tag}</i><div class="ftile-b"><b class="ftile-h">作品</b><div class="fgrid"><div class="field"><span>ジャンル</span><button type="button" class="fdd wkjb" data-fdd="km" aria-haspopup="listbox" aria-expanded="${ddOpen === "km"}" aria-label="ジャンル：${esc(KM.lab(f))}">${pill}${DD_CHEV}</button></div>${stF}</div></div>`;
+  work.innerHTML = `<i class="dinfo-ic ic-ser" aria-hidden="true">${WK.tag}</i><div class="ftile-b"><b class="ftile-h">作品</b><div class="fgrid"><div class="field full"><span>ジャンル</span><button type="button" class="fdd" data-fdd="km" aria-haspopup="listbox" aria-expanded="${ddOpen === "km"}" aria-label="ジャンル：${esc(KM.lab(f))}"><span class="fdd-v"><span class="fdd-c">${esc(KM.lab(f))}</span></span>${DD_CHEV}</button></div>${stF}</div></div>`;
   tiles.prepend(work);
   /* 放送のタイル：アイコンは詳細と同じ時計（オレンジ） */
   const air = d.querySelector(".ftile.ft-per");
