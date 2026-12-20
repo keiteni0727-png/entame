@@ -55,9 +55,14 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .wk-slh>div.now{color:var(--u-acct)}
 .wk-slh b{font-weight:800}
 @media (min-width:1024px){
-  .dinfo-list.wk .r-work{flex:1.4 1 0}
-  .dinfo-list.wk .r-air{flex:2 1 0}
-  .dinfo-list.wk .r-rate{flex:0 0 auto}
+  /* 中身の幅を元に、余りを分け合う（放送は多めに） */
+  .dinfo-list.wk>.dinfo-row{flex:1 1 auto}
+  .dinfo-list.wk .r-air{flex-grow:2}
+  .dinfo-list.wk .r-rate .wk-sub{white-space:nowrap}
+  .dinfo-list.wk .r-air .wk-cour{display:none}
+}
+@media (max-width:1023px){
+  .dinfo-list.wk .r-cour{display:none}
 }
 /* 検証中：編集の放送日時（日付｜時刻を1つの枠に。test/lib-plus.js の dtOne）。「なし」にしたときは時刻だけ隠す。本番に移すときは app.css の .ftile の近くへ */
 .fdt .dtpair{display:flex;min-width:0;width:100%}

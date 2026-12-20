@@ -197,6 +197,8 @@ const WK = {
       const l1 = big || tx ? `<div class="wk-l1">${big}${tx}</div>` : "";
       const l2b = cour || per || px ? `<div class="wk-l2">${cour}${per}${px}</div>` : "";
       rows.push(WK.row(DI_IC.time, "ic-time", o.md === "stream" ? "配信" : "放送", `<div class="wk-col">${l1}${l2b}${sl}</div>`, "r-air"));
+      /* PCはクールを放送の右の列に（スマホは放送の中のまま） */
+      if (cour) rows.push(WK.row(DI_IC.per, "ic-per", "クール", `<div class="wk-col"><div class="wk-l1">${cour}</div></div>`, "r-cour"));
       tmRow?.remove();
       prRow?.remove();
     }
