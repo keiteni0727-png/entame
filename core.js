@@ -942,7 +942,7 @@ const MEDIA = [
 ];
 const SONG_TYPES = ["OP", "ED", "主題歌", "挿入歌"];
 const SEASONS = ["冬", "春", "夏", "秋"];
-const ALLYEAR = "通年";
+const ALLYEAR = "通年"; // 前の版のクール「通年」（読み込んだときに消す。fixOldData）
 const SORTS = [
   ["new", "新しい順"],
   ["old", "古い順"],
@@ -1104,10 +1104,9 @@ const hasAirT = m => !noSched(m) || m === "sp";
 const hasSt = m => m === "tv" || m === "sp" || m === "reg";
 /* 放送クールを持つのは TV だけ（TV SP・映画・OVA・配信は入力も確認もしない） */
 const hasCour = m => (m || "tv") === "tv";
-/* テスト環境だけ：クールは2024年以降に始まった TV だけ（2023年以前の作品はクールを持たない）。「通年」はなくす。確認がすんだら COUR24() を外す */
-const COUR24 = () => typeof TEST_DB !== "undefined";
+/* クールは2024年以降に始まった TV だけ（2023年以前の作品はクールを持たない。開始日がまだない作品は持つ） */
 const COUR_FROM = "2024";
-const oldCour = from => COUR24() && /^\d{4}/.test(String(from || "")) && String(from).slice(0, 4) < COUR_FROM;
+const oldCour = from => /^\d{4}/.test(String(from || "")) && String(from).slice(0, 4) < COUR_FROM;
 /* その作品がクールを持つか（放送形態と開始日で決める） */
 const courOn = (media, from) => hasCour(media) && !oldCour(from);
 const MEDIA_LAB = { tv: "TV", sp: "TV SP", stream: "配信", movie: "映画", ova: "OVA", reg: "毎週" };
@@ -1171,10 +1170,10 @@ function rebuild() {
   buildEras();
 }
 
-/* ---------- 放送クール：「2026秋」の形。クールに関係なく続く作品は「通年」 ---------- */
-const coursOf = i => (!COUR24() ? i.cours || [] : oldCour(i.from) ? [] : (i.cours || []).filter(c => c !== ALLYEAR));
+/* ---------- 放送クール：「2026秋」の形。2024年以降に始まった TV だけ（前の版の「通年」は使わない） ---------- */
+const coursOf = i => (oldCour(i.from) ? [] : (i.cours || []).filter(c => c !== ALLYEAR));
 const courLabel = c =>
-  c === ALLYEAR ? "通年" : /^\d{4}/.test(c) ? `${c.slice(0, 4)}年${c.slice(4)}` : c;
+  /^\d{4}/.test(c) ? `${c.slice(0, 4)}年${c.slice(4)}` : c;
 
 /* ---------- 放送年の区切り：1年ずつ。古い年は30作品くらいになるまでまとめる ---------- */
 const yearOf = i => +String(i.from || "").slice(0, 4) || 0;
@@ -1372,6 +1371,7 @@ async function doLogout() {
 /* 前の版の形で保存されているデータを、今の形に直して保存し直す（最初に読み込んだとき1回だけ。直すものがなければ何もしない）
    ・シリーズの並び：アニメ用（seriesA）・ドラマ用（seriesD）の2つ → 共通の1つ（series）に。作品がないドラマ用のシリーズはメインのジャンルをドラマに
    ・「毎週の放送ではない」作品（曜日なし・放送時間なしの印なし） → 「放送時間なし」に
+   ・放送クール：「通年」と、2023年以前に始まった作品のクール・クールの「なし」の印を消す（クールは2024年以降の TV だけ）
    最終変更の時刻（_at）は変えない */
 let oldFixed = false;
 function fixOldData() {
@@ -1394,6 +1394,18 @@ function fixOldData() {
     if (noSched(md) || !o.from || (o.dow ?? -1) >= 0 || (o.noF || []).includes("time")) return;
     over[id] = { ...o, noF: [...(o.noF || []), "time"] };
     mergeDoc("titles", id, { noF: over[id].noF }).catch(fail);
+    if (loaded) rebuild();
+  });
+  Object.entries(over).forEach(([id, o]) => {
+    if (!o || typeof o.t !== "string") return;
+    const old = oldCour(o.from);
+    const cs = o.cours || [];
+    const ncs = old ? [] : cs.filter(c => c !== ALLYEAR);
+    const nf = o.noF || [];
+    const nnf = old ? nf.filter(x => x !== "cours") : nf;
+    if (ncs.length === cs.length && nnf.length === nf.length) return;
+    over[id] = { ...o, cours: ncs, noF: nnf };
+    mergeDoc("titles", id, { cours: ncs, noF: nnf }).catch(fail);
     if (loaded) rebuild();
   });
   /* 配信URL：貼り付けたときと同じ形（プライムビデオ・TVer など）にそろえる */
@@ -1967,7 +1979,7 @@ const upcoming = i => !!i && (normDate(String(i.from || "").slice(0, 10)) || "")
 const epGD = (it, l) => (upcoming(it) ? { gap: new Map(), dup: new Set() } : epGapDup(l, it.gapOk));
 /* 最初のクールが、開始日（または2週間後）の季節と合っているか（9月末スタートの秋アニメなど） */
 function courMismatch(i) {
-  const cs = coursOf(i).filter(c => /^\d{4}/.test(c) && c !== ALLYEAR);
+  const cs = coursOf(i).filter(c => /^\d{4}/.test(c));
   if (!cs.length) return false;
   const first = cs.slice().sort((a, b) => courKey(a) - courKey(b))[0];
   const f = Date.parse(i.from.slice(0, 10) + "T00:00:00Z");
@@ -2035,8 +2047,8 @@ const MISS_CHECKS = [
   { g: "基本情報", k: "ステータス", test: c => !c.i.s },
   { g: "話数", k: "話数", test: c => !c.ns && !c.eps.length },
   /* アニメ：放送済みの話のうち、1話でもサブタイトルが空なら（「なし」にはできない。サブタイトル欄はアニメだけ）
-     今クール・通年の作品はサブタイトル未定が多いので対象外 */
-  { g: "話数", k: "サブタイトル", test: c => c.i.k === "a" && !(c.ns && c.eps.length < 2) && !coursOf(c.i).some(x => x === ALLYEAR || x === nowCour()) && !(COUR24() && onAirNow(c.i)) && c.eps.some(subMiss) },
+     今クール・放送中の作品はサブタイトル未定が多いので対象外 */
+  { g: "話数", k: "サブタイトル", test: c => c.i.k === "a" && !(c.ns && c.eps.length < 2) && !coursOf(c.i).includes(nowCour()) && !onAirNow(c.i) && c.eps.some(subMiss) },
   { g: "話数", k: "話数の表記", test: c => c.eps.some(e => !epVal(e.n) && !e.sp) },
   { g: "話数", k: "日付の確認", test: c => epDateCheck(c.i).n > 0 },
   /* 話数の抜け（1・2・4話…）・重複（同じ話数が2つ）。数字の話数だけ見る（5.5話などは抜けに数えない） */

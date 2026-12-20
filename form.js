@@ -34,12 +34,6 @@ function ensureDefaultSongs(f) {
   const want = f.media === "tv" ? ["OP", "ED"] : ["主題歌"];
   want.forEach(t => sgEnsure(f, t));
 }
-/* 放送クールの「通年」の付け外し（ほかのクールはそのまま） */
-function toggleAllYear() {
-  const on = form.cours.includes(ALLYEAR);
-  form.cours = form.cours.filter(c => c !== ALLYEAR);
-  if (!on) form.cours.unshift(ALLYEAR);
-}
 function songRowsHtml() {
   const f = form;
   const tabs = sgTabOrder(f);
@@ -187,7 +181,6 @@ function formHtml() {
   const y = new Date().getFullYear();
   const years = [];
   for (let k = y + 1; k >= 1960; k--) years.push(k);
-  const dyn = f.cours.filter(c => c !== ALLYEAR);
   const sug = courOfDate(f.from);
   /* 新しく追加するときは要確認（⚠・主題歌タブの「!」）を出さない（form の fnew。まだ何も入れていないのに並ぶため。保存したあと編集で出る）
      要確認の項目は項目名を⚠付きの色にする。入力中の内容で判定し、入れたら消える（「なし」にチェックを入れても消える）
@@ -234,8 +227,8 @@ function formHtml() {
       !courOn(f.media, f.from)
         ? ""
         : `<div class="field full${fm("cours")}"><span>放送クール</span>
-        <div class="cours" id="coursBox"><div class="cours-l">${f.cours.includes(ALLYEAR) ? `<button type="button" class="u-chip tag" data-courall="1" aria-label="通年を外す">通年</button>` : ""}${dyn.map(c => `<button type="button" class="u-chip tag" data-courdel="${c}" aria-label="${courLabel(c)}を外す">${courLabel(c)}</button>`).join("")}${!f.cours.length ? `<span class="none">未選択</span>` : ""}
-          ${sug && !f.cours.includes(sug) && !f.cours.includes(ALLYEAR) ? `<button type="button" class="u-chip add sugbtn" data-courkey="${sug}">＋ ${courLabel(sug)}</button>` : ""}
+        <div class="cours" id="coursBox"><div class="cours-l">${f.cours.map(c => `<button type="button" class="u-chip tag" data-courdel="${c}" aria-label="${courLabel(c)}を外す">${courLabel(c)}</button>`).join("")}${!f.cours.length ? `<span class="none">未選択</span>` : ""}
+          ${sug && !f.cours.includes(sug) ? `<button type="button" class="u-chip add sugbtn" data-courkey="${sug}">＋ ${courLabel(sug)}</button>` : ""}
           </div>
           <button type="button" class="fdd cour-dd" data-fdd="cour" aria-haspopup="listbox" aria-expanded="${ddOpen === "cour"}" aria-label="ほかのクールを選ぶ">${DD_CHEV}</button></div>${nofBox("cours")}</div>`,
     songs: `<div class="field full"><div class="sglist" id="sgList">${songRowsHtml()}</div></div>`,
@@ -653,8 +646,7 @@ function buildPatch(f) {
     stations: hasSt(f.media) ? f.stations : [],
     plat: f.media === "stream" ? f.plat : [],
     vods: f.media === "stream" ? [] : f.vods,
-    /* 毎週の番組は通年（番組表にいつも出す・ライブラリは「通年」に） */
-    cours: courOn(f.media, f.from) ? f.cours.filter(c => !COUR24() || c !== ALLYEAR) : f.media === "reg" && !COUR24() ? [ALLYEAR] : [],
+    cours: courOn(f.media, f.from) ? f.cours : [],
     songs,
     noSongs: songs.length ? [] : f.noSongs || [],
     noF: [],
@@ -1015,10 +1007,6 @@ const FORM_ACTIONS = [
       if (!form.cours.includes(el.dataset.courkey)) form.cours.push(el.dataset.courkey);
       form.cours.sort();
     }),
-  ],
-  [
-    "[data-courall]",
-    formEdit(toggleAllYear),
   ],
   ["[data-courdel]", formEdit(el => (form.cours = form.cours.filter(c => c !== el.dataset.courdel)))],
 ];

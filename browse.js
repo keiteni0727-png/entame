@@ -80,7 +80,6 @@ function groupedHtml(list) {
     const x = groupRank(a),
       y = groupRank(b);
     if (a === "?" || b === "?") return a === "?" ? 1 : -1;
-    if (a === ALLYEAR || b === ALLYEAR) return a === ALLYEAR ? -1 : 1;
     return asc ? x - y : y - x;
   });
   const box = l => `<div class="pgrid">${l.map(i => gridCell(i)).join("")}</div>`;
@@ -183,7 +182,7 @@ function fdOptsL(k) {
   }
   if (k === "cour") {
     const all = [...new Set(items.filter(ofKind).flatMap(coursOf))];
-    const r = x => (x === ALLYEAR ? 1e9 : +x.slice(0, 4) * 4 + (SI[x.slice(4)] ?? 0));
+    const r = x => +x.slice(0, 4) * 4 + (SI[x.slice(4)] ?? 0);
     return all.sort((a, b) => r(b) - r(a)).map(v => ({ v, lab: courLabel(v), n: c(i => coursOf(i).includes(v)) }));
   }
   if (k === "era") return eras.map(e => ({ v: e.key, lab: e.key, n: c(e.test) })).filter(o => o.n || fdSel(k).includes(o.v));

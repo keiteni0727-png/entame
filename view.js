@@ -139,11 +139,11 @@ let weekSig = "";
    ・放送期間（開始日〜終了日）で判断：開始日の1週間前〜終了日の14日後（見逃した分を追いかける猶予）。話数の日付は使わない
    ・終了日がない作品は開始日から半年まで。ただし話数リストの最後の放送日が半年より後なら、そこまで延ばす（2クール以上の作品）。開始日がない作品は出さない
    ・TV SP は放送日（開始日）の1日だけの放送として同じように判断
-   ・通年の作品と毎週の番組は、視聴中ならいつでも出す */
+   ・毎週の番組は、視聴中ならいつでも出す */
 const AIR_GRACE = 14 * 1440,
   AIR_SOON = 7 * 1440;
 function onAirNow(i) {
-  if (isReg(i) || coursOf(i).includes(ALLYEAR)) return true;
+  if (isReg(i)) return true;
   const now = NOWMIN();
   const dm = d => (d ? Math.floor(new Date(d.slice(0, 10) + "T00:00:00+09:00").getTime() / 60000) : null);
   const f = dm(i.from);
@@ -409,8 +409,6 @@ function groupKeysOf(i) {
 const groupRank = k =>
   k[0] === "E"
     ? +k.slice(1) * 4
-    : k === ALLYEAR
-    ? 1e9
     : k === "?"
       ? -1e9
       : k[0] === "Y"
@@ -431,9 +429,7 @@ const groupTitle = k =>
         ? `${k.slice(1, 5)}年 ${+k.slice(6, 8)}月`
         : state.grp === "year" && k[0] === "Y"
           ? `${k.slice(1)}年`
-          : k === ALLYEAR
-    ? "通年"
-    : k === "?"
+          : k === "?"
       ? "時期不明"
       : k[0] === "Y"
         ? `${k.slice(1)}年`
