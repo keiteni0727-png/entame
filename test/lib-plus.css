@@ -37,3 +37,33 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .fdt:has(>.nofl input:checked) .dtpair>:last-child{display:none}
 .fdt:has(>.nofl input:checked) #f-from{border-radius:var(--r-m)}
 .fdt:not(:has(>.nofl input:checked)):has(#f-time:not(:placeholder-shown))>.nofl{display:none}
+/* 検証中：話数の編集（test/lib-plus.js の ER）。日付の欄の右に曜日・直した直後の補助・上の注意・毎週｜一挙・話数を作る。本番に移すときは app.css の .er・.fer・.edacts の近くへ */
+.er,.fer{position:relative}
+.er-dow{position:absolute;grid-row:1/span 1;top:50%;right:9px;transform:translateY(-50%);color:var(--u-sub);font-size:var(--fs-xs);font-weight:700;pointer-events:none}
+.fer>.er-dow{grid-column:3/span 1}
+.eped:not(.nosub) .er>.er-dow{grid-column:4/span 1}
+.eped.nosub .er>.er-dow{grid-column:3/span 1}
+.fer.nosub>.er-dow{grid-column:2/span 1}
+.er .er-d,.fer .fer-d{padding-right:22px}
+/* 曜日のぶん日付の欄を広く（本番では app.css の .er・.fer の列の幅を書き換える） */
+#epArea .er{grid-template-columns:18px 56px minmax(0,1fr) 128px 26px}
+#epArea .eped.nosub .er{grid-template-columns:18px 72px 136px minmax(0,1fr) 26px}
+#fEpList .fer:not(.nosub){grid-template-columns:64px minmax(0,1fr) 128px 30px}
+.erhint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 6px 24px;padding:6px 6px 6px 10px;border-radius:var(--r-m);background:color-mix(in srgb,var(--u-accent) 12%,transparent);font-size:var(--fs-s);font-weight:700;color:var(--u-acct)}
+.erhint>span{flex:1 1 auto;min-width:0}
+.ernotes{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.ernote{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border:1px dashed var(--u-warn);border-radius:var(--r-m);color:var(--u-warn);font-size:var(--fs-s);font-weight:700}
+.ernote>span{flex:1;min-width:0}
+.ermode{flex:none}
+.epmake{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px;border:2px dashed var(--k2);border-radius:var(--r-l)}
+.epmake-h{font-size:var(--fs-l);font-weight:900}
+.epmake-r{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.epmake-s{margin:0;color:var(--u-sub);font-size:var(--fs-s)}
+@media (max-width:520px){
+  .eped:not(.nosub) .er>.er-dow,.eped.nosub .er>.er-dow{grid-column:3/span 1}
+  .erhint>span{flex-basis:100%}
+  .erhint{margin-left:0}
+  #epArea .er{grid-template-columns:16px 44px 124px minmax(0,1fr) 22px}
+  #epArea .eped.nosub .er{grid-template-columns:16px 60px 124px minmax(0,1fr) 22px}
+  #fEpList .fer:not(.nosub){grid-template-columns:52px minmax(0,1fr) 116px 28px}
+}
