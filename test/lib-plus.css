@@ -60,7 +60,8 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
   .dinfo-list.wk .r-rate{flex:0 0 auto}
 }
 /* 検証中：編集の放送日時（日付｜時刻を1つの枠に。test/lib-plus.js の dtOne）。「なし」にしたときは時刻だけ隠す。本番に移すときは app.css の .ftile の近くへ */
-.fdt .dtpair{display:flex;min-width:0}
+.fdt .dtpair{display:flex;min-width:0;width:100%;max-width:300px}
+.ftile .fgrid>.field.fdt{grid-column:1/-1}
 .fdt .dtpair>.dtw{flex:1 1 auto;min-width:0}
 .fdt .dtpair #f-from{border-top-right-radius:0;border-bottom-right-radius:0}
 .fdt .dtpair>:last-child{flex:0 0 96px}
@@ -108,3 +109,6 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
   #epArea .sled .sl-dw{flex-basis:100%}
   #epArea .sled .sl-d{width:auto;flex:1;min-width:0}
 }
+/* 検証中：作品の編集の「作品」タイルのジャンル（lib-plus.js の edWk）。押すと大分類→中分類の一覧 */
+.ftile .fdd.wkjb{justify-self:start;width:auto;gap:6px;padding:0 6px 0 0;border:0;background:none;min-height:0}
+.ftile .fdd.wkjb .fdd-cv{color:var(--u-sub)}

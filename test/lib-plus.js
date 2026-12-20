@@ -254,7 +254,7 @@ DD_TITLE.km = "ジャンル";
     h = h.replace(/<button type="button" class="u-chip fchip [^"]*" data-fx="kind"[\s\S]*?<\/button>/, `<button type="button" class="u-chip fchip ${ck[2]}" data-fdd="km" aria-haspopup="listbox" aria-expanded="${ddOpen === "km"}" aria-label="ジャンル：${esc(KM.lab(f))}">${esc(KM.lab(f))}${DD_CHEV}</button>`);
     h = h.replace(/<div class="field"(?: id="fMedia")?><span>公開<\/span>[\s\S]*?<\/div><\/div>/, "");
     h = h.replace(/<div class="field" id="fMedia"><span>放送形態<\/span>[\s\S]*?<\/button><\/div>/, "");
-    return dtOne(h.replace(/<div class="frow3 full">\s*<\/div>/g, ""), f);
+    return edWk(dtOne(h.replace(/<div class="frow3 full">\s*<\/div>/g, ""), f), f);
   };
   const _ddRows = ddRows;
   ddRows = function (k, q) {
@@ -645,4 +645,39 @@ slotSync = function () {
     if (slotEdit.some(r => !r.d && (r.dow >= 0 || r.time))) return toast("変わった日を入れてください");
     return f(el, it);
   };
+}
+
+/* ---------- 検証中：作品の編集も詳細と同じ並びに（WK）。上のタイル「作品」にジャンル（つながった札）と放送局（ドラマは放送枠も）、
+   次に「放送」（放送日時・クール）、「配信・公式サイト」。見出しの行のジャンルの札と、放送局だけのタイルはなくす ---------- */
+function edWk(h, f) {
+  if (!h.includes('class="ftiles"')) return h;
+  const t = document.createElement("template");
+  t.innerHTML = h;
+  const d = t.content;
+  const tiles = d.querySelector(".ftiles"),
+    km = d.querySelector('[data-fdd="km"]');
+  if (!tiles || !km) return h;
+  const s = KM.subs(f.k).find(x => x[0] === KM.cur(f));
+  const mk = f.media === "movie" ? "movie" : f.media;
+  const kn = (KM.K.find(x => x[0] === f.k) || KM.K[0])[1];
+  const pill = `<span class="wkj"><b>${WK.K[f.k] || ""}${esc(kn)}</b>${s ? `<span>${WK.M[mk] || ""}${esc(s[1])}</span>` : ""}</span>`;
+  const st = d.querySelector(".ftile.ft-st");
+  const stF = st ? [...st.querySelectorAll(".fgrid>.field, .fgrid>.frow3>.field")].map(x => x.outerHTML).join("") : "";
+  st?.remove();
+  km.remove();
+  const work = document.createElement("div");
+  work.className = "ftile ft-ser";
+  work.innerHTML = `<i class="dinfo-ic ic-ser" aria-hidden="true">${WK.tag}</i><div class="ftile-b"><b class="ftile-h">作品</b><div class="fgrid"><div class="field"><span>ジャンル</span><button type="button" class="fdd wkjb" data-fdd="km" aria-haspopup="listbox" aria-expanded="${ddOpen === "km"}" aria-label="ジャンル：${esc(KM.lab(f))}">${pill}${DD_CHEV}</button></div>${stF}</div></div>`;
+  tiles.prepend(work);
+  /* 放送のタイル：アイコンは詳細と同じ時計（オレンジ） */
+  const air = d.querySelector(".ftile.ft-per");
+  if (air && air.querySelector(".fdt")) {
+    const ic = air.querySelector(".dinfo-ic");
+    ic.classList.replace("ic-per", "ic-time");
+    ic.innerHTML = DI_IC.time;
+    air.querySelector(".ftile-h").textContent = f.media === "stream" ? "配信" : "放送";
+  }
+  /* 中が空になったタイル（映画の「公開」など）は出さない */
+  d.querySelectorAll(".ftile").forEach(x => !x.querySelector(".fgrid")?.children.length && x.remove());
+  return t.innerHTML;
 }
