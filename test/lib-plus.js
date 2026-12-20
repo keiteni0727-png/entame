@@ -78,6 +78,32 @@ addEventListener("input", e => e.target.closest?.(".osd-pk") === DTL.pk() && DTL
    要確認の「!」・未設定の札はそのまま元の行から持ってくる */
 /* 放送日時のアイコン：カレンダーに時計（編集の「放送日時」の欄で使う） */
 DI_IC.air = DI_SVG('<path d="M20.5 11V8a3 3 0 0 0-3-3h-11a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3H11"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="17.5" cy="17.5" r="4"/><path d="M17.5 15.8v1.8l1.2.8"/>');
+/* ---------- 検証中：放送枠の変更を話数ではなく日付で見せる・入れる（保存は今と同じ「a＝その話から」。入れた日付も d に残す） ----------
+   日付 → その日より後で最初の話の番号。話がまだないときは開始日からの週数で数える */
+const SD = {
+  /* a話の放送日（話数の並びから。28時までは前の日） */
+  dayOf(l, a) {
+    const e = l.find(e => e.t && !e.na && epNum(e.n) === a);
+    return e ? jst(e.t).day : "";
+  },
+  aOf(it, l, d) {
+    if (!d) return null;
+    for (const e of l) {
+      const n = epNum(e.n);
+      if (n != null && e.t && !e.na && jst(e.t).day >= d) return Math.ceil(n);
+    }
+    const ns = l.map(e => epNum(e.n)).filter(n => n != null);
+    if (ns.length) return Math.floor(Math.max(...ns)) + 1;
+    const f = normDate(it.from || "");
+    return f && d > f ? Math.floor((dayNo(d) - dayNo(f)) / 7) + 1 : 1;
+  },
+  /* 2010/03/30（同じ年の終わりの日は 03/30） */
+  ymd: (d, same) => (same && same.slice(0, 4) === d.slice(0, 4) ? d.slice(5) : d).replace(/-/g, "/"),
+  md: d => d.slice(5).split("-").map(Number).join("/"),
+  /* 今の話の並び（話数の編集中は編集中のもの） */
+  list: it => (epEdit && epEdit.list) || episodes(it),
+  it: null,
+};
 const WK = {
   tag: DI_SVG('<path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>'),
   star: DI_SVG('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
@@ -98,15 +124,22 @@ const WK = {
     reg: DI_SVG('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),
   },
   row: (ic, cls, k, v, c) => `<div class="dinfo-row wkrow ${c}"><i class="dinfo-ic ${cls}" aria-hidden="true">${ic}</i><span class="dinfo-k">${k}</span><div class="dinfo-v">${v}</div></div>`,
-  /* 放送枠の移り変わり [{a, b, dow, time}]（1つ目は1話から） */
+  /* 放送枠の移り変わり [{a, d（その枠の最初の放送日）, e（最後の放送日）, dow, time}]（1つ目は開始日から） */
   hist(it) {
     const f = normDate(it.from || "");
-    const h = [{ a: 1, dow: it.dow >= 0 ? it.dow : f ? (dayNo(f) + 3) % 7 : -1, time: it.time || "" }];
+    const l = episodes(it);
+    const h = [{ a: 1, d: f, dow: it.dow >= 0 ? it.dow : f ? (dayNo(f) + 3) % 7 : -1, time: it.time || "" }];
     slotsOf(it).forEach(r => {
       const p = h[h.length - 1];
-      h.push({ a: r.a, dow: r.dow >= 0 ? r.dow : p.dow, time: r.time || p.time });
+      h.push({ a: r.a, d: SD.dayOf(l, r.a) || r.d || "", dow: r.dow >= 0 ? r.dow : p.dow, time: r.time || p.time });
     });
-    h.forEach((r, i) => (r.b = h[i + 1] ? h[i + 1].a - 1 : null));
+    /* 終わりの日＝次の枠の前の、日付のある最後の話 */
+    h.forEach((r, i) => {
+      const nx = h[i + 1];
+      if (!nx) return;
+      const pv = l.filter(e => e.t && !e.na && epNum(e.n) != null && epNum(e.n) < nx.a).pop();
+      r.e = pv ? jst(pv.t).day : "";
+    });
     return h;
   },
 };
@@ -130,8 +163,7 @@ const WK = {
     const stRow = rowOf("st");
     const st = valOf(stRow)?.innerHTML || "";
     stRow?.remove();
-    const n = o.mv || ["sp", "reg", "movie"].includes(o.md) ? 0 : countable(episodes(it)).length;
-    const l2 = st || n ? `<div class="wk-l2">${st ? `<span class="wk-st">${st}</span>` : ""}${n ? `<span class="wk-sub nw">全${n}話</span>` : ""}</div>` : "";
+    const l2 = st ? `<div class="wk-l2"><span class="wk-st">${st}</span></div>` : "";
     const rows = [WK.row(WK.tag, "ic-ser", "作品", `<div class="wk-col"><div class="wk-l1">${pill}</div>${l2}</div>`, "r-work")];
     /* 放送（毎週の TV・配信） */
     const tmRow = rowOf("time"),
@@ -148,7 +180,6 @@ const WK = {
       const h = WK.hist(it),
         cur = h[h.length - 1];
       const big = cur.dow >= 0 || cur.time ? `<b class="inum wk-big nw">毎週${cur.dow >= 0 ? ` ${DOW[cur.dow]}曜` : ""}${cur.time ? ` ${esc(cur.time)}` : ""}</b>` : "";
-      const from = h.length > 1 ? `<small class="wk-from nw">${cur.a}話から</small>` : "";
       const f = normDate(it.from || "");
       const s1 = f ? fmtDW(f) : bs[0] || "";
       let s2 = bs[1] || "";
@@ -160,10 +191,10 @@ const WK = {
           ? `<details class="wk-sl"><summary>${FOLD_IC}これまでの放送枠 ${h.length - 1}回変更</summary><div class="wk-slh">${h
               .slice()
               .reverse()
-              .map((x, i) => `<div class="${i ? "" : "now"}"><span>${x.a}話〜${x.b ? `${x.b}話` : ""}</span><b>${x.dow >= 0 ? DOW[x.dow] : ""} ${esc(x.time)}</b></div>`)
+              .map((x, i) => `<div class="${i ? "" : "now"}"><b>${x.dow >= 0 ? DOW[x.dow] : ""} ${esc(x.time)}</b><span class="inum">${x.d ? SD.ymd(x.d) : `${x.a}話`}〜${x.e ? SD.ymd(x.e, x.d) : ""}</span></div>`)
               .join("")}</div></details>`
           : "";
-      const l1 = big || from || tx ? `<div class="wk-l1">${big}${from}${tx}</div>` : "";
+      const l1 = big || tx ? `<div class="wk-l1">${big}${tx}</div>` : "";
       const l2b = cour || per || px ? `<div class="wk-l2">${cour}${per}${px}</div>` : "";
       rows.push(WK.row(DI_IC.time, "ic-time", o.md === "stream" ? "配信" : "放送", `<div class="wk-col">${l1}${l2b}${sl}</div>`, "r-air"));
       tmRow?.remove();
@@ -351,13 +382,13 @@ const ER = {
     if (a == null) return null;
     const j = jst(l[i0].t);
     const tm = j && !l[i0].nt ? j.hm : "";
-    return { a, dow: w, time: mins(tm) === mins(it.time) ? "" : tm };
+    return { a, d: j ? j.day : "", dow: w, time: mins(tm) === mins(it.time) ? "" : tm };
   },
-  sugTx: s => `${s.a}話から${DOW[s.dow]}曜${s.time ? ` ${s.time}` : ""}`,
+  sugTx: s => `${s.d ? SD.md(s.d) : `${s.a}話`}から${DOW[s.dow]}曜${s.time ? ` ${s.time}` : ""}`,
   /* 放送枠の編集を、候補を入れて開く */
   openSlot(it, s) {
     slotEdit = slotsOf(it).map(r => ({ ...r }));
-    if (s && !slotEdit.some(r => r.a === s.a)) slotEdit.push({ a: s.a, dow: s.dow, time: s.time });
+    if (s && !slotEdit.some(r => r.a === s.a)) slotEdit.push({ a: s.a, d: s.d, dow: s.dow, time: s.time });
     if (!slotEdit.length) slotEdit.push({ a: null, dow: -1, time: "" });
     refreshSheet();
   },
@@ -572,4 +603,46 @@ const ER = {
       if (sel) document.querySelector(sel)?.focus();
     });
   });
+}
+
+/* ---------- 検証中：放送枠の編集（詳細・編集画面の「放送枠」）を「◯話から」ではなく「変わった日から」で入れる（SD） ---------- */
+slotEditHtml = function (it) {
+  SD.it = it;
+  const l = SD.list(it);
+  const sug = !slotsOf(it).length && !slotEdit.some(r => r.a != null) ? slotSuggest(it) : null;
+  const sd = sug && SD.dayOf(l, sug.a);
+  const dv = r => (r.a != null && SD.dayOf(l, r.a)) || r.d || "";
+  const row = (r, i) => `<div class="slr" data-sl="${i}">
+      <span class="sl-dw"><input class="sl-d" type="date" value="${esc(dv(r))}" aria-label="変わった日"><span>から</span></span>
+      <select class="sl-dow" aria-label="放送曜日"><option value="-1"${r.dow == null || r.dow < 0 ? " selected" : ""}>曜日は同じ</option>${DOW.map((d, k) => `<option value="${k}"${r.dow === k ? " selected" : ""}>${d}曜</option>`).join("")}</select>
+      <input class="sl-time" type="text" inputmode="numeric" autocomplete="off" value="${esc(r.time || "")}" placeholder="時刻は同じ" aria-label="放送時刻（例：23:00）">
+      <button type="button" class="u-btn icon sm txt del" data-sldel="${i}" aria-label="この変更を削除">✕</button></div>`;
+  return `<div class="spaste arced sled">
+    <p class="hint" style="margin:0 0 8px">途中で放送の曜日・時間が変わった作品に。変わった日から後の話の枠を変えます（曜日チェックと、時刻の自動入力に使います）。</p>
+    ${sug ? `<div class="slsug"><p>日付を見ると、<b>${sd ? SD.md(sd) : `${sug.a}話`}から${DOW[sug.dow]}曜</b>に変わっているようです。</p><button type="button" class="u-btn sm" id="slotSugGo">この内容で入れる</button></div>` : ""}
+    <div class="sll">${slotEdit.length ? slotEdit.map(row).join("") : `<p class="empty" style="padding:10px 0;text-align:left">まだ変更がありません。下のボタンで追加してください。</p>`}</div>
+    <button type="button" class="u-btn sm" id="slotAdd">＋ 枠の変更を追加</button>
+    ${ffootHtml('id="slotCancel"', 'type="button" id="slotSave"', "保存")}</div>`;
+};
+slotSync = function () {
+  if (!slotEdit) return;
+  const it = SD.it;
+  document.querySelectorAll("[data-sl]").forEach(el => {
+    const r = slotEdit[+el.dataset.sl];
+    if (!r) return;
+    const d = el.querySelector(".sl-d").value;
+    r.d = d;
+    r.a = it ? SD.aOf(it, SD.list(it), d) : null;
+    r.dow = +el.querySelector(".sl-dow").value;
+    r.time = el.querySelector(".sl-time").value.trim();
+  });
+};
+{
+  const sv = SLOT_ACTIONS.find(x => x[0] === "#slotSave");
+  const f = sv[1];
+  sv[1] = (el, it) => {
+    slotSync();
+    if (slotEdit.some(r => !r.d && (r.dow >= 0 || r.time))) return toast("変わった日を入れてください");
+    return f(el, it);
+  };
 }

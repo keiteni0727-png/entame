@@ -50,7 +50,8 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .wk-sl summary .fic{transition:transform .15s}
 .wk-sl[open]>summary .fic{transform:rotate(90deg)}
 .wk-slh{display:flex;flex-direction:column;margin-top:4px;padding-left:10px;border-left:2px solid var(--u-line)}
-.wk-slh>div{display:grid;grid-template-columns:7em auto;gap:6px;padding:2px 0;font-size:var(--fs-s);color:var(--u-sub);white-space:nowrap}
+.wk-slh>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:2px 0;font-size:var(--fs-s);color:var(--u-sub);white-space:nowrap}
+.wk-slh>div>b{min-width:4.2em}
 .wk-slh>div.now{color:var(--u-acct)}
 .wk-slh b{font-weight:800}
 @media (min-width:1024px){
@@ -97,4 +98,13 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
   #epArea .er{grid-template-columns:16px 44px 124px minmax(0,1fr) 22px}
   #epArea .eped.nosub .er{grid-template-columns:16px 60px 124px minmax(0,1fr) 22px}
   #fEpList .fer:not(.nosub){grid-template-columns:52px minmax(0,1fr) 116px 28px}
+}
+/* 検証中：放送枠の編集の「変わった日」（lib-plus.js の SD）。本番に移すときは app.css の .sled .sl-a を置きかえる */
+.sled .sl-dw{display:inline-flex;align-items:center;gap:5px;flex:none}
+.sled .sl-d{width:140px;flex:none;border:1px solid var(--u-line);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-m);padding:7px 8px;font:inherit}
+/* スマホ：1行目に「日付 から」、2行目に曜日・時刻・✕ */
+@media (max-width:520px){
+  #epArea .sled .slr{flex-wrap:wrap;padding-bottom:8px;border-bottom:1px dashed var(--u-line)}
+  #epArea .sled .sl-dw{flex-basis:100%}
+  #epArea .sled .sl-d{width:auto;flex:1;min-width:0}
 }
