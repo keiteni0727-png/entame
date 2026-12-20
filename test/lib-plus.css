@@ -23,10 +23,41 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 /* 検証中：編集のジャンルの札（大分類 › 中分類のプルダウン km）。本番に移すときは app.css の .fhead .fchip[data-fx="kind"] の指定をこの札に書き換える */
 .fhead .fchip[data-fdd="km"]{--chip-bg:transparent;--chip-fg:var(--u-ink);max-width:none;padding:0 4px 0 0;border:0;font-family:var(--u-f);font-weight:700;font-size:var(--fs-s)}
 .fhead .fchip[data-fdd="km"]+.fchip{margin-left:auto}
-/* 検証中：詳細の放送日時（1行目に開始日・時刻、2行目に「〜 終了日」）。本番に移すときは app.css の .di-per へ */
-.di-per{flex-wrap:wrap}
-.di-per b{white-space:nowrap}
-.di-to{display:flex;flex-basis:100%;align-items:baseline;gap:4px}
+/* 検証中：詳細の上の「作品・放送・評価」（lib-plus.js の WK）。本番に移すときは app.css の .dinfo- のところへ */
+.dinfo-list.wk>.wkrow{align-items:start}
+.dinfo-list.wk>.wkrow>.dinfo-ic{align-self:start}
+.wk-col .nw{white-space:nowrap}
+.wk-col{display:flex;flex-direction:column;gap:5px;min-width:0;width:100%}
+.wk-l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.wk-l2{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:var(--fs-m);font-weight:700}
+.wk-big{font-size:var(--fs-l);font-weight:900;color:var(--u-ink)}
+.wk-sub,.wk-from{color:var(--u-sub);font-size:var(--fs-s);font-weight:800}
+.wk-from{font-size:var(--fs-xs)}
+.wk-tl{margin-right:4px;color:var(--u-sub)}
+.wk-st{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.wk-st .di-stchip{font-size:var(--fs-m)}
+.wk-cour{padding:2px 9px;border-radius:var(--r-full);background:color-mix(in srgb,var(--pop) 35%,transparent);color:var(--u-acct);font-size:var(--fs-xs);font-weight:900;white-space:nowrap}
+.wk-sc{padding:1px 8px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);font-size:var(--fs-s);font-weight:900}
+/* つながった札「✦ アニメ｜📺 TV」：左は塗り、右は枠線 */
+.wkj{display:inline-flex;border:2px solid var(--u-ink);border-radius:var(--r-full);overflow:hidden;font-size:var(--fs-m);font-weight:900;line-height:1.2;white-space:nowrap}
+.wkj>*{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 8px}
+.wkj>b{background:var(--u-ink);color:var(--u-bg)}
+.wkj>span{color:var(--u-ink)}
+.wkj svg{width:15px;height:15px;flex:none}
+/* これまでの放送枠（たたむ） */
+.wk-sl summary{display:inline-flex;align-items:center;gap:4px;list-style:none;cursor:pointer;color:var(--u-acct);font-size:var(--fs-xs);font-weight:800}
+.wk-sl summary::-webkit-details-marker{display:none}
+.wk-sl summary .fic{transition:transform .15s}
+.wk-sl[open]>summary .fic{transform:rotate(90deg)}
+.wk-slh{display:flex;flex-direction:column;margin-top:4px;padding-left:10px;border-left:2px solid var(--u-line)}
+.wk-slh>div{display:grid;grid-template-columns:7em auto;gap:6px;padding:2px 0;font-size:var(--fs-s);color:var(--u-sub);white-space:nowrap}
+.wk-slh>div.now{color:var(--u-acct)}
+.wk-slh b{font-weight:800}
+@media (min-width:1024px){
+  .dinfo-list.wk .r-work{flex:1.4 1 0}
+  .dinfo-list.wk .r-air{flex:2 1 0}
+  .dinfo-list.wk .r-rate{flex:0 0 auto}
+}
 /* 検証中：編集の放送日時（日付｜時刻を1つの枠に。test/lib-plus.js の dtOne）。「なし」にしたときは時刻だけ隠す。本番に移すときは app.css の .ftile の近くへ */
 .fdt .dtpair{display:flex;min-width:0}
 .fdt .dtpair>.dtw{flex:1 1 auto;min-width:0}

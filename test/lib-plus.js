@@ -70,28 +70,122 @@ addEventListener("change", e => {
 }, true);
 addEventListener("input", e => e.target.closest?.(".osd-pk") === DTL.pk() && DTL.pk()?.type === "datetime-local" && e.stopPropagation(), true);
 
-/* ---------- 検証中：作品の詳細で、放送日時と放送期間を1つの行に（「2025/01/01（水） 25:00」の次の行に「〜 2025/03/26」）。detail.js の infoCards を上書き ---------- */
-/* 毎週放送する作品（TV・配信）だけ。曜日は開始日の曜日で分かるので「毎週 ○曜」は出さない。要確認の「!」・未設定の札は残す */
-/* 放送日時のアイコン：カレンダーに時計 */
+/* ---------- 検証中：作品の詳細の上を「作品・放送・評価」の3つに。detail.js の infoCards を上書き ----------
+   作品＝つながった札「✦ アニメ｜📺 TV」と、その下に放送局・全◯話（放送局の行はなくす）
+   放送＝毎週の作品（TV・配信）だけ。「毎週 日曜 16:30」（途中で曜日・時刻が変わった作品は「◯話から」と、たためる「これまでの放送枠」）、
+         その下にクールの札と「開始日 〜 終了日」（終了日は同じ年なら年を省く）。放送日時・放送期間の2行をまとめる
+   評価＝AniList の点数とリスト数（上の見出しの行から移す）。見出しの行のジャンル・クールは上に移したので出さない
+   要確認の「!」・未設定の札はそのまま元の行から持ってくる */
+/* 放送日時のアイコン：カレンダーに時計（編集の「放送日時」の欄で使う） */
 DI_IC.air = DI_SVG('<path d="M20.5 11V8a3 3 0 0 0-3-3h-11a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3H11"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="17.5" cy="17.5" r="4"/><path d="M17.5 15.8v1.8l1.2.8"/>');
+const WK = {
+  tag: DI_SVG('<path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>'),
+  star: DI_SVG('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
+  /* 大分類のアイコン */
+  K: {
+    a: DI_SVG('<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>'),
+    d: DI_SVG('<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l3-5 4 4 4-4 4 4"/>'),
+    f: DI_SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>'),
+    r: DI_SVG('<circle cx="12" cy="12" r="9"/><path d="M8 14a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/>'),
+  },
+  /* 放送形態のアイコン（mediaLabOf の2つ目） */
+  M: {
+    tv: DI_IC.st,
+    sp: DI_IC.st,
+    stream: DI_SVG('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2z"/><path d="M8 21h8"/>'),
+    movie: DI_SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16"/>'),
+    ova: DI_SVG('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>'),
+    reg: DI_SVG('<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),
+  },
+  row: (ic, cls, k, v, c) => `<div class="dinfo-row wkrow ${c}"><i class="dinfo-ic ${cls}" aria-hidden="true">${ic}</i><span class="dinfo-k">${k}</span><div class="dinfo-v">${v}</div></div>`,
+  /* 放送枠の移り変わり [{a, b, dow, time}]（1つ目は1話から） */
+  hist(it) {
+    const f = normDate(it.from || "");
+    const h = [{ a: 1, dow: it.dow >= 0 ? it.dow : f ? (dayNo(f) + 3) % 7 : -1, time: it.time || "" }];
+    slotsOf(it).forEach(r => {
+      const p = h[h.length - 1];
+      h.push({ a: r.a, dow: r.dow >= 0 ? r.dow : p.dow, time: r.time || p.time });
+    });
+    h.forEach((r, i) => (r.b = h[i + 1] ? h[i + 1].a - 1 : null));
+    return h;
+  },
+};
 {
   const _infoCards = infoCards;
   infoCards = function (it, o) {
     const r = _infoCards(it, o);
-    if (!["tv", "stream"].includes(o.md) || o.ns) return r;
-    const tm = r.bc.match(/<div class="dinfo-row"><i class="dinfo-ic ic-time"[^>]*>[\s\S]*?<\/i><span class="dinfo-k">[^<]*<\/span><div class="dinfo-v">([\s\S]*?)<\/div><\/div>/);
-    const pr = r.bc.match(/<div class="dinfo-row"><i class="dinfo-ic ic-per"[^>]*>[\s\S]*?<\/i><span class="dinfo-k">[^<]*<\/span><div class="dinfo-v">([\s\S]*?)<\/div><\/div>/);
-    if (!tm || !pr) return r;
-    /* 時刻の行からは時刻と、要確認の印・未設定の札だけ残す（「毎週 ○曜」は外す） */
-    const extra = tm[1].replace(/<span class="di-time">[\s\S]*?<\/b><\/span>/, "");
-    const start = it.from ? fmtDW(it.from) : "";
-    let v = pr[1];
-    if (start) v = v.replace(/<b class="inum">[^<]*<\/b>/, `<b class="inum">${esc(start)}${it.time ? ` ${esc(it.time)}` : ""}</b>`);
-    /* 「〜 終了日」は次の行（〜は終了日の頭） */
-    v = v.replace(/(<span class="di-tilde">〜<\/span><b [^>]*>[^<]*<\/b>)/, '<span class="di-to">$1</span>');
-    const lab = o.md === "stream" ? "配信日時" : "放送日時";
-    const merged = pr[0].replace(/(<i class="dinfo-ic ic-per"[^>]*>)[\s\S]*?<\/i>/, `$1${DI_IC.air}</i>`).replace(/<span class="dinfo-k">[^<]*<\/span>/, `<span class="dinfo-k">${lab}</span>`).replace(pr[1], v + extra);
-    return { ...r, bc: r.bc.replace(tm[0], "").replace(pr[0], merged) };
+    const t = document.createElement("template");
+    t.innerHTML = r.bc;
+    const card = t.content.querySelector(".ibc"),
+      list = card?.querySelector(".dinfo-list"),
+      ich = card?.querySelector(".ich");
+    if (!list) return r;
+    const rowOf = ic => list.querySelector(`:scope>.dinfo-row>.ic-${ic}`)?.parentElement;
+    const valOf = el => el?.querySelector(".dinfo-v");
+    const cour = ich?.querySelector(".di-cour")?.outerHTML.replace("di-cour", "wk-cour") || "";
+    /* 作品 */
+    const ml = mediaLabOf(it);
+    const kn = KIND_LAB[it.k] || "ドラマ";
+    const pill = `<span class="wkj"><b>${WK.K[it.k] || ""}${esc(kn)}</b>${ml ? `<span>${WK.M[ml[1]] || ""}${esc(ml[0])}</span>` : ""}</span>`;
+    const stRow = rowOf("st");
+    const st = valOf(stRow)?.innerHTML || "";
+    stRow?.remove();
+    const n = o.mv || ["sp", "reg", "movie"].includes(o.md) ? 0 : countable(episodes(it)).length;
+    const l2 = st || n ? `<div class="wk-l2">${st ? `<span class="wk-st">${st}</span>` : ""}${n ? `<span class="wk-sub nw">全${n}話</span>` : ""}</div>` : "";
+    const rows = [WK.row(WK.tag, "ic-ser", "作品", `<div class="wk-col"><div class="wk-l1">${pill}</div>${l2}</div>`, "r-work")];
+    /* 放送（毎週の TV・配信） */
+    const tmRow = rowOf("time"),
+      prRow = rowOf("per");
+    let courUsed = false;
+    if (["tv", "stream"].includes(o.md) && !o.ns && (tmRow || prRow)) {
+      const tv = valOf(tmRow),
+        pv = valOf(prRow);
+      /* 元の行の要確認の「!」・未設定の札 */
+      const tx = tv ? (tv.querySelector(".di-time")?.remove(), tv.innerHTML) : "";
+      const bs = pv ? [...pv.querySelectorAll(".di-per b")].map(b => b.textContent) : [];
+      pv?.querySelector(".di-per")?.remove();
+      const px = pv?.innerHTML || "";
+      const h = WK.hist(it),
+        cur = h[h.length - 1];
+      const big = cur.dow >= 0 || cur.time ? `<b class="inum wk-big nw">毎週${cur.dow >= 0 ? ` ${DOW[cur.dow]}曜` : ""}${cur.time ? ` ${esc(cur.time)}` : ""}</b>` : "";
+      const from = h.length > 1 ? `<small class="wk-from nw">${cur.a}話から</small>` : "";
+      const f = normDate(it.from || "");
+      const s1 = f ? fmtDW(f) : bs[0] || "";
+      let s2 = bs[1] || "";
+      if (s2 && s1 && s2.slice(0, 5) === s1.slice(0, 5)) s2 = s2.slice(5);
+      const per = s1 ? `<span class="inum nw">${esc(s1)}</span><span class="inum nw"><span class="wk-tl">〜</span>${s2 ? esc(s2) : "未定"}</span>` : "";
+      courUsed = !!cour;
+      const sl =
+        h.length > 1
+          ? `<details class="wk-sl"><summary>${FOLD_IC}これまでの放送枠 ${h.length - 1}回変更</summary><div class="wk-slh">${h
+              .slice()
+              .reverse()
+              .map((x, i) => `<div class="${i ? "" : "now"}"><span>${x.a}話〜${x.b ? `${x.b}話` : ""}</span><b>${x.dow >= 0 ? DOW[x.dow] : ""} ${esc(x.time)}</b></div>`)
+              .join("")}</div></details>`
+          : "";
+      const l1 = big || from || tx ? `<div class="wk-l1">${big}${from}${tx}</div>` : "";
+      const l2b = cour || per || px ? `<div class="wk-l2">${cour}${per}${px}</div>` : "";
+      rows.push(WK.row(DI_IC.time, "ic-time", o.md === "stream" ? "配信" : "放送", `<div class="wk-col">${l1}${l2b}${sl}</div>`, "r-air"));
+      tmRow?.remove();
+      prRow?.remove();
+    }
+    /* 評価（放送・公開日などの日付の行のあと） */
+    const ast = ich?.querySelector(".ast-d");
+    let rate = "";
+    if (ast) {
+      const b = ast.querySelector("b"),
+        s = ast.querySelector("span");
+      rate = (WK.row(WK.star, "ic-lnk", "評価", `<div class="wk-col">${b ? `<div class="wk-l1"><span class="wk-sc">${esc(b.textContent)}</span></div>` : ""}${s ? `<div class="wk-sub">${esc(s.textContent)}</div>` : ""}</div>`, "r-rate"));
+      ast.remove();
+    }
+    /* 見出しの行：ジャンルは作品へ、クールは放送へ（放送の行がない作品は見出しに残す） */
+    ich?.querySelector(".dcat")?.remove();
+    if (courUsed) ich?.querySelector(".di-cour")?.remove();
+    if (ich && !ich.children.length) ich.remove();
+    list.insertAdjacentHTML("afterbegin", rows.join(""));
+    if (rate) (rowOf("per") || rowOf("time") || [...list.querySelectorAll(":scope>.wkrow")].pop()).insertAdjacentHTML("afterend", rate);
+    list.classList.add("wk");
+    return { ...r, bc: t.innerHTML };
   };
 }
 
