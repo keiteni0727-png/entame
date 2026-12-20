@@ -233,6 +233,40 @@ const ER = {
     }
     return out;
   },
+  /* 放送枠の候補：編集中の話の並び（l）で、曜日が途中から変わってそのまま続いているところ（登録済みの放送枠の曜日と比べる。登録済みと同じなら出さない） */
+  sug(it, l) {
+    const f = normDate(it.from || "");
+    if (!f || !l.length || noSched(mediaOf(it).media)) return null;
+    const md = d => (dayNo(d) + 3) % 7; // 月＝0
+    const sm = epSlotMap(it, l);
+    const exp = l.map((e, i) => (sm[i] && sm[i].dow >= 0 ? sm[i].dow : null));
+    let base = md(f);
+    const ds = l.map(e => (e.t && !e.na ? md(jst(e.t).day) : null));
+    let i0 = -1;
+    for (let i = 0; i < l.length; i++) {
+      if (exp[i] != null) base = exp[i];
+      if (ds[i] != null && ds[i] !== base) {
+        i0 = i;
+        break;
+      }
+    }
+    if (i0 < 0) return null;
+    const w = ds[i0];
+    for (let i = i0; i < l.length; i++) if (ds[i] != null && ds[i] !== w) return null;
+    const a = epNum(l[i0].n);
+    if (a == null) return null;
+    const j = jst(l[i0].t);
+    const tm = j && !l[i0].nt ? j.hm : "";
+    return { a, dow: w, time: mins(tm) === mins(it.time) ? "" : tm };
+  },
+  sugTx: s => `${s.a}話から${DOW[s.dow]}曜${s.time ? ` ${s.time}` : ""}`,
+  /* 放送枠の編集を、候補を入れて開く */
+  openSlot(it, s) {
+    slotEdit = slotsOf(it).map(r => ({ ...r }));
+    if (s && !slotEdit.some(r => r.a === s.a)) slotEdit.push({ a: s.a, dow: s.dow, time: s.time });
+    if (!slotEdit.length) slotEdit.push({ a: null, dow: -1, time: "" });
+    refreshSheet();
+  },
   later: (l, i) => l.slice(i + 1).filter(e => !e.na).length,
   hintHtml(x, l) {
     const close = `<button type="button" class="u-btn icon sm txt" data-erh="x" aria-label="閉じる">✕</button>`;
@@ -246,9 +280,9 @@ const ER = {
   notes(c, it, l) {
     const o = [];
     if (l.length > 1 && epSorted(l).some((e, k) => e !== l[k])) o.push(`<div class="ernote"><span>⚠ 番号順になっていません</span><button type="button" class="u-btn sm" data-erh="sort">並べ替え</button></div>`);
-    if (c === "e" && !slotsOf(it).length) {
-      const s = slotSuggest(it);
-      if (s) o.push(`<div class="ernote"><span>⚠ ${s.a}話から${DOW[s.dow]}曜${s.time ? ` ${esc(s.time)}` : ""}になっています</span><button type="button" class="u-btn sm" data-erh="slot">放送枠に登録</button></div>`);
+    if (c === "e") {
+      const s = ER.sug(it, l);
+      if (s) o.push(`<div class="ernote"><span>⚠ ${ER.sugTx(s)}になっています</span><button type="button" class="u-btn sm" data-erh="slot">放送枠に登録</button></div>`);
     }
     return o.join("");
   },
@@ -286,7 +320,7 @@ const ER = {
     };
     ER.hint = null;
     if (a === "x") return c.draw();
-    if (a === "slot") return $("#erSlot")?.click();
+    if (a === "slot") return ER.openSlot(c.it, ER.sug(c.it, l));
     if (a === "sort") {
       c.set(epSorted(l));
       c.draw();
@@ -350,6 +384,37 @@ const ER = {
     return `<div id="fEpList" class="fep-wrap"><div class="epmake"><b class="epmake-h">話数を作る</b>
       <div class="epmake-r"><span class="edt-in"><input id="fEpAddN" type="number" min="1" max="200" value="${n}" inputmode="numeric" aria-label="作る話数"><span>話</span></span>${ER.segHtml(f)}<button type="button" class="u-btn pri" id="fEpAddGo">作る</button></div>
       <p class="epmake-s">1話の日付：${from ? `開始日（${fmtDW(from)}${hasTime(f) ? ` ${esc(f.time)}` : ""}）から` : "開始日を入れると入ります"}</p></div></div>`;
+  };
+  /* 話数を保存したあと：曜日が途中から変わったのに放送枠がないときは、知らせに「放送枠に登録」 */
+  const _saveEps = saveEps;
+  saveEps = async function (it, list, msg, undo) {
+    const before = ER.sug(it, episodes(it));
+    const r = await _saveEps(it, list, msg, undo);
+    const s = ER.sug(it, list);
+    if (s && !(before && before.a === s.a && before.dow === s.dow))
+      setTimeout(() => {
+        U.toast(`${ER.sugTx(s)}に変わりました`, { undo: () => {}, ms: 8000 });
+        const b = document.querySelector(".u-toast button");
+        if (!b) return;
+        b.textContent = "放送枠に登録";
+        b.onclick = ev => {
+          ev.stopPropagation();
+          U.toastClose();
+          const cur = items.find(x => x.id === it.id) || it;
+          if (openId !== cur.id) openDetail(cur.id);
+          if (typeof setDTab === "function") setDTab("ep");
+          ER.openSlot(cur, s);
+          /* スマホの半分のシートは全部の高さにしてから、放送枠の欄まで送る */
+          const sh = $("#layer>.sheet");
+          if (sh && sh.classList.contains("ios-half")) {
+            sh.classList.remove("ios-half");
+            sh.style.transition = "transform .4s ease";
+            sh.style.transform = "translateY(0)";
+          }
+          setTimeout(() => $("#epArea") && scrollInSheet($("#epArea"), { block: "start" }), 420);
+        };
+      }, 600);
+    return r;
   };
   const _nextEp = nextEp;
   nextEp = function (it, list) {
