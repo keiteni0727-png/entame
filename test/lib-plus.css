@@ -18,8 +18,9 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .tl-btn{min-height:48px;padding:8px 14px;line-height:1.4;border:2px solid var(--k);border-radius:14px;box-shadow:none;background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-base) var(--u-f);cursor:pointer}
 .tl-btn.pri{background:var(--u-accent);color:var(--u-on)}
 .tl-err{color:var(--u-danger)!important}
-/* お試し：スマホ・iPad の標準プルダウン（今の欄の上に、見えない select を重ねる。文字16px未満だと iPhone が拡大するので16px） */
+/* スマホ・iPad の標準プルダウン（今の欄の上に、見えない select を重ねる。文字16px未満だと iPhone が拡大するので16px） */
 .ntw{position:relative;min-width:0}
+.ntw.in{display:inline-flex}
 .ntw .nts{position:absolute;inset:0;z-index:1;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
 .ntw .fdcx{position:relative;z-index:2}
 /* 押したときの縮む動きがあると、✕ が select の下に回って押せなくなるため、この欄だけ止める */

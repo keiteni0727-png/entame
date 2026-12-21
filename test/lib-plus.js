@@ -1,40 +1,65 @@
 /* テスト環境だけで試す改修（本番の関数を上書きして試す） */
 
-/* ===== お試し：スマホ・iPad の標準プルダウン（2026-12-22） =====
-   1. 作品の編集・追加の「ジャンル」：大分類を見出しにした、1つだけ選ぶ標準のプルダウン
-   2. ライブラリの絞り込みの「放送形態」：いくつでも選べる標準のプルダウン
-   今の欄の上に、見えない select を重ねる（欄の見た目は変えない）。data-native＝アプリの選ぶ一覧（U.pick）を出さない印。PC は今のまま */
+/* ===== スマホ・iPad の標準プルダウン（2026-12-22） =====
+   ・もともと select で作ってあるもの（ライブラリのタブ・編へ移動・放送曜日・曲の種類・設定の2つ）：アプリの選ぶ一覧（U.pick）を出さず、標準だけにする
+   ・ボタンで作ってあるもの（編集画面のジャンル・放送局、絞り込みと並び替えの欄、おすすめの年代）：今の欄の上に、見えない select を重ねる（欄の見た目は変えない）
+   ・今のまま：編集画面のシリーズ・放送枠・放送クール、絞り込みのシリーズ・放送クール（探す・作るがいる）、画面の切り替えとステータス（アイコン・色がある）
+   data-native＝U.pick を出さない印。PC は今のまま */
 (() => {
   if (!U.TOUCH) return;
 
   /* 欄を包んで、その上に select を重ねる */
-  const cover = (el, attr, label, opts) => {
+  const cover = (el, cls, attr, label, opts) => {
     const w = document.createElement("div");
-    w.className = "ntw";
+    w.className = "ntw" + cls;
     el.before(w);
     w.append(el);
     el.tabIndex = -1;
-    w.insertAdjacentHTML("beforeend", `<select class="nts" data-native ${attr} aria-label="${label}">${opts}</select>`);
+    w.insertAdjacentHTML("beforeend", `<select class="nts" data-native ${attr} aria-label="${esc(label)}">${opts}</select>`);
   };
   const opt = (v, lab, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(lab)}</option>`;
+  /* まだ何も選んでいない欄：いちばん上の項目が選ばれている扱いにならないように */
+  const blank = `<option value="" disabled hidden selected>未選択</option>`;
 
-  const kmOpts = () =>
-    KM.K.map(([c, l]) => `<optgroup label="${esc(l)}">${KM.subs(c).map(([v, lab]) => opt(`${c}|${v}`, lab, form.k === c && KM.cur(form) === v)).join("")}</optgroup>`).join("");
-  const typeOpts = () => {
-    const sel = fdSel("type");
-    return fdOpts("type")
-      .filter(o => o.n || sel.includes(o.v))
-      .map(o => opt(o.v, `${o.lab}（${o.n.toLocaleString()}）`, sel.includes(o.v)))
-      .join("");
+  /* 編集画面：ジャンル（大分類が見出し） */
+  const kmOpts = () => {
+    const h = KM.K.map(([c, l]) => `<optgroup label="${esc(l)}">${KM.subs(c).map(([v, lab]) => opt(`${c}|${v}`, lab, form.k === c && KM.cur(form) === v)).join("")}</optgroup>`).join("");
+    return h.includes(" selected") ? h : blank + h;
   };
+  /* 編集画面：放送局 */
+  const stOpts = () => {
+    const none = (form.noF || []).includes("st"),
+      cur = none ? null : form.stations[0];
+    const h = opt("-", DD_NONE.st, none) + [...new Set([...M("stations"), ...form.stations])].map(v => opt("=" + v, v, v === cur)).join("");
+    return none || cur ? h : blank + h;
+  };
+  /* 絞り込み・並び替えの欄。値の頭に「=」（「全て」は「*」）を付けて、空の値と分ける */
+  const FD_SKIP = k => AD() === AD_L && (k === "series" || k === "cour");
+  const fdOptsHtml = k => {
+    const sel = fdSel(k),
+      fix = FD_FIX(k);
+    const l = fdOpts(k).filter(o => fix || o.n || sel.includes(o.v));
+    if (!l.length && !FD_ONE(k)) return `<option disabled>選べるものがありません</option>`;
+    return (FD_ONE(k) && !fix ? opt("*", "全て", !sel.length) : "") + l.map(o => opt("=" + o.v, o.n == null ? o.lab : `${o.lab}（${o.n.toLocaleString()}）`, sel.includes(o.v))).join("");
+  };
+  /* おすすめ：年代 */
+  const eraOpts = () => opt("0", "指定なし", !recUI.era) + recEras().map(e => opt(e, recEraLab(e), recUI.era === e)).join("");
 
   function put() {
-    const km = form && document.querySelector('.fdd[data-fdd="km"]');
-    if (km && !km.closest(".ntw")) cover(km, 'data-ntkm="1"', "ジャンル", kmOpts());
-    const ty = AD() === AD_L && document.querySelector('#main .fdf[data-fdk="type"]');
-    if (ty && !ty.closest(".ntw")) cover(ty, 'data-nttype="1" multiple size="1"', "放送形態", typeOpts());
+    document.querySelectorAll("select:not([data-native])").forEach(s => (s.dataset.native = ""));
+    const free = q => [...document.querySelectorAll(q)].filter(e => !e.closest(".ntw"));
+    if (form) {
+      free('.fdd[data-fdd="km"]').forEach(e => cover(e, "", 'data-nt="km"', "ジャンル", kmOpts()));
+      free('.fdd[data-fdd="st"]').forEach(e => cover(e, "", 'data-nt="st"', "放送局", stOpts()));
+    }
+    free("#main .fdf[data-fdk]").forEach(e => {
+      const k = e.dataset.fdk;
+      if (!FD_SKIP(k)) cover(e, "", `data-nt="fd" data-ntk="${esc(k)}"${FD_ONE(k) ? "" : ' multiple size="1"'}`, e.getAttribute("aria-label"), fdOptsHtml(k));
+    });
+    free('.alr-fb[data-alrecf="year"]').forEach(e => cover(e, " in", 'data-nt="era"', "年代", eraOpts()));
   }
   new MutationObserver(put).observe(document.body, { childList: true, subtree: true });
+  put();
 
   /* 複数選ぶほう：選んでいる途中で画面を描き直すと標準の一覧が閉じるので、欄の札だけ変え、閉じたら一覧に反映する */
   let wait = false;
@@ -44,30 +69,49 @@
     AD().persist();
     render();
   };
+  function fdMulti(s, k) {
+    const now = [...s.selectedOptions].map(o => o.value.slice(1));
+    const old = [...fdSel(k)];
+    [...old.filter(v => !now.includes(v)), ...now.filter(v => !old.includes(v))].forEach(v => fdToggle(k, v));
+    const t = document.createElement("template");
+    t.innerHTML = fdField([k, s.getAttribute("aria-label")]);
+    const f = s.parentElement.querySelector(".fdf"),
+      n = t.content.querySelector(".fdf");
+    f.className = n.className;
+    f.querySelector(".fdcs").innerHTML = n.querySelector(".fdcs").innerHTML;
+    fdFit();
+    wait = true;
+  }
   document.addEventListener(
     "change",
     e => {
       const s = e.target;
       if (!s.matches || !s.matches(".nts")) return;
       e.stopPropagation();
-      if (s.dataset.ntkm) {
-        ddOpen = "km";
-        return ddPick(s.value, false);
+      const { nt, ntk: k } = s.dataset;
+      const v = s.value;
+      if (nt === "km" || nt === "st") {
+        ddOpen = nt;
+        return nt === "km" ? ddPick(v, false) : ddPick(v.slice(1), v === "-");
       }
-      const now = [...s.selectedOptions].map(o => o.value);
-      const old = fdSel("type");
-      [...old.filter(v => !now.includes(v)), ...now.filter(v => !old.includes(v))].forEach(v => fdToggle("type", v));
-      const t = document.createElement("template");
-      t.innerHTML = fdField(["type", "放送形態"]);
-      const f = s.parentElement.querySelector(".fdf");
-      f.className = t.content.querySelector(".fdf").className;
-      f.querySelector(".fdcs").innerHTML = t.content.querySelector(".fdcs").innerHTML;
-      fdFit();
-      wait = true;
+      if (nt === "era") {
+        /* 年代の札を押したのと同じ処理に渡す */
+        const b = document.createElement("button");
+        b.type = "button";
+        b.hidden = true;
+        b.dataset.alrecy = v;
+        s.after(b);
+        return b.click();
+      }
+      if (s.multiple) return fdMulti(s, k);
+      if (v === "*") fdClear(k);
+      else if (!fdSel(k).includes(v.slice(1))) fdToggle(k, v.slice(1));
+      AD().persist();
+      render();
     },
     true,
   );
-  document.addEventListener("focusout", e => e.target.matches && e.target.matches("[data-nttype]") && setTimeout(flush, 0), true);
+  document.addEventListener("focusout", e => e.target.matches && e.target.matches(".nts[multiple]") && setTimeout(flush, 0), true);
   /* 閉じた合図が来ない端末のために、次にほかの場所を触ったときにも反映する */
-  document.addEventListener("touchend", e => wait && !e.target.closest("[data-nttype]") && setTimeout(flush, 0), { capture: true, passive: true });
+  document.addEventListener("touchend", e => wait && !e.target.closest(".nts[multiple]") && setTimeout(flush, 0), { capture: true, passive: true });
 })();
