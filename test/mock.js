@@ -92,16 +92,36 @@ const TEST_DB = (() => {
 /* 本番を読むだけの保存先：読む（get・getAll・watch・onSnapshot）は本番のまま、書く（set・update・delete・setMany）は何もしない */
 const testReadOnly = db => {
   const ok = () => Promise.resolve();
-  const doc = d => ({ id: d.id, get: d.get, onSnapshot: d.onSnapshot, set: ok, update: ok, delete: ok });
+  /* 読めなかったときは理由を1回だけ画面の下に出す（テスト環境で画像が出ないときの手がかり） */
+  const get = (d, path) => () =>
+    d.get().then(
+      r => {
+        if (r && !r.exists && /^img[sl]\//.test(path)) testErr(path, { code: "画像のデータがありません" });
+        return r;
+      },
+      e => {
+        testErr(path, e);
+        throw e;
+      },
+    );
+  const doc = (d, path) => ({ id: d.id, get: get(d, path), onSnapshot: d.onSnapshot, set: ok, update: ok, delete: ok });
   return {
-    doc: path => doc(db.doc(path)),
+    doc: path => doc(db.doc(path), path),
     setMany: ok,
     collection: name => {
       const c = db.collection(name);
-      return { ...c, doc: id => doc(c.doc(id)) };
+      return { ...c, doc: id => doc(c.doc(id), `${name}/${id}`) };
     },
   };
 };
+const testErrSeen = new Set();
+function testErr(path, e) {
+  const k = path.split("/")[0] + ":" + ((e && e.code) || "");
+  if (testErrSeen.has(k)) return;
+  testErrSeen.add(k);
+  console.warn("テスト環境：読めませんでした", path, e);
+  if (typeof U !== "undefined" && U.toast) U.toast(`テスト環境：${path.split("/")[0]} を読めませんでした（${(e && (e.code || e.message)) || "不明"}）`, { ms: 8000 });
+}
 /* 本番を読むときは、保存先への接続（U.store）をいつも「読むだけ」に包む（どこから呼んでも書き込めないように） */
 if (TEST_MODE === "live") {
   const base = U.store;
