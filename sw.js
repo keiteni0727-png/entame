@@ -26,6 +26,7 @@ const SHELL = [
   "helpers.js",
   "browse.js",
   "season.js",
+  "native.js",
   "boot.js",
   "manifest.json",
   "icon-180.png",
