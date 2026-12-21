@@ -25,3 +25,6 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 .ntw .fdcx{position:relative;z-index:2}
 /* 押したときの縮む動きがあると、✕ が select の下に回って押せなくなるため、この欄だけ止める */
 .ntw>.fdf.fdf:active{transform:none}
+/* 放送クールの ▾ は高さ28なので、押せる範囲を上下に広げて44にする */
+.ntw.cr{align-self:center}
+.ntw.cr .nts{inset:-8px 0;height:calc(100% + 16px)}

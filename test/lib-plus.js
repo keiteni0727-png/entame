@@ -2,8 +2,8 @@
 
 /* ===== スマホ・iPad の標準プルダウン（2026-12-22） =====
    ・もともと select で作ってあるもの（ライブラリのタブ・編へ移動・放送曜日・曲の種類・設定の2つ）：アプリの選ぶ一覧（U.pick）を出さず、標準だけにする
-   ・ボタンで作ってあるもの（編集画面のジャンル・放送局、絞り込みと並び替えの欄、おすすめの年代）：今の欄の上に、見えない select を重ねる（欄の見た目は変えない）
-   ・今のまま：編集画面のシリーズ・放送枠・放送クール、絞り込みのシリーズ・放送クール（探す・作るがいる）、画面の切り替えとステータス（アイコン・色がある）
+   ・ボタンで作ってあるもの（編集画面のジャンル・放送局・放送クール、絞り込みと並び替えの欄、おすすめの年代）：今の欄の上に、見えない select を重ねる（欄の見た目は変えない）
+   ・今のまま：編集画面のシリーズ・放送枠、絞り込みのシリーズ（探す・作るがいる）、画面の切り替えとステータス（アイコン・色がある）
    data-native＝U.pick を出さない印。PC は今のまま */
 (() => {
   if (!U.TOUCH) return;
@@ -33,14 +33,24 @@
     const h = opt("-", DD_NONE.st, none) + [...new Set([...M("stations"), ...form.stations])].map(v => opt("=" + v, v, v === cur)).join("");
     return none || cur ? h : blank + h;
   };
+  /* 放送クールは年を見出しにする（新しい年が上、中は冬〜秋） */
+  const byYear = (l, f) => [...new Set(l.map(v => v.slice(0, 4)))].sort().reverse().map(y => `<optgroup label="${y}年">${SEASONS.map(x => l.find(v => v === y + x)).filter(Boolean).map(f).join("")}</optgroup>`).join("");
+  /* 編集画面：放送クール（クールを使うのは2024年から。来年の分まで） */
+  const courOpts = () => {
+    const l = new Set(form.cours);
+    for (let y = new Date().getFullYear() + 1; y >= 2024; y--) SEASONS.forEach(x => l.add(y + x));
+    return byYear([...l], v => opt(v, courLabel(v), form.cours.includes(v)));
+  };
   /* 絞り込み・並び替えの欄。値の頭に「=」（「全て」は「*」）を付けて、空の値と分ける */
-  const FD_SKIP = k => AD() === AD_L && (k === "series" || k === "cour");
+  const FD_SKIP = k => AD() === AD_L && k === "series";
   const fdOptsHtml = k => {
     const sel = fdSel(k),
       fix = FD_FIX(k);
     const l = fdOpts(k).filter(o => fix || o.n || sel.includes(o.v));
     if (!l.length && !FD_ONE(k)) return `<option disabled>選べるものがありません</option>`;
-    return (FD_ONE(k) && !fix ? opt("*", "全て", !sel.length) : "") + l.map(o => opt("=" + o.v, o.n == null ? o.lab : `${o.lab}（${o.n.toLocaleString()}）`, sel.includes(o.v))).join("");
+    const one = o => opt("=" + o.v, o.n == null ? o.lab : `${o.lab}（${o.n.toLocaleString()}）`, sel.includes(o.v));
+    if (AD() === AD_L && k === "cour") return byYear(l.map(o => o.v), v => one(l.find(o => o.v === v)));
+    return (FD_ONE(k) && !fix ? opt("*", "全て", !sel.length) : "") + l.map(one).join("");
   };
   /* おすすめ：年代 */
   const eraOpts = () => opt("0", "指定なし", !recUI.era) + recEras().map(e => opt(e, recEraLab(e), recUI.era === e)).join("");
@@ -51,6 +61,7 @@
     if (form) {
       free('.fdd[data-fdd="km"]').forEach(e => cover(e, "", 'data-nt="km"', "ジャンル", kmOpts()));
       free('.fdd[data-fdd="st"]').forEach(e => cover(e, "", 'data-nt="st"', "放送局", stOpts()));
+      free('.fdd[data-fdd="cour"]').forEach(e => cover(e, " cr", 'data-nt="cour" multiple size="1"', "放送クール", courOpts()));
     }
     free("#main .fdf[data-fdk]").forEach(e => {
       const k = e.dataset.fdk;
@@ -62,13 +73,19 @@
   put();
 
   /* 複数選ぶほう：選んでいる途中で画面を描き直すと標準の一覧が閉じるので、欄の札だけ変え、閉じたら一覧に反映する */
-  let wait = false;
+  let wait = null; // 閉じたときにすること
   const flush = () => {
-    if (!wait) return;
-    wait = false;
-    AD().persist();
-    render();
+    const f = wait;
+    wait = null;
+    if (f) f();
   };
+  /* 編集画面の放送クール：値はその場で入れ、欄の札は閉じたときに描き直す */
+  function courMulti(s) {
+    readForm();
+    form.cours = [...s.selectedOptions].map(o => o.value).sort();
+    if (form.cours.length) form.noF = (form.noF || []).filter(x => x !== "cours");
+    wait = () => form && (readForm(), redrawForm());
+  }
   function fdMulti(s, k) {
     const now = [...s.selectedOptions].map(o => o.value.slice(1));
     const old = [...fdSel(k)];
@@ -80,7 +97,10 @@
     f.className = n.className;
     f.querySelector(".fdcs").innerHTML = n.querySelector(".fdcs").innerHTML;
     fdFit();
-    wait = true;
+    wait = () => {
+      AD().persist();
+      render();
+    };
   }
   document.addEventListener(
     "change",
@@ -103,6 +123,7 @@
         s.after(b);
         return b.click();
       }
+      if (nt === "cour") return courMulti(s);
       if (s.multiple) return fdMulti(s, k);
       if (v === "*") fdClear(k);
       else if (!fdSel(k).includes(v.slice(1))) fdToggle(k, v.slice(1));
