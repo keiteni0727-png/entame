@@ -110,3 +110,6 @@ document.addEventListener("click", e => {
   const s = document.querySelector(`[data-wls="${b.dataset.wlday}"]`);
   if (s) s.scrollIntoView({ behavior: "smooth", block: "start" });
 });
+
+/* ③ 作品名の自動改行をなくす（2026-12-21〜）：jbr は折り返しの印（<wbr>）を入れず、文字をそのまま返す（CSS は lib-plus.css の .jbr） */
+jbr = t => esc(String(t ?? ""));

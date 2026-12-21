@@ -70,3 +70,13 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
   .wl-now::after{content:"";flex:1;height:2px;background:var(--u-live)}
   .wl-sec:last-child{padding-bottom:8px}
 }
+/* ② スマホのライブラリを4列に、札とタイトルの文字をひとまわり小さく（YouTube の .ygrid は今のまま） */
+@media (max-width:599px){
+  .pgrid:not(.ygrid){--gc:4;--fs-xs:9.5px;--fs-s:10.5px;gap:12px 8px}
+  .pgrid:not(.ygrid) .pseal{padding:1px 6px;border-width:1.5px;left:-4px;top:-7px}
+  .pgrid:not(.ygrid) .ptag{padding:0 4px}
+  .pgrid:not(.ygrid) .ptr{top:4px;right:4px}
+  .pgrid:not(.ygrid) .pcap{padding:22px 6px 6px}
+}
+/* ③ 作品名の自動改行（単語の切れ目で折り返す jbr）をなくす：ふつうの日本語の折り返しに（lib-plus.js で jbr も印を入れない） */
+.jbr{word-break:normal}
