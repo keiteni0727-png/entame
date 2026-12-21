@@ -366,7 +366,7 @@ const gridTag = (it, attr) => {
   return l ? `<span class="ptr"><span class="ptag mtag m-${l[1]}">${l[0]}</span></span>` : "";
 };
 /* 画像の下のほうに重ねる文字（下を暗くして読みやすく）。top＝タイトルの上の行、bot＝タイトルの下の行 */
-const gridCap = (t, top = "", bot = "") => `<span class="pcap">${top}<span class="pttl jbr">${jbr(t)}</span>${bot}</span>`;
+const gridCap = (t, top = "", bot = "") => `<span class="pcap">${top}<span class="pttl">${esc(t)}</span>${bot}</span>`;
 /* グリッドの1作品：画像だけの枠。タイトルは画像の下のほうに重ねる。
    画像の左上に斜めのステータスのシール、右上に放送形態（YouTubeは投稿者） */
 const gridCell = (it, attr = "data-id", ik = it) =>

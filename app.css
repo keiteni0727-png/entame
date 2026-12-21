@@ -567,8 +567,6 @@ button:disabled{cursor:default;opacity:.45}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,:focus-visible{outline:2px solid var(--u-accent);outline-offset:2px}
 .wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 [hidden]{display:none!important}
-/* タイトル：<wbr> の場所（言葉の切れ目）でだけ折り返す。入りきらない長い言葉は途中でも折り返す（core.js の jbr） */
-.jbr{word-break:keep-all;overflow-wrap:anywhere}
 .banner{margin-top:12px;background:var(--u-surface);border:1px solid var(--u-line);border-left:4px solid var(--u-accent);padding:10px 12px;font-size:var(--fs-m);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .banner b{display:block}
 .banner button{border:1px solid var(--u-line);background:var(--u-bg);border-radius:var(--r-m);padding:6px 10px;font-size:var(--fs-m)}
@@ -681,12 +679,15 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
   :root:not([data-theme="light"]) .mtag.m-movie{color:#d4a9ec;background:#2f2238}
   :root:not([data-theme="light"]) .mtag.m-ova{color:#86d6c8;background:#163430}
   :root:not([data-theme="light"]) .mtag.m-stream{color:#f0a37f;background:#3a2318}
+  :root:not([data-theme="light"]) .mtag.m-reg{color:#e8c070;background:#3a2f15}
 }
 .mtag.m-stream{color:#b4532a;background:#fbe8de}
+.mtag.m-reg{color:#8a5a00;background:#f8edd0}
 :root[data-theme="dark"] .mtag.m-tv{color:#9fb8da;background:#1f2a3a}
 :root[data-theme="dark"] .mtag.m-movie{color:#d4a9ec;background:#2f2238}
 :root[data-theme="dark"] .mtag.m-ova{color:#86d6c8;background:#163430}
 :root[data-theme="dark"] .mtag.m-stream{color:#f0a37f;background:#3a2318}
+:root[data-theme="dark"] .mtag.m-reg{color:#e8c070;background:#3a2f15}
 /* 放送局・配信サイトのアイコン（白い地の小さな角丸） */
 .lgi{flex:none;width:1.25em;height:1.25em;border-radius:3px;background:#fff;object-fit:contain;vertical-align:-.25em;box-shadow:0 0 0 1px var(--u-line)}
 .chips button.vc::before{content:"";display:inline-block;width:8px;height:8px;border-radius:var(--r-full);background:var(--vc);margin-right:5px;vertical-align:1px;box-shadow:0 0 0 1px var(--u-line)}
@@ -1490,6 +1491,14 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* 画面の外のグリッドを仮の高さ（content-visibility）にしない：描き直すたびにページの長さが変わり、iPhone では押すと画面が上へ飛ぶため */
 .pgrid{--gc:3;display:grid;grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:14px 10px;padding:10px 10px 12px;margin:-4px -6px -12px}
 .ygrid{--gc:2}
+/* スマホ：4列。札（ステータス・放送形態）とタイトルはひとまわり小さく（YouTube は2列のまま） */
+@media (max-width:599px){
+  .pgrid:not(.ygrid){--gc:4;--fs-xs:9.5px;--fs-s:10.5px;gap:12px 8px}
+  .pgrid:not(.ygrid) .pseal{padding:1px 6px;border-width:1.5px;left:-4px;top:-7px}
+  .pgrid:not(.ygrid) .ptag{padding:0 4px}
+  .pgrid:not(.ygrid) .ptr{top:4px;right:4px}
+  .pgrid:not(.ygrid) .pcap{padding:22px 6px 6px}
+}
 @media (min-width:600px) and (max-width:767px){
   .pgrid{--gc:5;gap:16px 12px}
   .ygrid{--gc:3}
@@ -1591,7 +1600,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .alc-im img{display:block;width:100%;height:100%;object-fit:cover}
 .alc-tag{position:absolute;left:4px;top:-10px;transform:rotate(-8deg);padding:1px 7px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);font:900 var(--fs-xs)/var(--lh-h) var(--u-f)}
 .alc-tx{flex:1;min-width:0;display:grid;gap:4px}
-.alc-tx b{font-size:var(--fs-base);font-weight:700;line-height:var(--lh-h)}
+.alc-tx b{font-size:var(--fs-base);font-weight:700;line-height:var(--lh-h);overflow-wrap:anywhere}
 .alc-tx small{font-size:var(--fs-xs);color:var(--u-sub)}
 .alc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .alc-lab{padding:0 5px;border:1px solid var(--k2);border-radius:var(--r-s);font:700 var(--fs-xs)/var(--lh-b) var(--u-f);white-space:nowrap}
@@ -1805,8 +1814,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .dhx .dtc{display:flex;flex-direction:column;gap:6px;padding-top:2px}
 .dhx .dmeta{margin:0}
 .dhx .wnn{margin:0}
-.dhx h3{font-size:var(--fs-xl);line-height:var(--lh-h);margin:0}
-.dhx h3.jbrx{word-break:normal}
+.dhx h3{font-size:var(--fs-xl);line-height:var(--lh-h);margin:0;overflow-wrap:anywhere}
 .dhx h3.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* 配信・公式サイトのボタン（縦に並べる） */
 .dhx .dtbtns{flex-direction:column;margin-top:2px;gap:6px}
@@ -1844,7 +1852,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .wc-seal{position:absolute;z-index:2;top:-11px;right:-4px;transform:rotate(6deg);padding:2px 9px;border:2px solid var(--k);border-radius:var(--r-s);font-family:var(--u-f);font-weight:900;font-size:var(--fs-xs);letter-spacing:.08em;line-height:var(--lh-h);white-space:nowrap;pointer-events:none}
 .wc-seal.live{background:var(--u-live);color:#fff}
 .wc-seal.nx{background:var(--pop);color:var(--onpop)}
-/* --- 番組表：今日から7日分の表（view.js の weekTable）。PC・iPad は7列、スマホは3日ずつ（矢印・左右にスワイプで次の3日。2026-12-13〜。前は1日ずつの曜日タブ）。
+/* --- 番組表：今日から7日分の表（view.js の weekTable）。PC は7列、スマホ・iPad縦は縦に流れる7日分（下の .wl）。
    今週の表（.wk7p）は横幅をライブラリと同じにし、来クールの表と同じ8列の幅（すき間12）に7日を並べる（右の1列は空く）。カードの大きさ・文字は来クールと同じ。
    カードはライブラリと同じ .pcell。番組表だけ：画像の下の文字の段に時刻・右上に NEXT／ON AIR・左上に見た話数／全話数（.k7n。見ていない放送済みの話があればオレンジ）。
    来クールの表（.nc-pc）も同じ横幅で、月〜日と未定の8列（カードは .ncg） --- */
@@ -1889,21 +1897,53 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .wk7p .k7h{padding:5px 6px;gap:4px}
   .wk7p .k7h i{display:none}
 }
-/* スマホ・iPad縦（PCより狭い幅）：3日ずつ。.wk7p の data-p（0：今日から・1：4日目から・2：5日目から）で、出す3日を1〜3列目に置き直す */
+/* --- 番組表（スマホ・iPad縦。PCより狭い幅）：縦に流れる7日分（view.js の wlList。2026-12-21〜。前は3日ずつの表）。PC は7列の表（.wk7p）
+   上に今日から7日分の曜日の札（押すとその日へ・流すと今見ている日が選ばれる）、日ごとの見出し（札の下に残る）と1本1行 ---
+   来クールの表（.nc-pc）はスマホでは3曜日ずつ（上の ‹ 範囲 ›） */
 .k7nav{display:none}
+.wl{display:none}
 @media (max-width:1023px){
   .k7nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
   .k7nav b{font:700 var(--fs-s)/var(--lh-1) var(--u-f);color:var(--u-sub);font-variant-numeric:tabular-nums}
   .k7nav button{display:grid;place-items:center;width:40px;height:32px;padding:0;border:2px solid var(--k);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);cursor:pointer}
   .k7nav button:disabled{opacity:.3;cursor:default}
   .k7nav svg{width:18px;height:18px}
-  .wk7p{touch-action:pan-y}
-  .wk7p :is(.k7g,.k7mg){grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
-  .wk7p .k7h{padding:5px 8px;gap:5px}
-  .wk7p[data-p="0"] :is(.k7d3,.k7d4,.k7d5,.k7d6),.wk7p[data-p="1"] :is(.k7d0,.k7d1,.k7d2,.k7d6),.wk7p[data-p="2"] :is(.k7d0,.k7d1,.k7d2,.k7d3){display:none}
-  .wk7p[data-p="0"] .k7d0,.wk7p[data-p="1"] .k7d3,.wk7p[data-p="2"] .k7d4{grid-column:1!important}
-  .wk7p[data-p="0"] .k7d1,.wk7p[data-p="1"] .k7d4,.wk7p[data-p="2"] .k7d5{grid-column:2!important}
-  .wk7p[data-p="0"] .k7d2,.wk7p[data-p="1"] .k7d5,.wk7p[data-p="2"] .k7d6{grid-column:3!important}
+  .wk7p{display:none}
+  .wl{display:block;margin-top:8px;--wls:64px}
+  .wl-days{position:sticky;top:0;z-index:4;display:flex;gap:5px;margin:0 -2px;padding:4px 2px 10px;background:var(--u-bg)}
+  .wl-d{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:2px solid var(--k);border-radius:var(--u-r);background:var(--u-surface);color:var(--u-sub);font:700 var(--fs-xs)/var(--lh-h) var(--u-f);cursor:pointer}
+  .wl-d b{font-size:var(--fs-l);font-weight:900;color:var(--u-ink);line-height:var(--lh-1)}
+  .wl-d small{font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
+  .wl-d.no{border-color:var(--u-line);background:transparent}
+  .wl-d.no b{color:var(--u-strong)}
+  .wl-d.on{background:var(--u-accent);border-color:var(--k);color:var(--u-on)}
+  .wl-d.on b{color:var(--u-on)}
+  /* 日ごと */
+  .wl-sec{scroll-margin-top:var(--wls)}
+  .wl-h{position:sticky;top:var(--wls);z-index:3;display:flex;align-items:baseline;gap:8px;margin:0 0 8px;padding:12px 2px 6px;border-bottom:2px solid var(--k);background:var(--u-bg);font:900 var(--fs-l)/var(--lh-h) var(--u-f);color:var(--u-ink);font-variant-numeric:tabular-nums}
+  .wl-h small{font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
+  .wl-h i{margin-left:auto;font-style:normal;font-size:var(--fs-s);color:var(--u-accent)}
+  .wl-h.today{color:var(--u-acct)}
+  .wl-h.empty{position:static;margin:0;padding:9px 2px;border-bottom:1px dashed var(--u-line);font-size:var(--fs-base);color:var(--u-strong)}
+  .wl-h.empty i{color:var(--u-strong);font-weight:700}
+  .wl-row{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:6px 10px 6px 6px;border:2px solid var(--k);border-radius:var(--u-rl);background:var(--u-surface);color:var(--u-ink);text-align:left;font-family:var(--u-f);cursor:pointer}
+  .wl-row.past{opacity:.5}
+  .wl-row.un{box-shadow:inset 5px 0 0 var(--u-accent)}
+  .wl-pst{position:relative;display:block;flex:none;width:44px;height:60px;overflow:hidden;border:1.5px solid var(--k);border-radius:var(--r-s);background:var(--u-soft)}
+  .wl-pst .wc-noimg svg{width:18px;height:18px}
+  .wl-tm{flex:none;width:54px;font:900 var(--fs-l)/var(--lh-1) var(--u-f);font-variant-numeric:tabular-nums}
+  .wl-tm.sm{font-size:var(--fs-s)}
+  .wl-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .wl-tt b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--fs-base);font-weight:800}
+  .wl-tt span{font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
+  .wl-tt em{font-style:normal;color:var(--u-acct)}
+  .wl-seal{flex:none;padding:2px 7px;border:2px solid var(--k);border-radius:var(--r-s);font:900 var(--fs-xs)/var(--lh-h) var(--u-f)}
+  .wl-seal.nx{background:var(--pop);color:var(--onpop)}
+  .wl-seal.live{background:var(--u-live);border-color:var(--u-live);color:var(--u-on)}
+  .wl-now{display:flex;align-items:center;gap:6px;margin:0 0 10px;color:var(--u-live);font:900 var(--fs-xs)/var(--lh-1) var(--u-f)}
+  .wl-now::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--u-live)}
+  .wl-now::after{content:"";flex:1;height:2px;background:var(--u-live)}
+  .wl-sec:last-child{padding-bottom:8px}
 }
 /* スマホ：編集画面の入力欄を少し小さく */
 @media (max-width:599px){

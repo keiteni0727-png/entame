@@ -247,7 +247,7 @@ const weekHead = () => {
   const c = wkx.cour === "next" ? "next" : "now";
   return `<div class="lhrow solo${c === "next" ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_LAB[c]}</span>${GP_CV}</button><span class="lhr"><button type="button" class="lhtog${wkK() === "all" ? "" : " on"}" data-wkk="1" aria-haspopup="menu" aria-expanded="false" aria-label="種類：${wkkLab()}"><span>${wkkLab()}</span>${ICS.cv}</button></span>${topGear()}</div>`;
 };
-/* 番組表：今日から7日分の表（PC・iPad は7列、スマホは3日ずつ）。
+/* 番組表：今日から7日分の表（PC は7列。スマホ・iPad縦は下の wlList の縦の一覧）。
    横幅はライブラリと同じで、7列はライブラリのグリッドの7列と重なる。カードもライブラリと同じ形（ポスター・タイトル・進み具合）。
    番組表だけのもの：画像の下の文字の段に時刻（タイトルの上）、右上に NEXT／ON AIR、左上に見た話数／全話数（見ていない放送済みの話があればオレンジ）。ステータス・放送形態は出さない */
 function weekCell(x, i, isNext, onAir, past) {
@@ -263,14 +263,14 @@ function weekCell(x, i, isNext, onAir, past) {
   return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}">
     <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${tl}<span class="pimg">${img}${gridCap(i.t, `<span class="pcr"><span class="k7t">${time}</span></span>`)}</span></button></div>`;
 }
-/* スマホの3日ずつの表：ページごとの最初の日（今日から何日目か）と、矢印のアイコン */
+/* スマホの来クールの表（3曜日ずつ）：ページごとの最初の列と、矢印のアイコン（season.js） */
 const K3_START = [0, 3, 4];
 const K3_IC = {
   l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
   r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
 };
-/* ページ（0〜2）は表ごとに覚える：w＝今週、n＝来クール */
-const K3P = { w: 0, n: 0 };
+/* ページ（0〜2）は表ごとに覚える：n＝来クール */
+const K3P = { n: 0 };
 /* ページを変える：描き直さず、表の data-p と上の日付・矢印だけ変える */
 function wk3Go(d) {
   const t = document.querySelector("[data-k3k]");
@@ -328,12 +328,105 @@ function weekTable(g, liveIds, nxId, nowMs) {
   const at = (c, r) => `style="grid-column:${c + 1};grid-row:${r + 1}" `;
   const cols = days.map((x, c) => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map((i, r) => cell(x)(i).replace('<div class="k7c', `<div ${at(c, r)}class="k7d${c} k7c`)).join("") : `<p ${at(c, 0)}class="k7d${c} k7e">放送なし</p>`}</section>`).join("");
   const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
-  /* スマホ・iPad縦（PCより狭い幅）は3日ずつ：上に「‹ 12/13〜12/15 ›」。ページ（K3P.w）は 0：今日から、1：4日目から、2：5日目から（最後の3日） */
-  const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
-  const rng = K3_START.map(s => days[s] && `${md(days[s].day)}〜${md(days[Math.min(s + 2, days.length - 1)].day)}`).join("|");
-  const nav = k3Nav("w", rng, "3日");
-  return `<div class="wk7 wk7p" data-k3k="w" data-p="${K3P.w}" data-rng="${rng}"><div class="k7top">${nav}<div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div>${more}</div>`;
+  return `<div class="wk7 wk7p"><div class="k7top"><div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div>${more}</div>` + wlList(g, liveIds, nxId, nowMs);
 }
+/* スマホ・iPad縦（PCより狭い幅）の番組表：縦に流れる7日分（PC は上の7列の表。どちらを出すかは app.css の幅で。2026-12-21〜）
+   ・上に今日から7日分の曜日の札（押すとその日へ。下へ流すと今見ている日の札が選ばれる。いちばん下まで流したら、押した日・見えている最後の日）。放送のない日の札は薄く
+   ・日ごとに見出し（流しても札の下に残る）と、1本1行（ポスター・時刻・タイトル・話数、右に NEXT／ON AIR）。
+     放送が終わった今日の作品は薄く、見ていない話のある作品は左にオレンジの線。今日の中に「いま」の線
+   ・放送のない日は見出しだけの1行。7日より先の放送・曜日なし（その他）は最後に */
+const WL = { pick: null };
+const wlMd = d => `${d.getMonth() + 1}/${d.getDate()}`;
+const wlDow = d => DOW[(d.getDay() + 6) % 7];
+const wlPoster = i => `<span class="wl-pst">${posterTag(i, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}</span>`;
+function wlRow(x, i, isNext, onAir, past) {
+  const m = mediaOf(i);
+  const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
+  const nb = nextInfo(i).back.length;
+  const un = nb > 0 || spUnseen(i);
+  const l = isReg(i) ? [] : countable(episodes(i));
+  const sub = [l.length ? `${l.filter(e => e.w).length}/${l.length}話` : ONE_LAB[m.media] || ""];
+  if (un) sub.push(`<em>${nb ? `${nb}${isReg(i) ? "回" : "話"}見ていない` : "見ていない"}</em>`);
+  const seal = onAir ? `<span class="wl-seal live">ON AIR</span>` : isNext ? `<span class="wl-seal nx">NEXT</span>` : "";
+  return `<button type="button" class="wl-row${past ? " past" : ""}${un ? " un" : ""}" data-id="${i.id}">${wlPoster(i)}<span class="wl-tm${time.length > 5 ? " sm" : ""}">${time}</span><span class="wl-tt"><b>${esc(i.t)}</b><span>${sub.filter(Boolean).join("・")}</span></span>${seal}</button>`;
+}
+function wlList(g, liveIds, nxId, nowMs) {
+  setTimeout(wlSpy, 0);
+  const t0 = t0Today();
+  const days = g.filter(x => x.day && x.day.getTime() < t0 + 7 * 86400e3);
+  const rest = g.filter(x => !days.includes(x) && x.list.length);
+  /* 曜日の札 */
+  const strip = days
+    .map(x => {
+      const today = x.k === String(t0);
+      return `<button type="button" class="wl-d${x.list.length ? "" : " no"}${today ? " today" : ""}" data-wlday="${x.k}" aria-label="${dayName(x)}（${x.list.length}本）"><b>${wlDow(x.day)}</b><small>${today ? "今日" : wlMd(x.day)}</small></button>`;
+    })
+    .join("");
+  /* 日ごとの一覧 */
+  const row = x => i => {
+    const key = i.id + "@" + x.k;
+    const st = x.day && mins(i.time) < 9999 ? x.day.getTime() + mins(i.time) * 60000 : null;
+    return wlRow(x, i, key === nxId, liveIds.has(key), st != null && x.k === String(t0) && st + airLen(i) * 60000 <= nowMs && !liveIds.has(key));
+  };
+  const now = new Date(nowMs);
+  const nowLine = `<p class="wl-now"><span>いま ${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}</span></p>`;
+  const sec = x => {
+    const today = x.k === String(t0);
+    const sub = x.day ? (today ? "" : dayName(x) === "明日" ? "明日" : "") : "";
+    const ttl = x.day ? `${wlMd(x.day)} ${wlDow(x.day)}${today ? "・今日" : ""}` : "その他";
+    if (!x.list.length) return `<section class="wl-sec" data-wls="${x.k}"><h2 class="wl-h empty"><b>${ttl}</b><i>放送なし</i></h2></section>`;
+    let body = x.list.map(row(x)).join("");
+    /* 今日：これから始まる最初の作品の上に「いま」の線（時刻のある作品だけで判断） */
+    if (today) {
+      const at = x.list.findIndex(i => mins(i.time) < 9999 && x.day.getTime() + mins(i.time) * 60000 > nowMs);
+      const rows = x.list.map(row(x));
+      const k = at < 0 ? rows.length : at;
+      if (x.list.some(i => mins(i.time) < 9999)) rows.splice(k, 0, nowLine);
+      body = rows.join("");
+    }
+    return `<section class="wl-sec" data-wls="${x.k}"><h2 class="wl-h${today ? " today" : ""}"><b>${ttl}</b>${sub ? `<small>${sub}</small>` : ""}${x.day ? "" : "<small>配信・曜日なし</small>"}<i>${x.list.length}本</i></h2>${body}</section>`;
+  };
+  return `<div class="wl" data-wl="1"><div class="wl-days">${strip}</div>${days.map(sec).join("")}${rest.map(sec).join("")}</div>`;
+}
+/* 曜日の札の高さ（日付の見出しを札のすぐ下で止める・押したときにその日が札に隠れないように） */
+function wlTop() {
+  const s = document.querySelector(".wl-days");
+  return s ? s.getBoundingClientRect().height : 0;
+}
+/* 今見ている日の札を選ぶ（札のすぐ下にかかっている日）。
+   いちばん下まで流して、もう下へ動かないときは、押した日（WL.pick）が見えていればその日、なければ見えている最後の日 */
+function wlSpy() {
+  const w = document.querySelector("[data-wl]");
+  if (!w || !w.offsetParent) return;
+  w.style.setProperty("--wls", wlTop() + "px");
+  const lim = wlTop() + 8;
+  const secs = [...w.querySelectorAll("[data-wls]")].filter(s => w.querySelector(`[data-wlday="${s.dataset.wls}"]`));
+  let cur = null;
+  secs.forEach(s => {
+    if (s.getBoundingClientRect().top <= lim) cur = s.dataset.wls;
+  });
+  const se = document.scrollingElement;
+  if (se.scrollTop + innerHeight >= se.scrollHeight - 4) {
+    const vis = secs.filter(s => s.getBoundingClientRect().top < innerHeight - 80);
+    const pk = WL.pick && vis.find(s => s.dataset.wls === WL.pick);
+    if (pk) cur = WL.pick;
+    else if (vis.length) cur = vis[vis.length - 1].dataset.wls;
+  }
+  if (!cur) cur = String(t0Today());
+  w.querySelectorAll("[data-wlday]").forEach(b => b.classList.toggle("on", b.dataset.wlday === cur));
+}
+document.addEventListener("scroll", () => requestAnimationFrame(wlSpy), { passive: true, capture: true });
+window.addEventListener("resize", () => setTimeout(wlSpy, 50));
+/* 指・ホイールで自分で動かしたら、押した日の印は外す */
+["touchstart", "wheel"].forEach(t => document.addEventListener(t, () => (WL.pick = null), { passive: true }));
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-wlday]");
+  if (!b) return;
+  const s = document.querySelector(`[data-wls="${b.dataset.wlday}"]`);
+  WL.pick = b.dataset.wlday;
+  if (s) s.scrollIntoView({ behavior: "smooth", block: "start" });
+  requestAnimationFrame(wlSpy);
+});
 function renderWeek() {
   /* 右上の切り替えで「来クール」を選んでいるときは来クールの番組表（season.js） */
   if (wkx.cour === "next") return renderNextCour();
@@ -535,7 +628,8 @@ addEventListener(
   "click",
   e => {
     const el = e.target.closest && e.target.closest("#main button, #main a, #main [data-id]");
-    const k = el && ancKey(el);
+    /* 番組表の曜日の札は上に止まっていて、押すとその日へ動かすので、元の位置には戻さない */
+    const k = el && !el.matches("[data-wlday]") && ancKey(el);
     anc = k ? { k, top: el.getBoundingClientRect().top, t: Date.now() } : null;
   },
   true,

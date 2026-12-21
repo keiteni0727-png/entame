@@ -718,7 +718,7 @@ function alPopHtml(x) {
   }
   return `<div class="alp" data-alid="${esc(m.id)}" data-alk="${x.k}"><div class="alp-scrim" data-alnote="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
-      <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${alTagHtml(x, "alp-tag")}<b class="jbr">${jbr(alTitle(m))}</b>${alSmall(x, true)}${alMeta(x, 3, 3)}</div>
+      <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${alTagHtml(x, "alp-tag")}<b>${esc(alTitle(m))}</b>${alSmall(x, true)}${alMeta(x, 3, 3)}</div>
         <button class="u-btn icon close alp-x" type="button" data-alnote="pclose" aria-label="閉じる">✕</button></div>
       ${ov}
       ${x.k === "a" || (x.k === "d" && typeof TM !== "undefined" && TM.hasKey()) ? alMoreHtml(x.m.id) : ""}
@@ -1097,7 +1097,7 @@ function recPopHtml() {
   const own = recIsOwn(m, recOwnSets());
   return `<div class="alp" data-alid="${m.id}"><div class="alp-scrim" data-alrec="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
-      <div class="alp-hd">${recImg(m, "alc-im alp-im")}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b class="jbr">${jbr(alTitle(m))}</b><small>${esc(recSmall(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
+      <div class="alp-hd">${recImg(m, "alc-im alp-im")}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b>${esc(alTitle(m))}</b><small>${esc(recSmall(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
         <button class="u-btn icon close alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
       ${alMoreHtml(recPop)}
       <div class="alp-btns">${own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alrec="add">登録する</button>`}<button type="button" class="alp-hide" data-alrec="hide">非表示</button></div>
@@ -1451,12 +1451,12 @@ function serAppRow(i, it) {
   const cur = i.id === it.id;
   const sub = [MEDIA_LAB[mediaOf(i).media] || "", serWhen(i)].filter(Boolean).join("・");
   const im = posterTag(i, "s", "serimi");
-  return `<div class="serit${cur ? " cur" : " has"}"${cur ? "" : ` role="button" tabindex="0" data-relopen="${esc(i.id)}"`}><span class="serim">${im}</span><span class="sertx"><b class="jbr">${jbr(i.t)}</b><small>${esc(sub)}</small></span><span class="serr">${cur ? `<span class="sertag cur">この作品</span>` : stPill(i)}</span></div>`;
+  return `<div class="serit${cur ? " cur" : " has"}"${cur ? "" : ` role="button" tabindex="0" data-relopen="${esc(i.id)}"`}><span class="serim">${im}</span><span class="sertx"><b>${esc(i.t)}</b><small>${esc(sub)}</small></span><span class="serr">${cur ? `<span class="sertag cur">この作品</span>` : stPill(i)}</span></div>`;
 }
 /* AniList の未登録の作品の行（押すと新規登録の画面。「非表示」でこの作品の詳細には出さない） */
 function serAlRow(n) {
   const yr = n.seasonYear || n.startDate?.year;
   const sub = [AL_FMT[n.format] || n.format, yr ? `${yr}年` : "", AL_REL_LAB[n.rel] || ""].filter(Boolean).join("・");
   const im = n.coverImage?.medium ? `<img src="${esc(n.coverImage.medium)}" alt="" loading="lazy" onerror="this.remove()">` : "";
-  return `<div class="serit al" role="button" tabindex="0" data-alreladd="${n.id}"><span class="serim">${im}</span><span class="sertx"><b class="jbr">${jbr(alTitle(n))}</b><small>${esc(sub)}</small></span><span class="serr"><span class="sertag">未登録</span><button type="button" class="serbtn" data-alhide="${n.id}" data-altitle="${esc(alTitle(n))}">非表示</button></span></div>`;
+  return `<div class="serit al" role="button" tabindex="0" data-alreladd="${n.id}"><span class="serim">${im}</span><span class="sertx"><b>${esc(alTitle(n))}</b><small>${esc(sub)}</small></span><span class="serr"><span class="sertag">未登録</span><button type="button" class="serbtn" data-alhide="${n.id}" data-altitle="${esc(alTitle(n))}">非表示</button></span></div>`;
 }

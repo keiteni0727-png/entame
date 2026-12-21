@@ -306,7 +306,7 @@ function syncDhh() {
   sh.style.setProperty("--dth", hx.offsetHeight + "px");
 }
 /* 詳細のタイトルが長いとき：3行を超えたら文字を小さくして2行に収める。15px より小さくなるなら、13px までで3行に収める。
-   言葉の切れ目だけでは入らないときは、言葉の途中でも折り返して（.jbrx）3行に詰める。それでも入りきらないときは 13px の3行で切る
+   それでも入りきらないときは 13px の3行で切る
    （全文はコピーのボタンで取れる）。作品の詳細・YouTube の詳細で共通 */
 const TITLE_MIN2 = 15,
   TITLE_MIN3 = 13;
@@ -317,26 +317,24 @@ function fitTitle() {
   const key = `${h.textContent}|${innerWidth}|${document.fonts ? document.fonts.status : ""}`;
   if (fitMemo && fitMemo.key === key) {
     h.style.fontSize = fitMemo.fs;
-    h.classList.remove("clamp3", "jbrx");
+    h.classList.remove("clamp3");
     if (fitMemo.cls) h.classList.add(...fitMemo.cls.split(" "));
     return;
   }
   fitTitleMeasure(h);
-  fitMemo = { key, fs: h.style.fontSize, cls: ["clamp3", "jbrx"].filter(c => h.classList.contains(c)).join(" ") };
+  fitMemo = { key, fs: h.style.fontSize, cls: h.classList.contains("clamp3") ? "clamp3" : "" };
 }
 function fitTitleMeasure(h) {
   h.style.fontSize = "";
-  h.classList.remove("clamp3", "jbrx");
+  h.classList.remove("clamp3");
   const lines = () => Math.round(h.getBoundingClientRect().height / (parseFloat(getComputedStyle(h).lineHeight) || 1));
   if (lines() <= 3) return;
   const base = Math.round(parseFloat(getComputedStyle(h).fontSize));
   const tries = [
-    [2, TITLE_MIN2, false],
-    [3, TITLE_MIN3, false],
-    [3, TITLE_MIN3, true],
+    [2, TITLE_MIN2],
+    [3, TITLE_MIN3],
   ];
-  for (const [max, min, any] of tries) {
-    h.classList.toggle("jbrx", any);
+  for (const [max, min] of tries) {
     for (let fs = base - 1; fs >= min; fs--) {
       h.style.fontSize = fs + "px";
       if (lines() <= max) return;
@@ -398,7 +396,7 @@ function renderDetail(it) {
   const lnk = [it.vurl ? `<a class="u-btn dtb vod${VOD_COLOR[vsite] ? " vc" : ""}"${vcStyle(vsite)} href="${esc(it.vurl)}" target="_blank" rel="noopener">${logoImg(vsite) ? `<span class="dtb-lg">${logoImg(vsite)}</span>` : IC_PLAY}<span>${esc(vodName(it))}<span class="dtb-de">で見る</span></span></a>` : "", it.url ? `<a class="u-btn dtb" href="${esc(it.url)}" target="_blank" rel="noopener"><span>公式サイト</span>${IC_EXT}</a>` : ""].join("");
   const stRow = `<span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>`;
   const hdr = `<div class="dhead"><div class="hdrow dnavrow"><div class="hdrow">${stRow}${navBtns(neighbors(navIds, it.id), epBusy())}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
-    <div class="dtit dhx"><div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3 class="jbr">${jbr(it.t)}</h3></div></div></div>`;
+    <div class="dtit dhx"><div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3>${esc(it.t)}</h3></div></div></div>`;
   /* 配信・公式サイトは左の列（情報の中には出さない） */
   const cards = infoCards(it, { md, ns, mv, cs, songRows, lnk: "" });
   const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
