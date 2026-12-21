@@ -24,25 +24,13 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
   .wk7p{display:none!important}
   .wl{display:block;margin-top:8px;--wls:64px}
   .wl-days{position:sticky;top:0;z-index:4;display:flex;gap:5px;margin:0 -2px;padding:4px 2px 10px;background:var(--u-bg)}
-  .wl-d{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border:2px solid var(--k);border-radius:var(--u-r);background:var(--u-surface);color:var(--u-sub);font:700 var(--fs-xs)/var(--lh-h) var(--u-f);cursor:pointer}
+  .wl-d{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:2px solid var(--k);border-radius:var(--u-r);background:var(--u-surface);color:var(--u-sub);font:700 var(--fs-xs)/var(--lh-h) var(--u-f);cursor:pointer}
   .wl-d b{font-size:var(--fs-l);font-weight:900;color:var(--u-ink);line-height:var(--lh-1)}
   .wl-d small{font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
-  .wl-d i{display:flex;gap:3px;height:9px;align-items:center}
-  .wl-d u{width:5px;height:5px;border-radius:50%;background:var(--u-accent)}
   .wl-d.no{border-color:var(--u-line);background:transparent}
   .wl-d.no b{color:var(--u-strong)}
   .wl-d.on{background:var(--u-accent);border-color:var(--k);color:var(--u-on)}
   .wl-d.on b{color:var(--u-on)}
-  .wl-d.on u{background:var(--u-on)}
-  /* 見ていない話 */
-  .wl-un{margin:2px 0 6px;padding:8px 10px 10px;border:2px solid var(--u-accent);border-radius:var(--u-rl);background:var(--u-accent2)}
-  .wl-un h2{display:flex;align-items:baseline;margin:0 0 6px;font:900 var(--fs-m)/var(--lh-h) var(--u-f);color:var(--u-acct)}
-  .wl-un h2 i{margin-left:auto;font-style:normal;font-size:var(--fs-s)}
-  .wl-us{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px}
-  .wl-us button{position:relative;flex:none;width:76px;padding:0;border:0;background:none;color:var(--u-ink);text-align:left;font:800 var(--fs-xs)/var(--lh-h) var(--u-f);cursor:pointer}
-  .wl-us .wl-pst{width:76px;height:52px;margin-bottom:3px}
-  .wl-us em{position:absolute;left:4px;top:34px;padding:0 5px;border-radius:5px;background:var(--u-accent);color:var(--u-on);font-style:normal;font-size:var(--fs-xs)}
-  .wl-us b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:800}
   /* 日ごと */
   .wl-sec{scroll-margin-top:var(--wls)}
   .wl-h{position:sticky;top:var(--wls);z-index:3;display:flex;align-items:baseline;gap:8px;margin:0 0 8px;padding:12px 2px 6px;border-bottom:2px solid var(--k);background:var(--u-bg);font:900 var(--fs-l)/var(--lh-h) var(--u-f);color:var(--u-ink);font-variant-numeric:tabular-nums}
@@ -80,3 +68,7 @@ html[data-td="mock"] #bnav [data-gear]::after{content:"TEST仮"}
 }
 /* ③ 作品名の自動改行（単語の切れ目で折り返す jbr）をなくす：ふつうの日本語の折り返しに（lib-plus.js で jbr も印を入れない） */
 .jbr{word-break:normal}
+/* ④ 放送形態の札「毎週」（バラエティの毎週の番組）に色がなく、画像の上で白い字・透明の地になって見えなかった：ほかの札と同じく色を付ける（本番に移すときは app.css の .mtag.m-○○ の並びへ） */
+.mtag.m-reg{color:#8a5a00;background:#f8edd0}
+:root[data-theme="dark"] .mtag.m-reg{color:#e8c070;background:#3a2f15}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mtag.m-reg{color:#e8c070;background:#3a2f15}}
