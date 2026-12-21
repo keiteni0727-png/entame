@@ -65,12 +65,13 @@
 })();
 
 /* データの読み込み先
-   1. URL に ?mock … 仮データ
-   2. test/data.json … 本番のバックアップを置いたもの（ログインなしで本番と同じデータ。画像はバックアップに入っていないので出ない）
-   3. なければ仮データ */
+   1. 最初は本番の今のデータを「読むだけ」でつなぐ（本番と同じログイン。画像も本番から読む）。書き込みはすべて何もしない（本番には一切残らない）
+   2. URL に ?file … test/data.json（本番のバックアップを置いたもの。ログインなし。画像は出ない）
+   3. URL に ?mock … 仮データ（data.json がないときも） */
 let TEST_SRC = "mock";
+const TEST_MODE = /[?&]mock\b/.test(location.search) ? "mock" : /[?&]file\b/.test(location.search) ? "file" : "live";
 async function testLoadReal() {
-  if (/[?&]mock\b/.test(location.search)) return null;
+  if (TEST_MODE === "mock") return null;
   try {
     const r = await fetch("test/data.json", { cache: "no-cache" });
     if (r.ok) {
@@ -88,12 +89,39 @@ const TEST_DB = (() => {
   const doc = path => ({ id: "", get: none, set: ok, update: ok, delete: ok, onSnapshot: off });
   return { doc, setMany: ok, collection: name => ({ doc: id => doc(`${name}/${id}`), getAll: async () => ({ docs: [], fromCache: true }), watch: off, onSnapshot: off }) };
 })();
+/* 本番を読むだけの保存先：読む（get・getAll・watch・onSnapshot）は本番のまま、書く（set・update・delete・setMany）は何もしない */
+const testReadOnly = db => {
+  const ok = () => Promise.resolve();
+  const doc = d => ({ id: d.id, get: d.get, onSnapshot: d.onSnapshot, set: ok, update: ok, delete: ok });
+  return {
+    doc: path => doc(db.doc(path)),
+    setMany: ok,
+    collection: name => {
+      const c = db.collection(name);
+      return { ...c, doc: id => doc(c.doc(id)) };
+    },
+  };
+};
+/* 本番を読むときは、保存先への接続（U.store）をいつも「読むだけ」に包む（どこから呼んでも書き込めないように） */
+if (TEST_MODE === "live") {
+  const base = U.store;
+  let ro = null;
+  U.store = () => ro || (ro = base().then(c => (c && c.db ? { ...c, db: testReadOnly(c.db) } : c)));
+}
+const testInitLive = initStore;
 initStore = async function () {
-  const real = await testLoadReal();
   let local = {};
   try {
     local = JSON.parse(localStorage.getItem("test:master") || "{}");
   } catch (_) {}
+  if (TEST_MODE === "live") {
+    TEST_SRC = "live";
+    document.documentElement.dataset.td = TEST_SRC;
+    /* 本番の端末の控え（読み込みを速くするためのデータの控え）は本番と同じ場所なので、テスト環境からは書かない */
+    dsSave = async () => {};
+    return testInitLive();
+  }
+  const real = await testLoadReal();
   if (real) {
     TEST_SRC = "real";
     over = real.titles;
