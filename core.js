@@ -2045,7 +2045,7 @@ const normVod = v => {
    test(c)＝出すときは true（名前が変わるものはその名前）。c は作品ごとに1回だけ作る材料（missCtx） */
 const MISS_CHECKS = [
   { g: "基本情報", k: "ステータス", test: c => !c.i.s },
-  { g: "話数", k: "話数", test: c => !c.ns && !c.eps.length },
+  { g: "話数", k: "話数", n: "eps", test: c => !c.ns && !c.eps.length },
   /* アニメ：放送済みの話のうち、1話でもサブタイトルが空なら（「なし」にはできない。サブタイトル欄はアニメだけ）
      今クール・放送中の作品はサブタイトル未定が多いので対象外 */
   { g: "話数", k: "サブタイトル", test: c => c.i.k === "a" && !(c.ns && c.eps.length < 2) && !coursOf(c.i).includes(nowCour()) && !onAirNow(c.i) && c.eps.some(subMiss) },
@@ -2115,7 +2115,10 @@ function missingOf(i, all) {
   return all ? m.full : m.base;
 }
 /* 「なし」にできる項目（noF に入れる）。ステータス・話数・開始日は必ずあるはずなので「なし」にしない */
-const NOF_LAB = { time: "時間", st: "放送局", plat: "配信サイト", vods: "配信サイト", cours: "放送クール", url: "公式サイト", vurl: "配信URL" };
+/* テスト環境だけ：配信の作品は話数を「なし（単発）」にできる（noF の eps）。確認がすんだら EPNOF を外す */
+const EPNOF = () => typeof TEST_DB !== "undefined";
+const epNofOk = i => EPNOF() && mediaOf(i).media === "stream";
+const NOF_LAB = { eps: "話数", time: "時間", st: "放送局", plat: "配信サイト", vods: "配信サイト", cours: "放送クール", url: "公式サイト", vurl: "配信URL" };
 const nofHas = (i, k) => (i.noF || []).includes(k);
 const nofBox = (k, lab) =>
   `<label class="yr nofl" title="${lab || NOF_LAB[k]}なし"><input type="checkbox" class="nof" value="${k}" ${(form.noF || []).includes(k) ? "checked" : ""} aria-label="${lab || NOF_LAB[k]}なし"><span>なし</span></label>`;

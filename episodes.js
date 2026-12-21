@@ -94,6 +94,11 @@ function regListHtml(it, eps) {
 function epListHtml(it, eps) {
   if (isReg(it)) return regListHtml(it, eps);
   const A = it.k === "a";
+  /* 配信の単発：話数を「なし」にした作品は、そう出して取り消せるように。まだのときは「単発（話数なし）」のボタン */
+  if (!eps.length && epNofOk(it))
+    return nofHas(it, "eps")
+      ? `<div class="ep-empty"><p class="ep-empty-t">単発の作品（話数なし）</p><div class="ep-empty-btns"><button type="button" class="u-btn" data-epnof="0">取り消す</button><button type="button" class="u-btn pri" data-epadd="1">＋ 話数を登録</button></div></div>`
+      : `<div class="ep-empty"><p class="ep-empty-t">話数がまだ登録されていません</p><div class="ep-empty-btns"><button type="button" class="u-btn pri" data-epadd="1">＋ 話数を登録</button><button type="button" class="u-btn" data-epnof="1">単発（話数なし）</button></div></div>`;
   if (!eps.length)
     return A
       ? `<div class="ep-empty"><p class="ep-empty-t">話数がまだ登録されていません</p><p class="ep-empty-s">編集で各話リストを貼り付けるか、1話ずつ登録できます</p><div class="ep-empty-btns"><button type="button" class="u-btn pri" data-epadd="1">＋ 話数を登録</button></div></div>`

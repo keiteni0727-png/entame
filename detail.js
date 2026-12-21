@@ -67,7 +67,7 @@ const WN_TX = {
 function wnText(it, x) {
   const tx = x.k === "ステータスのずれ" ? (it.s === "視聴中" ? "視聴中ですが、チェックした話がありません" : `${stLabel(it.s || "未視聴")}ですが、チェックした話があります`) : WN_TX[x.k] || `${x.k}が未入力です`;
   const go = x.j ? `<button type="button" data-jump="${x.j}">入力する</button>` : "";
-  const nb = x.ns ? `<button type="button" data-nosong="all">なし</button>` : x.n ? `<button type="button" data-nof="${x.n}">なし</button>` : "";
+  const nb = x.ns ? `<button type="button" data-nosong="all">なし</button>` : x.n === "eps" && !epNofOk(it) ? "" : x.n ? `<button type="button" data-nof="${x.n}">なし</button>` : "";
   return `<p>${esc(tx)}${go}${nb}</p>`;
 }
 /* 作品情報の各行のアイコン（作品・時刻・期間・放送局・シリーズ・評価・リンク） */
@@ -783,6 +783,15 @@ const DETAIL_ACTIONS = [
     (el, it) => {
       const k = el.dataset.nof;
       saveTitle(it.id, { noF: [...new Set([...(it.noF || []), k])] }, `${NOF_LAB[k]}を「なし」にしました`);
+    },
+  ],
+  /* 話数の「単発（話数なし）」の付け外し（配信の作品の話数タブ） */
+  [
+    "[data-epnof]",
+    (el, it) => {
+      const on = el.dataset.epnof === "1",
+        l = (it.noF || []).filter(x => x !== "eps");
+      saveTitle(it.id, { noF: on ? [...l, "eps"] : l }, on ? "単発（話数なし）にしました" : "単発を取り消しました");
     },
   ],
   [
