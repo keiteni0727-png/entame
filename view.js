@@ -93,7 +93,7 @@ const fmtDW = d => {
 };
 function periodOf(it) {
   /* 毎週の番組は記録を始めた日だけ（終わりがないため） */
-  if (["movie", "sp", "reg"].includes(mediaOf(it).media)) return fmtDW(it.from || "");
+  if (["movie", "sp", "reg"].includes(mediaOf(it).media) || epSingle(it)) return fmtDW(it.from || "");
   const eps = episodes(it).filter(e => e.t);
   const last = eps.length ? jst(eps[eps.length - 1].t).day : it.to;
   const first = it.from || (eps.length ? jst(eps[0].t).day : "");
@@ -147,7 +147,7 @@ function onAirNow(i) {
   const now = NOWMIN();
   const dm = d => (d ? Math.floor(new Date(d.slice(0, 10) + "T00:00:00+09:00").getTime() / 60000) : null);
   const f = dm(i.from);
-  let t = isSp(i) ? f : dm(i.to);
+  let t = isSp(i) || epSingle(i) ? f : dm(i.to);
   if (f == null) return false;
   /* 終了日がない作品は、放送開始から半年（2クール）か、話数リストの最後の放送日の遅いほうまでを放送中とみなす */
   if (t == null) {

@@ -1171,7 +1171,7 @@ function rebuild() {
 }
 
 /* ---------- 放送クール：「2026秋」の形。2024年以降に始まった TV だけ（前の版の「通年」は使わない） ---------- */
-const coursOf = i => (oldCour(i.from) ? [] : (i.cours || []).filter(c => c !== ALLYEAR));
+const coursOf = i => (oldCour(i.from) || epSingle(i) ? [] : (i.cours || []).filter(c => c !== ALLYEAR));
 const courLabel = c =>
   /^\d{4}/.test(c) ? `${c.slice(0, 4)}年${c.slice(4)}` : c;
 
@@ -2055,7 +2055,7 @@ const MISS_CHECKS = [
   { g: "話数", k: "話数の抜け", test: c => c.gd.gap.size > 0 },
   { g: "話数", k: "話数の重複", test: c => c.gd.dup.size > 0 },
   { g: "基本情報", k: ["開始日", "公開日", "発売日", "放送日", "記録開始日"], j: "f-from", test: c => !c.i.from && ({ movie: "公開日", ova: "発売日", sp: "放送日", reg: "記録開始日" }[c.md] || "開始日") },
-  { g: "基本情報", k: ["放送時間", "配信時間"], j: "f-time", n: "time", test: c => hasAirT(c.md) && !(c.i.time || "").trim() && (c.md === "stream" ? "配信時間" : "放送時間") },
+  { g: "基本情報", k: ["放送時間", "配信時間"], j: "f-time", n: "time", test: c => hasAirT(c.md) && !epSingle(c.i) && !(c.i.time || "").trim() && (c.md === "stream" ? "配信時間" : "放送時間") },
   { g: "基本情報", k: "放送局", j: "fMedia", n: "st", test: c => hasSt(c.md) && !c.m.stations.length },
   { g: "基本情報", k: "放送クール", j: "coursBox", n: "cours", test: c => courOn(c.i.media, c.i.from) && !coursOf(c.i).length },
   /* クールと開始日が合わない（最初のクールが開始日の季節と違う。9月末スタートの秋アニメなどは2週間までずれてよい） */
@@ -2118,6 +2118,8 @@ function missingOf(i, all) {
 /* テスト環境だけ：配信の作品は話数を「なし（単発）」にできる（noF の eps）。確認がすんだら EPNOF を外す */
 const EPNOF = () => typeof TEST_DB !== "undefined";
 const epNofOk = i => EPNOF() && mediaOf(i).media === "stream";
+/* 単発の配信（話数を「なし」にした配信の作品）：配信日だけ（毎週・配信時間・クールは持たない） */
+const epSingle = i => !!i && epNofOk(i) && (i.noF || []).includes("eps");
 const NOF_LAB = { eps: "話数", time: "時間", st: "放送局", plat: "配信サイト", vods: "配信サイト", cours: "放送クール", url: "公式サイト", vurl: "配信URL" };
 const nofHas = (i, k) => (i.noF || []).includes(k);
 const nofBox = (k, lab) =>

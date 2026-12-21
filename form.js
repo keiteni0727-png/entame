@@ -189,7 +189,7 @@ function formHtml() {
   const ta = (f.songs || []).filter(x => (x.s || x.st || x.ar || "").trim()).map(songTA);
   const MS = {
     st: hasSt(f.media) && !f.stations.length && !nf("st"),
-    cours: courOn(f.media, f.from) && ((!f.cours.length && !nf("cours")) || (!!f.from && courMismatch({ from: f.from, cours: f.cours }))),
+    cours: courOn(f.media, f.from) && !epSingle(f) && ((!f.cours.length && !nf("cours")) || (!!f.from && courMismatch({ from: f.from, cours: f.cours }))),
     songs: (!ta.length && !(f.noSongs || []).length) || ta.some(x => !x.st.trim() !== !x.ar.trim()),
   };
   const fm = k => (MS[k] ? " fmiss" : "");
@@ -216,7 +216,7 @@ function formHtml() {
     mst: `${hasSt(f.media) ? `<div class="field full${fm("st")}"><span>放送局</span>${ddBtn("st")}</div>` : ""}${f.k === "d" ? `<div class="field full" id="fSlot"><span>放送枠</span>${ddBtn("slot")}</div>` : ""}`,
     /* 配信：配信サイトは入れず、配信URLから決める（URLの欄をいつも出し、分かったサイトを下に出す） */
     mvod: `<div class="field full fchk vurl-one"><label class="field" for="f-vurl"><span>配信URL</span></label><input id="f-vurl" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(f.vurl || "")}">${nofBox("vurl")}<small class="vurl-hint">${vurlHint(f.vurl)}</small></div>`,
-    from: `<label class="field fchk"><span>${{ movie: "公開日", ova: "発売日<small class=\"fl-sub\">（第1話）</small>", sp: "放送日", reg: "記録開始日" }[f.media] || "開始日<small class=\"fl-sub\">（第1話）</small>"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span></label>`,
+    from: `<label class="field fchk"><span>${epSingle(f) ? "配信日" : { movie: "公開日", ova: "発売日<small class=\"fl-sub\">（第1話）</small>", sp: "放送日", reg: "記録開始日" }[f.media] || "開始日<small class=\"fl-sub\">（第1話）</small>"}</span><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span></label>`,
     time:
       !hasAirT(f.media)
         ? ""
@@ -224,7 +224,7 @@ function formHtml() {
     sched: `<div class="field full"><div class="sched" id="schedHint">${schedText()}</div>
         </div>`,
     cours:
-      !courOn(f.media, f.from)
+      !courOn(f.media, f.from) || epSingle(f)
         ? ""
         : `<div class="field full${fm("cours")}"><span>放送クール</span>
         <div class="cours" id="coursBox"><div class="cours-l">${f.cours.map(c => `<button type="button" class="u-chip tag" data-courdel="${c}" aria-label="${courLabel(c)}を外す">${courLabel(c)}</button>`).join("")}${!f.cours.length ? `<span class="none">未選択</span>` : ""}
@@ -242,7 +242,7 @@ function formHtml() {
   /* 配信URLだけを編集するときは配信の欄。ほかは配信の欄（mvod）に入っているので出さない */
   P.vurl = f.only === "f-vurl" ? P.mvod : "";
   /* 放送日時：放送時間の欄がある作品は、日付｜時刻を1つの枠に（日付を押すと日付と時刻を一緒に選ぶ。下の DTL） */
-  P.dt = !hasAirT(f.media)
+  P.dt = !hasAirT(f.media) || epSingle(f)
     ? ""
     : `<div class="field fchk fdt"><label class="field" for="f-from"><span>${f.media === "sp" ? "放送日" : "初回"}</span></label><div class="dtpair"><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span><input id="f-time" placeholder="23:30　深夜は 25:00" inputmode="numeric" autocomplete="off" value="${esc(f.time)}" aria-label="${f.media === "stream" ? "配信時間" : "放送時間"}（深夜は 25:00）"></div>${nofBox("time", f.media === "stream" ? "配信時間" : "放送時間")}</div>`;
   P.media = P.mst + P.mvod;
@@ -262,7 +262,7 @@ function formHtml() {
   /* 作品情報の入力：詳細と同じ並び・色つきアイコンのタイル（作品＝ジャンル・放送局（ドラマは放送枠も）、放送＝放送日時・クール、配信・公式サイト）。中が空のタイルは出さない */
   const tile = (cl, ic, h, body) => (body.trim() ? `<div class="ftile ft-${cl}"><i class="dinfo-ic ic-${ic}" aria-hidden="true">${DI_IC[ic === "ser" ? "tag" : ic]}</i><div class="ftile-b"><b class="ftile-h">${h}</b><div class="fgrid">${body}</div></div></div>` : "");
   const infoTiles = (P, f) =>
-    `<div class="ftiles">${tile("ser", "ser", "作品", P.mtype + P.mst)}${P.dt ? tile("per", "time", f.media === "stream" ? "配信" : "放送", P.dt + P.cours) : tile("per", "per", f.media === "movie" ? "公開日" : "期間", P.from + P.cours)}${tile("lnk", "lnk", "配信・公式サイト", P.mvod + P.vurl + P.url)}</div>`;
+    `<div class="ftiles">${tile("ser", "ser", "作品", P.mtype + P.mst)}${P.dt ? tile("per", "time", f.media === "stream" ? "配信" : "放送", P.dt + P.cours) : tile("per", "per", f.media === "movie" ? "公開日" : epSingle(f) ? "配信" : "期間", P.from + P.cours)}${tile("lnk", "lnk", "配信・公式サイト", P.mvod + P.vurl + P.url)}</div>`;
   /* 上：タイトル、その下にステータス（色付きの札。押すと選択肢が開く）。ジャンルは作品情報の「作品」のプルダウン */
   const head = `<div class="fhead"><input id="f-t" class="ftitle" autocomplete="off" placeholder="タイトル" aria-label="タイトル" value="${esc(f.t)}">
     <div class="fchips"><button type="button" class="u-chip fchip s-${esc(f.s)}" data-fx="status" aria-expanded="${f.fx === "status"}" aria-label="ステータス：${esc(stLabel(f.s))}">${esc(stLabel(f.s))}${DD_CHEV}</button></div>
@@ -638,7 +638,7 @@ function buildPatch(f) {
     k: f.k,
     t,
     s: f.s,
-    dow: isMovie || (f.noF || []).includes("time") || !f.from ? -1 : dowOfDate(f.from),
+    dow: isMovie || epSingle(f) || (f.noF || []).includes("time") || !f.from ? -1 : dowOfDate(f.from),
     time: !hasAirT(f.media) ? "" : (normHM(f.time) ?? (f.time || "").trim()),
     from: f.from || "",
     media: f.media,
@@ -646,7 +646,7 @@ function buildPatch(f) {
     stations: hasSt(f.media) ? f.stations : [],
     plat: f.media === "stream" ? f.plat : [],
     vods: f.media === "stream" ? [] : f.vods,
-    cours: courOn(f.media, f.from) ? f.cours : [],
+    cours: courOn(f.media, f.from) && !epSingle(f) ? f.cours : [],
     songs,
     noSongs: songs.length ? [] : f.noSongs || [],
     noF: [],
@@ -668,8 +668,9 @@ function buildPatch(f) {
     vurl: () => (patch.vurl = ""),
     ser: () => (patch.series = ""),
     slot: () => (patch.slot = ""),
+    eps: () => {}, // 単発の配信（話数なし）
   };
-  patch.noF = [...new Set(f.noF || [])].filter(k => k in clr);
+  patch.noF = [...new Set(f.noF || [])].filter(k => k in clr && (k !== "eps" || f.media === "stream"));
   patch.noF.forEach(k => clr[k]());
   return patch;
 }
@@ -704,7 +705,7 @@ async function submitForm() {
     return;
   }
   /* 放送時間：「1900」なども「19:00」にそろえる。読めない入力は保存しない（「なし」のときはスキップ） */
-  if (hasAirT(f.media) && !(f.noF || []).includes("time") && normHM(f.time) === null) {
+  if (hasAirT(f.media) && !epSingle(f) && !(f.noF || []).includes("time") && normHM(f.time) === null) {
     if (f.full) setDTab("info");
     else if (!f.only && (f.tab || "info") !== "info") {
       f.tab = "info";

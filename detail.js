@@ -156,8 +156,9 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
 
   /* 2. 放送：毎週の作品（TV・配信）は「毎週 日曜 16:30」、その下に「開始日 〜 終了日」（同じ年なら終了日の年を省く）、その下にクール。
      放送枠が変わった作品は、たためる「これまでの放送枠」（曜日・時刻と、その枠の日付） */
-  const airRow = ["tv", "stream"].includes(md) && !ns;
-  const perLab = mv ? "公開日" : md === "sp" ? "放送日" : md === "ova" ? "発売日" : md === "stream" ? "配信期間" : md === "reg" ? "記録開始" : "放送期間";
+  const one = epSingle(it);
+  const airRow = ["tv", "stream"].includes(md) && !ns && !one;
+  const perLab = mv ? "公開日" : one ? "配信日" : md === "sp" ? "放送日" : md === "ova" ? "発売日" : md === "stream" ? "配信期間" : md === "reg" ? "記録開始" : "放送期間";
   const perKs = ["開始日", "公開日", "発売日", "放送日", ...(md === "sp" ? ["放送時間"] : [])];
   if (airRow) {
     const h = slotHist(it),
