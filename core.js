@@ -2115,9 +2115,8 @@ function missingOf(i, all) {
   return all ? m.full : m.base;
 }
 /* 「なし」にできる項目（noF に入れる）。ステータス・話数・開始日は必ずあるはずなので「なし」にしない */
-/* テスト環境だけ：配信の作品は話数を「なし（単発）」にできる（noF の eps）。確認がすんだら EPNOF を外す */
-const EPNOF = () => typeof TEST_DB !== "undefined";
-const epNofOk = i => EPNOF() && mediaOf(i).media === "stream";
+/* 配信の作品は話数を「なし（単発）」にできる（noF の eps） */
+const epNofOk = i => mediaOf(i).media === "stream";
 /* 単発の配信（話数を「なし」にした配信の作品）：配信日だけ（毎週・配信時間・クールは持たない） */
 const epSingle = i => !!i && epNofOk(i) && (i.noF || []).includes("eps");
 const NOF_LAB = { eps: "話数", time: "時間", st: "放送局", plat: "配信サイト", vods: "配信サイト", cours: "放送クール", url: "公式サイト", vurl: "配信URL" };
