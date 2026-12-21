@@ -23,8 +23,18 @@
     startDate{year month day} endDate{year month day} coverImage{extraLarge large medium} countryOfOrigin isAdult`;
   const REL = `relations{edges{relationType node{id type format title{native romaji english} synonyms}}}`;
 
-  /* タイトルで探す（日本語・ローマ字どちらでも）。成人向けは出さない */
+  /* 探す言葉が AniList のURLなら、その作品番号（ほかの言葉なら0） */
+  const urlId = q => +(/anilist\.co\/anime\/(\d+)/i.exec(q) || [])[1] || 0;
+  async function byId(id) {
+    const d = await gql(`query($id:Int){Page(perPage:1){media(id:$id,type:ANIME){${BASE}}}}`, { id });
+    return d.Page.media;
+  }
+
+  /* タイトルで探す（日本語・ローマ字どちらでも）。成人向けは出さない。
+     AniList のURLを貼ったときは、その作品だけを出す（タイトルでは出ない成人向け扱いの作品も、これでつなげる） */
   async function search(q) {
+    const id = urlId(q);
+    if (id) return byId(id);
     const d = await gql(
       `query($q:String){Page(perPage:12){media(search:$q,type:ANIME,isAdult:false,sort:SEARCH_MATCH){${BASE}}}}`,
       { q },
