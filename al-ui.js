@@ -781,9 +781,8 @@ const alNotesRedraw = () => $(".alsheet") && !alRecOn() && alOpenNotes();
    3. 名作・今期の話題作を読んだときに見つかった、シリーズ名だけが同じ作品など（relAddExtra）
    並びは「放送中・これから」「見た・見ているシリーズ」「まだ見ていないシリーズ」。総集編は最初は出さない */
 const K_REL = "entame.al.related.v1";
-const REL_TTL = 30, // 控えたつながりを聞き直すまでの日数
-  REL_PAGE = 60, // 1つの見出しに一度に出す数
-  REL_WAIT = 2600; // 続けて聞くときの間（AniList は1分に30回くらいまで）
+const REL_TTL = 14, // 控えたつながりを聞き直すまでの日数
+  REL_PAGE = 60; // 1つの見出しに一度に出す数
 /* at＝聞いた日 / ed＝{ 番号: [[つながり, 相手の番号], …] } / n＝{ 番号: 作品の情報 } / x＝{ 番号: 登録済みの作品のid }（上の3） */
 let relDb = Object.assign({ at: {}, ed: {}, n: {}, x: {} }, ls.get(K_REL) || {}),
   relVer = 0,
@@ -858,7 +857,7 @@ async function relScan() {
       relNew = true;
       err = 0;
     } catch (e) {
-      /* 回数の制限などでつながらないときは、1分おいて3回まで聞き直す */
+      /* つながらないときは、1分おいて3回まで聞き直す（回数の制限で断られたときは、AL の順番待ちが先に聞き直す） */
       console.warn("AniList", e);
       if (++err > 3) {
         relFail = Date.now();
@@ -870,7 +869,6 @@ async function relScan() {
     q = relNeed();
     if (n++ % 4 === 0) relRedraw();
     else relDrawMsg();
-    if (q.ids.length || q.old.length) await relSleep(REL_WAIT);
   }
   relBusy = false;
   relRedraw();
@@ -918,7 +916,7 @@ function relAddExtra(m, base) {
 const REL_TAG = { SEQUEL: "続編", PREQUEL: "前作", SUMMARY: "総集編", COMPILATION: "総集編" };
 const relTag = (rel, m) => REL_TAG[rel] || { MOVIE: "劇場版", OVA: "OVA" }[m.format] || { PARENT: "本編", SIDE_STORY: "外伝", SPIN_OFF: "スピンオフ", ALTERNATIVE: "別版" }[rel] || "関連";
 const relWhy = v => (v.far ? "シリーズ" : AL_REL_LAB[v.rel] || "関連作品");
-/* 時期：もう始まった作品か（放送中は「これから」に入れる）。控えは最大30日前のものなので、日付も見る */
+/* 時期：もう始まった作品か（放送中は「これから」に入れる）。控えは最大で半月ほど前のものなので、日付も見る */
 function relPhase(m) {
   const s = m.startDate || {},
     t = todayStr(),
@@ -1561,15 +1559,22 @@ async function alStatsRefresh() {
   if (alStBusy || typeof AL === "undefined" || Date.now() - alStFail < 10 * 60e3) return;
   const ids = alStIds();
   const old = Date.now() - alSt.at >= ALST_TTL;
-  const need = old ? ids : ids.filter(id => !(id in alSt.m));
-  if (!need.length) return;
+  /* 週1回の聞き直しは1分ほどかかるので、50件ごとに控える（run＝今回もう聞いた番号）。途中でアプリを閉じても、次は続きから */
+  const done = new Set(old ? alSt.run || [] : []);
+  const need = ids.filter(id => (old ? !done.has(id) : !(id in alSt.m)));
+  if (!need.length && !old) return;
   alStBusy = true;
   try {
-    const got = await AL.stats(need.map(Number));
-    /* 取れなかった番号（AniList から消えた作品など）も、空で覚えて聞き直さない */
-    const m = old ? {} : { ...alSt.m };
-    need.forEach(id => (m[id] = got[id] || [0, 0]));
-    alSt = { at: old ? Date.now() : alSt.at || Date.now(), m };
+    for (let n = 0; n < need.length; n += 50) {
+      const l = need.slice(n, n + 50);
+      const got = await AL.stats(l.map(Number));
+      /* 取れなかった番号（AniList から消えた作品など）も、空で覚えて聞き直さない */
+      l.forEach(id => ((alSt.m[id] = got[id] || [0, 0]), done.add(id)));
+      if (old) alSt.run = [...done];
+      ls.set(K_ALST, alSt);
+    }
+    const now = new Set(alStIds());
+    alSt = { at: old ? Date.now() : alSt.at || Date.now(), m: Object.fromEntries(Object.entries(alSt.m).filter(([id]) => now.has(id))) };
     ls.set(K_ALST, alSt);
     renderSoon({ sheet: 1 });
   } catch (e) {

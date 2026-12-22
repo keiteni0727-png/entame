@@ -4,19 +4,70 @@
 (() => {
   const AL_URL = "https://graphql.anilist.co";
 
+  /* 問い合わせの順番待ち：AniList は1分に30回くらいまでなので、全部をここに並べて間をあけて送る。
+     lv：0＝押した操作・いま見ている一覧（先に、すぐ送る）／1＝新作の確認／2＝裏で調べるもの（★・関連作品のつながり）。
+     裏のものは1分に CAP[lv] 回までにして、押した操作の分を残しておく */
+  const GAP = [0, 1000, 2500],
+    CAP = [28, 22, 22];
+  const queue = [];
+  let sent = [], // 直近1分に送った時刻
+    lastBg = 0, // 裏のものを最後に送った時刻
+    until = 0, // 断られたときに、ここまで待つ
+    timer = 0;
+  const pump = () => {
+    clearTimeout(timer);
+    timer = 0;
+    while (queue.length) {
+      const now = Date.now();
+      sent = sent.filter(t => now - t < 60e3);
+      const lv = Math.min(...queue.map(x => x.lv));
+      const full = sent.length >= CAP[lv] ? sent[sent.length - CAP[lv]] + 60e3 : 0;
+      const at = Math.max(until, full, lv ? lastBg + GAP[lv] : 0);
+      if (at > now) return void (timer = setTimeout(pump, at - now + 20));
+      sent.push(now);
+      if (lv) lastBg = now;
+      queue.splice(queue.findIndex(x => x.lv === lv), 1)[0].go();
+    }
+  };
+  const turn = lv => new Promise(go => (queue.push({ lv, go }), pump()));
+
   /* 返事がないときは15秒であきらめる（「読み込み中…」のまま止まらないように） */
-  async function gql(query, variables) {
+  async function send(query, variables) {
     const ac = typeof AbortController === "function" ? new AbortController() : null;
     const t = ac && setTimeout(() => ac.abort(), 15e3);
-    const r = await fetch(AL_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ query, variables }),
-      signal: ac ? ac.signal : undefined,
-    }).finally(() => clearTimeout(t));
-    const j = await r.json().catch(() => null);
-    if (!r.ok || !j || j.errors) throw new Error((j && j.errors && j.errors[0] && j.errors[0].message) || `AniList ${r.status}`);
-    return j.data;
+    try {
+      const r = await fetch(AL_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ query, variables }),
+        signal: ac ? ac.signal : undefined,
+      });
+      return { r, j: await r.json().catch(() => null) };
+    } finally {
+      clearTimeout(t);
+    }
+  }
+  /* 送る。回数の制限で断られたら（429）、言われた秒数（なければ1分）待って2回まで送り直す。
+     断られた返事をブラウザが読ませてくれず、ただの通信エラーに見えることもあるので、直前にたくさん送っていたときも同じに扱う */
+  async function gql(query, variables, lv = 0) {
+    for (let n = 0; ; n++) {
+      await turn(lv);
+      let x, err;
+      try {
+        x = await send(query, variables);
+      } catch (e) {
+        err = e;
+      }
+      const limited = x ? x.r.status === 429 : err.name === "TypeError" && navigator.onLine !== false && sent.length >= 15;
+      if (limited && n < 2) {
+        const s = x ? +x.r.headers.get("Retry-After") : 0;
+        until = Math.max(until, Date.now() + (s > 0 && s <= 120 ? s + 1 : 61) * 1000);
+        continue;
+      }
+      if (err) throw err;
+      if (!x.r.ok || !x.j || x.j.errors) throw new Error((x.j && x.j.errors && x.j.errors[0] && x.j.errors[0].message) || `AniList ${x.r.status}`);
+      return x.j.data;
+    }
   }
 
   const BASE = `id title{native romaji english} synonyms format status episodes duration season seasonYear
@@ -67,6 +118,7 @@
       `query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id relations{edges{relationType node{id type isAdult format status episodes duration season seasonYear
         title{native romaji} startDate{year month day} endDate{year month day} coverImage{large} averageScore popularity}}}}}}`,
       { ids },
+      2,
     );
     const out = {};
     d.Page.media.forEach(m => (out[m.id] = (m.relations?.edges || []).filter(e => e.node.type === "ANIME").map(e => ({ rel: e.relationType, node: e.node }))));
@@ -81,7 +133,7 @@
     const out = new Map();
     const run = async (vars, pages) => {
       for (let p = 1; p <= pages; p++) {
-        const d = await gql(q, { ...vars, p });
+        const d = await gql(q, { ...vars, p }, 1);
         d.Page.media.forEach(m => out.set(m.id, m));
         if (!d.Page.pageInfo.hasNextPage) break;
       }
@@ -115,13 +167,11 @@
     return { list: d.Page.media, more: !!d.Page.pageInfo.hasNextPage };
   }
 
-  /* 登録済みの作品の点数・リスト数：作品番号をまとめて50件ずつ聞く → { 番号: [点数, リスト数] } */
+  /* 登録済みの作品の点数・リスト数：作品番号をまとめて50件まで聞く → { 番号: [点数, リスト数] } */
   async function stats(ids) {
     const out = {};
-    for (let n = 0; n < ids.length; n += 50) {
-      const d = await gql(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id averageScore popularity}}}`, { ids: ids.slice(n, n + 50) });
-      d.Page.media.forEach(m => (out[m.id] = [m.averageScore || 0, m.popularity || 0]));
-    }
+    const d = await gql(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id averageScore popularity}}}`, { ids }, 2);
+    d.Page.media.forEach(m => (out[m.id] = [m.averageScore || 0, m.popularity || 0]));
     return out;
   }
 
