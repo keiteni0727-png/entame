@@ -171,7 +171,7 @@ html.qeopen,html.fdopen{overflow:hidden}
 /* ===== ① ジャンルの見出し（今のジャンル名。押すとジャンルを選ぶメニュー）＋絞り込み・並び替えを1行に ===== */
 .u-app .lhrow{margin-top:10px}
 .u-app .lhrow.solo{display:flex;align-items:center}
-.lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:var(--h-l);margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);font:900 var(--fs-2xl)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap;transition:font-size .25s ease}
+.lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:var(--h-l);margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);font:900 var(--fs-2xl)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap}
 .lhd .lhn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* 設定の見出し：ほかの画面の見出し（.lhd）と同じ形・位置。押してもメニューは出ない */
 .lhd-st{cursor:default}
@@ -180,8 +180,6 @@ html.qeopen,html.fdopen{overflow:hidden}
 @media (max-width:899px){
   .lhd{gap:5px}
   .lhd .lhic{width:20px;height:20px}
-  /* スクロールして上の帯が止まったら、名前（アニメ など）を小さく */
-  html.stk-on main>:is(.lhtop,.rc-top) .lhd{font-size:var(--fs-l)}
   .gp-bg{background:var(--u-scrim)}
 }
 @media (max-width:420px){
