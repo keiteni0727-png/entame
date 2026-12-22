@@ -1020,7 +1020,7 @@ function relBodyHtml() {
       show = l.slice(0, relLimOf(g)),
       rest = l.length - show.length;
     if (g === "up" && open) up = show;
-    const more = rest ? `<div class="alr-foot"><button type="button" class="u-btn sm" data-alnote="more" data-algrp="${g}">もっと見る（あと${rest}件）</button></div>` : "";
+    const more = rest ? `<button type="button" class="u-btn wide more" data-alnote="more" data-algrp="${g}">さらに表示（残り${rest}件）</button>` : "";
     /* 見出しはライブラリのまとまりの見出し（gHead）と同じ形 */
     return `<section class="cgroup"><h2 class="ghd"><button type="button" class="gtog" data-alnote="fold" data-alfold="rel:${g}" aria-expanded="${open}"><span class="chev">${FOLD_IC}</span>${h}${gCnt(l.length + "件")}</button></h2>${open ? `<div class="pgrid">${show.map(alCard).join("")}</div>${more}` : ""}</section>`;
   }).join("");
