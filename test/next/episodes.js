@@ -138,13 +138,13 @@ function epListHtml(it, eps) {
     const notes = [wn.n ? "数字以外の古い書き方の話数です。話数を入れ直すか「文字で入力」にしてください" : "", why2, wn.s ? "サブタイトルが未入力です" : ""].filter(Boolean);
     const ek = "e:" + i;
     const okB = wn.d && (wn.d.gap || wn.d.rev || wn.d.dow) ? `<button type="button" data-gapok="${i}">問題なし</button>` : "";
-    /* 放送前の話は1行：日付に「放送」を付け、未定のサブタイトルは出さない */
-    const soon = fut && i !== nx && !warnAny(wn) && !e.w && !e.x;
-    const meta = `<span class="tlmeta"><b class="tln">${esc(nlab)}</b>${whenTx ? `<span>${whenTx}${soon ? " 放送" : ""}</span>` : ""}${i === nx ? `<b class="tlnx">次に見る</b>` : ""}${e.na ? `<b class="epskip">未放送</b>` : ""}${e.x ? `<b class="epskip">見ない話</b>` : ""}${notes.length ? wnMark(ek) : ""}</span>${notes.length ? wnNote(ek, `<p>${notes.map(esc).join("<br>")}${okB}</p>`) : ""}`;
-    const ttl = A && e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : wn.s ? `<span class="tlt tlmiss">サブタイトル未入力</span>` : A && !soon ? `<span class="tlt tlmiss">サブタイトル未定</span>` : "";
-    /* 長いサブタイトル（全角で16文字ぶんより長い）：スマホでは日付の下に、全部出す */
+    const meta = `<span class="tlmeta"><b class="tln">${esc(nlab)}</b>${whenTx ? `<span>${whenTx}</span>` : ""}${i === nx ? `<b class="tlnx">次に見る</b>` : ""}${e.na ? `<b class="epskip">未放送</b>` : ""}${e.x ? `<b class="epskip">見ない話</b>` : ""}${notes.length ? wnMark(ek) : ""}</span>${notes.length ? wnNote(ek, `<p>${notes.map(esc).join("<br>")}${okB}</p>`) : ""}`;
+    const ttl = A && e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : wn.s ? `<span class="tlt tlmiss">サブタイトル未入力</span>` : A ? `<span class="tlt tlmiss">サブタイトル未定</span>` : "";
+    /* 長いサブタイトル（全角で16文字ぶんより長い）：見た話は、スマホでは日付の下に出す */
+    /* サブタイトルが空の話は、行を押すとその場で入力できる（askSub）。入っている話は押しても何も出ない */
+    const ask = A && !(e.sub || "").trim();
     const long = A && [...(e.sub || "")].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 0.55 : 1), 0) > 16;
-    return gapRow + `<div class="tl${st}${long ? " long" : ""}${i === nx ? " next" : ""}${v ? "" : " sp"}${warnAny(wn) ? " warn" : ""}" role="listitem" id="epr-${i}"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(nlab)}${A && e.sub ? " " + esc(e.sub) : ""}を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb">${meta}${ttl}</div></div>`;
+    return gapRow + `<div class="tl${st}${long ? " long" : ""}${i === nx ? " next" : ""}${v ? "" : " sp"}${warnAny(wn) ? " warn" : ""}" role="listitem" id="epr-${i}"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(nlab)}${A && e.sub ? " " + esc(e.sub) : ""}を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb"${ask ? ` role="button" tabindex="0" data-epsub="${i}" aria-label="${esc(nlab)}のサブタイトルを入力"` : ""}>${meta}${ttl}</div></div>`;
   };
 
   /* 編がある作品：編ごとに見出しを入れ、見終わった編はたたむ（次に見る話がある編は開く） */
