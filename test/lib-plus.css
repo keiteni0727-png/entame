@@ -47,28 +47,39 @@ html body .tl.next .tln{font-size:var(--fs-l)}
 html body .tl.next .tld{width:28px;height:28px}
 @media (max-width:899px){
   html body .tl:is(.seen,.future) .tlhm{display:none}
-  /* 上：作品名と✕ ／ ステータスと編集 */
-  html body .sheet:not(.form) .d2 .dhead{padding-top:12px}
-  html body .sheet:not(.form) .d2 .dhead .hdrow{justify-content:flex-end;width:100%}
-  html body .sheet:not(.form) .d2 .dhx:not(.yhx){margin-top:calc(-1*var(--dhh,44px));padding-top:12px}
-  html body .d2 .dhx .dtc{gap:8px;padding-top:0}
-  html body .d2 .dhx h3{display:flex;align-items:center;min-height:32px;padding-right:44px}
-  html body .d2 .dhx h3.clamp3{display:-webkit-box}
-  html body .dst2{display:flex;align-items:center;gap:4px}
-  html body .dst2 .dtop{position:relative;margin:0}
-  html body .dst2 .pill.dst{height:var(--h-s)}
-  html body .sheet:not(.form) .dst2 #editItem.u-btn.sm{height:var(--h-s);padding:0 12px;border-color:transparent;background:none;color:var(--u-sub);font-size:var(--fs-m);text-decoration:underline;text-underline-offset:3px}
-  /* 下：見る・前後。シートが半分のときも見える位置に */
-  html body #layer>.sheet:has(.d2)>.wrap{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding-bottom:0}
+  /* 上：ステータス・編集・✕（高さをそろえる）、その下に作品名 */
+  html body .sheet:not(.form) .d2 .dhead .hdrow{width:100%}
+  html body .sheet:not(.form) .d2 .dhead .dtop{margin-right:auto}
+  html body .sheet:not(.form) .d2 .dhead :is(.pill.dst,#editItem.u-btn.sm,.close.u-btn){height:var(--h-s);font-size:var(--fs-m)}
+  html body .sheet:not(.form) .d2 .dhead .close.u-btn{width:var(--h-s)}
+  html body .sheet:not(.form) .d2 .dhead #editItem.u-btn.sm{padding:0 14px}
+  /* 画像の横の情報：小さな項目名は出さず（アイコンで分かる）、詰めて画像と同じくらいの高さに */
   html body .dmain.dpc.d2{flex:1;grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"hd hd" "ti ti" "si in" "nt nt" "br br"}
-  /* 画像とリンクは1つのます目に（別々の段だと、右の情報の高さが割り振られて下に空きができるため） */
   html body .dpc.d2 .dside{grid-area:si;display:flex;flex-direction:column;position:static;padding:0;gap:0}
-  html body .d2 .dbar2{grid-area:br;position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;margin:14px -16px 0;padding:10px 16px;border-top:2px solid var(--k);background:var(--u-bg);transition:bottom .35s ease-out}
-  html body #layer>.sheet.ios-half .dbar2{bottom:45%}
-  html body .d2 .dbar2 .dtb{flex:1;width:auto;height:48px;border-radius:var(--r-l);font-size:var(--fs-l);font-weight:900}
+  html body .d2 .dinfo.dnote{margin-top:0}
+  html body .d2 .dinfo-row{grid-template-columns:26px minmax(0,1fr);grid-template-areas:"ic v";column-gap:8px;padding:6px 0}
+  html body .d2 .dinfo-row:first-child{padding-top:0}
+  html body .d2 .dinfo-k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  html body .d2 .dinfo-ic{width:26px;height:26px;border-radius:9px}
+  html body .d2 .dinfo-ic svg{width:15px;height:15px}
+  html body .d2 .dinfo-v{min-height:26px}
+  html body .d2 .wk-col{gap:3px}
+  html body .d2 .r-air .wk-l1{gap:2px 6px}
+  html body .d2 .r-air .wk-cour{padding-inline:6px}
+  html body .d2 .r-rate .wk-col{flex-direction:row;align-items:center;gap:8px}
+  html body .dlk2{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  html body .d2 .dlk2 .dtb.u-btn{flex:0 1 auto;height:30px;padding:0 7px;border-width:1.5px;border-radius:var(--r-m);background:var(--u-surface);color:var(--u-ink);font-size:var(--fs-xs);font-weight:900}
+  html body .d2 .dlk2 .dtb svg{width:12px;height:12px}
+  /* 下：見る・前後 */
+  html body #layer>.sheet:has(.d2)>.wrap{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding-bottom:0}
+  html body .d2 .dbar2{grid-area:br;position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:14px -16px 0;padding:8px 16px;border-top:1px solid var(--u-line);background:var(--u-bg);box-shadow:0 50px 0 var(--u-bg),0 100px 0 var(--u-bg);transform:translateY(var(--by,0));transition:transform var(--bt,0s)}
+  html body .d2 .dbar2 .dtb{flex:0 1 240px;width:auto;height:40px;margin-right:auto;border:2px solid var(--k);border-radius:var(--r-m);font-size:var(--fs-base);font-weight:900}
   html body .d2 .dbar2 .dtb .dtb-de{display:inline}
-  html body .sheet:not(.form) .d2 .dbar2 .dnav.u-btn.icon.sm{flex:0 0 44px;width:44px;height:48px;border-radius:var(--r-l)}
-  html body .sheet:not(.form) .d2 .dbar2:not(:has(.dtb)) .dnav.u-btn.icon.sm{flex:1}
+  html body .sheet:not(.form) .d2 .dbar2 .dnav.u-btn.icon.sm{flex:none;width:40px;height:40px;border-radius:var(--r-m)}
+}
+@media (max-width:389px){html body .dmain.dpc.d2{grid-template-columns:98px minmax(0,1fr);column-gap:10px}}
+@media (min-width:900px){
+  html body .dpc:not(.d2) .dinfo.dnote{margin-top:6px}
 }
 /* --- 3. 作品の追加：探す → 選ぶ → 確かめて追加 --- */
 html body .sheet.form:has(.adph:is([data-ph="find"],[data-ph="ok"])){--h-s:32px;min-height:0}
@@ -107,7 +118,6 @@ html body .muh .gcnt b,html body .ghd .gcnt b{color:var(--u-sub)}
 html body .d2 .dbar2 .dtb.vod.vc{background:var(--vc);color:var(--vt);border-color:var(--k)}
 html body .d2 .dbar2 .dtb.vod.vc .iic.ply circle{fill:var(--vt)}
 html body .d2 .dbar2 .dtb.vod.vc .iic.ply path{fill:var(--vc)}
-@media (max-width:899px){html body #layer>.sheet.ios-half .dbar2{box-shadow:0 50px 0 var(--u-bg),0 100px 0 var(--u-bg)}}
 /* --- 4. 番組表の色は3話以上だけ・検索と絞り込みのボタン・TMDBのキー --- */
 html body .wl-row:not(.un) .wl-tt em{color:inherit}
 html body .lhs-q .lhtl,html body .lhs-f .lhtl{margin-right:2px}

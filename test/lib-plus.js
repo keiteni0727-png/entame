@@ -1,7 +1,7 @@
 /* テスト環境だけで試す改修（本番の関数を上書きして試す）。見た目は lib-plus.css
    2026-12-22：UI・UX の改善案3つ
    1. 札は「例外」だけに付ける（ライブラリの「未視聴」の札をなくす・続編の「第2期」などを別の行に・PCの番組表の札は3話以上たまったらオレンジ）
-   2. 作品の詳細：見た話を1行に。スマホ・iPad縦は上を作品名・ステータス・編集・✕だけにし、「〇〇で見る」と前後の移動を下に固定
+   2. 作品の詳細：見た話を1行に。スマホ・iPad縦は上をステータス・編集・✕と作品名だけにし、「〇〇で見る」と前後の移動を下に固定
    3. 作品の追加：探す → 選ぶ → 確かめて追加（細かい入力欄は「くわしく入力」を押したときだけ）
    4. スマホの番組表の色は3話以上たまった作品だけ・検索と絞り込みのボタンを分ける・話をチェックしたときの動き・詳細の画像の下の空きを詰める（CSS）・TMDBのキーは1行に */
 (() => {
@@ -71,30 +71,57 @@
   const renderDetail0 = renderDetail;
   renderDetail = it => {
     const h = renderDetail0(it);
-    if (IS_PC() || (form && form.full && form.id === it.id)) return h;
+    if (form && form.full && form.id === it.id) return h;
     const t = toEl(h),
-      q = s => t.content.querySelector(s);
+      q = x => t.content.querySelector(x);
     const main = q(".dmain.dpc"),
-      row = q(".dhead .hdrow .hdrow"),
-      tc = q(".dhx .dtc");
-    if (!main || !row || !tc) return h;
-    /* 上：作品名と✕、その下にステータスと編集 */
-    const st = document.createElement("div");
-    st.className = "dst2";
-    st.append(...[row.querySelector(".dtop"), row.querySelector("#editItem")].filter(Boolean));
-    tc.append(st);
-    /* 下：見る（なければ公式サイト）・前後 */
+      side = q(".dside"),
+      info = q(".dinfo.dp-info");
+    if (!main || !side || !info) return h;
+    /* 「AniListで確認」「＋ 話数を追加」は、作品情報の下に1行とらず、公式サイトと同じ形のボタンにして並べる */
+    const lk = document.createElement("div");
+    lk.className = "dlk2";
+    const old = q(".dinfo .links");
+    const chk = old ? [...old.children] : [];
+    chk.forEach(b => (b.className = "u-btn dtb"));
+    old?.remove();
+    const sideLk = q(".dside-lk");
+    if (IS_PC()) {
+      /* PC：左の列の配信・公式サイトの下に */
+      const box = sideLk || side.appendChild(Object.assign(document.createElement("div"), { className: "dtbtns dside-lk" }));
+      box.append(...chk);
+      return t.innerHTML;
+    }
+    /* スマホ・iPad縦：作品情報の下に「公式サイト」と並べる。放送クールは曜日・時刻の横に */
+    const vod = q(".dside-lk .dtb.vod");
+    lk.append(...[...(sideLk ? sideLk.children : [])].filter(b => b !== vod), ...chk);
+    info.append(lk);
+    const cour = q(".r-air .wk-cour"),
+      l1 = q(".r-air .wk-l1");
+    if (cour && l1) {
+      const l = cour.parentElement;
+      l1.append(cour);
+      if (!l.children.length) l.remove();
+    }
+    /* 下に固定：見る・前後 */
     const bar = document.createElement("div");
     bar.className = "dbar2";
-    const go = q(".dside-lk .dtb.vod") || q(".dside-lk .dtb");
-    if (go) bar.append(go);
-    bar.append(...row.querySelectorAll(".dnav"));
-    const lk = q(".dside-lk");
-    if (lk && !lk.children.length) lk.remove();
+    if (vod) bar.append(vod);
+    bar.append(...t.content.querySelectorAll(".dhead .dnav"));
+    sideLk?.remove();
     main.classList.add("d2");
     main.append(bar);
     return t.innerHTML;
   };
+  /* 下の段は、シートを指で動かしている間も画面の同じ場所に置く（シートが下がった分だけ上げる。半分より下へ引いたら一緒に下がる） */
+  new MutationObserver(l => {
+    const sh = l.map(m => m.target).find(e => e.matches("#layer>.sheet:not(.form)"));
+    const w = sh && sh.querySelector("#sheetIn");
+    if (!w) return;
+    const y = parseFloat((/translateY\((-?[\d.]+)px\)/.exec(sh.style.transform) || [])[1]) || 0;
+    w.style.setProperty("--by", -Math.max(0, Math.min(y, Math.round(sh.offsetHeight * 0.45))) + "px");
+    w.style.setProperty("--bt", sh.style.transition.replace(/^transform\s*/, "").replace(/^none.*/, "0s") || "0s");
+  }).observe($("#layer"), { attributes: true, attributeFilter: ["style"], subtree: true });
   /* 次に見る話が下の段に隠れないところまで送る */
   const setDTab0 = setDTab;
   setDTab = t => {
