@@ -1,0 +1,768 @@
+/* ===================== 画面：メニュー（PCのレール・スマホのドック）・番組表・ライブラリ一覧 ===================== */
+
+/* ---------- 表示の部品：アイコン・左メニュー・上の切り替え・ラベル ---------- */
+/* YouTubeの投稿者の絵文字（左メニュー・上の帯の切り替え） */
+const EMO = { キヨ: "🐱", 牛沢: "🐮", レトルト: "🦀" };
+/* ---------- メニュー：番組表・ライブラリ（アニメ／ドラマ／映画／バラエティ／YouTube／シリーズ／おすすめ）
+   画面は今までどおり state.mode で切り替え、メニューはそのまとまり（NAV_OF）で見せる ---------- */
+const LIB_MODES = ["a", "d", "m", "s", "yt", "sr", "rc"];
+const NAV_OF = m => (LIB_MODES.includes(m) ? "lib" : m === "set" ? "set" : "w");
+const NAV_NAME = { w: "番組表", lib: "ライブラリ" };
+const NAV_IC = {
+  w: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/></svg>',
+  lib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+};
+/* ライブラリを開いたとき：前に見ていたタブ（端末に覚える） */
+const navLast = Object.assign({ lib: "a" }, ls.get("adb.v3.navLast") || {});
+if (!LIB_MODES.includes(navLast.lib)) navLast.lib = "a";
+function rememberNav() {
+  const g = NAV_OF(state.mode);
+  if (g === "w" || g === "set" || navLast[g] === state.mode) return;
+  navLast[g] = state.mode;
+  ls.set("adb.v3.navLast", navLast);
+}
+const navBtn = (g, cls) => `<button type="button" class="${cls}" data-nav="${g}"${NAV_OF(state.mode) === g ? ' aria-current="page"' : ""} title="${NAV_NAME[g]}">${NAV_IC[g].replace("<svg ", '<svg aria-hidden="true" ')}<span>${NAV_NAME[g]}</span></button>`;
+/* スマホ：各画面の見出しの行の右端に置く設定のボタン（PCは左のレールの下にあるので出さない） */
+const topGear = () => (IS_PC() ? "" : `<button type="button" class="tgear" data-gear="1" aria-label="設定" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}</button>`);
+/* ドック・レールは中身が前と同じなら書き換えない（話のチェックなどのたびに作り直すと、詳細を開いている間もドックがちらつくため） */
+const putNav = (el, h) => {
+  if (el._h === h) return;
+  el._h = h;
+  el.innerHTML = h;
+};
+/* スマホ：画面から浮いたドック。番組表・真ん中に＋（追加）・ライブラリ。設定は見出しの右端（topGear） */
+function renderBnav() {
+  const nav = $("#bnav");
+  if (!nav) return;
+  putNav(nav, `${navBtn("w", "dk-it")}<button type="button" class="dk-add" id="bnAdd" aria-label="追加">${NAV_IC.add}</button>${navBtn("lib", "dk-it")}`);
+}
+/* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
+const inMode = (m, i) =>
+  m === "a" ? i.k === "a" : m === "d" ? i.k === "d" : m === "m" ? mediaOf(i).media === "movie" : m === "s" ? i.k === "r" : false;
+const modeCount = m => (m === "yt" ? ytItems.length : m === "rc" ? alNotes().filter(x => x.seq && !x.own).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : items.filter(i => inMode(m, i)).length);
+/* ライブラリのタブのアイコン（丸いアイコンを並べ、選んでいるタブだけ名前と件数を出す） */
+const LIB_IC = {
+  a: '<path d="M12 3l2.2 5.6L20 9.5l-4.4 3.9L17 19l-5-3-5 3 1.4-5.6L4 9.5l5.8-.9z"/>',
+  d: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3"/>',
+  m: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M8 5v4M12 5v4M16 5v4"/>',
+  s: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4"/>',
+  yt: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/>',
+};
+/* PC：左の細いアイコンのレール。ロゴ・＋（追加）・今夜／ライブラリ・下に設定と保存の状態 */
+function renderSidebar() {
+  const sb = $("#sb");
+  if (!sb) return;
+  putNav(sb, `<svg class="sb-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--u-accent)"/><rect x="7" y="9" width="18" height="12.5" rx="2.5" fill="#fff"/><path d="M14.2 12.3v6l5-3z" fill="var(--u-accent)"/><rect x="11.5" y="23.5" width="9" height="1.8" rx=".9" fill="#fff"/></svg>
+    <button type="button" class="sb-add" id="sbAdd" aria-label="追加" title="追加">${NAV_IC.add}</button>
+    ${["w", "lib"].map(g => navBtn(g, "sb-it")).join("")}
+    <div class="sb-foot"><button type="button" class="sb-it" data-gear="1" title="設定"${state.mode === "set" ? ' aria-current="page"' : ""}>${NAV_IC.gear}<span>設定</span></button><div class="sb-st" id="sbSave"></div></div>`);
+  /* 保存の状態は変わりやすいので、そこだけ書き換える */
+  putNav($("#sbSave"), saveNoteHtml());
+}
+/* 映画タブ：アニメ・ドラマの「種別＝映画」をまとめて出す（データは1件のまま、アニメ／ドラマ側にも出る） */
+/* バラエティタブ：ジャンル「バラエティ」（k="r"、恋愛リアリティなど）だけ。配信オリジナルのアニメ・ドラマはそれぞれの側で放送形態「配信」として出る */
+/* 作品詳細のシリーズ名から開いたときは、アニメ・ドラマ・映画・バラエティをまたいでそのシリーズを全部出す（xser） */
+const ofKind = i =>
+  (state.xser && state.series.length && state.mode !== "w" && state.mode !== "yt") ||
+  ((state.mode !== "w" || i.k === "a" || i.k === "d" || isReg(i)) &&
+  ((k => k === "all" || i.k === k || (state.mode === "m" && k === "d" && i.k === "f") || (k === "x" && i.k !== "a"))(curKind())) &&
+  (state.mode !== "m" || mediaOf(i).media === "movie") &&
+  (state.mode !== "s" || i.k === "r"));
+/* 絞り込みの「配信」（Netflix など）。配信オリジナルの配信元と、見られるサイトの両方を見る */
+const vodsOf = i => [...new Set([...(i.plat || []), ...(i.vods || [])])];
+/* 配信サイト・放送枠は複数選べる（"Netflix|U-NEXT" の形で持つ） */
+const splitV = v => (v ? String(v).split("|") : []);
+const joinV = l => [...new Set(l)].sort().join("|");
+const vodOk = i => !state.vod || splitV(state.vod).some(v => vodsOf(i).includes(v));
+/* 放送枠（ドラマだけ）：月9・日曜劇場など */
+const slotOk = i => !state.slot || splitV(state.slot).includes(i.slot);
+/* ジャンル：a=アニメ d=ドラマ f=映画（ドラマと関係ない実写映画） r=バラエティ（恋愛リアリティなど、アニメでもドラマでもない配信番組） */
+const KIND_LAB = { a: "アニメ", d: "ドラマ", f: "映画", r: "バラエティ" };
+const kindTag = i => `<span class="kind ${i.k}">${KIND_LAB[i.k] || "ドラマ"}</span>`;
+const SEASON_CLS = { 冬: "wi", 春: "sp", 夏: "su", 秋: "au" };
+const stPill = i =>
+  `<span class="pill s-${esc(i.s)}" ${i.s ? "" : "style='background:var(--u-chip);color:var(--u-sub)'"}>${esc(stLabel(i.s || "未設定"))}</span>`;
+const fmtD = d => (d ? d.slice(0, 10).replace(/-/g, "/") : "");
+/* 日付＋曜日：「1979/04/07（土）」（詳細の放送期間・関連作品で使う） */
+const fmtDW = d => {
+  if (!d) return "";
+  const [y, m, dd] = d.slice(0, 10).split("-").map(Number);
+  return y && m && dd ? `${fmtD(d)}（${DOW[(new Date(Date.UTC(y, m - 1, dd)).getUTCDay() + 6) % 7]}）` : fmtD(d);
+};
+function periodOf(it) {
+  /* 毎週の番組は記録を始めた日だけ（終わりがないため） */
+  if (["movie", "sp", "reg"].includes(mediaOf(it).media) || epSingle(it)) return fmtDW(it.from || "");
+  const eps = episodes(it).filter(e => e.t);
+  const last = eps.length ? jst(eps[eps.length - 1].t).day : it.to;
+  const first = it.from || (eps.length ? jst(eps[0].t).day : "");
+  if (!first) return "";
+  /* 全話が同じ日（まとめて配信など）・開始日と終了日が同じなら、日付だけ（「〜」を付けない） */
+  if (last && last === first) return fmtDW(first);
+  /* OVAで話数の日付も終了日もないときは、発売日だけ（「〜」を付けない） */
+  if (!last && mediaOf(it).media === "ova") return fmtDW(first);
+  return fmtDW(first) + " 〜 " + (last ? fmtDW(last) : "");
+}
+
+setInterval(() => {
+  const c = $("#wkhd");
+  /* 放送が終わった番組を翌週へ移すため、並びが変わるときだけ描き直す */
+  if (c && state.mode === "w" && !$("#layer").innerHTML) {
+    const old = weekSig;
+    renderWeek();
+    if (weekSig !== old) render();
+  }
+}, 30000);
+
+/* ---------- ライブラリの一覧と、画面全体の描画 ---------- */
+/* 放送の長さ（分）：アニメ30分・ドラマ60分。ON AIR の表示と、番組表で翌週へ移すときに使う */
+const airLen = i => (i.k === "d" ? 60 : 30);
+/* 番組表：放送が終わった番組は、翌週の同じ曜日へ移す（深夜25時台などは前日の枠のまま） */
+function nextSlotDay(i, now) {
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const m = mins(i.time);
+  const hasT = m < 9999;
+  for (let k = -1; k <= 7; k++) {
+    const day = new Date(t0);
+    day.setDate(t0.getDate() + k);
+    if ((day.getDay() + 6) % 7 !== i.dow) continue;
+    const start = new Date(day.getTime() + (hasT ? m : 0) * 60000);
+    const cut = hasT ? start.getTime() + airLen(i) * 60000 : day.getTime() + 24 * 3600000;
+    if (cut > now.getTime()) return day;
+  }
+  return null;
+}
+let weekSig = "";
+/* ---------- 番組表（アニメ・ドラマ）：作品が少ないので1作品を大きいカードで。PCは1週間を曜日ごとに2列、スマホは上の曜日タブで1日ずつ ---------- */
+/* 番組表に出すのは「視聴中」で、今が放送期間の中の作品だけ（昔の作品は出さない）
+   ・放送期間（開始日〜終了日）で判断：開始日の1週間前〜終了日の14日後（見逃した分を追いかける猶予）。話数の日付は使わない
+   ・終了日がない作品は開始日から半年まで。ただし話数リストの最後の放送日が半年より後なら、そこまで延ばす（2クール以上の作品）。開始日がない作品は出さない
+   ・TV SP は放送日（開始日）の1日だけの放送として同じように判断
+   ・毎週の番組は、視聴中ならいつでも出す */
+const AIR_GRACE = 14 * 1440,
+  AIR_SOON = 7 * 1440;
+function onAirNow(i) {
+  if (isReg(i)) return true;
+  const now = NOWMIN();
+  const dm = d => (d ? Math.floor(new Date(d.slice(0, 10) + "T00:00:00+09:00").getTime() / 60000) : null);
+  const f = dm(i.from);
+  let t = isSp(i) || epSingle(i) ? f : dm(i.to);
+  if (f == null) return false;
+  /* 終了日がない作品は、放送開始から半年（2クール）か、話数リストの最後の放送日の遅いほうまでを放送中とみなす */
+  if (t == null) {
+    const last = Math.max(-Infinity, ...episodes(i).filter(e => e.t).map(e => dm(jst(e.t).day)));
+    t = Math.max(f + 183 * 1440 - AIR_GRACE - 1440, last);
+  }
+  return f <= now + AIR_SOON && t + 1440 >= now - AIR_GRACE;
+}
+/* TV SP：番組表では放送日（開始日）に1回だけ出す。spT＝放送の時刻（分）、spDay＝放送日（端末の日付の0時） */
+const isSp = i => mediaOf(i).media === "sp";
+const spT = i => (i.from ? dayTimeToT(i.from.slice(0, 10), hasTime(i) ? i.time : "0:00") : 0);
+const spDay = i => {
+  const [y, m, d] = String(i.from || "").slice(0, 10).split("-").map(Number);
+  return y && m && d ? new Date(y, m - 1, d) : null;
+};
+/* TV SP で話数を登録していない作品は、ステータスで見たかどうかを決める（放送後で視聴中なら「見た」ボタン） */
+const spUnseen = i => isSp(i) && !episodes(i).length && i.s === "視聴中" && spT(i) && spT(i) <= NOWMIN();
+function weekPool(kk = wkK()) {
+  return items.filter(i => ofKind(i) && i.s === "視聴中" && onAirNow(i) && (kk === "all" || i.k === kk));
+}
+/* 日ごとにまとめる：[{k:その日0時のms or "free", day:Date, list:[作品]}]（今日から7日分はいつも。曜日なしは最後に「その他」） */
+function weekGroups() {
+  const pool = weekPool();
+  const now = new Date();
+  const by = new Map();
+  const put = (d, i) => {
+    const k = d.getTime();
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(i);
+  };
+  const free = pool.filter(i => i.dow < 0 && !isSp(i));
+  /* TV SP：これからの放送（今日を含む）はその日に、放送が過ぎたものは「その他」に */
+  pool.filter(isSp).forEach(i => {
+    const d = spDay(i);
+    if (!d || d.getTime() < t0Today()) return free.push(i);
+    put(d, i);
+  });
+  pool
+    .filter(i => i.dow >= 0 && !isSp(i))
+    .forEach(i => {
+      const d = nextSlotDay(i, now);
+      if (!d) return;
+      /* 今日の放送が終わった作品は来週へ送らず、今日のまま（NOWの線より上に出す） */
+      if (d.getTime() >= t0Today() + 7 * 86400e3) d.setDate(d.getDate() - 7);
+      put(d, i);
+    });
+  /* 今日から7日分はいつも出す（放送のない日も） */
+  const t0 = t0Today();
+  for (let k = 0; k < 7; k++) {
+    const d = new Date(t0);
+    d.setDate(d.getDate() + k);
+    if (!by.has(d.getTime())) by.set(d.getTime(), []);
+  }
+  const g = [...by.keys()]
+    .sort((a, b) => a - b)
+    .map(k => ({ k: String(k), day: new Date(k), list: by.get(k).sort((a, b) => mins(a.time) - mins(b.time)) }));
+  if (free.length) g.push({ k: "free", day: null, list: free.sort((a, b) => a.t.localeCompare(b.t, "ja")) });
+  return g;
+}
+/* 番組表の「今日」は朝5時で切りかえる（0〜5時は前の日のまま。木曜25:30の深夜アニメが、金曜0時を過ぎても「今日」に出るように。話数の日付と同じ区切り） */
+const DAY_CUT_H = 5;
+const t0Today = () => {
+  const n = new Date(Date.now() - DAY_CUT_H * 3600e3);
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+};
+const dayName = g => {
+  if (!g.day) return "その他";
+  const diff = Math.round((g.day.getTime() - t0Today()) / 86400e3);
+  return diff === 0 ? "今日" : diff === 1 ? "明日" : diff === -1 ? "昨日" : DOW[(g.day.getDay() + 6) % 7] + "曜日";
+};
+/* 番組表の見出し：ライブラリのジャンル名と同じく、押すと「今週の番組表／来クールの番組表」を選ぶメニュー（browse.js の gpRender）。
+   メニューの「番組表」を番組表でもう一度押しても同じメニュー */
+const WK_NAME = { now: "今週の番組表", next: "来クールの番組表" };
+/* 見出しの文字：来クールはスマホで右のアニメ／ドラマと1行に収めるため「の番組表」を出さない（app.css の .lhn-x） */
+const WK_LAB = { now: "今週の番組表", next: '来クール<span class="lhn-x">の番組表</span>' };
+const WK_IC = {
+  now: '<rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="m8.5 2.5 3.5 4 3.5-4"/>',
+  next: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5m-2-2 2 2-2 2"/>',
+};
+/* 番組表・来クールの種類のプルダウン（すべてが最初）。ボタンはライブラリの「絞り込み・検索」と同じ形（.lhtog） */
+const WK_KK = [
+  ["all", "すべて"],
+  ["a", "アニメ"],
+  ["d", "ドラマ"],
+  ["r", "バラエティ"],
+];
+const wkK = () => (WK_KK.some(x => x[0] === wkx.kk) ? wkx.kk : "all");
+const wkkLab = () => WK_KK.find(x => x[0] === wkK())[1];
+/* 選べる種類ごとの件数（来クールを読み込む前は出さない） */
+const wkkCount = k => {
+  if (wkx.cour !== "next") return weekPool(k).length;
+  const l = ncList();
+  return l ? l.filter(x => k === "all" || x.k === k).length : null;
+};
+/* 見出し：左に「今週の番組表／来クール ⌄」、右に種類のプルダウン */
+const weekHead = () => {
+  const c = wkx.cour === "next" ? "next" : "now";
+  return `<div class="lhrow solo${c === "next" ? " lhlong" : ""}" id="wkhd"><button type="button" class="lhd" data-gpick="head" aria-haspopup="menu" aria-expanded="false" aria-label="${WK_NAME[c]}（押すと切り替え）" title="切り替え"><svg class="lhic" viewBox="0 0 24 24" aria-hidden="true">${WK_IC[c]}</svg><span class="lhn">${WK_LAB[c]}</span>${GP_CV}</button><span class="lhr"><button type="button" class="lhtog${wkK() === "all" ? "" : " on"}" data-wkk="1" aria-haspopup="menu" aria-expanded="false" aria-label="種類：${wkkLab()}"><span>${wkkLab()}</span>${ICS.cv}</button></span>${topGear()}</div>`;
+};
+/* 番組表：今日から7日分の表（PC は7列。スマホ・iPad縦は下の wlList の縦の一覧）。
+   横幅はライブラリと同じで、7列はライブラリのグリッドの7列と重なる。カードもライブラリと同じ形（ポスター・タイトル・進み具合）。
+   番組表だけのもの：画像の下の文字の段に時刻（タイトルの上）、右上に NEXT／ON AIR、左上に見た話数／全話数（見ていない放送済みの話があればオレンジ）。ステータス・放送形態は出さない */
+/* 番組表で色を付けるのは、見ていない話がこの数以上たまった作品だけ */
+const LATE = 3;
+function weekCell(x, i, isNext, onAir, past) {
+  const m = mediaOf(i);
+  const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
+  const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : "";
+  /* 放送済みで見ていない話（話数のない TV SP は放送後の視聴中）があれば、左上の札に（3話以上たまったらオレンジ） */
+  const nb = nextInfo(i).back.length;
+  const un = nb > 0 || spUnseen(i);
+  const eps = gridEps(i);
+  const tl = eps ? (nb >= LATE ? eps.replace('class="pseal k7n"', 'class="pseal k7n un"') : eps) : un ? `<span class="pseal k7n${nb >= LATE ? " un" : ""}">未視聴</span>` : "";
+  /* 見た所までの細い線（毎週の番組はなし） */
+  const l = isReg(i) ? [] : countable(episodes(i));
+  const bar = l.length ? `<span class="k7bar" aria-hidden="true"><i style="width:${Math.round((l.filter(e => e.w).length / l.length) * 100)}%"></i></span>` : "";
+  const img = posterTag(i, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`;
+  return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}">
+    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${tl}<span class="pimg">${img}${gridCap(i.t, `<span class="pcr"><span class="k7t">${time}</span></span>`, bar)}</span></button></div>`;
+}
+/* 来クールの表の矢印のアイコン（season.js） */
+const K3_IC = {
+  l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+  r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+};
+/* ページは表ごとに覚える：n＝来クール。スマホは3列ずつ、iPad縦は4列ずつ（範囲の名前は rng に「3列用/4列用」） */
+const k3Rng = rng => rng.split("/")[matchMedia("(min-width:600px)").matches ? 1 : 0].split("|");
+const K3P = { n: 0 };
+/* ページを変える：描き直さず、表の data-p と上の日付・矢印だけ変える */
+function wk3Go(d) {
+  const t = document.querySelector("[data-k3k]");
+  if (!t) return;
+  const k = t.dataset.k3k;
+  const l = k3Rng(t.dataset.rng),
+    p = Math.max(0, Math.min(l.length - 1, K3P[k] + d));
+  if (p === K3P[k]) return;
+  K3P[k] = p;
+  t.dataset.p = p;
+  t.querySelector(".k7rng").textContent = l[p];
+  t.querySelector('[data-k3="-1"]').disabled = !p;
+  t.querySelector('[data-k3="1"]').disabled = p >= l.length - 1;
+}
+/* 表の上の「‹ 範囲 ›」 */
+function k3Nav(k, rng, unit) {
+  const l = k3Rng(rng),
+    p = (K3P[k] = Math.min(K3P[k], l.length - 1));
+  return `<div class="k7nav"><button type="button" data-k3="-1" aria-label="前の${unit}"${p ? "" : " disabled"}>${K3_IC.l}</button><b class="k7rng">${l[p]}</b><button type="button" data-k3="1" aria-label="次の${unit}"${p < l.length - 1 ? "" : " disabled"}>${K3_IC.r}</button></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-k3]");
+  if (b) wk3Go(+b.dataset.k3);
+});
+/* 左右にスワイプ（指で横に大きく動かしたとき）でも次・前の3日 */
+let wk3x = null;
+document.addEventListener("touchstart", e => (wk3x = e.target.closest && e.target.closest("[data-k3k]") && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null), { passive: true });
+document.addEventListener(
+  "touchend",
+  e => {
+    if (!wk3x) return;
+    const t = e.changedTouches[0],
+      dx = t.clientX - wk3x[0],
+      dy = t.clientY - wk3x[1];
+    wk3x = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) wk3Go(dx < 0 ? 1 : -1);
+  },
+  { passive: true },
+);
+function weekTable(g, liveIds, nxId, nowMs) {
+  const t0 = t0Today();
+  const days = g.filter(x => x.day && x.day.getTime() < t0 + 7 * 86400e3);
+  const rest = g.filter(x => !days.includes(x) && x.list.length);
+  const cell = x => i => {
+    const key = i.id + "@" + x.k;
+    const st = x.day && mins(i.time) < 9999 ? x.day.getTime() + mins(i.time) * 60000 : null;
+    return weekCell(x, i, key === nxId, liveIds.has(key), st != null && x.k === String(t0) && st + airLen(i) * 60000 <= nowMs && !liveIds.has(key));
+  };
+  /* 曜日の見出しは1つの行にまとめて上で止める（列ごとだと、短い列の見出しだけ先に流れてしまうため） */
+  const heads = days
+    .map(x => {
+      const today = x.k === String(t0);
+      return `<h2 class="k7h${x.list.length ? "" : " k7no"} k7d${days.indexOf(x)}${today ? " today" : ""}"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>`;
+    })
+    .join("");
+  /* 列（曜日）の中身は表の升目に直接置き、同じ段のカードは高さをそろえる（.k7col は display:contents）。c列目・r段目を指定する */
+  const at = (c, r) => `style="grid-column:${c + 1};grid-row:${r + 1}" `;
+  const cols = days.map((x, c) => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map((i, r) => cell(x)(i).replace('<div class="k7c', `<div ${at(c, r)}class="k7d${c} k7c`)).join("") : `<p ${at(c, 0)}class="k7d${c} k7e">放送なし</p>`}</section>`).join("");
+  const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
+  /* 放送のない日の列は細くして、ほかの列を広く */
+  const wkc = days.map(x => (x.list.length ? "minmax(0,1fr)" : "76px")).join(" ");
+  return `<div class="wk7 wk7p" style="--wkc:${wkc}"><div class="k7top"><div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div>${more}</div>` + wlList(g, liveIds, nxId, nowMs);
+}
+/* スマホ・iPad縦（PCより狭い幅）の番組表：縦に流れる7日分（PC は上の7列の表。どちらを出すかは app.css の幅で。2026-12-21〜）
+   ・上に今日から7日分の曜日の札（押すとその日へ。下へ流すと今見ている日の札が選ばれる。いちばん下まで流したら、押した日・見えている最後の日）。放送のない日の札は薄く
+   ・日ごとに見出し（流しても札の下に残る）と、1本1行（ポスター・時刻・タイトル・話数、右に NEXT／ON AIR）。
+     放送が終わった今日の作品は薄く、見ていない話が3話以上の作品は左にオレンジの線。今日の中に「いま」の線
+   ・放送のない日は見出しだけの1行。7日より先の放送・曜日なし（その他）は最後に */
+const WL = { pick: null };
+const wlMd = d => `${d.getMonth() + 1}/${d.getDate()}`;
+const wlDow = d => DOW[(d.getDay() + 6) % 7];
+const wlPoster = i => `<span class="wl-pst">${posterTag(i, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}</span>`;
+function wlRow(x, i, isNext, onAir, past) {
+  const m = mediaOf(i);
+  const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
+  const nb = nextInfo(i).back.length;
+  const un = nb > 0 || spUnseen(i);
+  const l = isReg(i) ? [] : countable(episodes(i));
+  const sub = [l.length ? `${l.filter(e => e.w).length}/${l.length}話` : ONE_LAB[m.media] || ""];
+  if (un) sub.push(`<em>${nb ? `${nb}${isReg(i) ? "回" : "話"}見ていない` : "見ていない"}</em>`);
+  const seal = onAir ? `<span class="wl-seal live">ON AIR</span>` : isNext ? `<span class="wl-seal nx">NEXT</span>` : "";
+  return `<button type="button" class="wl-row${past ? " past" : ""}${nb >= LATE ? " un" : ""}" data-id="${i.id}">${wlPoster(i)}<span class="wl-tm${time.length > 5 ? " sm" : ""}">${time}</span><span class="wl-tt"><b>${esc(i.t)}</b><span>${sub.filter(Boolean).join("・")}</span></span>${seal}</button>`;
+}
+function wlList(g, liveIds, nxId, nowMs) {
+  setTimeout(wlSpy, 0);
+  const t0 = t0Today();
+  const days = g.filter(x => x.day && x.day.getTime() < t0 + 7 * 86400e3);
+  const rest = g.filter(x => !days.includes(x) && x.list.length);
+  /* 曜日の札 */
+  const strip = days
+    .map(x => {
+      const today = x.k === String(t0);
+      return `<button type="button" class="wl-d${x.list.length ? "" : " no"}${today ? " today" : ""}" data-wlday="${x.k}" aria-label="${dayName(x)}（${x.list.length}本）"><b>${wlDow(x.day)}</b><small>${today ? "今日" : wlMd(x.day)}</small></button>`;
+    })
+    .join("");
+  /* 日ごとの一覧 */
+  const row = x => i => {
+    const key = i.id + "@" + x.k;
+    const st = x.day && mins(i.time) < 9999 ? x.day.getTime() + mins(i.time) * 60000 : null;
+    return wlRow(x, i, key === nxId, liveIds.has(key), st != null && x.k === String(t0) && st + airLen(i) * 60000 <= nowMs && !liveIds.has(key));
+  };
+  const now = new Date(nowMs);
+  const nowLine = `<p class="wl-now"><span>いま ${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}</span></p>`;
+  const sec = x => {
+    const today = x.k === String(t0);
+    const sub = x.day ? (today ? "" : dayName(x) === "明日" ? "明日" : "") : "";
+    const ttl = x.day ? `${wlMd(x.day)} ${wlDow(x.day)}${today ? "・今日" : ""}` : "その他";
+    if (!x.list.length) return `<section class="wl-sec" data-wls="${x.k}"><h2 class="wl-h empty"><b>${ttl}</b><i>放送なし</i></h2></section>`;
+    let body = x.list.map(row(x)).join("");
+    /* 今日：これから始まる最初の作品の上に「いま」の線（時刻のある作品だけで判断） */
+    if (today) {
+      const at = x.list.findIndex(i => mins(i.time) < 9999 && x.day.getTime() + mins(i.time) * 60000 > nowMs);
+      const rows = x.list.map(row(x));
+      const k = at < 0 ? rows.length : at;
+      if (x.list.some(i => mins(i.time) < 9999)) rows.splice(k, 0, nowLine);
+      body = rows.join("");
+    }
+    return `<section class="wl-sec" data-wls="${x.k}"><h2 class="wl-h${today ? " today" : ""}"><b>${ttl}</b>${sub ? `<small>${sub}</small>` : ""}${x.day ? "" : "<small>配信・曜日なし</small>"}<i>${x.list.length}本</i></h2>${body}</section>`;
+  };
+  return `<div class="wl" data-wl="1"><div class="wl-days">${strip}</div>${days.map(sec).join("")}${rest.map(sec).join("")}</div>`;
+}
+/* 曜日の札の高さ（日付の見出しを札のすぐ下で止める・押したときにその日が札に隠れないように） */
+function wlTop() {
+  const s = document.querySelector(".wl-days");
+  return s ? s.getBoundingClientRect().height : 0;
+}
+/* 今見ている日の札を選ぶ（札のすぐ下にかかっている日）。
+   いちばん下まで流して、もう下へ動かないときは、押した日（WL.pick）が見えていればその日、なければ見えている最後の日 */
+function wlSpy() {
+  const w = document.querySelector("[data-wl]");
+  if (!w || !w.offsetParent) return;
+  w.style.setProperty("--wls", wlTop() + "px");
+  const lim = wlTop() + 8;
+  const secs = [...w.querySelectorAll("[data-wls]")].filter(s => w.querySelector(`[data-wlday="${s.dataset.wls}"]`));
+  let cur = null;
+  secs.forEach(s => {
+    if (s.getBoundingClientRect().top <= lim) cur = s.dataset.wls;
+  });
+  const se = document.scrollingElement;
+  if (se.scrollTop + innerHeight >= se.scrollHeight - 4) {
+    const vis = secs.filter(s => s.getBoundingClientRect().top < innerHeight - 80);
+    const pk = WL.pick && vis.find(s => s.dataset.wls === WL.pick);
+    if (pk) cur = WL.pick;
+    else if (vis.length) cur = vis[vis.length - 1].dataset.wls;
+  }
+  if (!cur) cur = String(t0Today());
+  w.querySelectorAll("[data-wlday]").forEach(b => b.classList.toggle("on", b.dataset.wlday === cur));
+}
+document.addEventListener("scroll", () => requestAnimationFrame(wlSpy), { passive: true, capture: true });
+window.addEventListener("resize", () => setTimeout(wlSpy, 50));
+/* 指・ホイールで自分で動かしたら、押した日の印は外す */
+["touchstart", "wheel"].forEach(t => document.addEventListener(t, () => (WL.pick = null), { passive: true }));
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-wlday]");
+  if (!b) return;
+  const s = document.querySelector(`[data-wls="${b.dataset.wlday}"]`);
+  WL.pick = b.dataset.wlday;
+  if (s) s.scrollIntoView({ behavior: "smooth", block: "start" });
+  requestAnimationFrame(wlSpy);
+});
+function renderWeek() {
+  /* 右上の切り替えで「来クール」を選んでいるときは来クールの番組表（season.js） */
+  if (wkx.cour === "next") return renderNextCour();
+  /* 来クールの新作のため：12時間に1回だけ AniList に確認 */
+  if (isSynced()) setTimeout(() => alRefresh(), 0);
+  const g = weekGroups();
+  const nowMs = Date.now();
+  const startOf = (x, i) => x.day.getTime() + mins(i.time) * 60000;
+  const hasT = i => mins(i.time) < 9999;
+  /* 放送中（開始から放送の長さの間）は ON AIR、その次に始まる枠を NEXT（どちらも今日以降の枠でいちばん近いもの） */
+  let liveIds = new Set(),
+    nxId = null;
+  for (const x of g) {
+    if (!x.day) continue;
+    for (const i of x.list) {
+      if (!hasT(i)) continue;
+      const st = startOf(x, i);
+      if (st <= nowMs && nowMs < st + airLen(i) * 60000) liveIds.add(i.id + "@" + x.k);
+      else if (st > nowMs && !nxId) nxId = i.id + "@" + x.k;
+    }
+    if (nxId) break;
+  }
+  /* 今日の次の作品の始まりを過ぎたら描き直す（表の「放送済み」を薄くするため） */
+  const cur = g.find(x => x.k === String(t0Today())) || g[0];
+  const isToday = cur.day && cur.k === String(t0Today());
+  const nowAt = isToday ? (k => (k < 0 ? cur.list.length : k))(cur.list.findIndex(i => hasT(i) && startOf(cur, i) > nowMs)) : -1;
+  weekSig = g.map(x => x.k + ":" + x.list.map(i => i.id).join(",")).join("|") + "#" + [...liveIds].join(",") + "#" + nxId + "#" + nowAt;
+  /* 見出し（今週の番組表。押すと来クールに切り替え）の下に表 */
+  const head = weekHead();
+  if (!g.some(x => x.list.length)) {
+    if (wkK() !== "all") return head + `<p class="empty">放送中の視聴中の${wkkLab()}はありません</p>`;
+    return head + `<p class="empty">放送中の視聴中の作品はありません。アニメ・ドラマのライブラリで作品を開き「視聴中」にすると、放送期間中はここに曜日ごとに並びます。</p>`;
+  }
+  return head + weekTable(g, liveIds, nxId, nowMs);
+}
+function filtered() {
+  let list = items.filter(i => ofKind(i) && vodOk(i) && slotOk(i) && typeOk(i) && courOk(i) && seriesOk(i) && sfOk(i) && eraOk(i) && missOk(i) && alOk(i));
+  if (state.q) {
+    /* 全角・半角、ひらがな・カタカナ、大文字・小文字、記号のゆれをそろえて探す。空白で区切ると「どれも含む」 */
+    const qs = state.q.split(/[\s　]+/).map(norm).filter(Boolean);
+    list = list.filter(i => {
+      /* 探すのはタイトルだけ（放送局・主題歌などは絞り込みや専用メニューで探す） */
+      const h = norm(i.t || "");
+      return qs.every(q => h.includes(q));
+    });
+  }
+  const S = {
+    time: (a, b) => (a.dow < 0 ? 9 : a.dow) - (b.dow < 0 ? 9 : b.dow) || mins(a.time) - mins(b.time),
+    new: (a, b) => String(b.from || "").localeCompare(String(a.from || "")),
+    old: (a, b) => String(a.from || "9").localeCompare(String(b.from || "9")),
+    title: (a, b) => a.t.localeCompare(b.t, "ja"),
+  };
+  return list.sort(S[state.sort] || S.new);
+}
+/* ライブラリはクールごとに見出しを付けて並べる。2クール作品は両方のクールに出す。
+   クール未設定の作品（過去作・映画など）は放送年ごと（見出しは「2027年」だけ。クールがないのは要確認で分かる）、日付もなければ「時期不明」 */
+const SI = { 冬: 0, 春: 1, 夏: 2, 秋: 3 };
+function groupKeysOf(i) {
+  const g = state.grp;
+  const f = String(i.from || "");
+  if (g === "none") return ["*"];
+  if (g === "year") return [yearOf(i) ? `Y${yearOf(i)}` : "?"];
+  if (g === "month") return [/^\d{4}-\d{2}/.test(f) ? `M${f.slice(0, 7)}` : "?"];
+  /* 年代別：5年ごと（2021〜2025年など） */
+  if (g === "era5") return [yearOf(i) ? `E${Math.floor((yearOf(i) - 1) / 5) * 5 + 1}` : "?"];
+  if (g === "series") return [i.series ? `S${i.series}` : "S"];
+  let cs = coursOf(i);
+  if (state.cour.length) cs = cs.filter(c => state.cour.includes(c));
+  if (cs.length) return cs;
+  const y = yearOf(i);
+  return [y ? `Y${y}` : "?"];
+}
+const groupRank = k =>
+  k[0] === "E"
+    ? +k.slice(1) * 4
+    : k === "?"
+      ? -1e9
+      : k[0] === "Y"
+        ? +k.slice(1) * 4 - 0.5
+        : k[0] === "M"
+          ? +k.slice(1, 5) * 12 + +k.slice(6, 8)
+          : +k.slice(0, 4) * 4 + SI[k.slice(4)];
+const groupTitle = k =>
+  k[0] === "E"
+    ? `${k.slice(1)}〜${+k.slice(1) + 4}年`
+    : k === "*"
+    ? "すべて"
+    : k[0] === "S"
+      ? k.length > 1
+        ? esc(k.slice(1))
+        : "シリーズなし"
+      : k[0] === "M"
+        ? `${k.slice(1, 5)}年 ${+k.slice(6, 8)}月`
+        : state.grp === "year" && k[0] === "Y"
+          ? `${k.slice(1)}年`
+          : k === "?"
+      ? "時期不明"
+      : k[0] === "Y"
+        ? `${k.slice(1)}年`
+        : `${k.slice(0, 4)}年 <span class="sea ${SEASON_CLS[k.slice(4)] || ""}">${k.slice(4)}</span><small>${["1〜3月", "4〜6月", "7〜9月", "10〜12月"][SI[k.slice(4)]]}</small>`;
+/* 見出しを押すと折りたたむ。開閉は端末に覚えておく */
+const collapsed = new Set(ls.get("adb.v3.col") || []);
+const saveCol = () => ls.set("adb.v3.col", [...collapsed]);
+/* 見出しの件数：見出しのすぐ右に、色付きの数字と小さい単位（「11件」）。ライブラリ・YouTube・シリーズ・おすすめで同じ形 */
+const gCnt = count => {
+  const m = String(count).match(/^([\d,]+)(.*)$/);
+  return `<span class="gcnt">${m ? `<b>${m[1]}</b>${esc(m[2])}` : esc(count)}</span>`;
+};
+const gHead = (key, title, count) => {
+  const c = collapsed.has(key);
+  /* 見出しの行のどこを押しても開け閉めできる */
+  return `<h2 class="ghd"><button type="button" class="gtog" data-gtog="${esc(key)}" aria-expanded="${!c}"><span class="chev">${FOLD_IC}</span>${title}${gCnt(count)}</button></h2>`;
+};
+const GALL_OPEN_IC =
+  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg>';
+const GALL_CLOSE_IC =
+  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 5 5 5-5"/><path d="m7 20 5-5 5 5"/></svg>';
+const bulkBtns = keys => {
+  if (keys.length <= 1) return "";
+  const allClosed = keys.every(k => collapsed.has(k));
+  return `<span class="gbulk" data-keys="${esc(JSON.stringify(keys))}" data-all="${allClosed ? "closed" : keys.every(k => !collapsed.has(k)) ? "open" : ""}"></span>`;
+};
+/* 見出しの「すべて開く／閉じる」の印（.gbulk）が残っていたら外す（新しい形の画面は browse.js の gallOf でボタンにする） */
+const gbulkStrip = body => body.replace(/<span class="gbulk" data-keys="[^"]*" data-all="[^"]*"><\/span>/, "");
+/* 一覧の中身（見出しごと・シリーズをまとめる）は browse.js の groupedHtml */
+/* シリーズの画面（xser）に並ぶ作品のid（画面と同じ古い順）。xser でなければ null */
+function xserAllIds() {
+  if (!(state.xser && state.series.length && state.mode !== "w" && state.mode !== "yt")) return null;
+  return serPageList(state.series[0]).map(i => i.id);
+}
+let loaded = false;
+/* 検索欄は作り直さない（作り直すと入力中の文字・日本語変換・カーソルが壊れるため） */
+/* 一覧を描き直すとき、もう表示している画像はそのまま使い回す（作り直すと読み直しのあいだ一瞬消えて、画像がちらつくため。
+   同期などで何も操作していないときに描き直されても、見た目が変わらないように） */
+function setMain(html) {
+  const main = $("#main");
+  const pool = new Map();
+  main.querySelectorAll("img[src]").forEach(el => el.complete && el.naturalWidth && (pool.get(el.src) || pool.set(el.src, []).get(el.src)).push(el));
+  setMainHtml(main, html);
+  if (pool.size)
+    main.querySelectorAll("img[src]").forEach(el => {
+      const l = pool.get(el.src);
+      const i = l ? l.findIndex(o => o.className === el.className && !o.isConnected) : -1;
+      if (i >= 0) el.replaceWith(l.splice(i, 1)[0]);
+    });
+}
+function setMainHtml(main, html) {
+  if (keepSearchBox(main, html)) return;
+  /* 上の道具の行（検索窓）は残して、下の一覧（#results）だけ入れかえる（検索中に入力欄が作り直されて、続けて打てなくなるのを防ぐ） */
+  const m = /^\s*<div class="ftools">[\s\S]*?<\/div>/.exec(html);
+  const box = main.querySelector(":scope > .ftools");
+  const res = main.querySelector(":scope > #results");
+  if (m && box && res) {
+    const nid = (/id="([^"]+)"/.exec(m[0]) || [])[1];
+    const cur = box.querySelector("input");
+    if (cur && cur.id === nid) {
+      res.innerHTML = html.slice(m.index + m[0].length);
+      return;
+    }
+  }
+  main.innerHTML = m ? m[0] + `<div id="results">${html.slice(m.index + m[0].length)}</div>` : html;
+}
+/* シリーズをまたいで見る表示（xser）に入る前の一覧の状態（絞り込み・並び順・見出しの開閉・スクロール位置） */
+let xserBack = null;
+/* シリーズの絞り込みを外したら、入る前の一覧の状態に戻す */
+function restoreXser() {
+  const b = xserBack;
+  xserBack = null;
+  state.xser = false;
+  if (!b || b.mode !== state.mode) return;
+  Object.assign(state, b.st);
+  collapsed.clear();
+  b.col.forEach(k => collapsed.add(k));
+  saveCol();
+  xserY = b.y;
+  xserId = b.id || "";
+}
+let xserY = null,
+  xserId = "";
+/* シリーズをまたいで見る表示（xser）をやめる（左メニューなどを押したとき）。入る前の一覧の状態に戻す。やめたら true */
+function leaveXser() {
+  if (!state.xser) return false;
+  state.series = [];
+  restoreXser();
+  xserY = null;
+  xserId = "";
+  return true;
+}
+/* ===== 押したあと画面が動く（上のほうへ飛ぶ）のを防ぐ =====
+   一覧を描き直すとき（見出しの開閉・シリーズを開く・すべて開く／閉じるなど）、押したものが画面の同じ位置に残るようにする。
+   iPhone の Safari は描き直したときに位置を合わせてくれないので、ここで合わせる */
+const ancKey = el => {
+  const a = [...el.attributes].filter(x => x.name.startsWith("data-") && x.name !== "data-iv");
+  return a.length ? "#main " + el.tagName.toLowerCase() + a.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join("") : "";
+};
+let anc = null;
+/* ほかの「押したとき」の処理より先に覚える（window で先に受ける） */
+addEventListener(
+  "click",
+  e => {
+    const el = e.target.closest && e.target.closest("#main button, #main a, #main [data-id]");
+    /* 番組表の曜日の札は上に止まっていて、押すとその日へ動かすので、元の位置には戻さない */
+    const k = el && !el.matches("[data-wlday]") && ancKey(el);
+    anc = k ? { k, top: el.getBoundingClientRect().top, t: Date.now() } : null;
+  },
+  true,
+);
+const ancFix = a => {
+  if (U.lockY !== null) return;
+  /* 同じ印のものが隠れた場所（スマホで隠している PC の表など）にもあるので、見えているものを使う */
+  const el = [...document.querySelectorAll(a.k)].find(e => e.getClientRects().length);
+  if (!el) return;
+  const d = el.getBoundingClientRect().top - a.top;
+  if (Math.abs(d) > 1) scrollTo(0, Math.max(0, scrollY + d));
+};
+/* 一覧を描き直す。押したものの位置がずれたら、描いたあとで元の位置に戻す */
+function render() {
+  const a = anc && Date.now() - anc.t < 1500 ? anc : null;
+  renderNow();
+  if (a) {
+    ancFix(a);
+    requestAnimationFrame(() => ancFix(a));
+  }
+}
+let mainStale = false;
+function renderNow() {
+  /* 配信サイトは配信URLから決める（前の形で入れた配信サイトも、URLにそろえる） */
+  items.forEach(vodSync);
+  /* シリーズの絞り込みを外したら、ジャンルをまたぐ表示（アニメ・ドラマのラベルも）も終わり */
+  if (state.xser && !state.series.length) restoreXser();
+  const yt = state.mode === "yt";
+  /* YouTubeは「すべて」をなくし、投稿者ごとのタブだけ。今の投稿者がいなければ先頭にする */
+  const al = ytAuthors();
+  /* YouTubeは最初「すべて」。投稿者は絞り込みで選ぶ（消えた投稿者が選ばれたままなら「すべて」に戻す） */
+  if (yst.author !== "すべて" && !al.includes(yst.author)) yst.author = "すべて";
+  rememberNav();
+  renderSidebar();
+  renderBnav();
+  if (!loaded) return;
+  /* 作品の詳細を開いている間は、後ろの一覧は描き直さず、閉じたときに描く（PCでは後ろが見えていて、話のチェックのたびに画面全体がちらつくため） */
+  if (openId && $("#sheetIn")) return void (mainStale = true);
+  mainStale = false;
+  /* 登録済みのアニメの AniList の点数・リスト数（1週間に1回。新しく登録した作品の分はすぐ） */
+  if (isSynced()) setTimeout(() => alStatsRefresh(), 0);
+  const y = U.lockY ?? scrollY;
+  const mainEl = $("#main");
+  const prevH = mainEl ? mainEl.offsetHeight : 0;
+  if (mainEl && prevH && xserY == null && U.lockY === null) mainEl.style.minHeight = prevH + "px";
+  let body = yt ? renderYt() : state.mode === "w" ? renderWeek() : state.mode === "sr" ? (state.xser ? renderList() : renderSeries()) : state.mode === "set" ? renderSettings() : renderList();
+  setMain(libHeadPlace(gbulkStrip(body)));
+  fdFit();
+  navResync();
+  if (xserY != null) {
+    const ty = xserY,
+      tid = xserId;
+    xserY = null;
+    xserId = "";
+    scrollTo(0, ty);
+    requestAnimationFrame(() => {
+      const card = tid && document.querySelector(`#main [data-id="${CSS.escape(tid)}"]`);
+      if (card) {
+        const r = card.getBoundingClientRect();
+        const want = Math.max(0, scrollY + r.top - (innerHeight - r.height) / 2);
+        scrollTo(0, want);
+      } else scrollTo(0, ty);
+    });
+  } else if (U.lockY === null) {
+    const seq = ++renderSeq;
+    scrollTo(0, y);
+    requestAnimationFrame(() => {
+      if (seq === renderSeq && U.lockY === null) scrollTo(0, y);
+      if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
+    });
+  } else if (mainEl && mainEl.style.minHeight) mainEl.style.minHeight = "";
+  markStuck();
+  saveUI();
+}
+/* 画面の切り替え：左メニュー（番組表・アニメ…）を選ぶ。絞り込みとシリーズは外す */
+/* 絞り込みはメニューごとに別々に覚える（アニメの条件はアニメだけ。メニューを移っても引き継がない） */
+const FKEEP = ["sf", "era", "cour", "series", "type", "vod", "slot", "missOnly", "missKey", "alSc", "alPop", "sub"];
+const FEMPTY = { sf: [], era: [], cour: [], series: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: [], alPop: [], sub: "all" };
+function setMode(m) {
+  if (state.mode === m) return;
+  lui.q = "";
+  if (!state.xser && !["w", "yt", "sr", "set"].includes(state.mode)) state.fm[state.mode] = Object.fromEntries(FKEEP.map(k => [k, state[k]]));
+  const saved = state.fm[m] || {};
+  Object.assign(state, FEMPTY, Object.fromEntries(FKEEP.filter(k => k in saved).map(k => [k, Array.isArray(saved[k]) ? [...saved[k]] : saved[k]])));
+  state.mode = m;
+  state.xser = false;
+  state.q = "";
+  if (!["w", "yt", "sr", "set"].includes(m)) {
+    if (m === "m" || m === "s") state.type = [];
+    state.limit = 200;
+  }
+  /* 開いた画面と、ジャンルごとの絞り込み（fm）を端末に覚える（開き直したときに同じ画面・条件で出るように） */
+  saveUI();
+}
+/* 画面を変えて先頭から表示 */
+let renderSeq = 0;
+const go = () => {
+  /* 画面の切り替えでは、押したものの位置を保つ処理（anc）は使わない（設定を開くと見出しが上にずれたため） */
+  anc = null;
+  render();
+  renderSeq++;
+  scrollTo(0, 0);
+};
+/* 画面（メニュー・上のタブ）を切り替えるとき：中身をふわっと入れかえる（View Transitions。使えないブラウザ・動きを減らす設定では今までどおり） */
+/* シリーズの作品一覧を開く（アニメ・ドラマ・映画・バラエティをまたいで出す）。g＝番組表・YouTubeから開いたときに使うメニュー */
+function showSeries(name, g) {
+  const prevY = U.lockY ?? scrollY,
+    prevId = openId || "",
+    from = state.xser && xserBack ? xserBack.from : state.mode;
+  close();
+  /* ライブラリのシリーズから開いたときはシリーズのまま。ほかの画面からはアニメ・ドラマへ */
+  if (!["a", "d", "m", "s", "sr"].includes(state.mode)) setMode(g === "d" ? "d" : "a");
+  if (!state.xser)
+    xserBack = { from, mode: state.mode, st: Object.fromEntries([...FKEEP, "sort", "limit"].map(k => [k, Array.isArray(state[k]) ? [...state[k]] : state[k]])), col: [...collapsed], y: prevY, id: prevId };
+  Object.assign(state, { series: [name], xser: true, sf: [], era: [], cour: [], type: [], vod: "", slot: "", missOnly: false, missKey: "", alSc: [], alPop: [], sub: "all", limit: 200 });
+  go();
+}
+/* 作品詳細・AniList の「シリーズを見る」 */
+const SERIES_GO_ACTIONS = [
+  [
+    "[data-series]",
+    el => {
+      const it = items.find(x => x.id === openId);
+      showSeries(el.dataset.series, it && it.k === "d" ? "d" : "a");
+    },
+  ],
+];

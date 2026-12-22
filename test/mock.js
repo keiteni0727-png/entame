@@ -154,7 +154,6 @@ initStore = async function () {
     prog = {};
     master = local;
     imgTag = mockImgTag;
-    missBadge = () => "";
   }
   document.documentElement.dataset.td = TEST_SRC;
   syncOk.titles = syncOk.progress = true;
