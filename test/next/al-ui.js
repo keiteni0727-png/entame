@@ -791,6 +791,7 @@ let relDb = Object.assign({ at: {}, ed: {}, n: {}, x: {} }, ls.get(K_REL) || {})
   relBusy = false,
   relFail = 0,
   relNew = false, // 調べて増えた分を、まだ一覧に出していない
+  relRetry = false, // つながらず、1分おいて聞き直すのを待っている間
   relProg = { n: 0, of: 0 }, // 調べた数／全部（更新中のお知らせに出す）
   relStale = 200; // 1回開いている間に聞き直す、古い控えの数
 const relDay = () => Math.floor(Date.now() / 86400e3);
@@ -869,7 +870,10 @@ async function relScan() {
         relFail = Date.now();
         break;
       }
+      relRetry = true;
+      aluTick();
       await relSleep(61e3);
+      relRetry = false;
       continue;
     }
     q = relNeed();
@@ -1625,7 +1629,7 @@ function aluRows() {
     { t: "★とリスト数", s: "★", at: alSt.at, next: alSt.at + ALST_TTL, where: "アプリ", busy: alStBusy, p: alStProg, fail: alStFail },
     { t: "今期の話題作", s: "話題作", at: recAt("season"), next: recAt("season") + REC_TTL, where: "話題作", busy: false },
     { t: "名作", s: "名作", at: recAt("best"), next: recAt("best") + REC_TTL, where: "名作", busy: false },
-    { t: "関連作品", s: "関連作品", at: relDb.last || days.reduce((a, b) => Math.max(a, b), 0) * 86400e3, d: !relDb.last, next: need.ids.length ? 0 : (need.first + REL_TTL + 1) * 86400e3, where: "おすすめ", busy: relBusy, p: relProg, fail: relFail },
+    { t: "関連作品", s: "関連作品", at: relDb.last || days.reduce((a, b) => Math.max(a, b), 0) * 86400e3, d: !relDb.last, next: need.ids.length ? 0 : (need.first + REL_TTL + 1) * 86400e3, where: "おすすめ", busy: relBusy, retry: relRetry, p: relProg, fail: relFail },
   ];
 }
 const aluPct = p => (p && p.of ? Math.min(99, Math.floor((p.n / p.of) * 100)) : null);
@@ -1642,7 +1646,7 @@ function aluListHtml() {
       /* つながらなかったあとは10分あけて聞き直す */
       const ng = !r.busy && r.fail && now - r.fail < 10 * 60e3;
       const next = !r.at || r.next <= now ? `次に${r.where}を開いたとき` : `${r.hm ? fmtAt(r.next) : aluMd(r.next)}以降`;
-      const st = r.busy ? (AL.waiting() ? "順番待ち" : `更新中${pct == null ? "" : ` ${pct}%`}`) : ng ? "つながりませんでした" : "";
+      const st = r.busy ? (r.retry ? "1分後にもう一度" : AL.waiting() ? "順番待ち" : `更新中${pct == null ? "" : ` ${pct}%`}`) : ng ? "つながりませんでした" : "";
       const sub = r.busy && r.p && r.p.of ? `${r.p.of.toLocaleString()}件中 ${r.p.n.toLocaleString()}件まで完了` : `最後：${r.at > 1 ? (r.d ? aluMd(r.at) : fmtAt(r.at)) : "まだ"}　次：${ng ? "10分ほどあとに自動で" : next}`;
       return `<div class="alu-r"><b>${r.t}</b>${st ? `<i>${st}</i>` : ""}<small>${esc(sub)}</small></div>`;
     })
@@ -1651,29 +1655,41 @@ function aluListHtml() {
   return `${rows}<button type="button" class="u-btn sm" data-aluall${busy || !isSynced() ? " disabled" : ""}>${busy ? "更新しています…" : "いま全部更新する"}</button>`;
 }
 const alStSetRow = () => `<div class="setrow static">${setIc("star")}<span class="setl">AniList<small class="setsm">アニメの情報（★・新作・関連作品など）の取得</small></span></div><div class="alu">${aluListHtml()}</div>`;
-/* 更新中のお知らせ：1.5秒より長くかかるときだけ出し、終わったら消す。設定の画面では一覧に出るので出さない。
-   関連作品の一覧を見ているときは、その画面に進み具合が出るので、関連作品の分は出さない */
+/* 更新中のお知らせ：1秒より長くかかるときだけ出し、終わったら消す。つながらなかったときは、そのことを8秒出す。
+   設定の画面では一覧に出るので出さない。関連作品の一覧を見ているときは、その画面に進み具合が出るので、関連作品の分は出さない */
 let aluTm = 0,
-  aluSince = 0;
+  aluSince = 0,
+  aluNg = 0, // 知らせた失敗の時刻（同じ失敗を2回知らせない）
+  aluNgTil = 0;
 function aluChipHtml() {
   if (state.mode === "set") return "";
   const l = aluRows().filter(r => r.busy && !(r.s === "関連作品" && rcOn() && !alRecOn()));
+  if (l.length && AL.waiting()) return "AniListの順番待ち（1分ほど）";
+  if (Date.now() < aluNgTil) return "AniListにつながりませんでした";
   if (!l.length) return "";
-  if (AL.waiting()) return "AniListの順番待ち（1分ほど）";
+  if (l.every(r => r.retry)) return "AniListにつながりません（1分後にもう一度）";
   const p = l.filter(r => r.p && r.p.of);
   const pct = p.length === l.length ? aluPct({ n: p.reduce((a, r) => a + r.p.n, 0), of: p.reduce((a, r) => a + r.p.of, 0) }) : null;
   return `${l.map(r => r.s).join("・")}を更新中${pct == null ? "" : ` ${pct}%`}`;
 }
 function aluTick() {
-  const box = $(".alu");
-  if (box) box.innerHTML = aluListHtml();
-  const busy = alFeedBusy || alStBusy || relBusy;
-  if (busy && !aluSince) aluSince = Date.now();
-  if (!busy) aluSince = 0;
   clearTimeout(aluTm);
-  const wait = aluSince + 1500 - Date.now();
-  if (busy && wait > 0) return void (aluTm = setTimeout(aluTick, wait));
-  const t = busy ? aluChipHtml() : "";
+  const now = Date.now();
+  const box = $(".alu");
+  if (box) {
+    const h = aluListHtml();
+    if (box._h !== h) box.innerHTML = box._h = h; // 同じ中身なら触らない（押している途中のボタンを消さない）
+  }
+  const busy = alFeedBusy || alStBusy || relBusy;
+  aluSince = busy ? aluSince || now : 0;
+  const ng = Math.max(alFeedFail, alStFail, relFail);
+  if (ng > aluNg) {
+    aluNg = ng;
+    aluNgTil = now + 8e3;
+  }
+  /* 動いている間は、画面を移ったときもすぐ出るように見直し続ける */
+  if (busy || now < aluNgTil) aluTm = setTimeout(aluTick, 500);
+  const t = now < aluNgTil || (busy && (AL.waiting() || now - aluSince >= 1000)) ? aluChipHtml() : "";
   let el = $("#aluChip");
   if (!t) return void el?.remove();
   if (!el) {
@@ -1683,12 +1699,11 @@ function aluTick() {
     document.body.append(el);
   }
   if (el.textContent !== t) el.textContent = t;
-  aluTm = setTimeout(aluTick, 2000); // 画面を移ったときに合わせ直す
 }
 /* いま全部更新する：控えの日付を古くして、ふだんと同じ取り方で取り直す（途中で閉じても続きから）。話題作・名作は、次に開いたときに取り直す */
 function aluAll() {
   if (navigator.onLine === false) return toast("インターネットにつながっていません");
-  alFeedFail = alStFail = relFail = 0;
+  alFeedFail = alStFail = relFail = aluNgTil = 0;
   alSt.at = 1;
   delete alSt.run;
   ls.set(K_ALST, alSt);
