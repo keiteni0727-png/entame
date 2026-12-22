@@ -394,7 +394,7 @@ html.qeopen,html.fdopen{overflow:hidden}
    ・枠の色は --k（太枠）／--k2（細い枠）、ずらした影は --ks、黒い地は --kbg、黄・緑の上の文字は --onpop
    ・アプリの外枠は class="u-app"（PCは左のアイコンのレール #sb、スマホは下の浮いたドック #bnav）
    ============================================================ */
-:root{--pop:#ffd23f;--pop2:#fff3c4;--onpop:#1a1714;--seen:#3ddc97;--k:#1a1714;--ks:#1a1714;--k2:#1a1714;--kbg:#1a1714;--u-bg:#f7f1e8;--u-surface:#ffffff;--u-ink:#1a1714;--u-sub:#6b6257;--u-line:#e4dacb;--u-soft:#f0e8dc;--u-strong:#cbbca6;--u-chip:#efe6d8;--u-accent:#ff5a1f;--u-accent2:#ffe5d9;--u-acct:#c43e0c;--u-live:#d4342a;--u-live2:#fbe9e7;--u-danger:#c8382e;--u-danger2:#fbe9e7;--u-ok:#1f8a52;--u-ok2:#e3f3ea;--u-warn:#a36800;--u-warn2:#f8eed5;--u-on:#ffffff;--u-scrim:rgba(12,16,24,.45);--u-shadow:none;--u-r:10px;--u-rl:14px;--u-f:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:24px;--fs-3xl:40px;--r-s:6px;--r-m:var(--u-r);--r-l:var(--u-rl);--r-card:18px;--lh-1:1;--lh-h:1.3;--lh-b:1.55;--r-full:999px;--h-s:32px;--h-m:40px;--h-l:48px;--h-chip:28px;--h-in:40px;--u-navb:max(14px,calc(env(safe-area-inset-bottom,0px) - 6px));--sbw:88px;--z:1;--anime:#d4342a;--drama:#2457d6;--movie:#7b4bd1;--stream:#0f8a8a;--reality:#d2457a;--yt:#e5221a;--sp:#d2457a;--su:#14896a;--au:#c8611a;--wi:#2f6fc9;--accent:#2f5bd6;--st-want:#1f8a52;--st-next:#ffd23f;--st-now:#c77a00;--st-done:#8a3b52;--st-drop:#7a8090;--sg-op:#2f6fd1;--sg-ed:#7a4fd0;--sg-th:#1f8a6d;--sg-in:#c46a12;--tbh:64px;--kb:0px;--vvt:0px}
+:root{--pop:#ffd23f;--pop2:#fff3c4;--onpop:#1a1714;--seen:#3ddc97;--k:#1a1714;--ks:#1a1714;--k2:#1a1714;--kbg:#1a1714;--u-bg:#f7f1e8;--u-surface:#ffffff;--u-ink:#1a1714;--u-sub:#6b6257;--u-line:#e4dacb;--u-soft:#f0e8dc;--u-strong:#cbbca6;--u-chip:#efe6d8;--u-accent:#ff5a1f;--u-accent2:#ffe5d9;--u-acct:#b03508;--u-live:#d4342a;--u-live2:#fbe9e7;--u-danger:#c8382e;--u-danger2:#fbe9e7;--u-ok:#1d7c4a;--u-ok2:#e3f3ea;--u-warn:#8f5b00;--u-warn2:#f8eed5;--u-on:#ffffff;--u-scrim:rgba(12,16,24,.45);--u-shadow:none;--u-r:10px;--u-rl:14px;--u-f:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:16px;--fs-xl:20px;--fs-2xl:24px;--fs-3xl:40px;--r-s:6px;--r-m:var(--u-r);--r-l:var(--u-rl);--r-card:18px;--lh-1:1;--lh-h:1.3;--lh-b:1.55;--r-full:999px;--h-s:32px;--h-m:40px;--h-l:48px;--h-chip:28px;--h-in:40px;--u-navb:max(14px,calc(env(safe-area-inset-bottom,0px) - 6px));--sbw:88px;--z:1;--anime:#d4342a;--drama:#2457d6;--movie:#7b4bd1;--stream:#0d8080;--reality:#d2457a;--yt:#e5221a;--sp:#d2457a;--su:#14896a;--au:#c8611a;--wi:#2f6fc9;--accent:#2f5bd6;--st-want:#1d824d;--st-next:#ffd23f;--st-now:#a66300;--st-done:#8a3b52;--st-drop:#7a8090;--sg-op:#2f6fd1;--sg-ed:#7a4fd0;--sg-th:#1c8064;--sg-in:#c46a12;--tbh:64px;--kb:0px;--vvt:0px}
 /* PC（幅900px以上）：本文・補足の文字を大きく（スマホと同じ11〜13pxでは画面の大きさに対して小さいため）。大きな見出し（2xl・3xl）は変えない */
 @media (min-width:900px){
   :root{--fs-xs:13px;--fs-s:14px;--fs-m:15px;--fs-base:16px;--fs-l:17px;--fs-xl:22px;--fs-2xl:30px}
@@ -417,6 +417,7 @@ html.qeopen,html.fdopen{overflow:hidden}
   .u-app .sb-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
   .u-app .sb-st{display:flex;justify-content:center}
   .u-app .sb-st .sv{font-size:0;gap:0}
+  .u-app .sb-st .sv.ok{color:#4cc98a}
   .u-app .sb-st .svat{display:none}
 }
 @media (min-width:900px) and (hover:hover){.u-app .sb-it:not([aria-current]):hover{background:rgba(255,255,255,.1);color:#fff}}
@@ -484,6 +485,7 @@ html.qeopen,html.fdopen{overflow:hidden}
 .u-seg{display:inline-flex;gap:2px;padding:3px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface)}
 .u-seg>button{flex:1;display:inline-flex;align-items:center;justify-content:center;height:var(--h-s);padding:0 12px;border:0;border-radius:var(--r-m);background:transparent;color:var(--u-ink);font:700 var(--fs-m)/var(--lh-1) var(--u-f);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .u-seg>button.on,.u-seg>button[aria-selected="true"],.u-seg>button[aria-pressed="true"]{background:var(--kbg);color:var(--pop)}
+.u-seg>button:is(.on,[aria-selected="true"],[aria-pressed="true"]) small{color:inherit}
 /* ===== スマホ：画面から浮いたドック（黒地・ずらした影）。番組表・真ん中に＋・ライブラリ。PCでは出さない ===== */
 .u-app .tbwrap{display:none}
 @media (max-width:899px){
@@ -929,7 +931,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .srow .sname{flex:1;min-width:0;border:0;background:none;text-align:left;font:inherit;font-size:var(--fs-base);font-weight:700;color:var(--u-ink);padding:5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srow .sname:hover{text-decoration:underline}
 .srow .mren{flex:1;min-width:0}
-.srow.zero .sname,.srow.zero .mcnt{color:var(--u-sub);opacity:.6}
+.srow.zero .sname,.srow.zero .mcnt{color:var(--u-sub)}
 .mname{border:0;background:none;text-align:left;font:inherit;font-size:var(--fs-base);font-weight:700;color:var(--u-ink);padding:4px 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mren{border:2px solid var(--u-ink);background:var(--u-surface);color:var(--u-ink);border-radius:var(--r-m);padding:5px 8px;font:inherit;font-size:var(--fs-base);min-width:0}
 .mcnt{color:var(--u-sub);font-family:var(--u-f);font-size:var(--fs-xs);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -964,7 +966,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 @media (min-width:900px){.fsdrop.fpop{right:auto;width:min(560px,100%)}}
 /* ===== 番組表（新） ===== */
 /* 入力欄の中の例の文字は13px（曲の話数の小さい欄だけ11px） */
-.sheet input::placeholder,.sheet textarea::placeholder{color:var(--u-sub);opacity:.45;font-size:var(--fs-m)}
+.sheet input::placeholder,.sheet textarea::placeholder,.dd-q input::placeholder,.madd2 input::placeholder{color:var(--u-sub);opacity:.8;font-size:var(--fs-m)}
 .er-na{font-size:var(--fs-s);color:var(--u-sub);align-self:center;padding:0 10px}
 /* ---------- 3つ並びの切り替え（設定などで使う） ---------- */
 .hseg3{grid-template-columns:repeat(3,1fr)}
@@ -972,7 +974,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .stw{position:relative;display:inline-flex;align-self:center}
 .pill.dst{height:var(--h-chip);box-sizing:border-box;border:0;font-size:var(--fs-m);padding:0 11px;line-height:var(--lh-h);display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .pill.dst.s-none{background:var(--u-chip);color:var(--u-sub)}
-.pill.dst .stv{font-size:var(--fs-xs);opacity:.85}
+.pill.dst .stv{font-size:var(--fs-xs)}
 .stmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:6;display:grid;gap:4px;min-width:132px;padding:6px;background:var(--u-surface);border:2px solid var(--k);border-radius:var(--r-l)}
 .stmenu button{border:0;border-radius:var(--r-m);padding:8px 12px;text-align:left;font-size:var(--fs-base);font-weight:700;background:transparent;color:var(--u-ink);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .stmenu button::before{content:"";width:10px;height:10px;border-radius:var(--r-full);background:currentColor;opacity:.35}
@@ -1020,7 +1022,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 /* MUSIC：視聴中の作品は、最後に見た話で流れた曲のラベルを曲の色で塗る。ほかの曲は少し薄く */
 .ima .iep.now{background:var(--sgc);border-color:var(--sgc);color:#fff;font-weight:700}
 .ima .iep.now::before{content:"▶ ";font-size:var(--fs-xs);vertical-align:1px}
-.imsg.notnow .imn,.imsg.notnow .ima{opacity:.55}
+.imsg.notnow .imn,.imsg.notnow .ima{color:var(--u-sub)}
 /* 設定：表示（自動／ライト／ダーク） */
 /* 作品詳細の上段：番組名は枠の右端まで使って折り返す（行の長さをそろえる balance をやめる） */
 .sheet:not(.form) .dhead h3{text-wrap:wrap}
@@ -1266,7 +1268,7 @@ button.setrow:hover{background:var(--u-soft)}
 .fsdrop.fpop .chips button:not(.u-btn):not(.u-chip){border:2px solid var(--k)!important;background:var(--u-surface)!important;color:var(--u-ink)!important}
 .fsdrop.fpop .chips button:not(.u-btn):not(.u-chip):is([aria-pressed="true"],[aria-checked="true"]),.fser-single.on{background:var(--pop)!important;color:var(--onpop)!important}
 .chips button:not(.u-btn):not(.u-chip)[aria-pressed="true"],.chips button:not(.u-btn):not(.u-chip)[aria-checked="true"]{border-color:color-mix(in srgb,var(--u-accent) 60%,transparent)!important;background:var(--u-accent2)!important;color:var(--u-acct)!important}
-.chips button small{font-family:var(--u-f);font-size:var(--fs-xs)!important;font-weight:400;opacity:.75;margin-left:4px;font-variant-numeric:tabular-nums}
+.chips button small{font-family:var(--u-f);font-size:var(--fs-xs)!important;font-weight:400;margin-left:4px;font-variant-numeric:tabular-nums}
 /* 設定の編集モード：名前を押すと変更、ジャンルは押すと切り替え */
 .sname.ed,.mname.ed{text-decoration:underline dotted;text-underline-offset:4px;cursor:text}
 span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
@@ -1311,7 +1313,6 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 .tlt{font-size:var(--fs-base);font-weight:700;line-height:var(--lh-h);color:var(--u-ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .tl.unseen .tlt{font-weight:900}
 .tl.seen .tlt{color:var(--u-sub);font-weight:400}
-.tl.future{opacity:.7}
 /* 話数リストのアラート：要確認の話を赤で示す */
 .tlt.tlmiss{color:var(--u-sub);font-size:var(--fs-m);font-weight:400}
 .epwarn span{font-weight:400;font-size:var(--fs-s);opacity:.85}
@@ -1716,6 +1717,8 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .wnn button{margin-left:10px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .tlb .wnn{margin:4px 0}
 .dhead .wnn{margin:8px 0 0}
+/* 暗い画面では「!」・分類の札の地の色が明るいので、黒い字に */
+html.th-d :is(.wnt,.wnm.on,.miss b,.kind){color:var(--onpop)}
 .wnt{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:5px;border-radius:var(--r-full);background:var(--u-warn);color:var(--u-on);font:900 var(--fs-xs)/var(--lh-1) var(--u-f);vertical-align:1px;font-variant-numeric:tabular-nums}
 /* スマホ：タイトルの下に配信・公式サイトのボタンを横一列（幅に合わせて縮め、長い名前は「…」） */
 .dtbtns{display:flex;gap:6px;margin-top:8px}
@@ -1823,7 +1826,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* 選ぶ行（選択リスト）：出方によらず 44px・14px */
 :is(#pkPop,#ddPop) .dd-row{min-height:44px;font-size:var(--fs-base)}
 /* グレーの見出し：字間をフォームの見出しにそろえる */
-.setsec{font-size:var(--fs-s);font-weight:900;color:var(--u-accent);margin:18px 4px 8px;letter-spacing:.12em}
+.setsec{font-size:var(--fs-s);font-weight:900;color:var(--u-acct);margin:18px 4px 8px;letter-spacing:.12em}
 /* ===================== 案3で増えた部品：詳細の見出し・ライブラリの大きなタブ・番組表の見出しとNEXT UP・PCの右のパネル・YouTubeの見出し・道具の行・設定 ===================== */
 /* --- 作品の詳細：見出しの書体 --- */
 .dhead h3,.dhx h3{font-family:var(--u-f);font-weight:900;letter-spacing:.01em}
@@ -1887,7 +1890,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .k7h{display:flex;align-items:baseline;gap:6px;margin:0 0 12px;padding:6px 10px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--u-surface);font-size:var(--fs-s);font-weight:700;white-space:nowrap}
 .k7h b{font-family:var(--u-f);font-weight:900;font-size:var(--fs-l)}
 .k7h small{color:var(--u-sub);font-family:var(--u-f);font-size:var(--fs-s);font-weight:700;font-variant-numeric:tabular-nums}
-.k7h i{margin-left:auto;font-style:normal;font-family:var(--u-f);font-weight:900;color:var(--u-accent)}
+.k7h i{margin-left:auto;font-style:normal;font-family:var(--u-f);font-weight:900;color:var(--u-acct)}
 .k7h.today{background:var(--u-accent);color:var(--onpop)}
 .k7h.today :is(small,i){color:var(--onpop)}
 .k7e{margin:0;padding:18px 0;border:2px dashed var(--u-line);border-radius:var(--r-l);color:var(--u-sub);font-size:var(--fs-s);text-align:center}
@@ -1939,18 +1942,19 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
   .wl-d small{font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
   .wl-d.no{border-color:var(--u-line);background:transparent}
   .wl-d.no b{color:var(--u-sub)}
-  .wl-d.on{background:var(--u-accent);border-color:var(--k);color:var(--u-on)}
-  .wl-d.on b{color:var(--u-on)}
+  .wl-d.on{background:var(--u-accent);border-color:var(--k);color:var(--onpop)}
+  .wl-d.on b{color:var(--onpop)}
   /* 日ごと */
   .wl-sec{scroll-margin-top:var(--wls)}
   .wl-h{position:sticky;top:var(--wls);z-index:3;display:flex;align-items:baseline;gap:8px;margin:0 0 8px;padding:12px 2px 6px;border-bottom:2px solid var(--k);background:var(--u-bg);font:900 var(--fs-l)/var(--lh-h) var(--u-f);color:var(--u-ink);font-variant-numeric:tabular-nums}
   .wl-h small{font-size:var(--fs-s);font-weight:700;color:var(--u-sub)}
-  .wl-h i{margin-left:auto;font-style:normal;font-size:var(--fs-s);color:var(--u-accent)}
+  .wl-h i{margin-left:auto;font-style:normal;font-size:var(--fs-s);color:var(--u-acct)}
   .wl-h.today{color:var(--u-acct)}
   .wl-h.empty{position:static;margin:0;padding:9px 2px;border-bottom:1px dashed var(--u-line);font-size:var(--fs-base);color:var(--u-sub)}
   .wl-h.empty i{color:var(--u-sub);font-weight:700}
   .wl-row{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:6px 10px 6px 6px;border:2px solid var(--k);border-radius:var(--u-rl);background:var(--u-surface);color:var(--u-ink);text-align:left;font-family:var(--u-f);cursor:pointer}
-  .wl-row.past{opacity:.5}
+  .wl-row.past{background:transparent;color:var(--u-sub)}
+  .wl-row.past img{opacity:.5}
   .wl-row.un{box-shadow:inset 5px 0 0 var(--u-accent)}
   .wl-pst{position:relative;display:block;flex:none;width:44px;height:60px;overflow:hidden;border:1.5px solid var(--k);border-radius:var(--r-s);background:var(--u-soft)}
   .wl-pst .wc-noimg svg{width:18px;height:18px}
@@ -2017,7 +2021,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .ibc .wnn,.imusic .wnn{margin:8px 0 0}
 /* MUSIC：種類ごとにまとめる（左の札を押すとその種類をたたむ） */
 .tk-eps{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;max-width:110px}
-.tk-ep{font-family:var(--u-f);font-weight:900;font-size:var(--fs-xs);line-height:var(--lh-h);color:var(--u-accent);padding:1px 6px;border:2px solid var(--u-accent);border-radius:var(--r-full);white-space:nowrap}
+.tk-ep{font-family:var(--u-f);font-weight:900;font-size:var(--fs-xs);line-height:var(--lh-h);color:var(--u-acct);padding:1px 6px;border:2px solid var(--u-accent);border-radius:var(--r-full);white-space:nowrap}
 .tk-ep.now{background:var(--u-accent);color:#fff}
 /* SERIES：シリーズ名と作品一覧 */
 .tk-yb{flex:none;height:28px;padding:0 10px;border:2px solid var(--k);border-radius:var(--r-m);background:var(--pop);color:var(--onpop);font:inherit;font-size:var(--fs-s);font-weight:900;white-space:nowrap;cursor:pointer}
@@ -2153,8 +2157,8 @@ select#arcJump{cursor:pointer;padding-right:28px!important;background-image:url(
 .dnote-tabs.dtabs{position:sticky;top:var(--dhh,0px);z-index:3;display:flex;align-items:flex-end;gap:4px;margin:0 -10px;padding:4px 10px 0;border:0;background:var(--u-bg);overflow:visible}
 .dnote-tabs.dtabs::-webkit-scrollbar{display:none}
 .dnote-tabs.dtabs::before{display:none}
-.dnote-tabs.dtabs button{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;padding:0 13px;margin:0;border:2px solid var(--k);border-bottom:0;border-radius:12px 12px 0 0;background:var(--u-chip);color:var(--u-sub);font-size:var(--fs-m);font-weight:900;line-height:1;white-space:nowrap;opacity:.88;cursor:pointer}
-.dnote-tabs.dtabs button small{font-size:var(--fs-xs);font-family:var(--u-f);font-weight:900;color:var(--u-accent);line-height:1}
+.dnote-tabs.dtabs button{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;padding:0 13px;margin:0;border:2px solid var(--k);border-bottom:0;border-radius:12px 12px 0 0;background:var(--u-chip);color:var(--u-sub);font-size:var(--fs-m);font-weight:900;line-height:1;white-space:nowrap;cursor:pointer}
+.dnote-tabs.dtabs button small{font-size:var(--fs-xs);font-family:var(--u-f);font-weight:900;color:var(--u-acct);line-height:1}
 .sheet.t-info .dnote-tabs [data-dtab="info"],.sheet.t-ep .dnote-tabs [data-dtab="ep"],.sheet.t-mu .dnote-tabs [data-dtab="mu"],.sheet.t-sr .dnote-tabs [data-dtab="sr"],.fnote-tabs.dtabs button[aria-selected="true"]{height:36px;margin-bottom:-2px;padding-bottom:2px;opacity:1;z-index:2;color:#1a1714}
 .sheet.t-info .dnote-tabs [data-dtab="info"]{background:#ffe5d9}
 .sheet.t-ep .dnote-tabs [data-dtab="ep"]{background:var(--pop);color:var(--onpop)}
@@ -2213,6 +2217,7 @@ html.th-d .dnote{background-color:var(--u-surface)}
 .wk-tl{margin-right:4px;color:var(--u-sub)}
 .wk-st{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .wk-st .di-stchip{font-size:var(--fs-m)}
+html.th-d .wk-cour{color:var(--pop)}
 .wk-cour{padding:2px 9px;border-radius:var(--r-full);background:color-mix(in srgb,var(--pop) 35%,transparent);color:var(--u-acct);font-size:var(--fs-xs);font-weight:900;white-space:nowrap}
 .wk-sc{padding:1px 8px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);font-size:var(--fs-s);font-weight:900}
 /* 作品の札「✦ アニメ｜📺 TV」：左は塗り、右は枠線 */
@@ -2320,7 +2325,7 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 /* ===== 主題歌タブ（案C：種類タブ集中型・編集＆詳細共通） ===== */
 .sgtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .sgtab{display:inline-flex;align-items:center;gap:4px;height:var(--h-s);padding:0 12px;border:2px solid transparent;border-radius:var(--r-full);background:var(--u-chip);color:var(--u-sub);font:inherit;font-size:var(--fs-s);font-weight:900;cursor:pointer;transition:transform .1s,background-color .15s,color .15s,border-color .15s}
-.sgtab small{font-family:var(--u-f);font-size:var(--fs-xs);opacity:.8;font-variant-numeric:tabular-nums}
+.sgtab small{font-family:var(--u-f);font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
 .sgtab.on{border-color:var(--k);color:#fff}
 .sgtab.on.all{background:var(--kbg)}
 .sgtab.on.t-op,.sgc-badge.t-op{background:var(--sg-op)}
@@ -2348,7 +2353,10 @@ html.th-d .fnote-tabs.dtabs [data-ftab="sr"][aria-selected="true"]{background:#1
 .dmu-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-left:2px}
 .dmu-main b{font-family:var(--u-f);font-weight:900;font-size:var(--fs-base);color:var(--u-ink)}
 .dmu-main small{font-size:var(--fs-s);color:var(--u-sub);font-weight:700}
-.dmu-row.notnow{opacity:.65}
+/* 最後に見た話で流れない曲：文字は読める濃さのまま、札と曲名の色を抜く */
+.dmu-row.notnow .dmu-main b{color:var(--u-sub)}
+.dmu-row.notnow .sgc-badge{background:var(--u-chip);color:var(--u-sub)}
+.dmu-row.notnow .tk-ep{color:var(--u-sub);border-color:var(--u-strong)}
 /* シリーズ編集の「単発」ボタン＆単発カード */
 .fser-row{display:flex;align-items:center;gap:8px;width:100%}
 .fser-row .fdd{flex:1;min-width:0}
@@ -2385,8 +2393,6 @@ html.th-d .sheet .dnote .ffoot{background:var(--u-surface)}
 .tlrel.today{color:var(--u-accent)}
 /* 次に見る話の札 */
 .tlnx{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:var(--r-full);background:var(--pop);color:var(--onpop);font-size:var(--fs-xs);font-weight:900;line-height:var(--lh-1)}
-/* サブタイトル未定：行の高さをそろえるため、薄く1行出す */
-.tl.future .tlt.tlmiss,.tl .tlt.tlmiss{opacity:.7}
 /* 作品情報：「AniListで確認」は小さな文字リンクに（話数を追加のボタンはそのまま） */
 .dnote .dp-info .links{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px;padding-top:8px}
 .dnote .dp-info .links:empty{display:none}

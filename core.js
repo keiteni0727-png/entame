@@ -927,7 +927,7 @@ const VOD_COLOR = {
   "Prime Video": ["#1A98FF", "#fff"],
   Lemino: ["#7B2CE0", "#fff"],
   dアニメストア: ["#F08300", "#fff"],
-  TVer: ["#00A0E9", "#fff"],
+  TVer: ["#0075B0", "#fff"],
 };
 const vcStyle = v => {
   const c = VOD_COLOR[v];
