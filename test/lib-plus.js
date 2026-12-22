@@ -2,7 +2,8 @@
    2026-12-22：UI・UX の改善案3つ
    1. 札は「例外」だけに付ける（ライブラリの「未視聴」の札をなくす・続編の「第2期」などを別の行に・PCの番組表の札は3話以上たまったらオレンジ）
    2. 作品の詳細：見た話を1行に。スマホ・iPad縦は上を作品名・ステータス・編集・✕だけにし、「〇〇で見る」と前後の移動を下に固定
-   3. 作品の追加：探す → 選ぶ → 確かめて追加（細かい入力欄は「くわしく入力」を押したときだけ） */
+   3. 作品の追加：探す → 選ぶ → 確かめて追加（細かい入力欄は「くわしく入力」を押したときだけ）
+   4. スマホの番組表の色は3話以上たまった作品だけ・検索と絞り込みのボタンを分ける・話をチェックしたときの動き・詳細の画像の下の空きを詰める（CSS）・TMDBのキーは1行に */
 (() => {
   const toEl = h => {
     const t = document.createElement("template");
@@ -30,6 +31,12 @@
     const l = isReg(i) ? [] : countable(episodes(i));
     if (l.length) h = h.replace(/(<span class="pttl">[^<]*<\/span>)/, `$1<span class="k7bar" aria-hidden="true"><i style="width:${Math.round((l.filter(e => e.w).length / l.length) * 100)}%"></i></span>`);
     return h;
+  };
+  /* スマホの番組表：色を付けるのは3話以上たまった作品だけ */
+  const wlRow0 = wlRow;
+  wlRow = (x, i, ...a) => {
+    const h = wlRow0(x, i, ...a);
+    return nextInfo(i).back.length < LATE ? h.replace(/^(<button[^>]*class="wl-row[^"]*?) un"/, '$1"') : h;
   };
   /* 放送のない日の列は細く、その分ほかの列を広く（右に空けていた1列も使う） */
   const weekTable0 = weekTable;
@@ -189,5 +196,100 @@
     Object.assign(alS, keep);
     redrawForm();
     clean();
+  });
+
+  /* ========== 4. ライブラリ・YouTube：検索と絞り込みを別のボタンに ========== */
+  let lhM = "f"; // 開いているほう（q 検索／f 絞り込み）
+  const LH_BTN = /<button type="button" class="lhtog[^>]*data-lhtog="1"[\s\S]*?<\/button>/;
+  const lhTopHtml0 = lhTopHtml;
+  lhTopHtml = (...a) => {
+    const n = FD_CATS().filter(([k]) => !FD_FIX(k) && fdSel(k).length).length,
+      q = AD().q();
+    const btn = (m, ic, lab, badge) => {
+      const on = lhOpen && lhM === m;
+      return `<button type="button" class="lhtog lhs-${m}${on ? " open" : ""}" data-lhs="${m}" aria-expanded="${on}" aria-label="${lab}" title="${lab}">${ic}<span class="lhtl">${lab}</span>${badge}</button>`;
+    };
+    return lhTopHtml0(...a).replace(LH_BTN, () => btn("q", ICS.q, "検索", q ? '<i class="lhs-dot" aria-label="検索中"></i>' : "") + btn("f", ICS.f, "絞り込み", n ? `<b class="lhtn">${n}</b>` : ""));
+  };
+  const lhPanelHtml0 = lhPanelHtml;
+  lhPanelHtml = () => {
+    const t = toEl(lhPanelHtml0());
+    const pan = t.content.querySelector(".lhpan");
+    if (lhM === "f") t.content.querySelector(".lhq")?.remove();
+    else if (pan) {
+      pan.querySelectorAll(".lhsec,.lhgrid").forEach(e => e.remove());
+      if (!pan.children.length) pan.remove();
+    }
+    return t.innerHTML;
+  };
+  /* window で受ける（document の同じ段の処理より先に） */
+  window.addEventListener(
+    "click",
+    e => {
+      const b = e.target.closest && e.target.closest("[data-lhs]");
+      if (!b) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const m = b.dataset.lhs;
+      lhOpen = !(lhOpen && lhM === m);
+      lhM = m;
+      fd = null;
+      if (lhOpen) anc = null;
+      AD().persist();
+      render();
+      if (!lhOpen) return;
+      renderSeq++;
+      window.scrollTo(0, 0);
+      if (m === "q") $("#" + AD().qid)?.focus({ preventScroll: true });
+    },
+    true,
+  );
+
+  /* ========== 話をチェックしたときの動き：丸がぽんと塗られ、「次に見る」の枠が次の話へ移る ========== */
+  const toggleEp0 = toggleEp;
+  toggleEp = (it, idx, val) => {
+    const box = () => document.querySelector("#layer .dp-ep .tl.next .tlb");
+    const was = box()?.getBoundingClientRect().top;
+    toggleEp0(it, idx, val);
+    if (!val || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    document
+      .querySelector(`#epr-${idx} .tld`)
+      ?.animate([{ scale: ".6" }, { scale: "1.45", offset: 0.45 }, { scale: "1" }], { duration: 380, easing: "ease-out" });
+    const nx = box();
+    if (!nx || was == null) return;
+    const d = was - nx.getBoundingClientRect().top;
+    if (Math.abs(d) > 2 && Math.abs(d) < 400) nx.animate([{ translate: `0 ${d}px`, opacity: 0.4 }, { translate: "0 0", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,.9,.3,1)" });
+  };
+
+  /* ========== 設定：TMDB のキーは入力済みなら「設定済み ›」の1行（押すと入力欄） ========== */
+  let tmOpen = false;
+  const settingsHtml0 = settingsHtml;
+  settingsHtml = () => {
+    const h = settingsHtml0();
+    if (tmOpen || !master.tmdbKey || !h.includes('id="tmKey"')) return h;
+    const t = toEl(h),
+      r = t.content.querySelector("#tmKey").closest(".setrow");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "setrow";
+    b.dataset.tmopen = "1";
+    b.append(...r.childNodes);
+    b.querySelector("#tmKey").outerHTML = '<span class="setv">設定済み</span><svg class="setcv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    r.replaceWith(b);
+    return t.innerHTML;
+  };
+  document.addEventListener("click", e => {
+    if (!e.target.closest) return;
+    if (e.target.closest("[data-tmopen]")) {
+      tmOpen = true;
+      refreshSettings();
+      return $("#tmKey")?.focus();
+    }
+    if (e.target.closest("[data-gear],[data-nav]")) tmOpen = false;
+  }, true);
+  document.addEventListener("focusout", e => {
+    if (e.target.id !== "tmKey" || !tmOpen) return;
+    tmOpen = false;
+    setTimeout(() => $("#tmKey") && refreshSettings(), 0);
   });
 })();

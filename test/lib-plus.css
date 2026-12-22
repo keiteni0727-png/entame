@@ -60,7 +60,9 @@ html body .tl.next .tld{width:28px;height:28px}
   html body .sheet:not(.form) .dst2 #editItem.u-btn.sm{height:var(--h-s);padding:0 12px;border-color:transparent;background:none;color:var(--u-sub);font-size:var(--fs-m);text-decoration:underline;text-underline-offset:3px}
   /* 下：見る・前後。シートが半分のときも見える位置に */
   html body #layer>.sheet:has(.d2)>.wrap{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding-bottom:0}
-  html body .dmain.dpc.d2{flex:1;grid-template-rows:auto auto auto auto auto 1fr auto;grid-template-areas:"hd hd" "ti ti" "po in" "lk in" ". in" "nt nt" "br br"}
+  html body .dmain.dpc.d2{flex:1;grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"hd hd" "ti ti" "si in" "nt nt" "br br"}
+  /* 画像とリンクは1つのます目に（別々の段だと、右の情報の高さが割り振られて下に空きができるため） */
+  html body .dpc.d2 .dside{grid-area:si;display:flex;flex-direction:column;position:static;padding:0;gap:0}
   html body .d2 .dbar2{grid-area:br;position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;margin:14px -16px 0;padding:10px 16px;border-top:2px solid var(--k);background:var(--u-bg);transition:bottom .35s ease-out}
   html body #layer>.sheet.ios-half .dbar2{bottom:45%}
   html body .d2 .dbar2 .dtb{flex:1;width:auto;height:48px;border-radius:var(--r-l);font-size:var(--fs-l);font-weight:900}
@@ -105,4 +107,16 @@ html body .muh .gcnt b,html body .ghd .gcnt b{color:var(--u-sub)}
 html body .d2 .dbar2 .dtb.vod.vc{background:var(--vc);color:var(--vt);border-color:var(--k)}
 html body .d2 .dbar2 .dtb.vod.vc .iic.ply circle{fill:var(--vt)}
 html body .d2 .dbar2 .dtb.vod.vc .iic.ply path{fill:var(--vc)}
-@media (max-width:899px){html body #layer>.sheet.ios-half .dbar2{box-shadow:0 40px 0 var(--u-bg)}}
+@media (max-width:899px){html body #layer>.sheet.ios-half .dbar2{box-shadow:0 50px 0 var(--u-bg),0 100px 0 var(--u-bg)}}
+/* --- 4. 番組表の色は3話以上だけ・検索と絞り込みのボタン・TMDBのキー --- */
+html body .wl-row:not(.un) .wl-tt em{color:inherit}
+html body .lhs-q .lhtl,html body .lhs-f .lhtl{margin-right:2px}
+html body .lhs-dot{width:9px;height:9px;border:1.5px solid var(--k);border-radius:50%;background:var(--pop)}
+html body.u-app .lhq:not(:has(+.lhpan)),html body .u-app .lhq:not(:has(+.lhpan)){padding-block:3px;border-bottom:2px solid var(--k2);border-radius:var(--r-l);margin-bottom:6px}
+html body .lhpan:not(.lhq+.lhpan){margin-top:12px;border-top:2px solid var(--k2);border-radius:var(--r-l)}
+html body .lhq+.lhpan:not(:has(.lhgrid)) .lhopt{margin-top:0;padding-top:0;border-top:0}
+@media (max-width:899px){
+  html body .lhr .lhtog:is(.lhs-q,.lhs-f){min-width:40px;justify-content:center;padding:0 9px}
+  html body .lhs-q .lhs-dot,html body .lhs-f .lhtn{position:absolute;top:-6px;right:-6px}
+}
+html body .lhq input::-webkit-search-cancel-button{display:none}
