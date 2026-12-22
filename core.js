@@ -269,7 +269,6 @@ const U = { app: Object.assign({ id: "app", fb: null, root: null }, window.U_APP
 /* ---------- 表示（ライト／ダーク）：auto＝端末に合わせる。アプリごと・端末ごとに覚える ----------
    開いた瞬間に白く光らないよう、各アプリの index.html の head でも同じ処理を先に行う */
 U.THEME_KEY = "u-theme:" + U.app.id;
-U.THEME_NAME = { auto: "自動（端末に合わせる）", light: "ライト", dark: "ダーク" };
 U.theme = () => {
   try {
     const v = localStorage.getItem(U.THEME_KEY);
@@ -1192,7 +1191,6 @@ const seriesOk = i =>
   state.series.some(v => (v === SER_SINGLE ? !i.series && nofHas(i, "ser") : v === SER_UNSET ? !i.series && !nofHas(i, "ser") : i.series === v));
 const sfOk = i => !state.sf.length || state.sf.some(s => (s === "未設定" ? !i.s : i.s === s));
 const eraOk = i => !state.era.length || eras.some(e => state.era.includes(e.key) && e.test(i));
-const toggle = (arr, v) => (arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]);
 /* 検索用に文字をそろえる（共通部品 U.norm） */
 const norm = U.norm;
 
@@ -2091,14 +2089,6 @@ const nofBox = (k, lab) =>
   `<label class="yr nofl" title="${lab || NOF_LAB[k]}なし"><input type="checkbox" class="nof" value="${k}" ${(form.noF || []).includes(k) ? "checked" : ""} aria-label="${lab || NOF_LAB[k]}なし"><span>なし</span></label>`;
 /* 端末に覚えた「要確認」の項目のうち、今は無いものは外す */
 if (state.missKey && !MISS_CHECKS.some(x => [].concat(x.k).includes(state.missKey))) state.missKey = "";
-/* 一覧のバッジ：件数だけ（話数がないときだけ赤） */
-/* 一覧の札は件数だけ（項目の名前はマウスを乗せると出る・詳細のアラートと絞り込みで見る）。YouTube も同じ形 */
-const missPill = (names, hot) =>
-  names.length ? `<span class="miss${hot ? " hot" : ""}" title="要確認：${esc(names.join("・"))}"><b>要確認</b><span class="mh">${names.length}</span></span>` : "";
-function missBadge(i) {
-  const names = missingOf(i).map(x => x.k);
-  return missPill(names, names.includes("話数"));
-}
 /* AniList の★（点数）・リスト数で絞り込む（アニメ・アニメ映画のとき）。値は帯の下の端（85＝★85以上、80＝★80〜84、0＝★60未満）。
    帯は重ならない。いくつでも選べる。数字のない作品は外す */
 const AL_SC_OPTS = [85, 80, 75, 70, 65, 60, 0];
