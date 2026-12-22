@@ -86,15 +86,15 @@ function renderNextCour() {
   const days = DOW.map((t, d) => ({ d, t, l: by(d) }));
   const tbd = by(-1);
   const cnt = x => x.l.length;
-  /* 月〜日と曜日未定の8列（今週の表と同じ形）。スマホは3列ずつ ‹ › とスワイプで送る（月火水・木金土・土日未定） */
+  /* 月〜日と曜日未定の8列（今週の表と同じ形）。スマホは3列ずつ（月火水・木金土・土日未定）、iPad縦は4列ずつ（月〜木・金〜日と未定） ‹ › とスワイプで送る */
   /* 曜日の見出しは1つの行にまとめて上で止める（今週の表と同じ） */
   const hd = (t, n, i) => `<h2 class="k7h k7d${i}"><b>${t}</b>${n ? `<i>${n}本</i>` : ""}</h2>`;
   const col = (cl, lab, i) => `<section class="k7col nc-col k7d${i}" aria-label="${lab}">${cl.length ? cl.map(ncCell).join("") : `<p class="k7e">なし</p>`}</section>`;
   const heads = days.map((x, i) => hd(x.t, cnt(x), i)).join("") + hd("未定", tbd.length, 7);
   const cols = days.map((x, i) => col(x.l, `${x.t}曜日`, i)).join("") + col(tbd, "曜日・時間未定", 7);
-  const rng = "月〜水|木〜土|土・日・未定";
+  const rng = "月〜水|木〜土|土・日・未定/月〜木|金〜日・未定";
   setTimeout(() => ncNetsLoad(l), 0);
-  return head + `<div class="nc-popwrap">${ncPopHtml()}</div><div class="nc-pc" data-k3k="n" data-p="${K3P.n}" data-rng="${rng}"><div class="wk7"><div class="k7top">${k3Nav("n", rng, "3曜日")}<div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div></div></div>`;
+  return head + `<div class="nc-popwrap">${ncPopHtml()}</div><div class="nc-pc" data-k3k="n" data-p="${Math.min(K3P.n, k3Rng(rng).length - 1)}" data-rng="${rng}"><div class="wk7"><div class="k7top">${k3Nav("n", rng, "曜日")}<div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div></div></div>`;
 }
 function ncHide(id, on) {
   const rest = (master.alHide || []).filter(v => String(v) !== String(id));

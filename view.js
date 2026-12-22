@@ -274,25 +274,28 @@ const K3_IC = {
   l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
   r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
 };
-/* ページ（0〜2）は表ごとに覚える：n＝来クール */
+/* ページは表ごとに覚える：n＝来クール。スマホは3列ずつ、iPad縦は4列ずつ（範囲の名前は rng に「3列用/4列用」） */
+const k3Rng = rng => rng.split("/")[matchMedia("(min-width:600px)").matches ? 1 : 0].split("|");
 const K3P = { n: 0 };
 /* ページを変える：描き直さず、表の data-p と上の日付・矢印だけ変える */
 function wk3Go(d) {
   const t = document.querySelector("[data-k3k]");
   if (!t) return;
   const k = t.dataset.k3k;
-  const p = Math.max(0, Math.min(2, K3P[k] + d));
+  const l = k3Rng(t.dataset.rng),
+    p = Math.max(0, Math.min(l.length - 1, K3P[k] + d));
   if (p === K3P[k]) return;
   K3P[k] = p;
   t.dataset.p = p;
-  t.querySelector(".k7rng").textContent = (t.dataset.rng || "").split("|")[p] || "";
+  t.querySelector(".k7rng").textContent = l[p];
   t.querySelector('[data-k3="-1"]').disabled = !p;
-  t.querySelector('[data-k3="1"]').disabled = p >= 2;
+  t.querySelector('[data-k3="1"]').disabled = p >= l.length - 1;
 }
 /* 表の上の「‹ 範囲 ›」 */
 function k3Nav(k, rng, unit) {
-  const p = K3P[k];
-  return `<div class="k7nav"><button type="button" data-k3="-1" aria-label="前の${unit}"${p ? "" : " disabled"}>${K3_IC.l}</button><b class="k7rng">${rng.split("|")[p] || ""}</b><button type="button" data-k3="1" aria-label="次の${unit}"${p < 2 ? "" : " disabled"}>${K3_IC.r}</button></div>`;
+  const l = k3Rng(rng),
+    p = (K3P[k] = Math.min(K3P[k], l.length - 1));
+  return `<div class="k7nav"><button type="button" data-k3="-1" aria-label="前の${unit}"${p ? "" : " disabled"}>${K3_IC.l}</button><b class="k7rng">${l[p]}</b><button type="button" data-k3="1" aria-label="次の${unit}"${p < l.length - 1 ? "" : " disabled"}>${K3_IC.r}</button></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-k3]");

@@ -425,9 +425,9 @@ function renderDetail(it) {
   return `<div class="dmain dpc${sp ? " d2" : ""}"><aside class="dside">${dPoster(it)}${!sp && (vodBtn || urlBtn) ? `<div class="dtbtns dside-lk">${vodBtn}${urlBtn}</div>` : ""}</aside>
     <div class="dbody">${hdr}<div class="dnote dinfo dp-info">${info}</div>${note}</div>${sp ? `<div class="dbar2">${vodBtn}${nav}</div>` : ""}</div>`;
 }
-/* 全体の編集中の画面：表示と同じ並び（PCは左に画像、右に作品情報とタブ）。上に「編集中」とキャンセル・保存 */
+/* 全体の編集中の画面：表示と同じ並び（PCは左に画像、右に作品情報とタブ）。上に「編集中」。キャンセル・保存は、追加の画面と同じく下に固定（form.js の formHtml） */
 function renderDEdit(it) {
-  const hdr = `<div class="dhead"><div class="hdrow dnavrow dedrow"><b class="dedb">編集中</b><button type="button" class="u-btn" id="dedCancel">キャンセル</button><button type="button" class="u-btn pri" id="dedSave">保存する</button></div></div>`;
+  const hdr = `<div class="dhead"><div class="hdrow dnavrow dedrow"><b class="dedb">編集中</b></div></div>`;
   const body = `${hdr}<div id="formIn" class="dfull">${formHtml()}</div>`;
   return `<div class="dmain dpc dedit"><aside class="dside">${dPoster(it)}<div class="dchg2"><button type="button" class="u-btn sm dimgchg" data-imgadd="1">${it.img ? "画像を変える" : "画像を追加"}</button><button type="button" class="u-btn sm" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認${IC_EXT}</button></div></aside><div class="dbody">${body}</div></div>`;
 }
@@ -589,7 +589,9 @@ function setDTab(t) {
         if (nr.bottom > sr.bottom - 20) sh.scrollTop += nr.top - sr.top - stickH(sh) - 110;
         /* スマホ：下に固定した段（見る・前後）に隠れないところまで */
         const bar = sh.querySelector(".dbar2");
-        const over = bar && !sh.classList.contains("ios-half") ? n.getBoundingClientRect().bottom + 12 - bar.getBoundingClientRect().top : 0;
+        /* 広がる途中は、段が上へずらしてある分（--by）を引いて、広がりきった所で比べる */
+        const by = bar ? new DOMMatrix(getComputedStyle(bar).transform).m42 : 0;
+        const over = bar && !sh.classList.contains("ios-half") ? n.getBoundingClientRect().bottom + 12 - bar.getBoundingClientRect().top + by : 0;
         if (over > 0) sh.scrollTop += over;
       }
     });
@@ -817,7 +819,7 @@ const DETAIL_ACTIONS = [
       openForm(it, el.dataset.jump, el);
     },
   ],
-  ["[data-dtab]", el => setDTab(el.dataset.dtab)],
+  ["[data-dtab]", el => (U.sheetFull(), setDTab(el.dataset.dtab))],
   /* 話数の抜けをそのまま登録（抜けた場所に足す） */
   [
     "[data-gapadd]",

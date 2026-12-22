@@ -494,6 +494,8 @@ function gallOf(body) {
     `<button type="button" class="gall" data-gall="${cl ? "open" : "close"}" data-keys="${gm[1]}" aria-label="見出しをすべて${cl ? "開く" : "閉じる"}" title="見出しをすべて${cl ? "開く" : "閉じる"}">${cl ? GALL_OPEN_IC : GALL_CLOSE_IC}<span>すべて${cl ? "開く" : "閉じる"}</span></button>`,
   ];
 }
+/* まだ1件もないとき：案内と追加のボタン（＋ と同じ） */
+const emptyAdd = w => `<div class="empty"><p>まだ${w}がありません</p><button type="button" class="u-btn pri" data-add0="1">＋ ${w}を追加</button></div>`;
 /* YouTube の一覧：ジャンル別（見出しは一人実況・シリーズ など）か年別（初回投稿日の年）。タイトル順・追加した順は見出しなし */
 function renderYt() {
   tabSync();
@@ -501,7 +503,7 @@ function renderYt() {
   const list = ytItems.filter(x => ytPass(x)).sort(ytSortFn());
   const n = list.length;
   let body = "";
-  if (!n) body = '<p class="empty">条件に合う動画はありません。</p>';
+  if (!n) body = ytItems.length ? '<p class="empty">条件に合う動画はありません</p>' : emptyAdd("動画");
   else if (yst.grp !== "year") body = ytGenreGroups(list);
   else if (yst.sort === "title" || yst.sort === "added") body = `<section class="cgroup">${ytBox(list)}</section>`;
   else {
@@ -632,7 +634,7 @@ function renderSeries() {
   if (!lhOpen) fd = null;
   const [b2, gall] = gallOf(bulkBtns(keys) + body);
   body = b2;
-  return lhTopHtml(n, n, gall) + (lhOpen ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${srEnts.length ? "条件に合う作品・シリーズはありません。" : "シリーズ・単発が設定された作品はまだありません。"}</p>`);
+  return lhTopHtml(n, n, gall) + (lhOpen ? lhPanelHtml() : "") + (n ? body + more : `<p class="empty">${srEnts.length ? "条件に合う作品・シリーズはありません" : "シリーズのある作品はまだありません"}</p>`);
 }
 
 const AD = () => ADS[state.mode] || AD_L;
@@ -712,7 +714,7 @@ function renderList() {
   const list = filtered();
   const body = list.length ? groupedHtml(list) : "";
   const rows = list.length ? state._rows || list.length : 0;
-  const empty = `<p class="empty">${state.q ? `「${esc(state.q)}」に一致する作品はありません。` : "条件に合う作品はありません。"}</p>`;
+  const empty = items.some(ofKind) ? `<p class="empty">${state.q ? `「${esc(state.q)}」に一致する作品はありません` : "条件に合う作品はありません"}</p>` : emptyAdd("作品");
   const open = lhOpen;
   if (!open) fd = null;
   const [b2, gall] = gallOf(body);

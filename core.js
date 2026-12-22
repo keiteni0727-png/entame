@@ -723,10 +723,14 @@ U.lock = on => {
   const b = document.body.style;
   if (on && U.lockY === null) {
     U.lockY = scrollY;
-    Object.assign(b, { position: "fixed", top: `-${U.lockY}px`, left: "0", right: "0", width: "100%" });
+    /* 上の余白（:root の safe-area）は固定すると効かなくなるので足す。いつも出るスクロールバーの分は、幕を右端まで出すため場所取りをやめて body を同じ幅のまま */
+    const g = innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.scrollbarGutter = "auto";
+    Object.assign(b, { position: "fixed", top: `calc(env(safe-area-inset-top,0px) - ${U.lockY}px)`, left: "0", right: "0", width: g > 0 ? `calc(100% - ${g}px)` : "100%" });
   } else if (!on && U.lockY !== null) {
     const y = U.lockY;
     U.lockY = null;
+    document.documentElement.style.scrollbarGutter = "";
     Object.assign(b, { position: "", top: "", left: "", right: "", width: "" });
     scrollTo(0, y);
   }

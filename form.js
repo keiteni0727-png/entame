@@ -251,7 +251,7 @@ function formHtml() {
     time:
       !hasAirT(f.media)
         ? ""
-        : `<div class="field fchk"><label class="field" for="f-time"><span>${f.media === "stream" ? "配信時間" : "放送時間"}</span></label><input id="f-time" placeholder="23:30　深夜は 25:00" inputmode="numeric" autocomplete="off" value="${esc(f.time)}">${nofBox("time", f.media === "stream" ? "配信時間" : "放送時間")}</div>`,
+        : `<div class="field fchk"><label class="field" for="f-time"><span>${f.media === "stream" ? "配信時間" : "放送時間"}</span></label><input id="f-time" placeholder="23:30" inputmode="numeric" autocomplete="off" value="${esc(f.time)}">${nofBox("time", f.media === "stream" ? "配信時間" : "放送時間")}</div>`,
     sched: `<div class="field full"><div class="sched" id="schedHint">${schedText()}</div>
         </div>`,
     cours:
@@ -275,7 +275,7 @@ function formHtml() {
   /* 放送日時：放送時間の欄がある作品は、日付｜時刻を1つの枠に（日付を押すと日付と時刻を一緒に選ぶ。下の DTL） */
   P.dt = !hasAirT(f.media) || epSingle(f)
     ? ""
-    : `<div class="field fchk fdt"><label class="field" for="f-from"><span>${f.media === "sp" ? "放送日" : "初回"}</span></label><div class="dtpair"><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span><input id="f-time" placeholder="23:30　深夜は 25:00" inputmode="numeric" autocomplete="off" value="${esc(f.time)}" aria-label="${f.media === "stream" ? "配信時間" : "放送時間"}（深夜は 25:00）"></div>${nofBox("time", f.media === "stream" ? "配信時間" : "放送時間")}</div>`;
+    : `<div class="field fchk fdt"><label class="field" for="f-from"><span>${f.media === "sp" ? "放送日" : "初回"}</span></label><div class="dtpair"><span class="dtw"><input id="f-from" class="dtx" type="text" inputmode="numeric" autocomplete="off" placeholder="2018/08/25" value="${esc(dtShow(f.from))}"></span><input id="f-time" placeholder="23:30" inputmode="numeric" autocomplete="off" value="${esc(f.time)}" aria-label="${f.media === "stream" ? "配信時間" : "放送時間"}（深夜は 25:00）"></div>${nofBox("time", f.media === "stream" ? "配信時間" : "放送時間")}</div>`;
   P.media = P.mst + P.mvod;
   if (f.only && ONLY_A[f.only]) {
     let [lab, keys] = ONLY_A[f.only];
@@ -295,11 +295,11 @@ function formHtml() {
   const infoTiles = (P, f) =>
     `<div class="ftiles">${tile("ser", "ser", "作品", P.mtype + P.mst)}${P.dt ? tile("per", "time", f.media === "stream" ? "配信" : "放送", P.dt + P.cours) : tile("per", "per", f.media === "movie" ? "公開日" : epSingle(f) ? "配信" : "期間", P.from + P.cours)}${tile("lnk", "lnk", "配信・公式サイト", P.mvod + P.vurl + P.url)}</div>`;
   /* 上：タイトル、その下にステータス（色付きの札。押すと選択肢が開く）。ジャンルは作品情報の「作品」のプルダウン */
-  const head = `<div class="fhead"><input id="f-t" class="ftitle" autocomplete="off" placeholder="タイトル" aria-label="タイトル" value="${esc(f.t)}">
+  const head = `<div class="fhead"><textarea id="f-t" class="ftitle" rows="1" autocomplete="off" enterkeyhint="done" placeholder="タイトル" aria-label="タイトル">${esc(f.t)}</textarea>
     <div class="fchips"><button type="button" class="u-chip fchip s-${esc(f.s)}" data-fx="status" aria-expanded="${f.fx === "status"}" aria-label="ステータス：${esc(stLabel(f.s))}">${esc(stLabel(f.s))}${DD_CHEV}</button></div>
     ${f.fx === "status" ? `<div class="u-seg segc fxopt fxst" role="group" aria-label="ステータス">${seg("data-fs", STATUSES.map(x => [x, stLabel(x), "s-" + x]), f.s)}</div>` : ""}</div>`;
   /* 作品の詳細の中での全体の編集（詳細と同じ並び）：タイトル・ジャンル・ステータス、作品情報（タブの外）、
-     話数（話数の編集。貼り付けもここ）・主題歌・シリーズのタブ、いちばん下に削除。保存・キャンセルは詳細の上の段 */
+     話数（話数の編集。貼り付けもここ）・主題歌・シリーズのタブ、いちばん下に削除。保存・キャンセルは下に固定（編・放送枠・貼り付けの編集を開いている間は、そちらのボタンだけ出す） */
   if (f.full) {
     const it = items.find(x => x.id === f.id);
     const info = infoTiles(P, f);
@@ -321,6 +321,7 @@ function formHtml() {
       </div>
     </div>`}
     <div class="fdel"><button type="button" class="fdel-b" id="delItem">この作品を削除</button><small>30日間はゴミ箱から戻せます</small></div>
+    ${ffootHtml('id="dedCancel"', 'type="button" id="dedSave"', "保存する").replace('class="ffoot"', 'class="ffoot dedft"')}
     </form>`;
   }
   return `<div class="hdrow"><h3>${f.id ? "作品を編集" : "作品を追加"}</h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>
@@ -371,6 +372,7 @@ function readForm() {
     if (x !== undefined) form[key] = x;
   };
   v("#f-t", "t");
+  if ($("#f-t")) form.t = form.t.replace(/\s*\n\s*/g, " ");
   v("#f-time", "time");
   if ($("#f-from")) form.from = normDate($("#f-from").value) || "";
   v("#f-url", "url");
@@ -584,6 +586,7 @@ function startFullEdit(it) {
   form.init = JSON.stringify({ ...form, init: 0 });
   setDTab(tab);
   sh.scrollTop = 0;
+  U.sheetFull();
 }
 /* 全体の編集を終える（保存しないで戻る・保存したあと） */
 function endFullEdit() {
@@ -628,6 +631,7 @@ function openInlineForm(target, el) {
   form.only = target;
   form.inline = true;
   inPopClear();
+  U.sheetFull();
   setDTab(tab);
   [...pane.children].forEach(c => (c.hidden = true));
   pane.insertAdjacentHTML("beforeend", `<div class="ined inpane${target === "onair" ? " insec" : ""}" id="formIn">${formHtml()}</div>`);
