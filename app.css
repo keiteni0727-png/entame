@@ -1478,16 +1478,10 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .alx-ok .alx-tx b{color:var(--u-ok)}
 /* 番組表の「新作・続編のお知らせ」：上に見出し・開始月のタブ・切り替え（動かない）、下に続編のカードと新作のポスター（ここだけスクロール） */
 .aln-top{flex:none;display:grid}
-/* 上の切り替え「新作・続編｜おすすめ」（見出しのかわり） */
+/* おすすめの切り替え（関連作品｜今期の話題作｜名作） */
 .aln-mode{min-width:0}
 .aln-note{margin:0;font-size:var(--fs-xs);line-height:var(--lh-b);color:var(--u-sub)}
 .aln-bar{position:relative;display:grid;gap:10px;min-width:0}
-.aln-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
-.aln-tabs::-webkit-scrollbar{display:none}
-.aln-tabs button{flex:none;display:inline-flex;align-items:center;gap:5px;height:40px;box-sizing:border-box;padding:0 14px;border:2px solid var(--k);border-radius:var(--r-l);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-base)/var(--lh-1) var(--u-f);white-space:nowrap;cursor:pointer}
-.aln-tabs b{font:900 var(--fs-base)/var(--lh-1) var(--u-f);color:var(--u-accent)}
-.aln-tabs [aria-selected="true"]{background:var(--kbg);color:var(--pop)}
-.aln-tabs [aria-selected="true"] b{color:var(--pop)}
 /* 種類の切り替え（新作・続編のお知らせ・次に見るリスト共通）：見た目は32px、押せる範囲は上下に広げて44px */
 .aln-seg{display:flex;gap:6px}
 .aln-seg button{position:relative;height:32px;padding:0 12px;border:2px solid var(--k);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-s)/var(--lh-1) var(--u-f);white-space:nowrap;cursor:pointer}
@@ -1524,23 +1518,24 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .alp-ov{margin:0;font-size:var(--fs-m);line-height:var(--lh-b);white-space:pre-line}
 .alp-ov.sub{color:var(--u-sub)}
 .alp-btns{display:flex;gap:10px}
+/* 関連作品の小窓：シリーズの中の位置 */
+.alp-pos h5{margin:0 0 4px;font:900 var(--fs-s)/var(--lh-h) var(--u-f)}
+.rel-msg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rel-msg:empty{display:none}
 .alp-add,.alp-hide{flex:1;height:46px;border:2px solid var(--k);border-radius:var(--r-l);font:900 var(--fs-base)/var(--lh-1) var(--u-f);cursor:pointer}
 .alp-add{background:var(--u-accent);color:#fff}
 .alp-hide{background:var(--u-surface);color:var(--u-ink)}
 .al-own.big{flex:1;display:grid;place-items:center;height:46px;box-sizing:border-box;padding:0;border-radius:var(--r-l);font-size:var(--fs-base)}
 @media (min-width:700px){
-  .aln-tabs{margin:0 -26px;padding:2px 26px 4px}
   .alp-box{padding:22px}
   .alp-im{width:110px}
 }
 @media (min-width:1000px){
   .aln-bar{display:flex;align-items:center;gap:16px}
-  .aln-tabs{flex:1;min-width:0;gap:6px;margin:0;padding:2px 4px 4px 0}
-  .aln-tabs button{padding:0 12px}
   .aln-seg button{padding:0 14px;font-size:var(--fs-m)}
   .aln-own{margin-left:4px;font-size:var(--fs-m)}
 }
-/* おすすめ：新作・続編と同じ部品（.aln-tabs・.aln-seg・.alc・.alp）を使う。ここは絞り込みの札の ▾・解除・絞り込みの小窓・下の段だけ */
+/* おすすめ：新作・続編と同じ部品（.aln-seg・.alc・.alp）を使う。ここは絞り込みの札の ▾・解除・絞り込みの小窓・下の段だけ */
 .aln-seg .alr-fb{display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:0 8px 0 12px}
 .alr-fb span{min-width:0;max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .alr-fb .fst-cv{flex:none;opacity:.7}

@@ -41,7 +41,7 @@ function renderBnav() {
 /* メニューごとの対象（ライブラリのタブの件数用。ofKind と同じ考え方） */
 const inMode = (m, i) =>
   m === "a" ? i.k === "a" : m === "d" ? i.k === "d" : m === "m" ? mediaOf(i).media === "movie" : m === "s" ? i.k === "r" : false;
-const modeCount = m => (m === "yt" ? ytItems.length : m === "rc" ? alNotes().filter(x => x.seq && !x.own).length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : items.filter(i => inMode(m, i)).length);
+const modeCount = m => (m === "yt" ? ytItems.length : m === "rc" ? relAll().filter(x => x.grp === "up").length : m === "sr" ? new Set(items.map(i => i.series).filter(Boolean)).size + items.filter(i => !i.series && nofHas(i, "ser")).length : items.filter(i => inMode(m, i)).length);
 /* ライブラリのタブのアイコン（丸いアイコンを並べ、選んでいるタブだけ名前と件数を出す） */
 const LIB_IC = {
   a: '<path d="M12 3l2.2 5.6L20 9.5l-4.4 3.9L17 19l-5-3-5 3 1.4-5.6L4 9.5l5.8-.9z"/>',

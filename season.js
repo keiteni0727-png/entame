@@ -137,14 +137,17 @@ CLICK_HANDLERS.unshift(ncClick);
    中身は前の新作チェックと同じ部品（alCard・recRowHtml など）。描き直しは画面ごと（render）にして、画像は使い回す */
 /* [種類, 名前, スマホで見出しの横に収める短い名前] */
 const RC_VIEWS = [
-  ["seq", "続編・新シーズン", "続編"],
+  ["seq", "関連作品", "関連"],
   ["up", "今期の話題作", "話題作"],
   ["rec", "名作", "名作"],
 ];
 const rcOn = () => state.mode === "rc";
 function renderRc() {
-  if (isSynced()) setTimeout(() => alRefresh(), 0);
-  if (alView() === "up") alTab = "now";
+  if (isSynced())
+    setTimeout(() => {
+      alRefresh();
+      relScan();
+    }, 0);
   const v = alView();
   const seg = `<div class="u-seg aln-mode rc-mode" role="tablist" aria-label="おすすめの一覧">${RC_VIEWS.map(([k, t, sh]) => `<button type="button" role="tab" data-alnote="view" data-alview="${k}" aria-selected="${v === k}" aria-label="${t}"><span class="rc-l">${t}</span><span class="rc-s" aria-hidden="true">${sh}</span></button>`).join("")}</div>`;
   let host;
@@ -158,17 +161,13 @@ function renderRc() {
       if (rec && !rec.list.length && !rec.busy && !rec.err && recMore()) recLoad();
     }, 0);
   } else {
-    const all = alShown();
-    const tmOn = !!alFeed?.tmOn;
-    const noTm = !tmOn && alUI.kind === "d" ? `<p class="alx-msg">ドラマも出すには、設定の「TMDB APIキー」を入れてください</p>` : "";
-    const l = all.filter(x => x.seq).sort(alMonSort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.r - b.r)));
-    const body = alFeed ? alSec("続編・新シーズン", l.length, l.length ? alMonHtml(l, "seq") : noTm || `<p class="alx-msg">登録済みの作品につながる、これから始まる作品はありません</p>`, "始まるのが近い順") : alFailing() ? alFailHtml() : `<p class="alx-msg">AniListから読み込み中…</p>`;
-    const kseg = [["all", "すべて"], ["a", "アニメ"], ["d", "ドラマ"]].map(([k, t]) => `<button type="button" data-alnote="kind" data-alkind="${k}" aria-pressed="${alUI.kind === k}">${t}</button>`).join("");
+    const { body, up } = relBodyHtml();
+    const wseg = [["all", "すべて"], ["up", "これから"], ["past", "過去の作品"]].map(([k, t]) => `<button type="button" data-alnote="when" data-alwhen="${k}" aria-pressed="${relWhenSel() === k}">${t}</button>`).join("");
     const pop = alPopItem();
     host = `<div class="alsheet rc-host"><div class="aln-top">
-      <div class="aln-bar"><div class="aln-filt"><span class="aln-seg" role="group" aria-label="種類">${kseg}</span><button type="button" class="aln-own" data-alnote="own" aria-pressed="${!!alUI.hideOwn}">登録済みを隠す</button></div></div></div>
+      <div class="aln-bar"><div class="aln-filt"><span class="aln-seg" role="group" aria-label="時期">${wseg}</span><button type="button" class="aln-own" data-alnote="recap" aria-pressed="${!!alUI.recap}">総集編も出す</button></div></div></div>
       <div class="aln-body">${body}</div><div class="aln-popwrap">${pop ? alPopHtml(pop) : ""}</div></div>`;
-    setTimeout(() => alNetsLoad(l.filter(x => alFold.get(`seq:${x.tab}`) !== false)), 0);
+    setTimeout(() => alNetsLoad(up), 0);
   }
   return `<div class="rc-top">${seg}</div><div class="rc-page">${host}</div>`;
 }
@@ -254,7 +253,7 @@ function ncPopClose() {
    ・来クール：アニメ／ドラマの切り替えと曜日のタブ。PC は曜日の見出し
    ・ライブラリ（アニメ・ドラマ・映画・バラエティ・YouTube）・シリーズ・主題歌：上の「名前・件数・検索・表示」とタブ。グループの見出しはその下に
    ・次に見る：種類の切り替え
-   ・おすすめ：見出しと、その右の続編・新シーズン／今期の話題作／名作の切り替え
+   ・おすすめ：見出しと、その右の関連作品／今期の話題作／名作の切り替え
    スマホのライブラリなどは名前・件数の行だけ（タブなどはスクロールで流れる）
    固定した部分の高さを --stk に入れて、グループの見出しをその真下に止める。少しでも下にスクロールしたら下に線を出す */
 const STK_SEL = () => (IS_PC() ? "main>.lhtop, main>.rc-top" : "main>.lhtop>.lhrow1, main>.rc-top");

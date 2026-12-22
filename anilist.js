@@ -61,6 +61,18 @@
     return { cur: m, list: (m.relations?.edges || []).filter(e => e.node.type === "ANIME").map(e => ({ ...e.node, rel: e.relationType })) };
   }
 
+  /* おすすめの「関連作品」用：まとめて50件までの作品の、つながっているアニメ（一覧と小窓に出す情報つき） → { 番号: [{ rel, node }] } */
+  async function relsOf(ids) {
+    const d = await gql(
+      `query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id relations{edges{relationType node{id type isAdult format status episodes duration season seasonYear
+        title{native romaji} startDate{year month day} endDate{year month day} coverImage{large} averageScore popularity}}}}}}`,
+      { ids },
+    );
+    const out = {};
+    d.Page.media.forEach(m => (out[m.id] = (m.relations?.edges || []).filter(e => e.node.type === "ANIME").map(e => ({ rel: e.relationType, node: e.node }))));
+    return out;
+  }
+
   /* 新作の一覧：開始日が a より後・b より前（YYYYMMDD の数字）の作品と、開始日が未定・先の作品（どちらも人気順）。日本の作品だけ。
      点数・リスト数・ジャンル・配信サイトのリンク・つながり（おすすめと同じ中身）と、来クールの番組表のための次の放送の日時も一緒に取る */
   async function upcoming(a, b) {
@@ -127,5 +139,5 @@
     return r.blob();
   }
 
-  globalThis.AL = { gql, search, detail, rels, upcoming, recommend, stats, more, image };
+  globalThis.AL = { gql, search, detail, rels, relsOf, upcoming, recommend, stats, more, image };
 })();
