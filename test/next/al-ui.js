@@ -673,8 +673,8 @@ function alNotesCalc() {
   const walk = relWalk();
   out.forEach(x => {
     const w = x.k === "a" && walk.get(x.m.id);
-    if (w && !x.own) x.seq = { ...x.seq, base: w.base, rel: (x.seq && x.seq.rel) || "SIDE_STORY", tag: relTag(w.rel, x.m), why: relWhy(w) };
-    else if (x.seq) Object.assign(x.seq, { tag: relTag(AL_REL[x.seq.rel], x.m), why: relWhy({ rel: AL_REL[x.seq.rel] }) });
+    if (w && !x.own) x.seq = { ...x.seq, base: w.base, rel: (x.seq && x.seq.rel) || "SIDE_STORY", tag: relTag(w.rel), why: relWhy(w) };
+    else if (x.seq) Object.assign(x.seq, { tag: relTag(AL_REL[x.seq.rel]), why: relWhy({ rel: AL_REL[x.seq.rel] }) });
   });
   return out.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.r - b.r));
 }
@@ -699,7 +699,7 @@ function alLabs(x, nG = 2, nN = 2) {
 const alMeta = (x, nG, nN) => `<span class="alc-meta">${alLabs(x, nG, nN).map(t => `<span class="alc-lab">${esc(t)}</span>`).join("")}<span class="alc-when">${esc(alStart(x))}</span></span>`;
 /* 押せる作品（押すと概要の小窓） */
 const alHit = (x, cls) => `class="${cls}" role="button" tabindex="0" data-alnote="info" data-alid="${esc(x.m.id)}" aria-label="「${esc(alTitle(x.m))}」の概要"`;
-/* 左上のシール：続編はつながり（続編・劇場版…）、それ以外は点数（まだないアニメ・ドラマは「新作」） */
+/* 左上のシール：続編などはつながり（続編・外伝…）、それ以外は点数（まだないアニメ・ドラマは「新作」） */
 const alTagOf = x => (x.seq ? { t: x.seq.tag } : x.m.score ? { t: `★${x.m.score}` } : { t: "新作", none: true });
 const alTagHtml = (x, cls) => {
   const g = alTagOf(x);
@@ -940,8 +940,9 @@ function relAddExtra(m, base) {
   relSave();
 }
 /* 左上のシールと、小窓の「〇〇」の続編 */
-const REL_TAG = { SEQUEL: "続編", PREQUEL: "前作", SUMMARY: "総集編", COMPILATION: "総集編" };
-const relTag = (rel, m) => REL_TAG[rel] || { MOVIE: "劇場版", OVA: "OVA" }[m.format] || { PARENT: "本編", SIDE_STORY: "外伝", SPIN_OFF: "スピンオフ", ALTERNATIVE: "別版" }[rel] || "関連";
+/* つながりの名前は AniList のまま（映画・OVA などの形式は小窓の札に出す） */
+const REL_TAG = { SEQUEL: "続編", PREQUEL: "前作", PARENT: "本編", SIDE_STORY: "外伝", SPIN_OFF: "スピンオフ", ALTERNATIVE: "別版", SUMMARY: "総集編", COMPILATION: "総集編" };
+const relTag = rel => REL_TAG[rel] || "関連";
 const relWhy = v => (v.far ? "シリーズ" : AL_REL_LAB[v.rel] || "関連作品");
 /* 時期：もう始まった作品か（放送中は「これから」に入れる）。控えは最大で半月ほど前のものなので、日付も見る */
 function relPhase(m) {
@@ -974,7 +975,7 @@ function relAll() {
     if (own || hide.has(String(m.id)) || out.has(`${k}${m.id}`)) return;
     const up = k === "d" || relPhase(m) === "up";
     const s = m.startDate || {};
-    out.set(`${k}${m.id}`, { m, k, tab: s.year && s.month ? "" : "tbd", key: alYmd(s) || (m.seasonYear ? `${m.seasonYear}-99` : "9999"), grp: up ? "up" : seen.has(serOf(v.base)) ? "seen" : "past", seq: { base: v.base, rel: v.rel, why: relWhy(v), tag: relTag(v.rel, m) }, own: false });
+    out.set(`${k}${m.id}`, { m, k, tab: s.year && s.month ? "" : "tbd", key: alYmd(s) || (m.seasonYear ? `${m.seasonYear}-99` : "9999"), grp: up ? "up" : seen.has(serOf(v.base)) ? "seen" : "past", seq: { base: v.base, rel: v.rel, why: relWhy(v), tag: relTag(v.rel) }, own: false });
   };
   /* お知らせ（12時間ごとに新しくなる）の情報を先に使う */
   notes.forEach(x => {
