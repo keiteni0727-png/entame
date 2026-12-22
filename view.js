@@ -268,8 +268,7 @@ function weekCell(x, i, isNext, onAir, past) {
   return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}">
     <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${tl}<span class="pimg">${img}${gridCap(i.t, `<span class="pcr"><span class="k7t">${time}</span></span>`, bar)}</span></button></div>`;
 }
-/* スマホの来クールの表（3曜日ずつ）：ページごとの最初の列と、矢印のアイコン（season.js） */
-const K3_START = [0, 3, 4];
+/* 来クールの表の矢印のアイコン（season.js） */
 const K3_IC = {
   l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
   r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',

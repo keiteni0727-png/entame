@@ -69,8 +69,6 @@ function imgTag(it, sz, cls) {
   return `<img class="${cls}" alt="" decoding="async" data-img="${esc(id)}" data-iv="${esc(String(v))}" data-isz="${sz}"${url ? ` src="${url}"` : ""}${url && imgUrl.has(imgKey(sz, id, v)) ? ' data-ok="1"' : ""}>`;
 }
 const posterTag = (it, sz, cls) => (it.img ? imgTag(it, sz, cls) : "");
-/* 一覧の行のサムネ（画像のない作品は灰色の枠） */
-const thumbHtml = it => (h => `<span class="thb${h ? "" : " none"}" aria-hidden="true">${h}</span>`)(posterTag(it, "s", "thbi"));
 
 /* ---------- 読み込み：画面に出た画像だけ、同時に6枚まで ---------- */
 const imgWait = new Map(); // 読み込み中：キー → Promise
