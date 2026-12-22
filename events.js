@@ -77,7 +77,7 @@ const COMMON_ACTIONS = [
     "[data-close]",
     () => closeBack(),
   ],
-  ["#sbAdd,#bnAdd", () => (state.mode === "yt" ? ytOpenForm(null) : openForm(null))],
+  ["#sbAdd,#bnAdd,[data-add0]", () => (state.mode === "yt" ? ytOpenForm(null) : openForm(null))],
 ];
 /* 閉じる（✕・キャンセル・外・Esc）。詳細から開いた編集画面は、閉じたら詳細に戻る */
 function closeBack() {
@@ -319,6 +319,12 @@ const enterEsc = (onEnter, onEsc) => (t, e) => {
     onEsc(t);
   }
 };
+/* 編集のタイトル（折り返す欄）：改行は入れず、Enter は1行の欄のときと同じ（追加・保存のボタンがあれば押す） */
+document.addEventListener("keydown", e => {
+  if (e.target.id !== "f-t" || e.target.nodeName !== "TEXTAREA" || e.key !== "Enter" || e.isComposing) return;
+  e.preventDefault();
+  if (!imeEnter(e) && e.target.form?.querySelector('[type="submit"]')) e.target.form.requestSubmit();
+});
 /* Enter で、そのボタンを押したことにする */
 const enterClick = sel => (t, e) => {
   if (!isEnter(e)) return false;

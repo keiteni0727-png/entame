@@ -504,10 +504,12 @@ function scrollInSheet(el, { block = "nearest", behavior = "auto" } = {}) {
   if (!el) return;
   const sc = el.closest(".sheet");
   if (!sc) return el.scrollIntoView({ block, behavior });
+  /* 下に止まっているボタンの段には隠さない */
+  const ft = [...sc.querySelectorAll(".ffoot,.dbar2")].find(x => x.offsetParent !== null && !x.contains(el) && getComputedStyle(x).position === "sticky");
   const sr = sc.getBoundingClientRect(),
     er = el.getBoundingClientRect(),
     top = sr.top + stickH(sc) + 12,
-    bot = sr.bottom - 12;
+    bot = sr.bottom - 12 - (ft ? ft.offsetHeight : 0);
   let dy = 0;
   if (block === "center") dy = er.top + er.height / 2 - (top + (bot - top) / 2);
   else if (er.top < top) dy = er.top - top;
@@ -547,6 +549,8 @@ function scrollInSheet(el, { block = "nearest", behavior = "auto" } = {}) {
     sh.classList.toggle("ios-half", to === "half");
     setY(to === "full" ? 0 : HALF(), tr);
   }
+  /* 半分のときに全部へ広げる（タブを押した・編集を始めた・入力欄を押したとき） */
+  U.sheetFull = () => sh && state === "half" && snap("full");
   /* 閉じる：下へ動かしてから、いつもの閉じる（幕を押したのと同じ） */
   function closeSheet() {
     const s = sh;
@@ -638,6 +642,50 @@ function scrollInSheet(el, { block = "nearest", behavior = "auto" } = {}) {
         sh = null;
       }
     }).observe(layer, { childList: true });
+
+  /* ---------- キーボード（指で押す端末）：入力中は、箱を見えている所だけに縮め（app.css の --kb・--vvt）、押した欄を見える所へ ---------- */
+  const vv = window.visualViewport;
+  if (U.TOUCH && vv) {
+    const TYPE = "input:not([type=checkbox],[type=radio],[type=file],[type=date]),textarea";
+    let was = "";
+    const fit = () => {
+      const a = document.activeElement,
+        on = !!a && a.matches(TYPE) && vv.scale < 1.05 && innerHeight - vv.height > 120;
+      const top = on ? Math.max(0, Math.round(vv.offsetTop)) : 0,
+        kb = on ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0,
+        now = `${top}/${kb}`;
+      if (now === was) return on;
+      was = now;
+      html.style.setProperty("--vvt", `${top}px`);
+      html.style.setProperty("--kb", `${kb}px`);
+      /* iPad 横：欄のそばに出した一覧（探す欄つき）がキーボードにかかるときは上へ */
+      document.querySelectorAll("#ddPop.popmode .dd-box,#fdBox .fd:not(.ios-sheet)").forEach(b => {
+        b.style.translate = "";
+        if (!on) return;
+        const r = b.getBoundingClientRect(),
+          vis = vv.offsetTop + vv.height - 8;
+        if (r.bottom > vis) b.style.translate = `0 ${-Math.min(r.bottom - vis, Math.max(0, r.top - vv.offsetTop - 8))}px`;
+      });
+      return on;
+    };
+    const show = () => {
+      if (!fit()) return;
+      requestAnimationFrame(() => {
+        const a = document.activeElement;
+        if (!a || !a.matches(TYPE)) return;
+        if (a.closest(".sheet")) scrollInSheet(a);
+        else if (a.closest(".qe")) a.scrollIntoView({ block: "nearest" });
+      });
+    };
+    vv.addEventListener("resize", show);
+    vv.addEventListener("scroll", fit);
+    document.addEventListener("focusin", e => {
+      if (!e.target.matches(TYPE)) return;
+      if (sh && sh.contains(e.target)) U.sheetFull();
+      show();
+    });
+    document.addEventListener("focusout", () => setTimeout(fit, 60));
+  }
 
   /* ---------- 左の端から右へ引いて戻る（スマホ）：設定の中の画面・シリーズの画面・編集の中の画面 ---------- */
   let edge = null;

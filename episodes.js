@@ -15,7 +15,7 @@ function arcEditHtml() {
     <p class="hint" style="margin:0 0 8px">話数は登録済みの番号で（最後を空けると最後まで）</p>
     <div class="arl">${arcEdit.length ? arcEdit.map(row).join("") : `<p class="empty" style="padding:10px 0;text-align:left">まだ編がありません。下のボタンで追加してください。</p>`}</div>
     <button type="button" class="u-btn sm" id="arAdd">＋ 編を追加</button>
-    ${ffootHtml('id="arCancel"', 'type="button" id="arSave"', "保存")}</div>`;
+    ${ffootHtml('id="arCancel"', 'type="button" id="arSave"', "編を保存")}</div>`;
 }
 function arcSync() {
   if (!arcEdit) return;
@@ -438,7 +438,7 @@ function slotEditHtml(it) {
     ${sug ? `<div class="slsug"><p>日付を見ると、<b>${sd ? mdShow(sd) : `${sug.a}話`}から${DOW[sug.dow]}曜</b>に変わっているようです。</p><button type="button" class="u-btn sm" id="slotSugGo">この内容で入れる</button></div>` : ""}
     <div class="sll">${slotEdit.length ? slotEdit.map(row).join("") : `<p class="empty" style="padding:10px 0;text-align:left">まだ変更がありません。下のボタンで追加してください。</p>`}</div>
     <button type="button" class="u-btn sm" id="slotAdd">＋ 枠の変更を追加</button>
-    ${ffootHtml('id="slotCancel"', 'type="button" id="slotSave"', "保存")}</div>`;
+    ${ffootHtml('id="slotCancel"', 'type="button" id="slotSave"', "放送枠を保存")}</div>`;
 }
 function slotSync() {
   if (!slotEdit) return;

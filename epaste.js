@@ -45,7 +45,7 @@ function subPasteHtml(it) {
   return `<div class="spaste">
     <p class="sp-sum">${p.rows.length}話分を読み取りました。${any ? `${sum ? `<b>${sum}</b>を更新${addN ? "、" : ""}` : ""}${addN ? `<b>${addN}話</b>を追加` : ""}します。` : "登録済みの内容と同じです。"}</p>
     <div class="sp-list">${p.rows.map(r => `<div class="sp-r${r.idx < 0 ? " nomatch" : !r.subCh && !r.dateCh ? " same" : ""}"><span class="epn">${r.n}話</span><span class="spc">${subCell(r)}${dateCell(r)}</span><span class="sp-st">${tag(r)}</span></div>`).join("")}</div>
-    <div class="ffoot"><button type="button" class="u-btn" id="spCancel">キャンセル</button><button type="button" class="u-btn" id="spBack">貼り直す</button><button type="button" class="u-btn pri primary" id="spApply" ${any ? "" : "disabled"}>反映して保存</button></div></div>`;
+    <div class="ffoot"><button type="button" class="u-btn" id="spCancel">キャンセル</button><button type="button" class="u-btn" id="spBack">貼り直す</button><button type="button" class="u-btn pri primary" id="spApply" ${any ? "" : "disabled"}>${form && form.full ? "話数に反映" : "反映して保存"}</button></div></div>`;
 }
 /* 「24:30」「09:00」→「24:30」「9:00」（jst の hm と同じ書き方） */
 const hmOf = t => t.replace(/^0(\d)/, "$1");

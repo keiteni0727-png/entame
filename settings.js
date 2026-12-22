@@ -167,7 +167,7 @@ function masterListHtml() {
       ${setEdit ? `<button type="button" class="u-btn sm txt danger delsm${setDel === n ? " pri armed" : ""}" data-mdel="${esc(n)}">${setDel === n ? (cnt[n] ? `${cnt[n]}件から外して削除` : "もう一度押すと削除") : "削除"}</button>` : ""}</div>`,
             )
             .join("")
-        : `<p class="hint">まだありません</p>`
+        : `<p class="hint mnone">まだありません</p>`
     }</div>`;
 }
 /* 設定は「表示・選択肢の管理・データ・アカウント」の一覧。項目を押すとその中身の画面へ（setPage） */
@@ -278,8 +278,7 @@ async function fbUsageLoad(textBytes, imgN) {
   if (el) el.textContent = `約${fmtB(total)}・${((total / 1073741824) * 100).toFixed(1)}%`;
 }
 /* ---------- ゴミ箱：削除した作品（アニメ・ドラマなどとYouTube）。30日間は戻せる ---------- */
-let trashOpen = false,
-  trashArm = "";
+let trashArm = "";
 function trashList() {
   const a = Object.entries(over)
     .filter(([, o]) => o && o.deleted && typeof o.t === "string")
@@ -298,11 +297,8 @@ function trashHtml() {
       arm = trashArm === key;
     return `<div class="trrow"><span class="trk">${x.tag}</span><span class="trt"><b>${esc(x.t)}</b><small>${d.getMonth() + 1}/${d.getDate()} に削除・あと${left}日で完全に削除</small></span><span class="trb"><button type="button" class="u-btn sm" data-trback="${esc(key)}">戻す</button><button type="button" class="u-btn sm${arm ? " armed" : ""}" data-trdel="${esc(key)}">${arm ? "もう一度押すと完全に削除" : "完全に削除"}</button></span></div>`;
   };
-  return `<div class="bkbox bkdata trash"><div class="bkhd"><b>ゴミ箱</b><span class="trn">${l.length ? `${l.length}件` : "空です"}</span>${
-    l.length ? `<span class="bkrow"><button type="button" class="u-btn sm" data-trtog="1" aria-expanded="${trashOpen}">${trashOpen ? "閉じる" : "中を見る"}${FOLD_IC}</button></span>` : ""
-  }</div>
-    <p class="hint">${TRASH_DAYS}日間はここから戻せます</p>
-    ${trashOpen && l.length ? `<div class="trlist">${l.map(row).join("")}</div>` : ""}</div>`;
+  return `<div class="setgrp bkdata trash"><p class="hint">${l.length ? `${l.length}件。` : "空です。"}削除した作品は${TRASH_DAYS}日間ここから戻せます</p>
+    ${l.length ? `<div class="trlist">${l.map(row).join("")}</div>` : ""}</div>`;
 }
 /* ゴミ箱から戻す（fromToast＝削除した直後の「元に戻す」から） */
 function trashRestore(col, id, fromToast) {
@@ -328,7 +324,7 @@ const BK_COLS = [
 function backupHtml() {
   const p = bkPending;
   const cnt = d => BK_COLS.map(([k, l]) => `${l} ${Object.keys(d[k] || {}).length}件`).join("・");
-  return `<div class="bkbox bkdata"><div class="bkhd"><b>データのバックアップ</b><span class="bkrow"><button type="button" class="u-btn sm" data-bkout="1">ファイルに書き出す</button><label class="u-btn sm bkin">ファイルから戻す<input type="file" id="bkFile" accept="application/json,.json" hidden></label></span></div>
+  return `<div class="setgrp bkdata"><div class="bkhd"><b>データのバックアップ</b><span class="bkrow"><button type="button" class="u-btn sm" data-bkout="1">ファイルに書き出す</button><label class="u-btn sm bkin">ファイルから戻す<input type="file" id="bkFile" accept="application/json,.json" hidden></label></span></div>
     
     ${
       p
@@ -394,7 +390,7 @@ const bkImgSay = m => { bkImg.msg = m; const el = document.getElementById("bkImg
 const bkMB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + "MB";
 function backupImgHtml() {
   const p = bkImg.pend, n = bkImgKeys().length;
-  return `<div class="bkbox bkdata bkimg"><div class="bkhd"><b>画像のバックアップ</b><span class="bkrow"><button type="button" class="u-btn sm" data-bkimg="out"${bkImg.busy ? " disabled" : ""}>画像を書き出す</button><label class="u-btn sm bkin${bkImg.busy ? " is-off" : ""}">画像を戻す<input type="file" id="bkImgFile" accept="application/json,.json" hidden${bkImg.busy ? " disabled" : ""}></label></span></div>
+  return `<div class="setgrp bkdata bkimg"><div class="bkhd"><b>画像のバックアップ</b><span class="bkrow"><button type="button" class="u-btn sm" data-bkimg="out"${bkImg.busy ? " disabled" : ""}>画像を書き出す</button><label class="u-btn sm bkin${bkImg.busy ? " is-off" : ""}">画像を戻す<input type="file" id="bkImgFile" accept="application/json,.json" hidden${bkImg.busy ? " disabled" : ""}></label></span></div>
     <p class="hint">画像 ${n}枚を、データとは別のファイルに書き出します（大きいファイルになります）</p>
     ${p ? `<div class="bkconf"><p><b>${esc(p.name)}</b><br>画像 ${p.n}枚（このうち今の作品の画像と同じもの ${p.ok}枚を戻します）</p><div class="bkrow"><button type="button" class="u-btn sm" data-bkimg="cancel">やめる</button><button type="button" class="u-btn sm pri" data-bkimg="go">この画像で戻す</button></div></div>` : ""}
     <p class="hint bkimg-msg" id="bkImgMsg" role="status">${esc(bkImg.msg)}</p></div>`;
@@ -572,7 +568,6 @@ function openSettings(page = "") {
   setEdit = false;
   if (MKEYS.some(([k]) => k === setPage)) setKey = setPage;
   bkPending = null;
-  trashOpen = setPage === "trash";
   trashArm = "";
   bkArm = false;
   closeDD();
@@ -772,7 +767,6 @@ const SETTINGS_ACTIONS = [
       setDel = null;
       setRen = null;
       setRenK = "";
-      trashOpen = setPage === "trash";
       refreshSettings(false);
       scrollTo(0, 0);
     },
@@ -794,14 +788,6 @@ const SETTINGS_ACTIONS = [
     },
   ],
   ["[data-logout]", () => doLogout()],
-  [
-    "[data-trtog]",
-    () => {
-      trashOpen = !trashOpen;
-      trashArm = "";
-      refreshSettings();
-    },
-  ],
   [
     "[data-trback]",
     el => {
