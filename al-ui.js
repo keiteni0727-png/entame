@@ -704,12 +704,12 @@ const alTagHtml = (x, cls) => {
   const g = alTagOf(x);
   return `<span class="${cls}${g.none ? " none" : ""}">${esc(g.t)}</span>`;
 };
-/* 2行目：「〇〇」の続編・全12話・リスト1.2万人（おすすめと同じ形。dur＝1話の長さも） */
-const alSmall = (x, dur) => {
-  const m = x.m;
-  const t = [x.seq ? `「${x.seq.base.t}」の${x.seq.why}` : "", x.k === "a" && !(x.seq && x.seq.why === "映画") ? recEps(m, dur) : "", m.popularity ? `リスト${alPopFmt(m.popularity)}` : ""].filter(Boolean).join("・");
-  return t ? `<small>${esc(t)}</small>` : "";
-};
+/* 小窓の上のシール（つながり・新作） */
+const alpTag = t => (t ? `<span class="alp-tag${t.none ? " none" : ""}">${esc(t.t)}</span>` : "");
+/* 小窓のタイトルのすぐ下：★と、その横にリスト数 */
+const alpRate = (score, pop) => (score || pop ? `<span class="alp-rate">${score ? `<span class="wk-sc">★${score}</span>` : ""}${pop ? `<span>リスト ${alPopFmt(pop)}</span>` : ""}</span>` : "");
+/* 小窓のタイトルの下：「〇〇」の続編／全12話 を1行ずつ（映画は札に出るので、話数の行はなし） */
+const alpLines = l => l.filter(Boolean).map(t => `<small>${esc(t)}</small>`).join("");
 /* カード（3つの一覧で同じ形）：ポスター・左上のシール・タイトル・2行目・札・開始日（登録済みは札） */
 /* グリッドの1作品（ライブラリ・来クールと同じ枠）：左上につながり・点数の札、右上に登録済、画像の下にいつからとタイトル。くわしくは押すと出る小窓 */
 const alOwnSt = own => (own ? `<span class="ptr"><span class="ncg-st">登録済</span></span>` : "");
@@ -728,7 +728,7 @@ function alPopHtml(x) {
   }
   return `<div class="alp" data-alid="${esc(m.id)}" data-alk="${x.k}"><div class="alp-scrim" data-alnote="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
-      <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${alTagHtml(x, "alp-tag")}<b>${esc(alTitle(m))}</b>${alSmall(x, true)}${alMeta(x, 3, 3)}</div>
+      <div class="alp-hd">${alImg(m, "alc-im alp-im")}<div class="alc-tx">${alpTag(x.seq || !m.score ? alTagOf(x) : null)}<b>${esc(alTitle(m))}</b>${alpRate(m.score, m.popularity)}${alpLines([x.seq && `「${x.seq.base.t}」の${x.seq.why}`, x.k === "a" && m.format !== "MOVIE" && recEps(m, true)])}${alMeta(x, 3, 3)}</div>
         <button class="u-btn icon close alp-x" type="button" data-alnote="pclose" aria-label="閉じる">✕</button></div>
       ${x.grp ? relPosHtml(x) : ""}
       ${ov}
@@ -1290,8 +1290,6 @@ const recScore = m => (m.averageScore ? `★${m.averageScore}` : "★—");
 const recEps = (m, dur) => (m.format === "MOVIE" ? "映画" : m.episodes ? `全${m.episodes}話${dur && m.duration ? `（1話${m.duration}分）` : ""}` : m.status === "RELEASING" ? "放送中（全話数は未定）" : m.status === "NOT_YET_RELEASED" ? "" : "話数不明");
 /* リスト数（AniList でリストに入れている人数）：12.3万人／8,500人 */
 const alPopFmt = n => (!n ? "" : n >= 10000 ? `${+(n / 10000).toFixed(n >= 1e6 ? 0 : 1)}万人` : `${n.toLocaleString()}人`);
-const recPopN = m => alPopFmt(m.popularity);
-const recSmall = (m, dur) => [recEps(m, dur), recPopN(m) && `リスト${recPopN(m)}`].filter(Boolean).join("・");
 const recWhen = m => (m.season && m.seasonYear ? `${m.seasonYear}年${AL_SEASON[m.season]}` : m.seasonYear || m.startDate?.year ? `${m.seasonYear || m.startDate.year}年` : "時期不明");
 const recMeta = (m, nG, when) =>
   `<span class="alc-meta">${["アニメ", m.format && m.format !== "TV" ? AL_FMT[m.format] || m.format : "", ...(m.nets || []).slice(0, nG)]
@@ -1356,7 +1354,7 @@ function recPopHtml() {
   const own = recIsOwn(m, recOwnSets());
   return `<div class="alp" data-alid="${m.id}"><div class="alp-scrim" data-alrec="pclose"></div>
     <div class="alp-box" role="dialog" aria-modal="true" aria-label="「${esc(alTitle(m))}」の概要">
-      <div class="alp-hd">${recImg(m, "alc-im alp-im")}<div class="alc-tx"><span class="alp-tag${m.averageScore ? "" : " none"}">${recScore(m)}</span><b>${esc(alTitle(m))}</b><small>${esc(recSmall(m, true))}</small>${recMeta(m, 3, recSpan(m))}</div>
+      <div class="alp-hd">${recImg(m, "alc-im alp-im")}<div class="alc-tx"><b>${esc(alTitle(m))}</b>${alpRate(m.averageScore, m.popularity)}${alpLines([m.format !== "MOVIE" && recEps(m, true)])}${recMeta(m, 3, recSpan(m))}</div>
         <button class="u-btn icon close alp-x" type="button" data-alrec="pclose" aria-label="閉じる">✕</button></div>
       ${alMoreHtml(recPop)}
       <div class="alp-btns">${own ? `<span class="al-own big">登録済み</span>` : `<button type="button" class="alp-add" data-alrec="add">登録する</button>`}<button type="button" class="alp-hide" data-alrec="hide">非表示</button></div>

@@ -1532,6 +1532,7 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .alp-im{width:92px;margin:4px 0 0 2px}
 .alp-hd .alc-tx b{font-size:var(--fs-l);line-height:var(--lh-h)}
 .alp-tag{justify-self:start;padding:1px 7px;border:2px solid var(--k);border-radius:var(--r-s);background:var(--pop);color:var(--onpop);font:900 var(--fs-xs)/var(--lh-h) var(--u-f);transform:rotate(-4deg)}
+.alp-rate{display:flex;align-items:center;gap:8px;margin:2px 0;color:var(--u-sub);font-size:var(--fs-s);white-space:nowrap}
 .alp-x{flex:none;margin:-4px -4px 0 0}
 .alp-ov{margin:0;font-size:var(--fs-m);line-height:var(--lh-b);white-space:pre-line}
 .alp-ov.sub{color:var(--u-sub)}
@@ -2307,7 +2308,7 @@ html.th-d .sheet .dnote .ffoot{background:var(--u-surface)}
 /* --- 1. 札は「例外」だけに --- */
 .pcell:has(>.pseal.s-見ない) .pimgi{opacity:.45}
 .pttl.phas{-webkit-line-clamp:2}
-.pttl.psea{margin-top:-3px;color:var(--pop);font-weight:900;-webkit-line-clamp:2}
+.pttl.psea{margin-top:-3px;-webkit-line-clamp:2}
 .k7bar{display:block;height:4px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
 .k7bar i{display:block;height:100%;border-radius:2px;background:var(--pop)}
 @media (min-width:1024px){
