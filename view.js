@@ -250,18 +250,23 @@ const weekHead = () => {
 /* 番組表：今日から7日分の表（PC は7列。スマホ・iPad縦は下の wlList の縦の一覧）。
    横幅はライブラリと同じで、7列はライブラリのグリッドの7列と重なる。カードもライブラリと同じ形（ポスター・タイトル・進み具合）。
    番組表だけのもの：画像の下の文字の段に時刻（タイトルの上）、右上に NEXT／ON AIR、左上に見た話数／全話数（見ていない放送済みの話があればオレンジ）。ステータス・放送形態は出さない */
+/* 番組表で色を付けるのは、見ていない話がこの数以上たまった作品だけ */
+const LATE = 3;
 function weekCell(x, i, isNext, onAir, past) {
   const m = mediaOf(i);
   const time = i.dow < 0 ? (m.media === "sp" && i.time ? esc(i.time) : ONE_LAB[m.media] || "配信") : esc(i.time || "--:--");
   const seal = onAir ? `<span class="wc-seal live">ON AIR</span>` : isNext ? `<span class="wc-seal nx">NEXT</span>` : "";
-  /* 放送済みで見ていない話（話数のない TV SP は放送後の視聴中）があれば、左上の札をオレンジに */
+  /* 放送済みで見ていない話（話数のない TV SP は放送後の視聴中）があれば、左上の札に（3話以上たまったらオレンジ） */
   const nb = nextInfo(i).back.length;
   const un = nb > 0 || spUnseen(i);
   const eps = gridEps(i);
-  const tl = eps ? (un ? eps.replace('class="pseal k7n"', 'class="pseal k7n un"') : eps) : un ? `<span class="pseal k7n un">未視聴</span>` : "";
+  const tl = eps ? (nb >= LATE ? eps.replace('class="pseal k7n"', 'class="pseal k7n un"') : eps) : un ? `<span class="pseal k7n${nb >= LATE ? " un" : ""}">未視聴</span>` : "";
+  /* 見た所までの細い線（毎週の番組はなし） */
+  const l = isReg(i) ? [] : countable(episodes(i));
+  const bar = l.length ? `<span class="k7bar" aria-hidden="true"><i style="width:${Math.round((l.filter(e => e.w).length / l.length) * 100)}%"></i></span>` : "";
   const img = posterTag(i, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`;
   return `<div class="k7c${onAir ? " live" : isNext ? " nx" : ""}${past ? " past" : ""}${nb ? " back" : ""}">
-    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${tl}<span class="pimg">${img}${gridCap(i.t, `<span class="pcr"><span class="k7t">${time}</span></span>`)}</span></button></div>`;
+    <button type="button" class="pcell k7p" data-id="${i.id}">${seal}${tl}<span class="pimg">${img}${gridCap(i.t, `<span class="pcr"><span class="k7t">${time}</span></span>`, bar)}</span></button></div>`;
 }
 /* スマホの来クールの表（3曜日ずつ）：ページごとの最初の列と、矢印のアイコン（season.js） */
 const K3_START = [0, 3, 4];
@@ -321,19 +326,21 @@ function weekTable(g, liveIds, nxId, nowMs) {
   const heads = days
     .map(x => {
       const today = x.k === String(t0);
-      return `<h2 class="k7h k7d${days.indexOf(x)}${today ? " today" : ""}"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>`;
+      return `<h2 class="k7h${x.list.length ? "" : " k7no"} k7d${days.indexOf(x)}${today ? " today" : ""}"><b>${DOW[(x.day.getDay() + 6) % 7]}</b><small>${today ? "今日" : `${x.day.getMonth() + 1}/${x.day.getDate()}`}</small>${x.list.length ? `<i>${x.list.length}本</i>` : ""}</h2>`;
     })
     .join("");
   /* 列（曜日）の中身は表の升目に直接置き、同じ段のカードは高さをそろえる（.k7col は display:contents）。c列目・r段目を指定する */
   const at = (c, r) => `style="grid-column:${c + 1};grid-row:${r + 1}" `;
   const cols = days.map((x, c) => `<section class="k7col" aria-label="${dayName(x)}">${x.list.length ? x.list.map((i, r) => cell(x)(i).replace('<div class="k7c', `<div ${at(c, r)}class="k7d${c} k7c`)).join("") : `<p ${at(c, 0)}class="k7d${c} k7e">放送なし</p>`}</section>`).join("");
   const more = rest.map(x => `<section class="k7more"><h2 class="k7h"><b>${x.day ? `${x.day.getMonth() + 1}/${x.day.getDate()}（${DOW[(x.day.getDay() + 6) % 7]}）` : "その他"}</b><i>${x.list.length}本</i></h2><div class="k7mg">${x.list.map(cell(x)).join("")}</div></section>`).join("");
-  return `<div class="wk7 wk7p"><div class="k7top"><div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div>${more}</div>` + wlList(g, liveIds, nxId, nowMs);
+  /* 放送のない日の列は細くして、ほかの列を広く */
+  const wkc = days.map(x => (x.list.length ? "minmax(0,1fr)" : "76px")).join(" ");
+  return `<div class="wk7 wk7p" style="--wkc:${wkc}"><div class="k7top"><div class="k7g k7hd">${heads}</div></div><div class="k7g">${cols}</div>${more}</div>` + wlList(g, liveIds, nxId, nowMs);
 }
 /* スマホ・iPad縦（PCより狭い幅）の番組表：縦に流れる7日分（PC は上の7列の表。どちらを出すかは app.css の幅で。2026-12-21〜）
    ・上に今日から7日分の曜日の札（押すとその日へ。下へ流すと今見ている日の札が選ばれる。いちばん下まで流したら、押した日・見えている最後の日）。放送のない日の札は薄く
    ・日ごとに見出し（流しても札の下に残る）と、1本1行（ポスター・時刻・タイトル・話数、右に NEXT／ON AIR）。
-     放送が終わった今日の作品は薄く、見ていない話のある作品は左にオレンジの線。今日の中に「いま」の線
+     放送が終わった今日の作品は薄く、見ていない話が3話以上の作品は左にオレンジの線。今日の中に「いま」の線
    ・放送のない日は見出しだけの1行。7日より先の放送・曜日なし（その他）は最後に */
 const WL = { pick: null };
 const wlMd = d => `${d.getMonth() + 1}/${d.getDate()}`;
@@ -348,7 +355,7 @@ function wlRow(x, i, isNext, onAir, past) {
   const sub = [l.length ? `${l.filter(e => e.w).length}/${l.length}話` : ONE_LAB[m.media] || ""];
   if (un) sub.push(`<em>${nb ? `${nb}${isReg(i) ? "回" : "話"}見ていない` : "見ていない"}</em>`);
   const seal = onAir ? `<span class="wl-seal live">ON AIR</span>` : isNext ? `<span class="wl-seal nx">NEXT</span>` : "";
-  return `<button type="button" class="wl-row${past ? " past" : ""}${un ? " un" : ""}" data-id="${i.id}">${wlPoster(i)}<span class="wl-tm${time.length > 5 ? " sm" : ""}">${time}</span><span class="wl-tt"><b>${esc(i.t)}</b><span>${sub.filter(Boolean).join("・")}</span></span>${seal}</button>`;
+  return `<button type="button" class="wl-row${past ? " past" : ""}${nb >= LATE ? " un" : ""}" data-id="${i.id}">${wlPoster(i)}<span class="wl-tm${time.length > 5 ? " sm" : ""}">${time}</span><span class="wl-tt"><b>${esc(i.t)}</b><span>${sub.filter(Boolean).join("・")}</span></span>${seal}</button>`;
 }
 function wlList(g, liveIds, nxId, nowMs) {
   setTimeout(wlSpy, 0);

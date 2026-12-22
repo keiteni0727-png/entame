@@ -180,7 +180,10 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
             .map((x, i) => `<div class="${i ? "" : "now"}"><b>${x.dow >= 0 ? DOW[x.dow] : ""} ${esc(x.time)}</b><span class="inum">${x.d ? ymdShow(x.d) : `${x.a}話`}〜${x.e ? ymdShow(x.e, x.d) : ""}</span></div>`)
             .join("")}</div></details>`
         : "";
-    addRow(md === "stream" ? "配信" : "放送", `<div class="wk-col">${big || tx ? `<div class="wk-l1">${big}${tx}</div>` : ""}<div class="wk-l2">${pv}</div>${cour ? `<div class="wk-l2"><span class="wk-cour">${esc(cour)}</span></div>` : ""}${sl}</div>`, "time", "r-air");
+    /* スマホ・iPad縦は、放送クールを曜日・時刻の横に */
+    const cr = cour ? `<span class="wk-cour">${esc(cour)}</span>` : "",
+      crUp = !IS_PC() && (big || tx) ? cr : "";
+    addRow(md === "stream" ? "配信" : "放送", `<div class="wk-col">${big || tx ? `<div class="wk-l1">${big}${tx}${crUp}</div>` : ""}<div class="wk-l2">${pv}</div>${cr && !crUp ? `<div class="wk-l2">${cr}</div>` : ""}${sl}</div>`, "time", "r-air");
   } else if (md !== "reg") {
     /* 毎週でない作品：放送日・公開日などの1行（毎週の番組は放送回の一覧があるので、記録を始めた日は出さない） */
     const sp = md === "sp";
@@ -383,7 +386,7 @@ function renderDetail(it) {
     ns = noSched(md);
   const eps = episodes(it);
   const w = countable(eps).filter(e => e.w).length;
-  /* 映画・OVA・TV SPで話数が1話以下のときは話数タブを出さず、番組情報の下に目立たない「＋ 話数を追加」だけ置く */
+  /* 映画・OVA・TV SPで話数が1話以下のときは話数タブを出さない（話数の追加は編集の話数タブから） */
   const noEp = ns && eps.length < 2 && !epEdit;
   /* 視聴ステータスはラベル1つ。押すと4つの選択肢が開く */
   const stBtn = `<span class="stw"><button type="button" class="pill dst ${it.s ? "s-" + esc(it.s) : "s-none"}" id="stOpen" aria-haspopup="true" aria-expanded="${stMenu}">${esc(stLabel(it.s || "未設定"))}<span class="stv" aria-hidden="true">▾</span></button>${stMenu ? `<span class="stmenu" role="menu">${STATUSES.map(s => `<button type="button" role="menuitemradio" data-set="${s}" aria-checked="${it.s === s}" class="s-${s}">${stLabel(s)}</button>`).join("")}</span>` : ""}</span>`;
@@ -393,16 +396,19 @@ function renderDetail(it) {
   /* 配信・公式サイトのボタン（情報タブのカテゴリの行の下に出す） */
   /* 配信のボタンは配信サイトの色とロゴ（URLからサイトが分かればそのサイト、分からなければ配信サイトが1つのときはその色）。ロゴがないサイトは再生マーク */
   const vsite = Object.keys(VOD_COLOR).find(k => normVod(k) === vurlSite(it.vurl)) || vodName(it);
-  const lnk = [it.vurl ? `<a class="u-btn dtb vod${VOD_COLOR[vsite] ? " vc" : ""}"${vcStyle(vsite)} href="${esc(it.vurl)}" target="_blank" rel="noopener">${logoImg(vsite) ? `<span class="dtb-lg">${logoImg(vsite)}</span>` : IC_PLAY}<span>${esc(vodName(it))}<span class="dtb-de">で見る</span></span></a>` : "", it.url ? `<a class="u-btn dtb" href="${esc(it.url)}" target="_blank" rel="noopener"><span>公式サイト</span>${IC_EXT}</a>` : ""].join("");
+  const vodBtn = it.vurl ? `<a class="u-btn dtb vod${VOD_COLOR[vsite] ? " vc" : ""}"${vcStyle(vsite)} href="${esc(it.vurl)}" target="_blank" rel="noopener">${logoImg(vsite) ? `<span class="dtb-lg">${logoImg(vsite)}</span>` : IC_PLAY}<span>${esc(vodName(it))}<span class="dtb-de">で見る</span></span></a>` : "",
+    urlBtn = it.url ? `<a class="u-btn dtb" href="${esc(it.url)}" target="_blank" rel="noopener"><span>公式サイト</span>${IC_EXT}</a>` : "";
+  /* スマホ・iPad縦：上はステータス・編集・✕だけ。「〇〇で見る」と前後の移動は下に固定し、公式サイトは作品情報の下に */
+  const sp = !IS_PC(),
+    nav = navBtns(neighbors(navIds, it.id), epBusy());
   const stRow = `<span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>`;
-  const hdr = `<div class="dhead"><div class="hdrow dnavrow"><div class="hdrow">${stRow}${navBtns(neighbors(navIds, it.id), epBusy())}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
+  const hdr = `<div class="dhead"><div class="hdrow dnavrow"><div class="hdrow">${stRow}${sp ? "" : nav}<button type="button" class="u-btn sm" id="editItem" aria-label="作品を編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
     <div class="dtit dhx"><div class="dhrow"><div class="dtc">${stMs.length ? wnNote("st", stMs.map(x => wnText(it, x)).join("")) : ""}<h3>${esc(it.t)}</h3></div></div></div>`;
   /* 配信・公式サイトは左の列（情報の中には出さない） */
   const cards = infoCards(it, { md, ns, mv, cs, songRows, lnk: "" });
   const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
   const hasSr = !!cards.sr;
-  const info = `${cards.bc}
-          <div class="links"><button type="button" class="u-chip add dlb" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認${IC_EXT}</button>${noEp ? `<button type="button" class="u-chip add dlb" id="epAddMv">＋ 話数を追加</button>` : ""}</div>`;
+  const info = `${cards.bc}${sp && urlBtn ? `<div class="dlk2">${urlBtn}</div>` : ""}`;
   const note = `<div class="dnote-wrap">
         <div class="dtabs dnote-tabs" role="tablist">
           ${noEp ? "" : isReg(it) ? `<button type="button" role="tab" data-dtab="ep">放送回${(n => (n ? ` <small>未視聴${n}</small>` : ""))(nextInfo(it).back.length)}</button>` : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
@@ -416,14 +422,14 @@ function renderDetail(it) {
           ${hasSr ? `<div class="dpane dp-sr">${cards.sr}</div>` : ""}
         </div>
       </div>`;
-  return `<div class="dmain dpc"><aside class="dside">${dPoster(it)}${lnk ? `<div class="dtbtns dside-lk">${lnk}</div>` : ""}</aside>
-    <div class="dbody">${hdr}<div class="dnote dinfo dp-info">${info}</div>${note}</div></div>`;
+  return `<div class="dmain dpc${sp ? " d2" : ""}"><aside class="dside">${dPoster(it)}${!sp && (vodBtn || urlBtn) ? `<div class="dtbtns dside-lk">${vodBtn}${urlBtn}</div>` : ""}</aside>
+    <div class="dbody">${hdr}<div class="dnote dinfo dp-info">${info}</div>${note}</div>${sp ? `<div class="dbar2">${vodBtn}${nav}</div>` : ""}</div>`;
 }
 /* 全体の編集中の画面：表示と同じ並び（PCは左に画像、右に作品情報とタブ）。上に「編集中」とキャンセル・保存 */
 function renderDEdit(it) {
   const hdr = `<div class="dhead"><div class="hdrow dnavrow dedrow"><b class="dedb">編集中</b><button type="button" class="u-btn" id="dedCancel">キャンセル</button><button type="button" class="u-btn pri" id="dedSave">保存する</button></div></div>`;
   const body = `${hdr}<div id="formIn" class="dfull">${formHtml()}</div>`;
-  return `<div class="dmain dpc dedit"><aside class="dside">${dPoster(it)}<button type="button" class="u-btn sm dimgchg" data-imgadd="1">${it.img ? "画像を変える" : "画像を追加"}</button></aside><div class="dbody">${body}</div></div>`;
+  return `<div class="dmain dpc dedit"><aside class="dside">${dPoster(it)}<div class="dchg2"><button type="button" class="u-btn sm dimgchg" data-imgadd="1">${it.img ? "画像を変える" : "画像を追加"}</button><button type="button" class="u-btn sm" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認${IC_EXT}</button></div></aside><div class="dbody">${body}</div></div>`;
 }
 /* 詳細のアラート：ふだんは1行に畳み、開くと項目ボタン。ボタンを押すとその項目だけの編集画面へ */
 /* 中身を描き直すとき、変わったところだけを書き換える（話のチェックなどで全体を作り直すと、画像の読み直しで画面がちらつくため） */
@@ -581,6 +587,10 @@ function setDTab(t) {
         const sr = sh.getBoundingClientRect(),
           nr = n.getBoundingClientRect();
         if (nr.bottom > sr.bottom - 20) sh.scrollTop += nr.top - sr.top - stickH(sh) - 110;
+        /* スマホ：下に固定した段（見る・前後）に隠れないところまで */
+        const bar = sh.querySelector(".dbar2");
+        const over = bar && !sh.classList.contains("ios-half") ? n.getBoundingClientRect().bottom + 12 - bar.getBoundingClientRect().top : 0;
+        if (over > 0) sh.scrollTop += over;
       }
     });
 }
@@ -918,7 +928,7 @@ const DETAIL_ACTIONS = [
   [null, (el, it, e) => !!subPaste && runActions(PASTE_ACTIONS, e, it)],
   /* 話数のない映画・OVA・TV SP の「＋ 話数を追加」と、話数タブの「＋ 話数を登録」：全体の編集の話数タブを開く */
   [
-    "#epAddMv,[data-epadd]",
+    "[data-epadd]",
     (el, it) => {
       openForm(it, "full");
       setDTab("ep");

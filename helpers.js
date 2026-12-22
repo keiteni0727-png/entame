@@ -536,6 +536,11 @@ function scrollInSheet(el, { block = "nearest", behavior = "auto" } = {}) {
     pos = y;
     sh.style.transition = tr ? `transform ${tr}` : "none";
     sh.style.transform = `translateY(${y}px)`;
+    /* 詳細の下の段（見る・前後）は、シートが下がった分だけ上げて画面の同じ場所に置く（半分より下へ引いたら一緒に下がる） */
+    const w = sh.querySelector("#sheetIn");
+    if (!w) return;
+    w.style.setProperty("--by", `${-Math.max(0, Math.min(y, HALF()))}px`);
+    w.style.setProperty("--bt", tr || "0s");
   }
   function snap(to, tr = `.5s ${SPRING}`) {
     state = to;
@@ -563,6 +568,19 @@ function scrollInSheet(el, { block = "nearest", behavior = "auto" } = {}) {
     void s.offsetHeight;
     snap(to || "half");
   }
+  /* 詳細を開いたまま iPad の向きを変えたとき：横（PCの形）では位置の指定を外し、縦では下から出る箱に戻す */
+  mq.addEventListener("change", () => {
+    const s = layer?.querySelector(":scope>.sheet:not(.form)");
+    if (!s) return;
+    if (mq.matches) {
+      gone = { at: performance.now(), state: state || "half" };
+      return attach(s);
+    }
+    s.style.transform = s.style.transition = "";
+    s.classList.remove("ios-half");
+    s.querySelector(":scope>.ios-grab")?.remove();
+    sh = null;
+  });
   let y0 = 0,
     p0 = 0,
     drag = false,

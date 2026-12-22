@@ -89,6 +89,8 @@ function closeBack() {
 }
 matchMedia("(max-width:899px)").addEventListener("change", () => {
   renderSidebar();
+  /* 開いている作品の詳細も並びが違う（編集中はそのまま） */
+  if (openId && !form && !epEdit && $("#sheetIn")) refreshSheet();
   /* 番組表・見出しの行（設定のボタン・絞り込みの場所）はPCとスマホで形が違うので、幅が変わったら描き直す */
   render();
 });

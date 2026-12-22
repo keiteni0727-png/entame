@@ -1,5 +1,5 @@
 /* ===================== ライブラリ・YouTube・シリーズの上の部分 =====================
-   ・1行目：ジャンル名（押すとジャンルを選ぶメニュー）・件数・［絞り込み・検索］・グリッド／リスト
+   ・1行目：ジャンル名（押すとジャンルを選ぶメニュー）・件数・［検索］［絞り込み］・グリッド／リスト
    ・タブ＝保存した検索（ジャンルごと。マスタ master.tabs に保存して端末をまたいで同じ。最初は1つもない）
    ・絞り込み・検索の箱：検索窓と、項目ごとのプルダウン（複数選べる。押したらすぐ一覧に反映）
    ・ライブラリはシリーズを1つにまとめて表示（リストは行、グリッドは重なったカード） */
@@ -113,8 +113,9 @@ function groupedHtml(list) {
   state._rows = rows;
   return bulkBtns(ck) + out + (rest ? `<button type="button" class="u-btn wide more" id="more">さらに表示（残り${rest}件）</button>` : "");
 }
-/* ライブラリの上：1行目＝ジャンル名・件数・［絞り込み・検索］［表示］、2行目＝タブ、開いたときだけ検索窓と項目ごとのプルダウン */
+/* ライブラリの上：1行目＝ジャンル名・件数・［検索］［絞り込み］［表示］、2行目＝タブ、開いたときだけ検索窓か項目ごとのプルダウン */
 let lhOpen = false;
+let lhM = "f"; // 開いているほう（q 検索／f 絞り込み）
 const ICS = {
   q: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
   f: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
@@ -651,11 +652,16 @@ function lhTopHtml(rows, n, gall = "") {
   const cur = curTab();
   const dirty = tabDirty();
   const ad = AD();
-  const extra = FD_CATS().filter(([k]) => !FD_FIX(k) && fdSel(k).length).length + (ad.q() ? 1 : 0);
-  /* たたんでも検索の言葉は消さない（数字の札で「かかっている」ことが分かる） */
+  const nF = FD_CATS().filter(([k]) => !FD_FIX(k) && fdSel(k).length).length;
+  /* たたんでも検索の言葉・絞り込みは消さない（検索は点、絞り込みは数字の札で「かかっている」ことが分かる） */
   const open = lhOpen;
   const cnt = `<span class="lhcnt"><b>${rows.toLocaleString()}</b>${ad.unit}${(ad !== AD_L && rows < n) ? `<small>（${n.toLocaleString()}作品）</small>` : ""}</span>`;
-  const tog = `<button type="button" class="lhtog${open ? " open" : ""}" data-lhtog="1" aria-expanded="${open}" aria-label="絞り込み・検索" title="絞り込み・検索">${ICS.q}${ICS.f}<span class="lhtl">絞り込み・検索</span>${extra ? `<b class="lhtn">${extra}</b>` : ""}${ICS.cv}</button>`;
+  /* 検索と絞り込みは別のボタン（押したほうだけ開く） */
+  const togB = (m, ic, lab, badge) => {
+    const on = open && lhM === m;
+    return `<button type="button" class="lhtog lhs-${m}${on ? " open" : ""}" data-lhtog="${m}" aria-expanded="${on}" aria-label="${lab}" title="${lab}">${ic}<span class="lhtl">${lab}</span>${badge}</button>`;
+  };
+  const tog = togB("q", ICS.q, "検索", ad.q() ? '<i class="lhs-dot" aria-label="検索中"></i>' : "") + togB("f", ICS.f, "絞り込み", nF ? `<b class="lhtn">${nF}</b>` : "");
   const tabs = tabsOf()
     .map(t => `<button type="button" class="vt${t.id === cur.id ? " on" : ""}" data-vt="${esc(t.id)}" aria-pressed="${t.id === cur.id}" title="${esc(tabDesc(t.f))}"><span>${esc(t.name)}</span>${t.id === cur.id ? `<i class="vtdot${dirty ? "" : " off"}"${dirty ? ' aria-label="変更あり"' : ""}></i>` : ""}</button>`)
     .join("");
@@ -689,10 +695,12 @@ function lhPanelHtml() {
   const ad = AD();
   const any = FD_CATS().some(([k]) => !FD_FIX(k) && fdSel(k).length) || ad.q();
   const dirty = tabDirty();
-  return `<div class="lhq">${ICS.q}<input class="u-input" id="${ad.qid}" type="search" enterkeyhint="search" autocomplete="off" placeholder="${ad.qph}" value="${esc(ad.q())}" aria-label="${ad.qph}">${ad.q() ? '<button type="button" class="lhqx" data-lhqx="1" aria-label="検索の文字を消す">✕</button>' : ""}</div>
-    <div class="lhpan"><p class="lhsec">絞り込み</p><div class="lhgrid">${FD_CATS().filter(([k]) => !FD_FIX(k)).map(fdField).join("")}<div class="fdw fdclrw"><button type="button" class="lhclr" data-lhclr="1" ${any ? "" : "disabled"}>条件をすべて解除</button></div></div>
+  const opt = dirty ? `<div class="lhopt">${tdirtyIn()}</div>` : "";
+  if (lhM === "q")
+    return `<div class="lhq">${ICS.q}<input class="u-input" id="${ad.qid}" type="search" enterkeyhint="search" autocomplete="off" placeholder="${ad.qph}" value="${esc(ad.q())}" aria-label="${ad.qph}">${ad.q() ? '<button type="button" class="lhqx" data-lhqx="1" aria-label="検索の文字を消す">✕</button>' : ""}</div>${opt ? `<div class="lhpan">${opt}</div>` : ""}`;
+  return `<div class="lhpan"><p class="lhsec">絞り込み</p><div class="lhgrid">${FD_CATS().filter(([k]) => !FD_FIX(k)).map(fdField).join("")}<div class="fdw fdclrw"><button type="button" class="lhclr" data-lhclr="1" ${any ? "" : "disabled"}>条件をすべて解除</button></div></div>
     <p class="lhsec">並び替え・表示</p><div class="lhgrid">${FD_CATS().filter(([k]) => FD_FIX(k)).map(fdField).join("")}</div>
-    ${dirty ? `<div class="lhopt">${tdirtyIn()}</div>` : ""}</div>`;
+    ${opt}</div>`;
 }
 /* ライブラリの一覧。件数は「まとめたシリーズを1件」と数えた数。シリーズをまとめているときは、作品の数もかっこの中にいつも出す */
 function renderList() {
@@ -761,7 +769,8 @@ document.addEventListener(
       fd = null;
     } else if (d.lhtog) {
       /* 開く・たたむだけ（たたんでも検索の言葉・絞り込みは消さない） */
-      lhOpen = !lhOpen;
+      lhOpen = !(lhOpen && lhM === d.lhtog);
+      lhM = d.lhtog;
       fd = null;
       /* 開いたら一番上へ（下までスクロールしていても、絞り込みの欄と一覧の先頭が見えるように）。
          押した所の位置を保つ処理（anc）と、描き直したあとに元のスクロール位置へ戻す処理（renderSeq）は使わない */
@@ -771,7 +780,8 @@ document.addEventListener(
         renderSeq++;
         window.scrollTo(0, 0);
       }
-      if (lhOpen && IS_PC()) setTimeout(() => $("#" + AD().qid)?.focus({ preventScroll: true }), 0);
+      /* 検索はすぐ打てるように（iPhone は押した処理の中で合わせないとキーボードが出ない） */
+      if (lhOpen && lhM === "q") $("#" + AD().qid)?.focus({ preventScroll: true });
       return;
     } else if (d.lhqx) {
       AD().setQ("");

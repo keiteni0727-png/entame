@@ -175,7 +175,38 @@ document.addEventListener(
   },
   true,
 );
+/* 作品の追加：探す → 選ぶ → 確かめて追加。細かい入力欄は「くわしく入力」「手で入力」を押したとき（addAll）だけ */
+let addAll = false;
+const addMedia = k => (k === "f" ? "movie" : k === "r" ? "stream" : "tv");
+const ADD_KINDS = [
+  ["a", "アニメ"],
+  ["d", "ドラマ"],
+  ["f", "映画"],
+  ["r", "バラエティ"],
+];
+/* 種類の切り替え・検索に戻るだけでは「入力中」とみなさない */
+const formClean = () => {
+  readForm();
+  form.init = JSON.stringify({ ...form, init: 0 });
+};
+function addHtml(f) {
+  const top = back => `<div class="hdrow">${back}<h3>作品を追加</h3><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div>`;
+  if (!alS.got)
+    return `<div class="ad ad-find">${top("")}
+    <div class="u-seg ad-kind" role="group" aria-label="種類">${ADD_KINDS.map(([k, l]) => `<button type="button" data-addk="${k}" aria-pressed="${f.k === k}" aria-selected="${f.k === k}">${l}</button>`).join("")}</div>
+    ${alBoxHtml()}<button type="button" class="ad-hand" data-addall>見つからないときは手で入力</button><form id="titleF" hidden novalidate></form></div>`;
+  const row = (l, v, need) => (v || need ? `<div><dt>${l}</dt><dd${v ? "" : ' class="no"'}>${v ? esc(v) : "未入力"}</dd></div>` : "");
+  const cv = f.al && f.al.cover;
+  return `<div class="ad ad-ok">${top('<button type="button" class="ad-back" data-addback aria-label="検索に戻る">‹</button>')}
+    <div class="ad-top"><span class="ad-im">${cv ? `<img src="${esc(cv)}" alt="">` : ""}</span><div><h4>${esc(f.t)}</h4><small>${esc(KM.lab(f))}</small></div></div>
+    <p class="ad-l">ステータス</p>
+    <div class="ad-st" role="group" aria-label="ステータス">${STATUSES.map(s => `<button type="button" data-fs="${s}" aria-pressed="${f.s === s}">${esc(stLabel(s))}</button>`).join("")}</div>
+    <div class="ad-box"><dl>${row(f.media === "movie" ? "公開日" : "開始日", dtShow(f.from), 1)}${f.media === "tv" || f.media === "sp" ? row("放送局", (f.stations || []).join("・"), 1) : ""}${hasAirT(f.media) ? row(f.media === "stream" ? "配信時間" : "放送時間", f.time, 1) : ""}${row("シリーズ", f.series)}${row("配信URL", f.vurl, 1)}</dl>
+    <button type="button" class="ad-more" data-addall>${f.media === "reg" ? "" : "話数・主題歌・シリーズなど、"}くわしく入力<span aria-hidden="true">›</span></button></div>
+    <form id="titleF" novalidate>${ffootHtml("data-close", 'type="submit"', "追加する")}</form></div>`;
+}
 function formHtml() {
+  if (!form.id && !form.only && !form.full && !addAll) return (vodSync(form), addHtml(form));
   const f = form;
   vodSync(f);
   const y = new Date().getFullYear();
@@ -483,6 +514,7 @@ function openForm(it, target, el) {
     };
   } else {
     alReset();
+    addAll = false;
     form = {
       id: null,
       k: state.mode === "s" ? "r" : state.mode === "m" ? (state.sub === "a" ? "a" : "f") : state.mode === "d" ? "d" : "a",
@@ -531,7 +563,7 @@ function openForm(it, target, el) {
   $("#layer").innerHTML = html;
   readForm();
   form.init = JSON.stringify({ ...form, init: 0 });
-  pcFocus($("#f-t"));
+  pcFocus($("#f-t") || $("#alQ"));
 }
 /* 作品の詳細の「編集」：別の窓を開かず、詳細の画面をそのまま編集画面にする（話数の編集も同じ画面の話数タブで） */
 function startFullEdit(it) {
@@ -707,7 +739,10 @@ async function submitForm() {
   /* 放送時間：「1900」なども「19:00」にそろえる。読めない入力は保存しない（「なし」のときはスキップ） */
   if (hasAirT(f.media) && !epSingle(f) && !(f.noF || []).includes("time") && normHM(f.time) === null) {
     if (f.full) setDTab("info");
-    else if (!f.only && (f.tab || "info") !== "info") {
+    else if (!f.id && !addAll) {
+      addAll = true;
+      redrawForm();
+    } else if (!f.only && (f.tab || "info") !== "info") {
       f.tab = "info";
       redrawForm();
     }
@@ -998,6 +1033,47 @@ const FORM_ACTIONS = [
       if (el.dataset.fs) form.s = el.dataset.fs;
       form.fx = null;
     }),
+  ],
+  /* 作品の追加：種類を選ぶ */
+  [
+    "[data-addk]",
+    el => {
+      const k = el.dataset.addk;
+      if (alS.busy || k === form.k) return;
+      Object.assign(form, { k, media: addMedia(k), rel: "" });
+      Object.assign(alS, { q: $("#alQ")?.value ?? alS.q, res: null, err: "", src: "" });
+      redrawForm();
+      formClean();
+      pcFocus($("#alQ"));
+    },
+  ],
+  /* 作品の追加：くわしく入力・手で入力 */
+  [
+    "[data-addall]",
+    () => {
+      if (alS.busy) return;
+      const q = $("#alQ")?.value ?? alS.q;
+      readForm();
+      if (!alS.got && !form.t) form.t = q.trim();
+      addAll = true;
+      redrawForm();
+      const sh = $("#layer .sheet");
+      if (sh) sh.scrollTop = 0;
+      pcFocus($("#f-t"));
+    },
+  ],
+  /* 作品の追加：検索に戻る（さっきの検索結果をそのまま出す） */
+  [
+    "[data-addback]",
+    () => {
+      const { k, s } = form,
+        { q, res, src } = alS;
+      openForm(null);
+      Object.assign(form, { k, s, media: addMedia(k) });
+      Object.assign(alS, { q, res, src });
+      redrawForm();
+      formClean();
+    },
   ],
   /* ジャンル・ステータスの札：押すと選択肢を開く／閉じる */
   ["[data-fx]", formEdit(el => (form.fx = form.fx === el.dataset.fx ? null : el.dataset.fx))],

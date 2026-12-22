@@ -127,7 +127,7 @@ function epListHtml(it, eps) {
     const when = epWhen(e, it, true);
     const rd = e.t ? jstDay(e.t) - jstDay(Date.now() / 60000) : NaN;
     const rel = { "-1": "昨日", 0: "今日", 1: "明日" }[rd];
-    const whenTx = e.na || !when ? "" : rel ? `<b class="tlrel${rd === 0 ? " today" : ""}">${rel}</b>${noTime(e, it) ? "" : " " + jst(e.t).hm}` : esc(when);
+    const whenTx = e.na || !when ? "" : rel ? `<b class="tlrel${rd === 0 ? " today" : ""}">${rel}</b>${noTime(e, it) ? "" : " " + jst(e.t).hm}` : esc(when).replace(/\s+\d{1,2}:\d{2}$/, '<i class="tlhm">$&</i>');
     const st = e.x ? " skip" : e.w ? " seen" : fut ? " future" : " unseen";
     const wn = warnOf(e, i);
     const dowLab = slotMap[i] && slotMap[i].dow >= 0 ? DOW[slotMap[i].dow] : fromDow;
@@ -138,8 +138,10 @@ function epListHtml(it, eps) {
     const notes = [wn.n ? "数字以外の古い書き方の話数です。話数を入れ直すか「文字で入力」にしてください" : "", why2, wn.s ? "サブタイトルが未入力です" : ""].filter(Boolean);
     const ek = "e:" + i;
     const okB = wn.d && (wn.d.gap || wn.d.rev || wn.d.dow) ? `<button type="button" data-gapok="${i}">問題なし</button>` : "";
-    const meta = `<span class="tlmeta"><b class="tln">${esc(nlab)}</b>${whenTx ? `<span>${whenTx}</span>` : ""}${i === nx ? `<b class="tlnx">次に見る</b>` : ""}${e.na ? `<b class="epskip">未放送</b>` : ""}${e.x ? `<b class="epskip">見ない話</b>` : ""}${notes.length ? wnMark(ek) : ""}</span>${notes.length ? wnNote(ek, `<p>${notes.map(esc).join("<br>")}${okB}</p>`) : ""}`;
-    const ttl = A && e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : wn.s ? `<span class="tlt tlmiss">サブタイトル未入力</span>` : A ? `<span class="tlt tlmiss">サブタイトル未定</span>` : "";
+    /* 放送前の話は1行：日付に「放送」を付け、未定のサブタイトルは出さない */
+    const soon = fut && i !== nx && !warnAny(wn) && !e.w && !e.x;
+    const meta = `<span class="tlmeta"><b class="tln">${esc(nlab)}</b>${whenTx ? `<span>${whenTx}${soon ? " 放送" : ""}</span>` : ""}${i === nx ? `<b class="tlnx">次に見る</b>` : ""}${e.na ? `<b class="epskip">未放送</b>` : ""}${e.x ? `<b class="epskip">見ない話</b>` : ""}${notes.length ? wnMark(ek) : ""}</span>${notes.length ? wnNote(ek, `<p>${notes.map(esc).join("<br>")}${okB}</p>`) : ""}`;
+    const ttl = A && e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : wn.s ? `<span class="tlt tlmiss">サブタイトル未入力</span>` : A && !soon ? `<span class="tlt tlmiss">サブタイトル未定</span>` : "";
     return gapRow + `<div class="tl${st}${i === nx ? " next" : ""}${v ? "" : " sp"}${warnAny(wn) ? " warn" : ""}" role="listitem" id="epr-${i}"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(nlab)}${A && e.sub ? " " + esc(e.sub) : ""}を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb">${meta}${ttl}</div></div>`;
   };
 
@@ -305,13 +307,25 @@ async function saveWatch(it, list, idxs, msg, noAuto, undo) {
     fail(e);
   }
 }
+/* 見た印を付けたときの動き：丸がぽんと塗られ、「次に見る」の枠が前の場所（was）から次の話へ移る */
+const nextBox = () => document.querySelector("#layer .dp-ep .tl.next .tlb");
+function watchAnim(idx, was) {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  document.querySelector(`#epr-${idx} .tld`)?.animate([{ scale: ".6" }, { scale: "1.45", offset: 0.45 }, { scale: "1" }], { duration: 380, easing: "ease-out" });
+  const nx = nextBox();
+  if (!nx || was == null) return;
+  const d = was - nx.getBoundingClientRect().top;
+  if (Math.abs(d) > 2 && Math.abs(d) < 400) nx.animate([{ translate: `0 ${d}px`, opacity: 0.4 }, { translate: "0 0", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,.9,.3,1)" });
+}
 function toggleEp(it, idx, val) {
   const l = episodes(it);
   if (!l[idx]) return;
   l[idx].w = val;
   l[idx].wt = val ? Date.now() : 0;
   const lab = epVal(l[idx].n) ? `${epVal(l[idx].n)}話` : l[idx].n;
+  const was = nextBox()?.getBoundingClientRect().top;
   saveWatch(it, l, [idx], `${lab}を${val ? "視聴済み" : "未視聴"}にしました`);
+  if (val) watchAnim(idx, was);
   if (val) askSub(it, idx);
 }
 /* サブタイトルが空の話を視聴済みにしたら、その場で入力できる小さな画面を出す（アニメのみ） */

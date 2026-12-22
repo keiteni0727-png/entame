@@ -135,7 +135,7 @@ function alBoxHtml() {
     return `<div class="alx done" id="alBox"><div class="alx-ok"><span class="alx-im">${g.cover ? `<img src="${esc(g.cover)}" alt="">` : ""}</span><span class="alx-tx"><b>${S.name}から入力しました</b><small>${esc(g.sum)}</small><small>違うところは下で直せます${form.al?.cover ? "。画像は「追加する」で一緒に保存します" : ""}</small></span><button type="button" class="u-btn sm txt" data-alclear>やめる</button></div></div>`;
   const swap = form.k === "a" ? `<div class="alx-swap">${alSwapBtn(S.idKey, "data-alswap", "探す")}</div>` : "";
   if (S.idKey === "tm" && !TM.hasKey()) return `<div class="alx" id="alBox"><p class="alx-msg">${TM_NOKEY}</p>${swap}</div>`;
-  return `<div class="alx" id="alBox"><div class="alx-row"><input id="alQ" class="u-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="${S.ph}" value="${esc(alS.q)}"><button type="button" class="u-btn sm pri" data-alsearch>${alS.busy === "q" ? "検索中…" : "検索"}</button></div>
+  return `<div class="alx" id="alBox"><div class="alx-row"><input id="alQ" class="u-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="作品名を入れる" aria-label="作品名" value="${esc(alS.q)}"><button type="button" class="u-btn sm pri" data-alsearch>${alS.busy === "q" ? "検索中…" : "検索"}</button></div><p class="alx-msg ad-src">${S.name}から探します</p>
     ${alS.busy === "p" ? `<p class="alx-msg">作品の情報を取得しています…</p>` : ""}${alS.err ? `<p class="alx-msg err">${esc(alS.err)}</p>` : ""}${alS.busy || !alS.res ? "" : alResHtml(alS.res, "data-alpick")}${alS.busy || !(alS.res || alS.err) ? "" : swap}</div>`;
 }
 function alRedrawBox() {
@@ -454,9 +454,17 @@ async function alChkApply() {
   }
   const id = it.id,
     cover = on.has("img") ? v.cover : "";
+  /* 編集中に開いたときは、編集の欄にも同じ値を入れる（あとの「保存する」で前の値に戻さない） */
+  const ed = form && form.full && form.id === id ? form : null;
+  if (ed) readForm();
   alChkBack();
   const relink = !!it[S.idKey] && String(it[S.idKey]) !== String(patch[S.idKey]);
-  await saveTitle(id, patch, on.size ? `${S.name}から${on.size}項目を更新しました` : relink ? `${S.name}の作品をつなぎ直しました` : `${S.name}とつなぎました`);
+  const saving = saveTitle(id, patch, on.size ? `${S.name}から${on.size}項目を更新しました` : relink ? `${S.name}の作品をつなぎ直しました` : `${S.name}とつなぎました`);
+  if (ed && form === ed) {
+    Object.entries(patch).forEach(([k, v]) => k in form && (form[k] = Array.isArray(v) ? [...v] : v));
+    redrawForm();
+  }
+  await saving;
   if (cover) alSaveCover(id, cover);
 }
 const AL_CHK_ACTIONS = [

@@ -351,7 +351,8 @@ document.addEventListener("paste", e => {
 DETAIL_ACTIONS.push(["[data-imgadd]", (el, it) => pickImage(it.id)], ["[data-imgview]", (el, it) => openImgView(it)]);
 
 /* ---------- リスト／グリッド（写真とタイトルだけ）の切り替え ---------- */
-const gridSeal = (it, attr) => (s => (s ? `<span class="pseal s-${esc(s)}">${esc(stLabel(s))}</span>` : ""))(attr === "data-yt" ? ytSt(it) || UNSEEN : attr === "data-id" ? it.s : "");
+/* ステータスの札（「未視聴」は付けない。ほとんどの作品に付いて目印にならないため） */
+const gridSeal = (it, attr) => (s => (s && s !== UNSEEN ? `<span class="pseal s-${esc(s)}">${esc(stLabel(s))}</span>` : ""))(attr === "data-yt" ? ytSt(it) : attr === "data-id" ? it.s : "");
 /* 番組表のカードの左上の札：見た話数／全話数（話数のない作品は出さない） */
 const gridEps = it => {
   /* 毎週の番組は、見ていない放送済みの回の数だけ */
@@ -367,10 +368,13 @@ const gridTag = (it, attr) => {
 };
 /* 画像の下のほうに重ねる文字（下を暗くして読みやすく）。top＝タイトルの上の行、bot＝タイトルの下の行 */
 const gridCap = (t, top = "", bot = "") => `<span class="pcap">${top}<span class="pttl">${esc(t)}</span>${bot}</span>`;
+/* 作品名の最後の「第2期」「Season 2」などは、長い作品名でも切れないように別の行に出す（ライブラリのグリッド） */
+const SEASON = /^(.*?\S)[\s　]*((?:(?:TV|テレビ)?アニメ)?第[0-9０-９一二三四五六七八九十]+(?:期|シリーズ|シーズン|部|クール|章)(?:[\s　]*第[0-9０-９一二三四五六七八九十]+(?:クール|部))?|(?:The\s+)?Final\s+Season|(?:season|シーズン)\s*[0-9０-９]+(?:\s*第[0-9０-９一二三四五六七八九十]+クール)?|[0-9]+(?:st|nd|rd|th)\s+season|part\.?\s*[0-9]+|其の[一二三四五六七八九十]+|（第[0-9０-９一二三四五六七八九十]+(?:期|シリーズ|シーズン|部)）)$/i;
+const gridCapSea = t => (m => (m ? `<span class="pcap"><span class="pttl phas">${esc(m[1])}</span><span class="pttl psea">${esc(m[2])}</span></span>` : gridCap(t)))(SEASON.exec(t));
 /* グリッドの1作品：画像だけの枠。タイトルは画像の下のほうに重ねる。
    画像の左上に斜めのステータスのシール、右上に放送形態（YouTubeは投稿者） */
 const gridCell = (it, attr = "data-id", ik = it) =>
-  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${gridCap(it.t || "（タイトルなし）")}</span></button>`;
+  `<button type="button" class="pcell${it.s === "視聴済み" ? " done" : ""}" ${attr}="${esc(it.id)}">${gridSeal(it, attr)}<span class="pimg">${posterTag(ik, "s", "pimgi") || `<span class="wc-noimg">${IMG_ICON}</span>`}${gridTag(it, attr)}${(attr === "data-id" ? gridCapSea : gridCap)(it.t || "（タイトルなし）")}</span></button>`;
 
 /* ---------- YouTube ---------- */
 /* 詳細には画像を出さない（画像は一覧のグリッドで使う）。画像がまだなければ「＋ 画像を追加」 */

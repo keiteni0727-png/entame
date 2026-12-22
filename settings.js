@@ -199,6 +199,7 @@ const setIc = k => `<svg class="seti" viewBox="0 0 24 24" fill="none" stroke="cu
 const SET_TITLE = { bk: "バックアップ", trash: "ゴミ箱", usage: "使用量", grp: "グループ", ...Object.fromEntries(MKEYS), slots: "放送局・放送枠" };
 /* 中の画面から戻る先（グループの種類は、グループの画面へ） */
 const SET_BACK = { soloGroups: "grp", groups: "grp" };
+let tmOpen = false; // TMDB のキー：入力済みなら「設定済み」の1行にし、押すと入力欄を出す
 function settingsHtml() {
   const th = U.theme();
   if (setPage) {
@@ -226,7 +227,7 @@ function settingsHtml() {
     <div class="setsec">データ</div>
     <div class="setgrp">${row("bk", "バックアップ", "書き出す・戻す")}${row("trash", "ゴミ箱", tl ? `${tl}件` : "空")}</div>
     <div class="setsec">連携</div>
-    <div class="setgrp"><div class="setrow static">${setIc("key")}<span class="setl">TMDB APIキー<small class="setsm">ドラマ・映画の情報取得</small></span><input id="tmKey" class="u-input setkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="貼り付け" value="${esc(master.tmdbKey || "")}" aria-label="TMDB APIキー"></div>${alStSetRow()}</div>
+    <div class="setgrp">${master.tmdbKey && !tmOpen ? row("key", `TMDB APIキー<small class="setsm">ドラマ・映画の情報取得</small>`, "設定済み", 'data-tmopen="1"') : `<div class="setrow static">${setIc("key")}<span class="setl">TMDB APIキー<small class="setsm">ドラマ・映画の情報取得</small></span><input id="tmKey" class="u-input setkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="貼り付け" value="${esc(master.tmdbKey || "")}" aria-label="TMDB APIキー"></div>`}${alStSetRow()}</div>
     <div class="setsec">アカウント</div>
     <div class="setgrp"><div class="setrow static">${setIc("save")}<span class="setl">保存</span><span class="setv">${saveNoteHtml()}</span></div>${row("usage", "使用量", "データ・保存量・起動")}<button type="button" class="setrow danger" data-logout="1">${setIc("out")}<span class="setl">ログアウト</span></button></div>`;
 }
@@ -489,6 +490,17 @@ document.addEventListener("click", e => {
   if (k === "out") bkImgOut();
   else if (k === "go") bkImgRestore();
   else if (k === "cancel") { bkImg.pend = null; refreshSettings(); }
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest("[data-tmopen]")) return;
+  tmOpen = true;
+  refreshSettings();
+  $("#tmKey")?.focus();
+});
+document.addEventListener("focusout", e => {
+  if (e.target.id !== "tmKey" || !tmOpen) return;
+  tmOpen = false;
+  setTimeout(() => $("#tmKey") && refreshSettings(), 0);
 });
 document.addEventListener("change", e => {
   if (e.target.id === "bkImgFile" && e.target.files[0]) bkImgRead(e.target.files[0]);
