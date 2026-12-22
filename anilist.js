@@ -62,6 +62,7 @@
       if (limited && n < 2) {
         const s = x ? +x.r.headers.get("Retry-After") : 0;
         until = Math.max(until, Date.now() + (s > 0 && s <= 120 ? s + 1 : 61) * 1000);
+        globalThis.aluTick?.();
         continue;
       }
       if (err) throw err;
@@ -189,5 +190,8 @@
     return r.blob();
   }
 
-  globalThis.AL = { gql, search, detail, rels, relsOf, upcoming, recommend, stats, more, image };
+  /* 断られて待っている間か（更新中のお知らせに出す） */
+  const waiting = () => until > Date.now();
+
+  globalThis.AL = { gql, waiting, search, detail, rels, relsOf, upcoming, recommend, stats, more, image };
 })();

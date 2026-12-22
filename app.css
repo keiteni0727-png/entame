@@ -1124,6 +1124,21 @@ button.setrow:hover{background:var(--u-soft)}
 .setrow.static{cursor:default}
 .seti{width:19px;height:19px;flex:none;color:var(--u-sub)}
 .setl{flex:none;font-weight:700}
+/* 設定の AniList：更新の一覧 */
+.alu{display:grid;border-top:1px solid var(--u-soft);padding:4px 14px 14px}
+.alu-r{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:9px 0;border-bottom:1px solid var(--u-soft)}
+.alu-r b{font-weight:700;font-size:var(--fs-m)}
+.alu-r i{font-style:normal;font-weight:700;font-size:var(--fs-xs);color:var(--u-acct)}
+.alu-r small{grid-column:1/-1;font-size:var(--fs-xs);color:var(--u-sub)}
+.alu>.u-btn{justify-self:start;margin-top:12px}
+/* 更新中の小さなお知らせ：スマホはドックの上、PCはレールの右の下。押せない（下の作品をそのまま押せる） */
+#aluChip{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:14;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 160px);box-sizing:border-box;padding:7px 14px 7px 10px;border:2px solid var(--k);border-radius:var(--r-full);background:var(--u-surface);color:var(--u-ink);font:700 var(--fs-s)/var(--lh-h) var(--u-f);pointer-events:none}
+#aluChip::before{content:"";flex:none;width:12px;height:12px;box-sizing:border-box;border:3px solid var(--u-line);border-top-color:var(--u-accent);border-radius:var(--r-full)}
+@media (prefers-reduced-motion:no-preference){#aluChip::before{animation:aluspin 1s linear infinite}}
+@keyframes aluspin{to{transform:rotate(360deg)}}
+body:has(#layer>*) #aluChip{display:none}
+@media (max-width:899px){#aluChip{bottom:calc(var(--u-navb) + var(--tbh) + 12px)}}
+@media (min-width:900px){#aluChip{left:calc(var(--sbw) + 20px);max-width:320px}}
 .setv{margin-left:auto;color:var(--u-sub);font-size:var(--fs-m);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--u-f);font-variant-numeric:tabular-nums}
 .setcv{flex:none;color:var(--u-sub)}
 .setrow.danger,.setrow.danger .seti{color:var(--u-danger)}
@@ -2336,9 +2351,6 @@ html.th-d .sheet .dnote .ffoot{background:var(--u-surface)}
   .d2 .r-air .wk-l1{gap:2px 6px}
   .d2 .r-air .wk-cour{padding-inline:6px}
   .d2 .r-rate .wk-col{flex-direction:row;align-items:center;gap:8px}
-  .dlk2{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-  .d2 .dlk2 .dtb.u-btn{flex:0 1 auto;height:30px;padding:0 7px;border-width:1.5px;border-radius:var(--r-m);background:var(--u-surface);color:var(--u-ink);font-size:var(--fs-xs);font-weight:900}
-  .d2 .dlk2 .dtb svg{width:12px;height:12px}
   /* 下：見る・前後 */
   #layer>.sheet:has(.d2)>.wrap{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding-bottom:0}
   .d2 .dbar2{grid-area:br;position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:14px -16px 0;padding:8px 16px;border-top:1px solid var(--u-line);background:var(--u-bg);box-shadow:0 50px 0 var(--u-bg),0 100px 0 var(--u-bg);transform:translateY(var(--by,0));transition:transform var(--bt,0s)}
@@ -2350,6 +2362,15 @@ html.th-d .sheet .dnote .ffoot{background:var(--u-surface)}
   .ffoot.dedft{margin:auto -16px 0;padding-inline:16px;transform:translateY(var(--by,0));transition:transform var(--bt,0s)}
   .d2 .dbar2 .dtb{flex:0 1 240px;width:auto;height:40px;margin-right:auto;border:2px solid var(--k);border-radius:var(--r-m);font-size:var(--fs-base);font-weight:900}
   .d2 .dbar2 .dtb .dtb-de{display:inline}
+  /* 配信サイトと公式サイトの両方があるとき */
+  .d2 .dbar2 .dtb.vod:has(+.dtb){flex:0 1 auto;margin-right:0}
+  .d2 .dbar2 .dtb.vod+.dtb{flex:0 0 auto}
+  @media (max-width:599px){
+    .d2 .dbar2 .dtb.vod:has(+.dtb) .dtb-de,.d2 .dbar2 .dtb.vod+.dtb svg{display:none}
+    .d2 .dbar2 .dtb.vod:has(+.dtb),.d2 .dbar2 .dtb.vod+.dtb{padding:0 10px}
+  }
+  /* 幅の狭いスマホ：配信サイトはロゴだけ（読み上げには名前が残る） */
+  @media (max-width:359px){.d2 .dbar2 .dtb.vod:has(+.dtb) .dtb-lg+span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
   .sheet:not(.form) .d2 .dbar2 .dnav.u-btn.icon.sm{flex:none;width:40px;height:40px;border-radius:var(--r-m)}
 }
 @media (max-width:389px){.dmain.dpc.d2{grid-template-columns:98px minmax(0,1fr);column-gap:10px}}

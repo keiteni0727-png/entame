@@ -50,6 +50,29 @@ function vodName(it) {
 }
 /* 関連作品の小見出し（OP・EDなど）で開いている種類。最初はたたんだ状態 */
 const rbUnfold = new Set();
+/* 公式サイトを Safari で開く：ホーム画面に入れたアプリ（iPhone・iPad）だけ。ふつうに開くとアプリの中の画面で開くため。
+   x-safari-https:// は Apple の説明にない開き方なので、開かなかったら知らせて、次に押したときはふつうに開く */
+let safariNg = 0;
+document.addEventListener("click", e => {
+  const a = e.target.closest?.("a[data-safari]");
+  if (!a || navigator.standalone !== true || !/^https?:/.test(a.href)) return;
+  if (Date.now() - safariNg < 20e3) return void (safariNg = 0);
+  e.preventDefault();
+  let left = false;
+  const go = () => (left = true);
+  addEventListener("blur", go, { once: true });
+  addEventListener("pagehide", go, { once: true });
+  document.addEventListener("visibilitychange", go, { once: true });
+  location.href = "x-safari-" + a.href;
+  setTimeout(() => {
+    removeEventListener("blur", go);
+    removeEventListener("pagehide", go);
+    document.removeEventListener("visibilitychange", go);
+    if (left) return;
+    safariNg = Date.now();
+    toast("Safariで開けませんでした。もう一度押すと、アプリの中で開きます");
+  }, 1500);
+});
 /* 外部リンクのアイコン（公式サイト＝外に開く、配信＝再生）。YouTubeの詳細でも使う */
 const IC_EXT = `<svg class="iic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const IC_PLAY = `<svg class="iic ply" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M6.5 5.2v5.6L11 8z" fill="#fff"/></svg>`;
@@ -397,8 +420,8 @@ function renderDetail(it) {
   /* 配信のボタンは配信サイトの色とロゴ（URLからサイトが分かればそのサイト、分からなければ配信サイトが1つのときはその色）。ロゴがないサイトは再生マーク */
   const vsite = Object.keys(VOD_COLOR).find(k => normVod(k) === vurlSite(it.vurl)) || vodName(it);
   const vodBtn = it.vurl ? `<a class="u-btn dtb vod${VOD_COLOR[vsite] ? " vc" : ""}"${vcStyle(vsite)} href="${esc(it.vurl)}" target="_blank" rel="noopener">${logoImg(vsite) ? `<span class="dtb-lg">${logoImg(vsite)}</span>` : IC_PLAY}<span>${esc(vodName(it))}<span class="dtb-de">で見る</span></span></a>` : "",
-    urlBtn = it.url ? `<a class="u-btn dtb" href="${esc(it.url)}" target="_blank" rel="noopener"><span>公式サイト</span>${IC_EXT}</a>` : "";
-  /* スマホ・iPad縦：上はステータス・編集・✕だけ。「〇〇で見る」と前後の移動は下に固定し、公式サイトは作品情報の下に */
+    urlBtn = it.url ? `<a class="u-btn dtb" href="${esc(it.url)}" target="_blank" rel="noopener" data-safari><span>公式サイト</span>${IC_EXT}</a>` : "";
+  /* スマホ・iPad縦：上はステータス・編集・✕だけ。「〇〇で見る」・公式サイト・前後の移動は下に固定 */
   const sp = !IS_PC(),
     nav = navBtns(neighbors(navIds, it.id), epBusy());
   const stRow = `<span class="meta dmeta dtop">${stBtn}${stMs.length ? wnMark("st") : ""}</span>`;
@@ -408,7 +431,7 @@ function renderDetail(it) {
   const cards = infoCards(it, { md, ns, mv, cs, songRows, lnk: "" });
   const muMs = missingOf(it).some(x => x.k === "OP・ED・主題歌" || x.k === "曲の話数");
   const hasSr = !!cards.sr;
-  const info = `${cards.bc}${sp && urlBtn ? `<div class="dlk2">${urlBtn}</div>` : ""}`;
+  const info = cards.bc;
   const note = `<div class="dnote-wrap">
         <div class="dtabs dnote-tabs" role="tablist">
           ${noEp ? "" : isReg(it) ? `<button type="button" role="tab" data-dtab="ep">放送回${(n => (n ? ` <small>未視聴${n}</small>` : ""))(nextInfo(it).back.length)}</button>` : `<button type="button" role="tab" data-dtab="ep">話数${eps.length ? ` <small>${w}/${countable(eps).length}</small>` : ""}${epMs ? `<span class="wnt" aria-label="要確認あり">!</span>` : ""}</button>`}
@@ -423,7 +446,7 @@ function renderDetail(it) {
         </div>
       </div>`;
   return `<div class="dmain dpc${sp ? " d2" : ""}"><aside class="dside">${dPoster(it)}${!sp && (vodBtn || urlBtn) ? `<div class="dtbtns dside-lk">${vodBtn}${urlBtn}</div>` : ""}</aside>
-    <div class="dbody">${hdr}<div class="dnote dinfo dp-info">${info}</div>${note}</div>${sp ? `<div class="dbar2">${vodBtn}${nav}</div>` : ""}</div>`;
+    <div class="dbody">${hdr}<div class="dnote dinfo dp-info">${info}</div>${note}</div>${sp ? `<div class="dbar2">${vodBtn}${urlBtn}${nav}</div>` : ""}</div>`;
 }
 /* 全体の編集中の画面：表示と同じ並び（PCは左に画像、右に作品情報とタブ）。上に「編集中」。キャンセル・保存は、追加の画面と同じく下に固定（form.js の formHtml） */
 function renderDEdit(it) {

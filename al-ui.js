@@ -574,6 +574,7 @@ async function alRefresh(force) {
   const tmOn = typeof TM !== "undefined" && TM.hasKey();
   if (!force && alFeed && alFeed.tmOn === tmOn && Date.now() - alFeed.at < 12 * 3600e3) return;
   alFeedBusy = true;
+  aluTick();
   const r = alRange();
   let al = null,
     tm = null;
@@ -596,6 +597,7 @@ async function alRefresh(force) {
     ls.set(K_AL, alFeed);
   }
   alFeedBusy = false;
+  aluTick();
   /* 来クール・おすすめを開いていれば描き直す（つながらなかったときも「もう一度」を出すため） */
   if ((al || !alFeed) && ((state.mode === "w" && wkx.cour === "next") || rcOn())) render();
   alNotesRedraw();
@@ -789,6 +791,8 @@ let relDb = Object.assign({ at: {}, ed: {}, n: {}, x: {} }, ls.get(K_REL) || {})
   relBusy = false,
   relFail = 0,
   relNew = false, // 調べて増えた分を、まだ一覧に出していない
+  relRetry = false, // つながらず、1分おいて聞き直すのを待っている間
+  relProg = { n: 0, of: 0 }, // 調べた数／全部（更新中のお知らせに出す）
   relStale = 200; // 1回開いている間に聞き直す、古い控えの数
 const relDay = () => Math.floor(Date.now() / 86400e3);
 const relSave = () => (relVer++, ls.set(K_REL, relDb));
@@ -831,7 +835,7 @@ function relNeed() {
   relWalk().forEach((v, id) => REL_RECAP[v.rel] || ids.push(id));
   const miss = ids.filter(id => !relDb.ed[id]);
   if (miss.length) return { all: ids.length, ids: miss };
-  return { all: ids.length, ids: [], old: ids.filter(id => relDay() - (relDb.at[id] || 0) > REL_TTL).slice(0, relStale) };
+  return { all: ids.length, ids: [], first: ids.reduce((a, id) => Math.min(a, relDb.at[id] || 0), relDay()), old: ids.filter(id => relDay() - (relDb.at[id] || 0) > REL_TTL).slice(0, relStale) };
 }
 const relSleep = ms => new Promise(r => setTimeout(r, ms));
 async function relScan() {
@@ -839,6 +843,8 @@ async function relScan() {
   let q = relNeed();
   if (!q.ids.length && !q.old.length) return;
   relBusy = true;
+  relProg = q.ids.length ? { n: q.all - q.ids.length, of: q.all } : { n: 0, of: q.old.length };
+  aluTick();
   relDrawMsg();
   for (let err = 0, n = 1; q.ids.length || q.old.length; ) {
     const old = !q.ids.length,
@@ -855,6 +861,7 @@ async function relScan() {
       if (old) relStale -= ids.length;
       relSave();
       relNew = true;
+      relFail = 0;
       err = 0;
     } catch (e) {
       /* つながらないときは、1分おいて3回まで聞き直す（回数の制限で断られたときは、AL の順番待ちが先に聞き直す） */
@@ -863,14 +870,24 @@ async function relScan() {
         relFail = Date.now();
         break;
       }
+      relRetry = true;
+      aluTick();
       await relSleep(61e3);
+      relRetry = false;
       continue;
     }
     q = relNeed();
+    relProg = q.ids.length ? { n: q.all - q.ids.length, of: q.all } : { n: relProg.n + (old ? ids.length : 0), of: relProg.of };
+    aluTick();
     if (n++ % 4 === 0) relRedraw();
     else relDrawMsg();
   }
   relBusy = false;
+  if (!relFail) {
+    relDb.last = Date.now();
+    relSave();
+  }
+  aluTick();
   relRedraw();
 }
 /* 調べた分を一覧に出す。下まで見ている途中・小窓や詳細を開いているときは、勝手に並びを変えずに「一覧を更新」を出す */
@@ -1553,6 +1570,7 @@ const K_ALST = "entame.al.stats.v1";
 const ALST_TTL = 7 * 86400e3;
 let alSt = ls.get(K_ALST) || { at: 0, m: {} },
   alStBusy = false,
+  alStProg = { n: 0, of: 0 },
   alStFail = 0;
 const alStIds = () => [...new Set(items.filter(i => i.k === "a" && /^\d+$/.test(String(i.al || ""))).map(i => String(i.al)))];
 async function alStatsRefresh() {
@@ -1564,6 +1582,8 @@ async function alStatsRefresh() {
   const need = ids.filter(id => (old ? !done.has(id) : !(id in alSt.m)));
   if (!need.length && !old) return;
   alStBusy = true;
+  alStProg = { n: old ? done.size : 0, of: old ? done.size + need.length : need.length };
+  aluTick();
   try {
     for (let n = 0; n < need.length; n += 50) {
       const l = need.slice(n, n + 50);
@@ -1572,6 +1592,8 @@ async function alStatsRefresh() {
       l.forEach(id => ((alSt.m[id] = got[id] || [0, 0]), done.add(id)));
       if (old) alSt.run = [...done];
       ls.set(K_ALST, alSt);
+      alStProg.n += l.length;
+      aluTick();
     }
     const now = new Set(alStIds());
     alSt = { at: old ? Date.now() : alSt.at || Date.now(), m: Object.fromEntries(Object.entries(alSt.m).filter(([id]) => now.has(id))) };
@@ -1582,6 +1604,7 @@ async function alStatsRefresh() {
     alStFail = Date.now();
   }
   alStBusy = false;
+  aluTick();
 }
 /* その作品の [点数, リスト数]（ないときは null） */
 const alStOf = i => {
@@ -1593,9 +1616,108 @@ const alStOf = i => {
 try {
   localStorage.removeItem("entame.al.bnr.v1");
 } catch (e) {}
-/* 設定の「連携」：最後に確認した時刻 */
-const alStSetRow = () =>
-  `<div class="setrow static">${setIc("star")}<span class="setl">AniList<small class="setsm">点数・リスト数（週1回）：${alSt.at ? `${esc(fmtAt(alSt.at))}に確認` : "未確認"}</small></span></div>`;
+/* ---------- AniList の更新：設定の「連携」の一覧と、更新中の小さなお知らせ ----------
+   自動で取りに行くものごとに、最後に取った日・次に取る日・進み具合を出す。
+   「次」はその日に勝手に動くのではなく、その日を過ぎてから画面を開いたときに取る */
+function aluRows() {
+  const c = Object.entries(recCacheAll());
+  const recAt = k => Math.max(0, ...c.filter(([key, v]) => key.startsWith(`["${k}"`) && v).map(([, v]) => v.at || 0));
+  const days = Object.values(relDb.at);
+  const need = relNeed();
+  return [
+    { t: "新作・来クール", s: "新作", at: alFeed ? alFeed.at : 0, next: alFeed ? alFeed.at + 12 * 3600e3 : 0, hm: true, where: "番組表かおすすめ", busy: alFeedBusy, fail: alFeedFail },
+    { t: "★とリスト数", s: "★", at: alSt.at, next: alSt.at + ALST_TTL, where: "アプリ", busy: alStBusy, p: alStProg, fail: alStFail },
+    { t: "今期の話題作", s: "話題作", at: recAt("season"), next: recAt("season") + REC_TTL, where: "話題作", busy: false },
+    { t: "名作", s: "名作", at: recAt("best"), next: recAt("best") + REC_TTL, where: "名作", busy: false },
+    { t: "関連作品", s: "関連作品", at: relDb.last || days.reduce((a, b) => Math.max(a, b), 0) * 86400e3, d: !relDb.last, next: need.ids.length ? 0 : (need.first + REL_TTL + 1) * 86400e3, where: "おすすめ", busy: relBusy, retry: relRetry, p: relProg, fail: relFail },
+  ];
+}
+const aluPct = p => (p && p.of ? Math.min(99, Math.floor((p.n / p.of) * 100)) : null);
+const aluMd = t => {
+  const d = new Date(t);
+  return `${d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + "/" : ""}${d.getMonth() + 1}/${d.getDate()}`;
+};
+function aluListHtml() {
+  const now = Date.now();
+  const l = aluRows();
+  const rows = l
+    .map(r => {
+      const pct = aluPct(r.p);
+      /* つながらなかったあとは10分あけて聞き直す */
+      const ng = !r.busy && r.fail && now - r.fail < 10 * 60e3;
+      const next = !r.at || r.next <= now ? `次に${r.where}を開いたとき` : `${r.hm ? fmtAt(r.next) : aluMd(r.next)}以降`;
+      const st = r.busy ? (r.retry ? "1分後にもう一度" : AL.waiting() ? "順番待ち" : `更新中${pct == null ? "" : ` ${pct}%`}`) : ng ? "つながりませんでした" : "";
+      const sub = r.busy && r.p && r.p.of ? `${r.p.of.toLocaleString()}件中 ${r.p.n.toLocaleString()}件まで完了` : `最後：${r.at > 1 ? (r.d ? aluMd(r.at) : fmtAt(r.at)) : "まだ"}　次：${ng ? "10分ほどあとに自動で" : next}`;
+      return `<div class="alu-r"><b>${r.t}</b>${st ? `<i>${st}</i>` : ""}<small>${esc(sub)}</small></div>`;
+    })
+    .join("");
+  const busy = l.some(r => r.busy);
+  return `${rows}<button type="button" class="u-btn sm" data-aluall${busy || !isSynced() ? " disabled" : ""}>${busy ? "更新しています…" : "いま全部更新する"}</button>`;
+}
+const alStSetRow = () => `<div class="setrow static">${setIc("star")}<span class="setl">AniList<small class="setsm">アニメの情報（★・新作・関連作品など）の取得</small></span></div><div class="alu">${aluListHtml()}</div>`;
+/* 更新中のお知らせ：1秒より長くかかるときだけ出し、終わったら消す。つながらなかったときは、そのことを8秒出す。
+   設定の画面では一覧に出るので出さない。関連作品の一覧を見ているときは、その画面に進み具合が出るので、関連作品の分は出さない */
+let aluTm = 0,
+  aluSince = 0,
+  aluNg = 0, // 知らせた失敗の時刻（同じ失敗を2回知らせない）
+  aluNgTil = 0;
+function aluChipHtml() {
+  if (state.mode === "set") return "";
+  const l = aluRows().filter(r => r.busy && !(r.s === "関連作品" && rcOn() && !alRecOn()));
+  if (l.length && AL.waiting()) return "AniListの順番待ち（1分ほど）";
+  if (Date.now() < aluNgTil) return "AniListにつながりませんでした";
+  if (!l.length) return "";
+  if (l.every(r => r.retry)) return "AniListにつながりません（1分後にもう一度）";
+  const p = l.filter(r => r.p && r.p.of);
+  const pct = p.length === l.length ? aluPct({ n: p.reduce((a, r) => a + r.p.n, 0), of: p.reduce((a, r) => a + r.p.of, 0) }) : null;
+  return `${l.map(r => r.s).join("・")}を更新中${pct == null ? "" : ` ${pct}%`}`;
+}
+function aluTick() {
+  clearTimeout(aluTm);
+  const now = Date.now();
+  const box = $(".alu");
+  if (box) {
+    const h = aluListHtml();
+    if (box._h !== h) box.innerHTML = box._h = h; // 同じ中身なら触らない（押している途中のボタンを消さない）
+  }
+  const busy = alFeedBusy || alStBusy || relBusy;
+  aluSince = busy ? aluSince || now : 0;
+  const ng = Math.max(alFeedFail, alStFail, relFail);
+  if (ng > aluNg) {
+    aluNg = ng;
+    aluNgTil = now + 8e3;
+  }
+  /* 動いている間は、画面を移ったときもすぐ出るように見直し続ける */
+  if (busy || now < aluNgTil) aluTm = setTimeout(aluTick, 500);
+  const t = now < aluNgTil || (busy && (AL.waiting() || now - aluSince >= 1000)) ? aluChipHtml() : "";
+  let el = $("#aluChip");
+  if (!t) return void el?.remove();
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "aluChip";
+    el.setAttribute("role", "status");
+    document.body.append(el);
+  }
+  if (el.textContent !== t) el.textContent = t;
+}
+/* いま全部更新する：控えの日付を古くして、ふだんと同じ取り方で取り直す（途中で閉じても続きから）。話題作・名作は、次に開いたときに取り直す */
+function aluAll() {
+  if (navigator.onLine === false) return toast("インターネットにつながっていません");
+  alFeedFail = alStFail = relFail = aluNgTil = 0;
+  alSt.at = 1;
+  delete alSt.run;
+  ls.set(K_ALST, alSt);
+  Object.keys(relDb.at).forEach(id => (relDb.at[id] = 0));
+  relStale = 1e6;
+  relSave();
+  ls.set(K_RECC, {});
+  rec = null;
+  alRefresh(true);
+  alStatsRefresh();
+  relScan();
+  toast("更新を始めました（3分ほど）");
+}
+document.addEventListener("click", e => e.target.closest("[data-aluall]") && aluAll());
 
 /* ---------- 作品詳細：SERIES（アプリのシリーズ＋AniListのつながり） ----------
    開いた作品の AniList のつながり（直接つながっているアニメ）を放送順に並べ、
