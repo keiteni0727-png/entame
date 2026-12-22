@@ -125,12 +125,8 @@ html body .sheet.form .ffoot{z-index:6}
 .bkimg .bkimg-msg{font-weight:700;color:var(--u-ink)}
 .bkin.is-off{opacity:.5;pointer-events:none}
 /* 暗い画面：ステータスの札（未視聴・視聴中・視聴済み・見ない）は色が明るいので、白い字だと読みにくい → 黒い字に（次に見るの黄色と同じ） */
-@media (prefers-color-scheme: dark){
-  html:not([data-theme="light"]) .pill.s-未視聴,html:not([data-theme="light"]) .pseal.s-未視聴,html:not([data-theme="light"]) .chips button.pri.s-未視聴,html:not([data-theme="light"]) .pill.s-視聴中,html:not([data-theme="light"]) .pseal.s-視聴中,html:not([data-theme="light"]) .chips button.pri.s-視聴中,html:not([data-theme="light"]) .pill.s-視聴済み,html:not([data-theme="light"]) .pseal.s-視聴済み,html:not([data-theme="light"]) .chips button.pri.s-視聴済み,html:not([data-theme="light"]) .pill.s-見ない,html:not([data-theme="light"]) .pseal.s-見ない,html:not([data-theme="light"]) .chips button.pri.s-見ない{color:var(--onpop)}
-  html:not([data-theme="light"]) .fhead .fchip.s-未視聴,html:not([data-theme="light"]) .fhead .fchip.s-視聴中,html:not([data-theme="light"]) .fhead .fchip.s-視聴済み,html:not([data-theme="light"]) .fhead .fchip.s-見ない{--chip-fg:var(--onpop)}
-}
-html[data-theme="dark"] .pill.s-未視聴,html[data-theme="dark"] .pseal.s-未視聴,html[data-theme="dark"] .chips button.pri.s-未視聴,html[data-theme="dark"] .pill.s-視聴中,html[data-theme="dark"] .pseal.s-視聴中,html[data-theme="dark"] .chips button.pri.s-視聴中,html[data-theme="dark"] .pill.s-視聴済み,html[data-theme="dark"] .pseal.s-視聴済み,html[data-theme="dark"] .chips button.pri.s-視聴済み,html[data-theme="dark"] .pill.s-見ない,html[data-theme="dark"] .pseal.s-見ない,html[data-theme="dark"] .chips button.pri.s-見ない{color:var(--onpop)}
-html[data-theme="dark"] .fhead .fchip.s-未視聴,html[data-theme="dark"] .fhead .fchip.s-視聴中,html[data-theme="dark"] .fhead .fchip.s-視聴済み,html[data-theme="dark"] .fhead .fchip.s-見ない{--chip-fg:var(--onpop)}
+html.th-d .pill.s-未視聴,html.th-d .pseal.s-未視聴,html.th-d .chips button.pri.s-未視聴,html.th-d .pill.s-視聴中,html.th-d .pseal.s-視聴中,html.th-d .chips button.pri.s-視聴中,html.th-d .pill.s-視聴済み,html.th-d .pseal.s-視聴済み,html.th-d .chips button.pri.s-視聴済み,html.th-d .pill.s-見ない,html.th-d .pseal.s-見ない,html.th-d .chips button.pri.s-見ない{color:var(--onpop)}
+html.th-d .fhead .fchip.s-未視聴,html.th-d .fhead .fchip.s-視聴中,html.th-d .fhead .fchip.s-視聴済み,html.th-d .fhead .fchip.s-見ない{--chip-fg:var(--onpop)}
 /* ===== ライブラリ・YouTubeの上の部分（browse.js）：ジャンル名と件数・タブ・絞り込み・検索の箱・プルダウン、シリーズでまとめた表示 =====
    app.css より前に読む（同じ強さの指定は app.css が勝つ） */
 /* ===== ライブラリの上（Notion のビューの形）：1行目＝ジャンル名・件数・［絞り込み・検索］［表示］、2行目＝タブ ===== */
@@ -575,8 +571,7 @@ html.pkopen,html.pkopen body{overflow:hidden}
   .ios-menu.ios-in{animation:iosPop .4s cubic-bezier(.3,1.45,.5,1)}
 }
 /* ===== ダークモード：ライトと同じ形で色だけ変える（端末の設定に合わせるときと、設定で「ダーク」を選んだとき） ===== */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pop2:#3a3220;--k:#5c5566;--k2:#8c8496;--kbg:#0b0a0e;--u-bg:#17151b;--u-surface:#24212a;--u-ink:#f5efe6;--u-sub:#a79e92;--u-line:#3a3540;--u-soft:#2c2832;--u-strong:#4a4452;--u-chip:#2c2832;--u-accent:#ff5a1f;--u-accent2:#3e2418;--u-acct:#ff7a45;--u-live:#ff6b5e;--u-danger:#ff7a6e;--u-danger2:#3a201d;--u-ok:#4cc98a;--u-warn:#e8b44c;--u-warn2:#3a2f15;--u-on:#ffffff;--u-scrim:rgba(4,6,10,.6);--anime:#ff6a5c;--drama:#6f97ff;--movie:#b18cff;--stream:#3fcfcf;--yt:#ff4d45;--sp:#ff86b0;--su:#3fcf9f;--au:#ffa35c;--wi:#7fb0ff;--accent:#8fa8ff;--st-want:#4cc98a;--st-now:#f0a83a;--st-done:#e08aa3;--st-drop:#8e95a8;color-scheme:dark}}
-:root[data-theme="dark"]{--pop2:#3a3220;--k:#5c5566;--k2:#8c8496;--kbg:#0b0a0e;--u-bg:#17151b;--u-surface:#24212a;--u-ink:#f5efe6;--u-sub:#a79e92;--u-line:#3a3540;--u-soft:#2c2832;--u-strong:#4a4452;--u-chip:#2c2832;--u-accent:#ff5a1f;--u-accent2:#3e2418;--u-acct:#ff7a45;--u-live:#ff6b5e;--u-danger:#ff7a6e;--u-danger2:#3a201d;--u-ok:#4cc98a;--u-warn:#e8b44c;--u-warn2:#3a2f15;--u-on:#ffffff;--u-scrim:rgba(4,6,10,.6);--anime:#ff6a5c;--drama:#6f97ff;--movie:#b18cff;--stream:#3fcfcf;--yt:#ff4d45;--sp:#ff86b0;--su:#3fcf9f;--au:#ffa35c;--wi:#7fb0ff;--accent:#8fa8ff;--st-want:#4cc98a;--st-now:#f0a83a;--st-done:#e08aa3;--st-drop:#8e95a8;color-scheme:dark}
+:root.th-d{--pop2:#3a3220;--k:#5c5566;--k2:#8c8496;--kbg:#0b0a0e;--u-bg:#17151b;--u-surface:#24212a;--u-ink:#f5efe6;--u-sub:#a79e92;--u-line:#3a3540;--u-soft:#2c2832;--u-strong:#4a4452;--u-chip:#2c2832;--u-accent:#ff5a1f;--u-accent2:#3e2418;--u-acct:#ff7a45;--u-live:#ff6b5e;--u-danger:#ff7a6e;--u-danger2:#3a201d;--u-ok:#4cc98a;--u-warn:#e8b44c;--u-warn2:#3a2f15;--u-on:#ffffff;--u-scrim:rgba(4,6,10,.6);--anime:#ff6a5c;--drama:#6f97ff;--movie:#b18cff;--stream:#3fcfcf;--yt:#ff4d45;--sp:#ff86b0;--su:#3fcf9f;--au:#ffa35c;--wi:#7fb0ff;--accent:#8fa8ff;--st-want:#4cc98a;--st-now:#f0a83a;--st-done:#e08aa3;--st-drop:#8e95a8;color-scheme:dark}
 body{-webkit-text-size-adjust:100%;background:var(--u-bg);color:var(--u-ink);font-size:var(--fs-l);line-height:var(--lh-b);margin:0;font-family:var(--u-f);-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--u-bg)}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -670,22 +665,14 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .mtag.m-movie{color:#7a3e9d;background:#f1e6f7}
 .mtag.m-ova{color:#1f7a6d;background:#dff2ee}
 .mtag.m-sp{color:#a0336a;background:#fbe3ef}
-:root[data-theme="dark"] .mtag.m-sp{color:#f0a3c8;background:#3a1a2a}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .mtag.m-sp{color:#f0a3c8;background:#3a1a2a}
-  :root:not([data-theme="light"]) .mtag.m-tv{color:#9fb8da;background:#1f2a3a}
-  :root:not([data-theme="light"]) .mtag.m-movie{color:#d4a9ec;background:#2f2238}
-  :root:not([data-theme="light"]) .mtag.m-ova{color:#86d6c8;background:#163430}
-  :root:not([data-theme="light"]) .mtag.m-stream{color:#f0a37f;background:#3a2318}
-  :root:not([data-theme="light"]) .mtag.m-reg{color:#e8c070;background:#3a2f15}
-}
+:root.th-d .mtag.m-sp{color:#f0a3c8;background:#3a1a2a}
 .mtag.m-stream{color:#b4532a;background:#fbe8de}
 .mtag.m-reg{color:#8a5a00;background:#f8edd0}
-:root[data-theme="dark"] .mtag.m-tv{color:#9fb8da;background:#1f2a3a}
-:root[data-theme="dark"] .mtag.m-movie{color:#d4a9ec;background:#2f2238}
-:root[data-theme="dark"] .mtag.m-ova{color:#86d6c8;background:#163430}
-:root[data-theme="dark"] .mtag.m-stream{color:#f0a37f;background:#3a2318}
-:root[data-theme="dark"] .mtag.m-reg{color:#e8c070;background:#3a2f15}
+:root.th-d .mtag.m-tv{color:#9fb8da;background:#1f2a3a}
+:root.th-d .mtag.m-movie{color:#d4a9ec;background:#2f2238}
+:root.th-d .mtag.m-ova{color:#86d6c8;background:#163430}
+:root.th-d .mtag.m-stream{color:#f0a37f;background:#3a2318}
+:root.th-d .mtag.m-reg{color:#e8c070;background:#3a2f15}
 /* 放送局・配信サイトのアイコン（白い地の小さな角丸） */
 .lgi{flex:none;width:1.25em;height:1.25em;border-radius:3px;background:#fff;object-fit:contain;vertical-align:-.25em;box-shadow:0 0 0 1px var(--u-line)}
 .chips button.vc::before{content:"";display:inline-block;width:8px;height:8px;border-radius:var(--r-full);background:var(--vc);margin-right:5px;vertical-align:1px;box-shadow:0 0 0 1px var(--u-line)}
