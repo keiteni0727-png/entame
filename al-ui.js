@@ -783,7 +783,8 @@ const alNotesRedraw = () => $(".alsheet") && !alRecOn() && alOpenNotes();
    3. 名作・今期の話題作を読んだときに見つかった、シリーズ名だけが同じ作品など（relAddExtra）
    並びは「放送中・これから」「見た・見ているシリーズ」「まだ見ていないシリーズ」。総集編は最初は出さない */
 const K_REL = "entame.al.related.v1";
-const REL_TTL = 14, // 控えたつながりを聞き直すまでの日数
+const REL_TTL = 14, // 控えたつながりを聞き直すまでの日数（おととし以降の作品・始まる日が分からない作品）
+  REL_TTL_OLD = 30, // それより古い作品（続編が増えることが少ない）
   REL_PAGE = 60; // 1つの見出しに一度に出す数
 /* at＝聞いた日 / ed＝{ 番号: [[つながり, 相手の番号], …] } / n＝{ 番号: 作品の情報 } / x＝{ 番号: 登録済みの作品のid }（上の3） */
 let relDb = Object.assign({ at: {}, ed: {}, n: {}, x: {} }, ls.get(K_REL) || {}),
@@ -835,7 +836,15 @@ function relNeed() {
   relWalk().forEach((v, id) => REL_RECAP[v.rel] || ids.push(id));
   const miss = ids.filter(id => !relDb.ed[id]);
   if (miss.length) return { all: ids.length, ids: miss };
-  return { all: ids.length, ids: [], first: ids.reduce((a, id) => Math.min(a, relDb.at[id] || 0), relDay()), old: ids.filter(id => relDay() - (relDb.at[id] || 0) > REL_TTL).slice(0, relStale) };
+  /* 聞き直す日：古い作品は間を長くする */
+  const own = new Map(items.filter(i => i.k === "a" && i.al).map(i => [i.al, yearOf(i)])),
+    from = new Date().getFullYear() - 2;
+  const due = id => {
+    const n = relDb.n[id],
+      y = own.get(id) || (n && ((n.startDate && n.startDate.year) || n.seasonYear)) || 0;
+    return (relDb.at[id] || 0) + (y && y < from ? REL_TTL_OLD : REL_TTL) + 1;
+  };
+  return { all: ids.length, ids: [], next: ids.reduce((a, id) => Math.min(a, due(id)), Infinity), old: ids.filter(id => due(id) <= relDay()).slice(0, relStale) };
 }
 const relSleep = ms => new Promise(r => setTimeout(r, ms));
 async function relScan() {
@@ -1629,7 +1638,7 @@ function aluRows() {
     { t: "★とリスト数", s: "★", at: alSt.at, next: alSt.at + ALST_TTL, where: "アプリ", busy: alStBusy, p: alStProg, fail: alStFail },
     { t: "今期の話題作", s: "話題作", at: recAt("season"), next: recAt("season") + REC_TTL, where: "話題作", busy: false },
     { t: "名作", s: "名作", at: recAt("best"), next: recAt("best") + REC_TTL, where: "名作", busy: false },
-    { t: "関連作品", s: "関連作品", at: relDb.last || days.reduce((a, b) => Math.max(a, b), 0) * 86400e3, d: !relDb.last, next: need.ids.length ? 0 : (need.first + REL_TTL + 1) * 86400e3, where: "おすすめ", busy: relBusy, retry: relRetry, p: relProg, fail: relFail },
+    { t: "関連作品", s: "関連作品", at: relDb.last || days.reduce((a, b) => Math.max(a, b), 0) * 86400e3, d: !relDb.last, next: need.ids.length || !need.all ? 0 : need.next * 86400e3, where: "おすすめ", busy: relBusy, retry: relRetry, p: relProg, fail: relFail },
   ];
 }
 const aluPct = p => (p && p.of ? Math.min(99, Math.floor((p.n / p.of) * 100)) : null);

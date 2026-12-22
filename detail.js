@@ -908,6 +908,16 @@ const DETAIL_ACTIONS = [
   ],
   /* 毎週の番組：回を押すとメモ・休みの小窓 */
   ["[data-regmemo]", (el, it) => askSub(it, +el.dataset.regmemo, true)],
+  /* サブタイトルが空の話：行を押すと入力の小窓（中の「!」や「問題なし」のボタンはそのまま） */
+  [
+    null,
+    (el, it) => {
+      const r = el.closest("[data-epsub]");
+      if (!r || el.closest("button")) return false;
+      askSub(it, +r.dataset.epsub);
+      return true;
+    },
+  ],
   /* 編（〇〇編）の登録 */
   [null, (el, it, e) => !!arcEdit && runActions(ARC_ACTIONS, e, it)],
   /* 放送枠の変更の登録 */
