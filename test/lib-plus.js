@@ -71,31 +71,33 @@
   const renderDetail0 = renderDetail;
   renderDetail = it => {
     const h = renderDetail0(it);
-    if (form && form.full && form.id === it.id) return h;
     const t = toEl(h),
       q = x => t.content.querySelector(x);
+    /* 編集中：「画像を変える」の下に「AniListで確認」（話数の追加は編集の話数タブにある） */
+    if (form && form.full && form.id === it.id) {
+      const im = q(".dedit .dimgchg");
+      if (!im) return h;
+      const box = document.createElement("div");
+      box.className = "dchg2";
+      im.replaceWith(box);
+      box.append(im);
+      box.insertAdjacentHTML("beforeend", `<button type="button" class="u-btn sm" data-alcheck="1">${SRC[alSrcOf(it)].name}で確認${IC_EXT}</button>`);
+      return t.innerHTML;
+    }
     const main = q(".dmain.dpc"),
       side = q(".dside"),
       info = q(".dinfo.dp-info");
     if (!main || !side || !info) return h;
-    /* 「AniListで確認」「＋ 話数を追加」は、作品情報の下に1行とらず、公式サイトと同じ形のボタンにして並べる */
+    /* 「AniListで確認」「＋ 話数を追加」は編集画面だけに置く */
+    q(".dinfo .links")?.remove();
+    const sideLk = q(".dside-lk");
+    if (IS_PC()) return t.innerHTML;
+    /* スマホ・iPad縦：公式サイトは作品情報の下に。放送クールは曜日・時刻の横に */
+    const vod = q(".dside-lk .dtb.vod");
     const lk = document.createElement("div");
     lk.className = "dlk2";
-    const old = q(".dinfo .links");
-    const chk = old ? [...old.children] : [];
-    chk.forEach(b => (b.className = "u-btn dtb"));
-    old?.remove();
-    const sideLk = q(".dside-lk");
-    if (IS_PC()) {
-      /* PC：左の列の配信・公式サイトの下に */
-      const box = sideLk || side.appendChild(Object.assign(document.createElement("div"), { className: "dtbtns dside-lk" }));
-      box.append(...chk);
-      return t.innerHTML;
-    }
-    /* スマホ・iPad縦：作品情報の下に「公式サイト」と並べる。放送クールは曜日・時刻の横に */
-    const vod = q(".dside-lk .dtb.vod");
-    lk.append(...[...(sideLk ? sideLk.children : [])].filter(b => b !== vod), ...chk);
-    info.append(lk);
+    lk.append(...[...(sideLk ? sideLk.children : [])].filter(b => b !== vod));
+    if (lk.children.length) info.append(lk);
     const cour = q(".r-air .wk-cour"),
       l1 = q(".r-air .wk-l1");
     if (cour && l1) {
@@ -112,6 +114,29 @@
     main.classList.add("d2");
     main.append(bar);
     return t.innerHTML;
+  };
+  /* 編集中に「AniListで確認」で更新したら、開いている編集の欄にも入れる（あとの「保存する」で前の値に戻さない） */
+  const alChkApply0 = alChkApply;
+  alChkApply = async () => {
+    const ed = form && form.full && alC && form.id === alC.id;
+    if (!ed) return alChkApply0();
+    const saveTitle0 = saveTitle;
+    readForm();
+    const draft = form;
+    saveTitle = (id, patch, ...a) => {
+      saveTitle = saveTitle0;
+      const p = saveTitle0(id, patch, ...a);
+      if (form === draft) {
+        Object.entries(patch).forEach(([k, v]) => k in form && (form[k] = Array.isArray(v) ? [...v] : v));
+        redrawForm();
+      }
+      return p;
+    };
+    try {
+      await alChkApply0();
+    } finally {
+      saveTitle = saveTitle0;
+    }
   };
   /* 下の段は、シートを指で動かしている間も画面の同じ場所に置く（シートが下がった分だけ上げる。半分より下へ引いたら一緒に下がる） */
   new MutationObserver(l => {

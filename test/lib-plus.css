@@ -130,3 +130,8 @@ html body .lhq+.lhpan:not(:has(.lhgrid)) .lhopt{margin-top:0;padding-top:0;borde
   html body .lhs-q .lhs-dot,html body .lhs-f .lhtn{position:absolute;top:-6px;right:-6px}
 }
 html body .lhq input::-webkit-search-cancel-button{display:none}
+/* 編集画面：「画像を変える」と「AniListで確認」 */
+html body .dchg2{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+html body .dchg2 .u-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;margin:0}
+html body .dchg2 svg{width:12px;height:12px}
+@media (max-width:1023px){html body .dpc.dedit .dchg2{grid-area:ch;align-self:start;justify-self:start;margin-top:8px}}
