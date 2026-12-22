@@ -964,7 +964,7 @@ function libHeadPlace(body) {
   const g = NAV_OF(state.mode);
   if (g === "w" || g === "set" || state.xser || body.includes('class="lhtop"')) return body;
   /* おすすめ：見出しの右に一覧の切り替え */
-  if (body.includes('<div class="rc-top">')) return body.replace('<div class="rc-top">', `<div class="rc-top lhrow">${libHead()}${topGear()}`);
+  if (body.includes('<div class="rc-top">')) return body.replace('<div class="rc-top">', `<div class="rc-top">${libHead()}${topGear()}`);
   /* 検索中は見出しを出さない（検索欄を作り直さないため） */
   if (/^\s*<div class="ftools">/.test(body)) return body;
   return `<div class="lhrow solo">${libHead()}</div>` + body;

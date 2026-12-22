@@ -35,12 +35,16 @@
 /* ========== ② ライブラリの「おすすめ」 ========== */
 .rc-top{display:flex;align-items:center;gap:12px;min-width:0}
 .rc-top>.lhd{flex:none}
-.rc-s,.rc-host .aln-top:empty{display:none}
-.rc-page{display:grid;gap:14px;margin-top:12px}
+.rc-s{display:none}
+.rc-page{margin-top:12px}
 .rc-mode{flex:0 1 auto;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .rc-mode::-webkit-scrollbar{display:none}
-.rc-host{display:grid;gap:14px;min-width:0}
-.rc-host .aln-top{padding:0;border:0;gap:10px}
+.rc-host{min-width:0}
+/* 絞り込みの下の線・見出しまでの間は、ライブラリの .vtabs と同じ */
+.rc-host .aln-top{padding:0 0 12px;border-bottom:2px solid var(--u-line)}
+.rc-host .aln-top:empty{padding:0}
+.alr-list+.alr-foot{margin-top:14px}
+.rec-h{flex-wrap:wrap;gap:0 8px;min-height:40px;box-sizing:border-box}
 .rc-host .aln-body{overflow:visible;padding:0 0 12px}
 .rc-host .alp,.nc-popwrap .alp{position:fixed;z-index:60}
 /* 共通：太い枠と白い地（カード・ボタン・小窓） */
@@ -67,6 +71,12 @@ html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radi
 /* ===== スマホ・iPad（幅899pxまで）の今週の番組表を小さいカードに ===== */
 /* ===== スクロールしても上の操作部分を固定（season.js の STK_SEL と同じ場所） ===== */
 main>.lhtop,main>.rc-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax);padding-block:8px;margin-top:-8px}
+@media (max-width:899px){main>.rc-top{padding-top:6px;margin-top:-6px}}
+@media (min-width:900px){
+  main>.rc-top{padding-bottom:6px}
+  .rc-page{margin-top:0}
+  .rc-host .aln-body{padding-top:8px}
+}
 /* 本当に上で止まったときだけ上側まで塗り、下に線（止まる前に上の見出しを隠さないように） */
 html.stk-on body main>.lhtop,html.stk-on body main>.rc-top{box-shadow:0 0 0 100vmax var(--u-bg),0 1px 0 100vmax var(--u-line);clip-path:inset(-100vmax -100vmax -1px -100vmax)}
 /* スマホのライブラリなどは名前・件数の行だけ止める（タブなどはスクロールで流れる） */
@@ -1128,7 +1138,7 @@ button.setrow:hover{background:var(--u-soft)}
 /* 見出しの行全体で開け閉め（件数も右端のボタンの中） */
 .ghd .gtog{flex:1;min-width:0}
 /* 見出しの件数（view.js の gCnt）：見出しのすぐ右に、色付きの数字と小さい単位。ライブラリ・YouTube・シリーズ・おすすめで同じ */
-.ghd .gtog .gcnt,.muh .gcnt,.aln-h .gcnt{flex:none;margin-left:2px;font:700 var(--fs-xs)/var(--lh-1) var(--u-f);color:var(--u-sub);white-space:nowrap}
+.ghd .gtog .gcnt,.muh .gcnt,.rec-h .gcnt{flex:none;margin-left:2px;font:700 var(--fs-xs)/var(--lh-1) var(--u-f);color:var(--u-sub);white-space:nowrap}
 .gcnt b{margin-right:1px;font:900 var(--fs-s)/var(--lh-1) var(--u-f);color:var(--u-sub);font-variant-numeric:tabular-nums}
 /* シリーズ・放送局と放送枠：まとまりの見出し（押すと開閉。編集のときは ⠿・名前・削除）と、上の探す・追加の欄の「＋ 追加」 */
 .slg{margin-top:8px}
@@ -1491,11 +1501,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .aln-own[aria-pressed="true"]{color:var(--u-ink)}
 .aln-own[aria-pressed="true"]::before{content:"✓";border-color:var(--k);background:var(--seen)}
 .aln-body{flex:1;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;align-content:start;gap:22px}
-.aln-sec{display:grid;gap:14px;min-width:0}
-.aln-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
-.aln-h h4{margin:0;font:900 var(--fs-base)/var(--lh-h) var(--u-f);white-space:nowrap}
-.aln-h small{font-size:var(--fs-xs);font-weight:700;color:var(--u-sub)}
-.aln-sec .alx-msg{margin:0}
 /* 続編・これから始まるの月の見出し（12月・1月・時期未定）。押すと折りたたむ */
 .alc-im{flex:none;aspect-ratio:2/3;border:2px solid var(--k);border-radius:var(--r-s);overflow:hidden;background:var(--u-chip);transform:rotate(-3deg)}
 .alc-im img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1555,7 +1560,6 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 /* おすすめのグリッド（al-ui.js の alCard・recRowHtml）：ライブラリと同じ枠。左上の札はつながり・点数（黄）、点数のない作品は白 */
 .alg-tag{background:var(--pop);color:var(--onpop)}
 .alg-tag.none{background:var(--u-surface);color:var(--u-sub)}
-.aln-sec>.cgroup{margin-top:0}
 .alr-foot{display:grid;justify-items:start;gap:10px;min-height:1px}
 .alr-list:empty{display:none}
 .sheet:not(.form) .alr-retry.u-btn.sm{height:var(--h-l);padding:0 18px;font-size:var(--fs-m)}
@@ -2270,7 +2274,8 @@ html.th-d .sheet .dnote .ffoot{background:var(--u-surface)}
 .tgear svg{width:24px;height:24px}
 .tgear[aria-current="page"]{color:var(--u-accent)}
 @media (max-width:899px){
-  .rc-top{flex-wrap:wrap;row-gap:8px}
+  .rc-top{flex-wrap:wrap;row-gap:12px}
+  .rc-host .aln-seg button{height:var(--h-m)}
   .rc-top>.rc-mode{order:1;flex-basis:100%;margin-left:0}
   .vtabs>.lhr{margin-left:6px}
 }

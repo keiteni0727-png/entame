@@ -1025,7 +1025,7 @@ function relBodyHtml() {
     return `<section class="cgroup"><h2 class="ghd"><button type="button" class="gtog" data-alnote="fold" data-alfold="rel:${g}" aria-expanded="${open}"><span class="chev">${FOLD_IC}</span>${h}${gCnt(l.length + "件")}</button></h2>${open ? `<div class="pgrid">${show.map(alCard).join("")}</div>${more}` : ""}</section>`;
   }).join("");
   const none = secs ? "" : alFailing() ? alFailHtml() : `<p class="alx-msg">${!alFeed || relBusy || relNeed().ids.length ? "AniListから読み込み中…" : "登録済みの作品とつながる、まだ登録していない作品はありません"}</p>`;
-  return { body: `<section class="aln-sec"><div class="alx-msg rel-msg" role="status">${relMsgHtml()}</div>${secs}${none}</section>`, up };
+  return { body: `<div><div class="alx-msg rel-msg" role="status">${relMsgHtml()}</div>${secs}${none}</div>`, up };
 }
 /* 一覧は、ライブラリの「おすすめ」の画面（season.js の renderRc）に出す。中身が変わったら画面ごと描き直す */
 function alOpenNotes() {
@@ -1298,13 +1298,13 @@ function recTopHtml() {
   if (recSort() === "season") return "";
   return `<div class="aln-bar"><div class="aln-filt"><span class="aln-seg" role="group" aria-label="絞り込み">${recFBtn("year")}</span>${recNF() ? `<button type="button" class="alr-clr" data-alrec="clear">解除</button>` : ""}</div>${recFPop()}</div>`;
 }
-/* 一覧の見出し：小さい字に並び順と絞り込みの条件 */
+/* 一覧の見出し：ライブラリのまとまりの見出し（.ghd）と同じ形。開閉はない。小さい字に並び順と絞り込みの条件 */
 function recHeadHtml() {
   const t = recTab();
   const h = recSort() === "season" ? `${recCour().lab}に放送中のアニメ` : t.h,
     sub = t.sub;
   const cond = recYearOn() ? [recEraLab(recUI.era)] : [];
-  return `<div class="aln-h"><h4>${h}</h4><small>${esc([sub, ...cond, "登録済みのシリーズを除く"].join("・"))}</small></div>`;
+  return `<h2 class="ghd rec-h">${h}<span class="gcnt">${esc([sub, ...cond, "登録済みのシリーズを除く"].join("・"))}</span></h2>`;
 }
 /* 下の段：読み込み中・エラー・0件・最後まで（新作・続編と同じ小さなお知らせ） */
 function recFootHtml() {
