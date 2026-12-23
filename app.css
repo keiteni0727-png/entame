@@ -1536,14 +1536,15 @@ select.sg-t{height:var(--h-in);width:auto;max-width:120px;cursor:pointer;-webkit
 .alp-x{flex:none;margin:-4px -4px 0 0}
 .alp-ov{margin:0;font-size:var(--fs-m);line-height:var(--lh-b);white-space:pre-line}
 .alp-ov.sub{color:var(--u-sub)}
-.alp-btns{display:flex;gap:10px}
+.alp-btns{display:flex;flex-wrap:wrap;gap:10px}
 /* 関連作品の小窓：シリーズの中の位置 */
 .alp-pos h5{margin:0 0 4px;font:900 var(--fs-s)/var(--lh-h) var(--u-f)}
 .rel-msg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .rel-msg:empty{display:none}
-.alp-add,.alp-hide{flex:1;height:46px;border:2px solid var(--k);border-radius:var(--r-l);font:900 var(--fs-base)/var(--lh-1) var(--u-f);cursor:pointer}
+.alp-add,.alp-hide,.alp-in{flex:1;height:46px;border:2px solid var(--k);border-radius:var(--r-l);font:900 var(--fs-base)/var(--lh-1) var(--u-f);cursor:pointer}
 .alp-add{background:var(--u-accent);color:#fff}
-.alp-hide{background:var(--u-surface);color:var(--u-ink)}
+.alp-in{flex-basis:100%}
+.alp-hide,.alp-in{background:var(--u-surface);color:var(--u-ink)}
 .al-own.big{flex:1;display:grid;place-items:center;height:46px;box-sizing:border-box;padding:0;border-radius:var(--r-l);font-size:var(--fs-base)}
 @media (min-width:700px){
   .alp-box{padding:22px}

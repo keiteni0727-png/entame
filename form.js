@@ -724,6 +724,7 @@ async function saveRelb(f, del) {
       closeInlineForm();
       return;
     }
+    if (k >= 0 && l[k].al) r.al = l[k].al; // AniList の作品番号（おすすめから入れたもの）
     if (k >= 0) l[k] = r;
     else l.push(r);
   }
