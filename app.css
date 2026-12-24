@@ -39,6 +39,8 @@
 .rc-page{margin-top:12px}
 .rc-mode{flex:0 1 auto;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .rc-mode::-webkit-scrollbar{display:none}
+/* 押せる範囲の広げ（.u-seg>button::after の44px）が枠からはみ出すと、枠の中が縦に数pxすべってタブの上が切れるので、枠の中に収める */
+.rc-top>.rc-mode>button::after{inset:-3px 0}
 .rc-host{min-width:0}
 /* 絞り込みの下の線・見出しまでの間は、ライブラリの .vtabs と同じ */
 .rc-host .aln-top{padding:0 0 12px;border-bottom:2px solid var(--u-line)}
@@ -173,6 +175,8 @@ html.qeopen,html.fdopen{overflow:hidden}
 .u-app .lhrow.solo{display:flex;align-items:center}
 .lhd{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;min-height:var(--h-l);margin:0 2px 0 -6px;padding:0 6px;border:0;border-radius:var(--r-m);background:none;color:var(--u-ink);font:900 var(--fs-2xl)/var(--lh-1) var(--u-f);cursor:pointer;white-space:nowrap}
 .lhd .lhn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 長い名前を…で切る枠（overflow:hidden）は行の高さが字と同じなので、字の下の端が1pxほど切れる。枠だけ下に2px広げる（並びの位置は変わらない） */
+.lhd .lhn,.vt>span,.dtb>span:not(.dtb-lg),.alr-fb>span{padding-bottom:2px;margin-bottom:-2px}
 /* 設定の見出し：ほかの画面の見出し（.lhd）と同じ形・位置。押してもメニューは出ない */
 .lhd-st{cursor:default}
 .lhd .lhic{flex:none;width:24px;height:24px;fill:none;stroke:var(--u-accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
