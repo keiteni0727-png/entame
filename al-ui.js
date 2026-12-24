@@ -991,15 +991,9 @@ function relAll() {
     put(m, "a", v, known.has(String(id)) || noAl.has(alNorm(alTitle(m))));
   });
   const l = [...out.values()];
-  /* これから：始まるのが近い順（未定は最後）。過去：シリーズごとにまとめて、人気のシリーズから。中は古い順 */
-  const pop = new Map();
-  l.forEach(x => pop.set(serOf(x.seq.base), Math.max(pop.get(serOf(x.seq.base)) || 0, x.m.popularity || 0)));
+  /* これから：始まるのが近い順（未定は最後）。過去：シリーズでまとめず、放送が古い順（時期の分からない作品は最後） */
   const by = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-  l.sort((a, b) => {
-    const sa = serOf(a.seq.base),
-      sb = serOf(b.seq.base);
-    return by(a.grp, b.grp) || (a.grp === "up" ? (a.tab === "tbd") - (b.tab === "tbd") : pop.get(sb) - pop.get(sa) || by(sa, sb)) || by(a.key, b.key);
-  });
+  l.sort((a, b) => by(a.grp, b.grp) || (a.grp === "up" ? (a.tab === "tbd") - (b.tab === "tbd") : 0) || by(a.key, b.key));
   relAllMemo = { key, out: l };
   return l;
 }
