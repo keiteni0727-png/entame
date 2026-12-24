@@ -3,7 +3,7 @@
    一覧は詳細・編集のシートの外（body直下の #ddPop）に出す：シートの中だとはみ出して切れるため。
    スマホは下から出る一覧、PCはボタンのすぐ下（下に場所がなければ上）に小さく出す */
 const DD_NOF = { st: "st", plat: "plat", vods: "vods", ser: "ser", slot: "slot" };
-const DD_TITLE = { km: "ジャンル", cour: "ほかのクール", media: "放送形態", st: "放送局", plat: "配信サイト", vods: "配信サイト", ser: "シリーズ", slot: "放送枠" };
+const DD_TITLE = { status: "ステータス", km: "ジャンル", cour: "ほかのクール", media: "放送形態", st: "放送局", plat: "配信サイト", vods: "配信サイト", ser: "シリーズ", slot: "放送枠" };
 const DD_NONE = { st: "なし（放送局なし）", plat: "なし（配信なし）", vods: "なし（配信なし）", ser: "単発（シリーズなし）", slot: "なし（放送枠なし）" };
 /* 大分類の行の右の印（押すと中へ） */
 const DD_NEXT = `<svg class="dd-nx" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
@@ -59,6 +59,7 @@ function ddRows(k, q = "") {
     const l = KM.K.find(x => x[0] === KM.cat)[1];
     return `<button type="button" class="dd-row dd-back" data-kmtop="1"><span class="dd-l">‹ 大分類</span><span class="dd-bc">${l}</span></button>` + KM.subs(KM.cat).map(([v, lab]) => row(`${KM.cat}|${v}`, lab, form.k === KM.cat && KM.cur(form) === v)).join("");
   }
+  if (k === "status") return STATUSES.map(s => row(s, esc(stLabel(s)), form.s === s)).join("");
   if (k === "media") return ddMedia().map(([v, l]) => row(v, esc(l), form.media === v)).join("");
   /* ほかのクール：上で年を切り替え、季節を選ぶと追加（付いているものを選ぶと外す）。下に「＋次のクール（2クール目）」 */
   if (k === "cour") {
@@ -179,6 +180,7 @@ function ddPick(v, none) {
   if (!k || !form) return closeDD();
   readForm();
   if (k === "media") form.media = v;
+  else if (k === "status") form.s = v;
   else if (k === "km") {
     const [kk, media, rel] = v.split("|");
     form.k = kk;

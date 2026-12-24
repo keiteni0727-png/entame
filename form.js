@@ -196,12 +196,13 @@ function addHtml(f) {
     <div class="u-seg ad-kind" role="group" aria-label="種類">${ADD_KINDS.map(([k, l]) => `<button type="button" data-addk="${k}" aria-pressed="${f.k === k}" aria-selected="${f.k === k}">${l}</button>`).join("")}</div>
     ${alBoxHtml()}<button type="button" class="ad-hand" data-addall>見つからないときは手で入力</button><form id="titleF" hidden novalidate></form></div>`;
   const row = (l, v, need) => (v || need ? `<div><dt>${l}</dt><dd${v ? "" : ' class="no"'}>${v ? esc(v) : "未入力"}</dd></div>` : "");
+  /* 押すとその場で選べる行（一覧は dropdown.js の openDD） */
+  const pick = (l, k, v) => `<div><dt>${l}</dt><dd class="ad-dd"><button type="button" class="fdd" data-fdd="${k}" aria-haspopup="listbox" aria-expanded="${ddOpen === k}" aria-label="${l}を選ぶ：${esc(v || "未入力")}"><span class="fdd-v${v ? "" : " no"}">${esc(v || "未入力")}</span>${DD_CHEV}</button></dd></div>`;
+  const stv = (f.noF || []).includes("st") ? "なし" : (f.stations || []).join("・");
   const cv = f.al && f.al.cover;
   return `<div class="ad ad-ok">${top('<button type="button" class="ad-back" data-addback aria-label="検索に戻る">‹</button>')}
     <div class="ad-top"><span class="ad-im">${cv ? `<img src="${esc(cv)}" alt="">` : ""}</span><div><h4>${esc(f.t)}</h4><small>${esc(KM.lab(f))}</small></div></div>
-    <p class="ad-l">ステータス</p>
-    <div class="ad-st" role="group" aria-label="ステータス">${STATUSES.map(s => `<button type="button" data-fs="${s}" aria-pressed="${f.s === s}">${esc(stLabel(s))}</button>`).join("")}</div>
-    <div class="ad-box"><dl>${row(f.media === "movie" ? "公開日" : "開始日", dtShow(f.from), 1)}${f.media === "tv" || f.media === "sp" ? row("放送局", (f.stations || []).join("・"), 1) : ""}${hasAirT(f.media) ? row(f.media === "stream" ? "配信時間" : "放送時間", f.time, 1) : ""}${row("シリーズ", f.series)}${row("配信URL", f.vurl, 1)}</dl>
+    <div class="ad-box"><dl>${pick("ステータス", "status", stLabel(f.s))}${row(f.media === "movie" ? "公開日" : "開始日", dtShow(f.from), 1)}${f.media === "tv" || f.media === "sp" ? pick("放送局", "st", stv) : ""}${hasAirT(f.media) ? row(f.media === "stream" ? "配信時間" : "放送時間", f.time, 1) : ""}${row("シリーズ", f.series)}${row("配信URL", f.vurl, 1)}</dl>
     <button type="button" class="ad-more" data-addall>${f.media === "reg" ? "" : "話数・主題歌・シリーズなど、"}くわしく入力<span aria-hidden="true">›</span></button></div>
     <form id="titleF" novalidate>${ffootHtml("data-close", 'type="submit"', "追加する")}</form></div>`;
 }

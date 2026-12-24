@@ -2406,16 +2406,17 @@ html.th-d .sheet .dnote .ffoot{background:var(--u-surface)}
 .ad-im img{display:block;width:100%;height:100%;object-fit:cover}
 .ad-top h4{display:block;margin:0;font:900 20px/1.35 var(--u-f);overflow-wrap:anywhere}
 .ad-top small{font-size:13px;color:var(--u-sub)}
-.ad-l{margin:0;font:700 13px/1.3 var(--u-f)}
-.ad-st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.ad-st button{height:44px;padding:0;border:2px solid var(--k);border-radius:var(--r-m);background:var(--u-surface);color:var(--u-ink);font:700 12px/1 var(--u-f);white-space:nowrap;cursor:pointer}
-.ad-st button[aria-pressed="true"]{background:var(--pop);color:var(--onpop);font-weight:900}
 .ad-box{margin-top:6px;padding:4px 14px 0;border:1px solid var(--u-strong);border-radius:var(--r-l);background:var(--u-surface)}
 .ad-box dl{display:block;margin:0}
 .ad-box dl>div{display:flex;align-items:center;gap:12px;min-height:40px;border-bottom:1px solid var(--u-line)}
 .ad-box dt{flex:none;width:72px;font-size:13px;font-weight:400;color:var(--u-sub)}
 .ad-box dd{flex:1;min-width:0;margin:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ad-box dd.no{color:var(--u-acct)}
+/* 押すと選べる行（ステータス・放送局）：見た目は文字のまま、右端に ▾ */
+.ad-box dd.ad-dd{overflow:visible}
+.ad-box .ad-dd .fdd{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:44px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--u-ink);font:700 14px/1.3 var(--u-f);text-align:left;cursor:pointer}
+.ad-box .ad-dd .fdd-v{flex:1;min-width:0;font:inherit;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-box .ad-dd .fdd-v.no{color:var(--u-acct)}
 .ad-more{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0;border:0;background:none;color:var(--u-ink);font:700 14px/1.3 var(--u-f);text-align:left;cursor:pointer}
 .ad-more span{font-size:22px;line-height:1}
 .d2 .dbar2 .dtb.vod.vc{background:var(--vc);color:var(--vt);border-color:var(--k)}

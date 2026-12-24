@@ -31,6 +31,8 @@
     const h = opt("-", DD_NONE.st, none) + [...new Set([...M("stations"), ...form.stations])].map(v => opt("=" + v, v, v === cur)).join("");
     return none || cur ? h : blank + h;
   };
+  /* 作品の追加：ステータス */
+  const statusOpts = () => STATUSES.map(v => opt(v, stLabel(v), form.s === v)).join("");
   /* 放送クールは年を見出しにする（新しい年が上、中は冬〜秋） */
   const byYear = (l, f) => [...new Set(l.map(v => v.slice(0, 4)))].sort().reverse().map(y => `<optgroup label="${y}年">${SEASONS.map(x => l.find(v => v === y + x)).filter(Boolean).map(f).join("")}</optgroup>`).join("");
   /* 編集画面：放送クール（クールを使うのは2024年から。来年の分まで） */
@@ -59,6 +61,7 @@
     if (form) {
       free('.fdd[data-fdd="km"]').forEach(e => cover(e, "", 'data-nt="km"', "ジャンル", kmOpts()));
       free('.fdd[data-fdd="st"]').forEach(e => cover(e, "", 'data-nt="st"', "放送局", stOpts()));
+      free('.fdd[data-fdd="status"]').forEach(e => cover(e, "", 'data-nt="status"', "ステータス", statusOpts()));
       free('.fdd[data-fdd="cour"]').forEach(e => cover(e, " cr", 'data-nt="cour" multiple size="1"', "放送クール", courOpts()));
     }
     free("#main .fdf[data-fdk]").forEach(e => {
@@ -108,9 +111,9 @@
       e.stopPropagation();
       const { nt, ntk: k } = s.dataset;
       const v = s.value;
-      if (nt === "km" || nt === "st") {
+      if (nt === "km" || nt === "st" || nt === "status") {
         ddOpen = nt;
-        return nt === "km" ? ddPick(v, false) : ddPick(v.slice(1), v === "-");
+        return nt !== "st" ? ddPick(v, false) : ddPick(v.slice(1), v === "-");
       }
       if (nt === "era") {
         /* 年代の札を押したのと同じ処理に渡す */
