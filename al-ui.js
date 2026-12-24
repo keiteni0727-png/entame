@@ -1156,6 +1156,7 @@ const AL_NOTE_ACTIONS = [
       const row = alRowOf(el);
       const x = relAll().find(n => String(n.m.id) === row.dataset.alid);
       alPop = "";
+      if ($(".alsheet:not(.rec) .aln-popwrap")) alDrawPop(); // 小窓を画面からも消す（追加画面の上に残るため）
       close();
       openForm(null);
       form.k = row.dataset.alk;
@@ -1510,6 +1511,7 @@ const AL_REC_ACTIONS = [
       /* 登録する：新作・続編と同じく、AniList の情報を入れた追加画面を開く（ステータスは未視聴） */
       const id = +alRowOf(el).dataset.alid;
       recPop = 0;
+      recDrawPop(); // 小窓を画面からも消す（追加画面の上に残るため）
       close();
       openForm(null);
       form.k = "a";
