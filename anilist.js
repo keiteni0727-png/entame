@@ -185,7 +185,8 @@
 
   /* 画像を取り出す（貼り付けと同じ流れで縮小して保存するため） */
   async function image(url) {
-    const r = await fetch(url);
+    /* 画面に <img> で出した同じ画像の控えは、中身を取り出す許可（CORS）が付いていないことがあり、使い回すと失敗する。必ず取り直す */
+    const r = await fetch(url, { cache: "reload" });
     if (!r.ok) throw new Error(`画像 ${r.status}`);
     return r.blob();
   }

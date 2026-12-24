@@ -156,7 +156,7 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
     notes.push(wnNote(key, l.map(x => wnText(it, x)).join("")));
     return wnMark(key);
   };
-  const tkMiss = (t, key, ks) => `<span class="tk-chip miss">${t}</span>${mk(key, ks)}`;
+  const tkMiss = (t, key, ks) => `<span class="tk-ms"><span class="tk-chip miss">${t}</span>${mk(key, ks)}</span>`;
   const TIMEK = ["放送時間", "配信時間", "放送クール", "クールのずれ"];
   const rows = [];
   /* 1行＝色つきの丸アイコン（ic＝種類）＋小さな項目名＋中身。c＝行の種類（PCの列の幅） */
@@ -212,12 +212,12 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
     const sp = md === "sp";
     const pm = mk("r:期間", perKs);
     /* TV SP：放送日の横に放送時間（1回だけの放送なので曜日はなし） */
-    const spT = !sp ? "" : it.time ? ` <b class="inum">${esc(it.time)}</b>` : nofHas(it, "time") ? "" : ` <span class="tk-chip miss">時間 未設定</span>`;
+    const spT = !sp ? "" : it.time ? ` <b class="inum">${esc(it.time)}</b>` : nofHas(it, "time") ? "" : ` <span class="tk-ms"><span class="tk-chip miss">時間 未設定</span>${pm}</span>`;
     if (!per) addRow(perLab, `${tkMiss("未設定", "r:期間0", [])}${pm}`, "per");
     else if (per.includes(" 〜 ")) {
       const [p1, p2] = per.split(" 〜 ");
       addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(p1))}</b><span class="di-tilde">〜</span><b class="inum${p2 ? "" : " tk-open"}">${p2 ? esc(dd(p2)) : "未定"}</b></span>${pm}`, "per");
-    } else addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(per))}</b>${spT}</span>${pm}`, "per");
+    } else addRow(perLab, `<span class="di-per"><b class="inum">${esc(dd(per))}</b>${spT}</span>${spT.includes("tk-ms") ? "" : pm}`, "per");
   }
 
   /* 3. 評価：AniList の点数とリスト数 */
@@ -242,12 +242,14 @@ function infoCards(it, { md, ns, mv, stv, cs, songRows, lnk }) {
   const missLnk = [];
   if (ms.some(x => x.k === "公式サイト")) missLnk.push(tkMiss("公式サイト 未設定", "r:公式サイト", ["公式サイト"]));
   if (ms.some(x => x.k === "配信URL" || x.k === "配信URLのずれ")) missLnk.push(tkMiss(`配信URL ${it.vurl ? "確認" : "未設定"}`, "r:配信URL", ["配信URL", "配信URLのずれ"]));
+  /* 横に並べると幅が足りず隣と重なるので、下の段に分ける */
+  const main = rows.splice(0);
   if (missLnk.length) addRow("リンク確認", missLnk.join(""), "lnk");
 
   /* 見出しの行：クールだけ（放送の行がない作品）。ジャンルは作品の行、評価は評価の行 */
   const hdCour = !airRow && !ns && cour && md !== "reg" ? `<span class="di-cour">${esc(cour)}</span>` : "";
   /* 配信・公式サイトのボタンは、作品情報の上 */
-  const bc = `<div class="icard ibc">${hdCour ? `<div class="ich">${hdCour}</div>` : ""}${lnk ? `<div class="dtbtns ilnk">${lnk}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
+  const bc = `<div class="icard ibc">${hdCour ? `<div class="ich">${hdCour}</div>` : ""}${lnk ? `<div class="dtbtns ilnk">${lnk}</div>` : ""}<div class="dinfo-list">${main.join("")}</div>${rows.length ? `<div class="dinfo-list dinfo-l2">${rows.join("")}</div>` : ""}${notes.join("")}</div>`;
   /* 曲の話数の要確認（core.js の「曲の話数」と同じ判定） */
   const sgMax = Math.max(0, ...episodes(it).filter(e => !e.sp).map(e => epNum(e.n)).filter(n => n != null));
   const sgOver = x => sgMax > 0 && [x.a, x.b, ...exOf(x).flatMap(r => [r.a, r.b])].some(v => v != null && +v > sgMax);
