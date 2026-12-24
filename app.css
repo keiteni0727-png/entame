@@ -75,8 +75,9 @@ html .dtb.vod .dtb-lg .lgi{width:18px;height:18px;object-fit:contain;border-radi
 main>.lhtop,main>.rc-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--u-bg);box-shadow:0 0 0 100vmax var(--u-bg);clip-path:inset(0 -100vmax 0 -100vmax);padding-block:8px;margin-top:-8px}
 @media (max-width:899px){main>.rc-top{padding-top:6px;margin-top:-6px}}
 @media (min-width:900px){
-  main>.rc-top{padding-bottom:6px}
-  .rc-page{margin-top:0}
+  /* 固定した見出しの背景が、すぐ下のボタン（すべて／これから…）の上の枠線を隠さないように、間を4pxあける（合計6pxは同じ＝位置は変わらない） */
+  main>.rc-top{padding-bottom:2px}
+  .rc-page{margin-top:4px}
   .rc-host .aln-body{padding-top:8px}
 }
 /* 本当に上で止まったときだけ上側まで塗り、下に線（止まる前に上の見出しを隠さないように） */
