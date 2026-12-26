@@ -55,10 +55,24 @@ function arcKeys(arcs, eps) {
     return k;
   });
 }
+/* 休み・見ない話のうち、線を「見た」の色でつなぐもの（前後のいちばん近い回をどちらも見た。前に回がなければ後ろだけで決める） */
+function skipThru(eps) {
+  const on = new Set();
+  let prev = true,
+    run = [];
+  eps.forEach((e, i) => {
+    if (e.x) return run.push(i);
+    if (prev && e.w) run.forEach(k => on.add(k));
+    prev = e.w;
+    run = [];
+  });
+  return on;
+}
 /* 毎週の番組の回：新しい回から。左の印で見た、右に「メモ」「休み」（休みの回は見ていない数に入れない） */
 function regListHtml(it, eps) {
   if (!eps.length) return `<div class="ep-empty"><p class="ep-empty-t">記録を始める日がまだありません</p><div class="ep-empty-btns"><button type="button" class="u-btn pri" data-jump="f-from">記録を始める日を入れる</button></div></div>`;
-  const today = jstDay(NOWMIN());
+  const today = jstDay(NOWMIN()),
+    thru = skipThru(eps);
   const row = i => {
     const e = eps[i];
     const fut = !aired(e);
@@ -66,8 +80,8 @@ function regListHtml(it, eps) {
     const rd = jstDay(e.t) - today;
     const rel = { "-1": "昨日", 0: "今日", 1: "明日" }[rd];
     const when = `${rel ? `<b class="tlrel${rd === 0 ? " today" : ""}">${rel}</b> ` : ""}${j.md}（${j.dow}）${noTime(e, it) ? "" : " " + j.hm}`;
-    const st = e.x ? " skip" : e.w ? " seen" : fut ? " future" : " unseen";
-    return `<div class="tl reg${st}" role="listitem"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(j.md)}の回を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb" role="button" tabindex="0" data-regmemo="${i}" aria-label="${esc(j.md)}の回のメモ・休み"><span class="tlmeta"><b class="tln">${when}</b>${fut ? `<b class="epskip">放送前</b>` : ""}${e.x ? `<b class="epskip">休み</b>` : ""}</span>${e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : ""}</div></div>`;
+    const st = e.x ? (thru.has(i) ? " skip thru" : " skip") : e.w ? " seen" : fut ? " future" : " unseen";
+    return `<div class="tl reg${st}" role="listitem"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(j.md)}の回を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w && !e.x ? TL_CHK : ""}</span></button><div class="tlb" role="button" tabindex="0" data-regmemo="${i}" aria-label="${esc(j.md)}の回のメモ・休み"><span class="tlmeta"><b class="tln">${when}</b>${fut ? `<b class="epskip">放送前</b>` : ""}${e.x ? `<b class="epskip">休み</b>` : ""}</span>${e.sub ? `<span class="tlt">${esc(e.sub)}</span>` : ""}</div></div>`;
   };
   /* 年ごとの見出し（アニメの編と同じ：古い年が上、開いた直後はすべてたたむ。開閉はこの作品を開いている間だけ覚える） */
   const yNow = String(jst(NOWMIN()).y);
@@ -119,6 +133,7 @@ function epListHtml(it, eps) {
   /* 放送枠の変更（話ごと）と開始日の曜日は、行ごとに計算し直さず最初に1回だけ */
   const slotMap = epSlotMap(it, eps),
     fromDow = "日月火水木金土"[new Date(normDate(it.from || "")).getUTCDay()];
+  const thru = skipThru(eps);
   const epRow = (e, i) => {
     const fut = !aired(e);
     const v = epVal(e.n);
@@ -128,7 +143,7 @@ function epListHtml(it, eps) {
     const rd = e.t ? jstDay(e.t) - jstDay(Date.now() / 60000) : NaN;
     const rel = { "-1": "昨日", 0: "今日", 1: "明日" }[rd];
     const whenTx = e.na || !when ? "" : rel ? `<b class="tlrel${rd === 0 ? " today" : ""}">${rel}</b>${noTime(e, it) ? "" : " " + jst(e.t).hm}` : esc(when).replace(/\s+\d{1,2}:\d{2}$/, '<i class="tlhm">$&</i>');
-    const st = e.x ? " skip" : e.w ? " seen" : fut ? " future" : " unseen";
+    const st = e.x ? (thru.has(i) ? " skip thru" : " skip") : e.w ? " seen" : fut ? " future" : " unseen";
     const wn = warnOf(e, i);
     const dowLab = slotMap[i] && slotMap[i].dow >= 0 ? DOW[slotMap[i].dow] : fromDow;
     const why = wn.d ? Object.keys(wn.d).map(k => (k === "start" ? `開始日（${fmtD(normDate(it.from || ""))}）と違います` : k === "dow" ? `放送曜日（${dowLab}）と1日ずれています` : DATE_WHY[k])).join("・") : "";
@@ -144,7 +159,7 @@ function epListHtml(it, eps) {
     /* サブタイトルが空の話は、行を押すとその場で入力できる（askSub）。入っている話は押しても何も出ない */
     const ask = A && !(e.sub || "").trim();
     const long = A && [...(e.sub || "")].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 0.55 : 1), 0) > 16;
-    return gapRow + `<div class="tl${st}${long ? " long" : ""}${i === nx ? " next" : ""}${v ? "" : " sp"}${warnAny(wn) ? " warn" : ""}" role="listitem" id="epr-${i}"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(nlab)}${A && e.sub ? " " + esc(e.sub) : ""}を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w ? TL_CHK : ""}</span></button><div class="tlb"${ask ? ` role="button" tabindex="0" data-epsub="${i}" aria-label="${esc(nlab)}のサブタイトルを入力"` : ""}>${meta}${ttl}</div></div>`;
+    return gapRow + `<div class="tl${st}${long ? " long" : ""}${i === nx ? " next" : ""}${v ? "" : " sp"}${warnAny(wn) ? " warn" : ""}" role="listitem" id="epr-${i}"><button type="button" class="tlm" role="checkbox" aria-checked="${e.w}"${e.x ? " disabled" : ""} aria-label="${esc(nlab)}${A && e.sub ? " " + esc(e.sub) : ""}を見た" data-ep="${i}"><i class="tll" aria-hidden="true"></i><span class="tld" aria-hidden="true">${e.w && !e.x ? TL_CHK : ""}</span></button><div class="tlb"${ask ? ` role="button" tabindex="0" data-epsub="${i}" aria-label="${esc(nlab)}のサブタイトルを入力"` : ""}>${meta}${ttl}</div></div>`;
   };
 
   /* 編がある作品：編ごとに見出しを入れ、見終わった編はたたむ（次に見る話がある編は開く） */

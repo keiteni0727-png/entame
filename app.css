@@ -1214,7 +1214,7 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 .tl{display:flex;align-items:stretch;gap:2px;padding:0 2px 0 4px}
 .tlm{flex:none;width:44px;border:0;padding:0;margin:0;background:transparent;font:inherit;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 .tll{position:absolute;left:21px;width:2px;top:0;bottom:0;background:var(--u-line)}
-.tl.seen .tll{background:var(--u-accent)}
+.tl:is(.seen,.thru) .tll{background:var(--u-accent)}
 .eps>.tl:first-child .tll,.archd+.tl .tll{top:50%}
 .eps>.tl:last-child .tll,.tl:has(+.archd) .tll{bottom:50%}
 .eps>.tl:only-child .tll{display:none}
@@ -1256,9 +1256,11 @@ span.mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 /* ===== 絞り込みシート：項目の一覧と選択肢 =====
    スマホ：項目を押すと選択肢の画面に切り替える（‹ で戻る）。高さは下メニューの上まで固定（placeFsh）なので下が見切れない
    PC：横長。左に項目、右に選択肢 */
-/* 見ない話（配信にない総集編など）：薄く、印は押せない */
-.tl.skip{opacity:.55}
-.tl.skip .tlm{cursor:default}
+/* 休み・見ない話（配信にない総集編など）：文字だけ薄く。線は切らさず、印は線の上の小さな点（押せない） */
+.tl.skip .tlb{opacity:.55}
+.tl.skip .tld{width:10px;height:10px;border-color:var(--u-strong)}
+.tl.skip.thru .tld{border-color:var(--u-accent)}
+.tl.skip .tlm:disabled{cursor:default;opacity:1}
 .epskip{font-size:var(--fs-xs);font-weight:700;color:var(--u-sub);border:1px solid var(--u-line);border-radius:var(--r-s);padding:0 5px}
 .tlgap{margin:4px 0 4px 28px;padding:5px 10px;border:1px dashed var(--u-warn);border-radius:var(--r-m);color:var(--u-warn);font-size:var(--fs-m);font-weight:700;display:flex;align-items:center;gap:8px}
 .tlgap span{flex:1}
