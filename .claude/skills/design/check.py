@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""app.css の余白（padding・margin・gap）が決まった値だけかを調べる。外れた値があれば行を出して 1 で終わる。
-使い方：python3 .claude/skills/spacing/check.py [ファイル]"""
+"""app.css の余白（padding・margin・gap）と文字の太さが決まった値だけかを調べる。外れた値があれば行を出して 1 で終わる。
+使い方：python3 .claude/skills/design/check.py [ファイル]"""
 import pathlib
 import re
 import sys
@@ -27,5 +27,9 @@ for rule in re.finditer(r"([^{};]*)\{([^{}]*)\}", css):
             bad += 1
             line = css.count("\n", 0, rule.start(2) + d.start(1)) + 1
             print(f"{path.name}:{line}  {sel[-60:]}  {d[1]}:{d[2].strip()}")
-print(f"決まりから外れた余白：{bad}か所")
+for w in re.finditer(r"font-weight:\s*(\d+)|font:\s*(\d{3})\b", css):
+    if (w[1] or w[2]) not in ("400", "700", "900"):
+        bad += 1
+        print(f"{path.name}:{css.count(chr(10), 0, w.start()) + 1}  {w[0]}")
+print(f"決まりから外れた余白・太さ：{bad}か所")
 sys.exit(1 if bad else 0)
