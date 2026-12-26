@@ -8,7 +8,7 @@ description: エンタメ管理の余白・配置・押しやすさの決まり�
 各社の公開デザインガイドの考え方から、このアプリに合うものだけを選んだもの。
 色・文字・角の丸み・高さは app.css の「見た目の決まり」に従う（こちらより優先）。
 
-## 1. 余白は決まった値だけ（Fluent・Carbon の考え方）
+## 1. 余白は決まった値だけ（Microsoft Fluent 2 の並びの 2〜32）
 
 `padding`・`margin`・`gap` は **2 4 6 8 10 12 16 20 24 28 32** px だけ。迷ったら大きいほうではなく、下の用途で選ぶ。
 
@@ -27,7 +27,9 @@ description: エンタメ管理の余白・配置・押しやすさの決まり�
 ## 2. 近さで関係を見せる（Atlassian の考え方）
 
 - まとまりの中の余白は、まとまりの外の余白より必ず狭くする（項目名と欄 4 ＜ 次の項目 8〜10 ＜ 次のまとまり 16〜24）
-- 線や囲みを足す前に、余白で分けられないか考える
+- 線や囲みを足す前に、余白で分けられないか考える（Fluent・Material も同じ）
+- 縦のまとまりは 8・16・24 の3段階で差をつける（Ant Design の考え方）
+- 同じ種類のものは、同じ間隔・同じ大きさで並べる
 
 ## 3. 端をそろえる
 
@@ -36,9 +38,10 @@ description: エンタメ管理の余白・配置・押しやすさの決まり�
 
 ## 4. 押しやすさ（Apple の考え方）
 
-- スマホ・iPad縦で押せる所は 44px 以上。見た目を小さくしたいときは `::after` などで押せる範囲だけ広げる
+- スマホ・iPad縦で押せる所は 44px が標準、どうしても小さくするときも 28px 以上。見た目を小さくしたいときは `::after` などで押せる範囲だけ広げる
 - 入力欄・プルダウンの高さは `--h-in`（スマホ・iPad縦は 44、PC は 40）。px を直接書かない
 - 作品の編集は1画面に収めるため、わざと低くしてある（34px）
+- 大きさと同じくらい間隔も大事。枠のある部品のまわりは 12px くらい空けるのが目安
 
 ## 5. 画面の幅（Material の考え方）
 
@@ -50,3 +53,12 @@ description: エンタメ管理の余白・配置・押しやすさの決まり�
 1. `python3 .claude/skills/spacing/check.py`（「0か所」になること）
 2. `test.html?file` を、スマホ 390px・iPad縦 820px・PC 1280px、ライトとダークで見る
 3. 横のはみ出し・文字切れ・端のずれがないこと
+
+## 参考にした公式ページ（2026-12-26 に確認）
+
+- Apple：developer.apple.com/design/human-interface-guidelines の layout・accessibility・buttons（標準 44・最小 28・枠のある部品のまわり約 12）
+- Google Material 3：m3.material.io の layout › spacing・breakpoints（まとまり・間隔のリズム、境目 600・840・1200・1600）
+- Microsoft Fluent 2：fluent2.microsoft.design/layout（0 2 4 6 8 10 12 16 20 24 28 32 …）
+- Atlassian：atlassian.design/foundations/spacing（小 0〜8・中 12〜24・大 32〜80、見た目に合わせた微調整）
+- Ant Design：ant.design/docs/spec の layout・proximity（縦 8・16・24。24列は使わない）
+- IBM Carbon：ページは未確認。公式の部品 @carbon/layout の値だけ確認（2 4 8 12 16 24 32 40 48 64 …）
