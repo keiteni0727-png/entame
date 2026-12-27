@@ -1670,7 +1670,13 @@ function aluListHtml() {
   const busy = l.some(r => r.busy);
   return `${rows}<button type="button" class="u-btn sm" data-aluall${busy || !isSynced() ? " disabled" : ""}>${busy ? "更新しています…" : "いま全部更新する"}</button>`;
 }
-const alStSetRow = () => `<div class="setrow static">${setIc("star")}<span class="setl">AniList<small class="setsm">アニメの情報（★・新作・関連作品など）の取得</small></span></div><div class="alu">${aluListHtml()}</div>`;
+/* 設定の一覧に出すいまの様子。くわしい一覧は「更新の状況」を押した中の画面（setPage = "alu"） */
+function aluSum() {
+  const l = aluRows();
+  if (l.some(r => r.busy)) return "更新中";
+  return l.some(r => r.fail && Date.now() - r.fail < 10 * 60e3) ? "つながりませんでした" : `${l.length}項目`;
+}
+const alStSetRow = () => `<div class="setrow static">${setIc("star")}<span class="setl">AniList<small class="setsm">アニメの情報（★・新作・関連作品など）の取得</small></span></div>`;
 /* 更新中のお知らせ：1秒より長くかかるときだけ出し、終わったら消す。つながらなかったときは、そのことを8秒出す。
    設定の画面では一覧に出るので出さない。関連作品の一覧を見ているときは、その画面に進み具合が出るので、関連作品の分は出さない */
 let aluTm = 0,
@@ -1696,6 +1702,8 @@ function aluTick() {
     const h = aluListHtml();
     if (box._h !== h) box.innerHTML = box._h = h; // 同じ中身なら触らない（押している途中のボタンを消さない）
   }
+  const sum = $("#aluSum");
+  if (sum && sum.textContent !== aluSum()) sum.textContent = aluSum();
   const busy = alFeedBusy || alStBusy || relBusy;
   aluSince = busy ? aluSince || now : 0;
   const ng = Math.max(alFeedFail, alStFail, relFail);

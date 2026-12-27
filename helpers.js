@@ -539,7 +539,7 @@ function scrollInSheet(el, { block = "nearest", behavior = "auto" } = {}) {
     sh.style.transition = tr ? `transform ${tr}` : "none";
     sh.style.transform = `translateY(${y}px)`;
     /* 詳細の下の段（見る・前後）は、シートが下がった分だけ上げて画面の同じ場所に置く（半分より下へ引いたら一緒に下がる） */
-    const w = sh.querySelector("#sheetIn");
+    const w = sh.querySelector("#sheetIn,#ytIn");
     if (!w) return;
     w.style.setProperty("--by", `${-Math.max(0, Math.min(y, HALF()))}px`);
     w.style.setProperty("--bt", tr || "0s");

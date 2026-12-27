@@ -1,7 +1,8 @@
 /* ===================== YouTube：詳細・追加と編集・操作（一覧と絞り込みは yt.js） ===================== */
 /* ---------- 詳細：作品の詳細と同じ形
-   上：視聴ステータス・前・次・編集・閉じる。その下にタイトルとコピー（画像は出さない）
-   作品情報のカード（アニメ・ドラマと同じ形）：「YouTube 投稿者」とジャンル、YouTubeで見る／まとめ動画（PVと同じ形）、アイコン付きの行。中身を押しても編集しない。
+   PC　上：視聴ステータス・前・次・編集・閉じる。その下にタイトルとコピー（画像は出さない）
+   スマホ・iPad縦　上：視聴ステータス・編集・閉じる、その下にタイトル。YouTubeで見る・まとめ動画・前・次は下に固定（作品の詳細と同じ）
+   作品情報のカード（アニメ・ドラマと同じ形）：「YouTube 投稿者」とジャンル、PC は YouTubeで見る／まとめ動画（PVと同じ形）、アイコン付きの行。中身を押しても編集しない。
    編集は上の段の「編集」1つ（全体の編集。作品の詳細と同じ） ---------- */
 let ytOpen = null;
 let ytStMenu = false; // 視聴ステータスの選択肢を開いているか
@@ -46,17 +47,21 @@ function ytDetailHtml(x) {
   const topMiss = miss.filter(m => m.k === "投稿者" || m.k === "ジャンル");
   const cat = `<span class="dcat"><b class="dcat-k">YouTube</b>${x.a ? `<span class="dcat-m">${esc(x.a)}</span>` : ""}</span>${gBtn}${topMiss.length ? wnMark("y:top") : ""}`;
   const ytTagNote = topMiss.length ? wnNote("y:top", topMiss.map(wnTx).join("")) : "";
-  /* YouTube へは、続編などの小窓の「PVを見る」と同じ形（サムネと▶）で */
-  const pv = [x.pl ? ytPvLink(x, x.pl, "YouTubeで見る") : "", x.sm ? ytPvLink(x, x.sm, "まとめ動画") : ""].filter(Boolean).join("");
+  /* YouTube へは、PC は続編などの小窓の「PVを見る」と同じ形（サムネと▶）、スマホ・iPad縦は下の段のボタンで */
+  const sp = !IS_PC(),
+    nav = navBtns(neighbors(ytNavIds, x.id), ytBusy());
+  const lk = (u, lab) => (u ? `<a class="u-btn dtb ytb" href="${esc(u)}" target="_blank" rel="noopener">${IC_PLAY}<span>${lab}</span></a>` : "");
+  const pv = sp ? "" : [x.pl ? ytPvLink(x, x.pl, "YouTubeで見る") : "", x.sm ? ytPvLink(x, x.sm, "まとめ動画") : ""].filter(Boolean).join("");
   const info = `<div class="icard ibc"><div class="ich">${cat}</div>${ytTagNote}${pv ? `<div class="ypv">${pv}</div>` : ""}<div class="dinfo-list">${rows.join("")}</div>${notes.join("")}</div>`;
   /* 進み具合：アニメの話数と同じ形（「3 / 12本」とバー）。その下に1本ずつ進める・戻すボタン */
   const prog = `<div class="icard iprog yprog"><div class="ich ep-ich">${
     n ? `<span class="progrow"><span class="progn"><b>${pw}</b> / ${n}本</span><span class="prog"><i style="width:${Math.min(100, (pw / n) * 100)}%"></i></span></span>` : `<span class="inow">パート数を入れると進み具合を記録できます</span>`
   }</div>${n ? `<div class="ystep"><button type="button" data-ytp="-1" class="u-btn icon" aria-label="1本戻す" ${pw <= 0 ? "disabled" : ""}>−</button><span><b>${pw}</b>本目まで見た</span><button type="button" data-ytp="1" class="u-btn icon" aria-label="1本進める" ${pw >= n ? "disabled" : ""}>＋</button><button type="button" class="u-btn sm" data-ytp="all" ${pw >= n ? "disabled" : ""}>最後まで見た</button>${pw ? `<button type="button" class="u-btn sm" data-ytp="reset">リセット</button>` : ""}</div>` : ""}</div>`;
-  return `<div class="dhead ydhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}</span>${navBtns(neighbors(ytNavIds, x.id), ytBusy())}<button type="button" class="u-btn sm" id="ytEdit" aria-label="編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
-    <div class="dtit dhx yhx"><div class="dtc"><h3>${esc(x.t)}<button type="button" class="tcopy" id="ytCopy" aria-label="タイトルをコピー" title="タイトルをコピー"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></h3></div></div>
+  const html = `<div class="dhead ydhead"><div class="hdrow dnavrow"><div class="hdrow"><span class="meta dmeta dtop">${stBtn}</span>${sp ? "" : nav}<button type="button" class="u-btn sm" id="ytEdit" aria-label="編集">編集</button><button class="u-btn icon close" type="button" data-close aria-label="閉じる">✕</button></div></div></div>
+    <div class="dtit dhx yhx"><div class="dtc"><h3>${esc(x.t)}${sp ? "" : `<button type="button" class="tcopy" id="ytCopy" aria-label="タイトルをコピー" title="タイトルをコピー"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>`}</h3></div></div>
     <div class="ydbody">${info}${prog}
     <div class="links">${ytImgAddChip(x)}<button type="button" class="u-btn sm txt danger delsm" id="ytDel">削除</button></div></div>`;
+  return sp ? `<div class="d2 yd2">${html}<div class="dbar2">${lk(x.pl, `YouTube<span class="dtb-de">で見る</span>`)}${lk(x.sm, "まとめ動画")}${nav}</div></div>` : html;
 }
 /* YouTube の動画の URL からサムネ（i.ytimg.com）。動画の番号がない URL（再生リストだけなど）は、登録した画像を使う */
 const ytThumbOf = u => {

@@ -187,6 +187,7 @@ const SET_IC = {
   groups: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 14.5a5 5 0 0 1 6.5 4.5"/>',
   bk: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  alu: '<path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5"/>',
   save: '<path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18z"/><path d="m9.5 13.5 2 2 3.5-4"/>',
   size: '<ellipse cx="12" cy="5.5" rx="8" ry="2.5"/><path d="M4 5.5v13c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-13M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/>',
   dev: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
@@ -196,7 +197,7 @@ const SET_IC = {
 SET_IC.grp = SET_IC.groups;
 SET_IC.usage = SET_IC.size;
 const setIc = k => `<svg class="seti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SET_IC[k]}</svg>`;
-const SET_TITLE = { bk: "バックアップ", trash: "ゴミ箱", usage: "使用量", grp: "グループ", ...Object.fromEntries(MKEYS), slots: "放送局・放送枠" };
+const SET_TITLE = { bk: "バックアップ", trash: "ゴミ箱", usage: "使用量", alu: "更新の状況", grp: "グループ", ...Object.fromEntries(MKEYS), slots: "放送局・放送枠" };
 /* 中の画面から戻る先（グループの種類は、グループの画面へ） */
 const SET_BACK = { soloGroups: "grp", groups: "grp" };
 let tmOpen = false; // TMDB のキー：入力済みなら「設定済み」の1行にし、押すと入力欄を出す
@@ -208,6 +209,7 @@ function settingsHtml() {
     if (setPage === "bk") return head + backupHtml() + backupImgHtml();
     if (setPage === "trash") return head + trashHtml();
     if (setPage === "usage") return head + `<div class="setgrp">${usageRows()}</div>`;
+    if (setPage === "alu") return head + `<div class="setgrp"><div class="alu">${aluListHtml()}</div></div>`;
     const ser = setPage === "series";
     const grpSeg = setPage === "grp" ? `<div class="u-seg setgseg" role="radiogroup" aria-label="グループの種類">${[["soloGroups", "一人実況"], ["groups", "コラボ"]].map(([v, l]) => `<button type="button" role="radio" data-setgrp="${v}" aria-checked="${setKey === v}" aria-selected="${setKey === v}">${l}<small>${M(v).length}</small></button>`).join("")}</div>` : "";
     if (ser) return head + seriesSettingsHtml();
@@ -227,7 +229,7 @@ function settingsHtml() {
     <div class="setsec">データ</div>
     <div class="setgrp">${row("bk", "バックアップ", "書き出す・戻す")}${row("trash", "ゴミ箱", tl ? `${tl}件` : "空")}</div>
     <div class="setsec">連携</div>
-    <div class="setgrp">${master.tmdbKey && !tmOpen ? row("key", `TMDB APIキー<small class="setsm">ドラマ・映画の情報取得</small>`, "設定済み", 'data-tmopen="1"') : `<div class="setrow static">${setIc("key")}<span class="setl">TMDB APIキー<small class="setsm">ドラマ・映画の情報取得</small></span><input id="tmKey" class="u-input setkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="貼り付け" value="${esc(master.tmdbKey || "")}" aria-label="TMDB APIキー"></div>`}${alStSetRow()}</div>
+    <div class="setgrp">${master.tmdbKey && !tmOpen ? row("key", `TMDB APIキー<small class="setsm">ドラマ・映画の情報取得</small>`, "設定済み", 'data-tmopen="1"') : `<div class="setrow static">${setIc("key")}<span class="setl">TMDB APIキー<small class="setsm">ドラマ・映画の情報取得</small></span><input id="tmKey" class="u-input setkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="貼り付け" value="${esc(master.tmdbKey || "")}" aria-label="TMDB APIキー"></div>`}${alStSetRow()}${row("alu", "更新の状況", `<span id="aluSum">${aluSum()}</span>`)}</div>
     <div class="setsec">アカウント</div>
     <div class="setgrp"><div class="setrow static">${setIc("save")}<span class="setl">保存</span><span class="setv">${saveNoteHtml()}</span></div>${row("usage", "使用量", "データ・保存量・起動")}<button type="button" class="setrow danger" data-logout="1">${setIc("out")}<span class="setl">ログアウト</span></button></div>`;
 }

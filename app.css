@@ -1128,7 +1128,7 @@ button.setrow:hover{background:var(--u-soft)}
 .seti{width:19px;height:19px;flex:none;color:var(--u-sub)}
 .setl{flex:none;font-weight:700}
 /* 設定の AniList：更新の一覧 */
-.alu{display:grid;border-top:1px solid var(--u-soft);padding:4px 14px 14px}
+.alu{display:grid;padding:4px 14px 14px}
 .alu-r{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:9px 0;border-bottom:1px solid var(--u-soft)}
 .alu-r b{font-weight:700;font-size:var(--fs-m)}
 .alu-r i{font-style:normal;font-weight:700;font-size:var(--fs-xs);color:var(--u-acct)}
@@ -2351,20 +2351,20 @@ html.th-d .sheet .dnote .ffoot{background:var(--u-surface)}
   /* 上：ステータス・編集・✕（高さをそろえる）、その下に作品名 */
   .sheet:not(.form) .d2 .dhead .hdrow{width:100%}
   .sheet:not(.form) .d2 .dhead .dtop{margin-right:auto}
-  .sheet:not(.form) .d2 .dhead :is(.pill.dst,#editItem.u-btn.sm,.close.u-btn){height:var(--h-s);font-size:var(--fs-m)}
+  .sheet:not(.form) .d2 .dhead :is(.pill.dst,#editItem.u-btn.sm,#ytEdit.u-btn.sm,.close.u-btn){height:var(--h-s);font-size:var(--fs-m)}
   .sheet:not(.form) .d2 .dhead .close.u-btn{width:var(--h-s)}
-  .sheet:not(.form) .d2 .dhead #editItem.u-btn.sm{padding:0 14px}
+  .sheet:not(.form) .d2 .dhead :is(#editItem,#ytEdit).u-btn.sm{padding:0 14px}
   /* 画像の横の情報：小さな項目名は出さず（アイコンで分かる）、詰めて画像と同じくらいの高さに */
   .dmain.dpc.d2{flex:1;grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"hd hd" "ti ti" "si in" "nt nt" "br br"}
   .dpc.d2 .dside{grid-area:si;display:flex;flex-direction:column;position:static;padding:0;gap:0}
-  .d2 .dinfo.dnote{margin-top:0}
-  .d2 .dinfo-row{grid-template-columns:26px minmax(0,1fr);grid-template-areas:"ic v";column-gap:8px;padding:6px 0}
-  .d2 .dinfo-row:first-child{padding-top:0}
-  .d2 .dinfo-l2>.dinfo-row:first-child{padding-top:6px}
-  .d2 .dinfo-k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .d2 .dinfo-ic{width:26px;height:26px;border-radius:9px}
-  .d2 .dinfo-ic svg{width:15px;height:15px}
-  .d2 .dinfo-v{min-height:26px}
+  .dpc.d2 .dinfo.dnote{margin-top:0}
+  .dpc.d2 .dinfo-row{grid-template-columns:26px minmax(0,1fr);grid-template-areas:"ic v";column-gap:8px;padding:6px 0}
+  .dpc.d2 .dinfo-row:first-child{padding-top:0}
+  .dpc.d2 .dinfo-l2>.dinfo-row:first-child{padding-top:6px}
+  .dpc.d2 .dinfo-k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .dpc.d2 .dinfo-ic{width:26px;height:26px;border-radius:9px}
+  .dpc.d2 .dinfo-ic svg{width:15px;height:15px}
+  .dpc.d2 .dinfo-v{min-height:26px}
   .d2 .wk-col{gap:3px}
   .d2 .r-air .wk-l1{gap:2px 6px}
   .d2 .r-air .wk-cour{padding-inline:6px}
@@ -2387,6 +2387,18 @@ html.th-d .sheet .dnote .ffoot{background:var(--u-surface)}
     .d2 .dbar2 .dtb.vod:has(+.dtb) .dtb-de,.d2 .dbar2 .dtb.vod+.dtb svg{display:none}
     .d2 .dbar2 .dtb.vod:has(+.dtb),.d2 .dbar2 .dtb.vod+.dtb{padding:0 10px}
   }
+  /* YouTube の詳細：上の空きと下の段を作品の詳細にそろえる */
+  .yd2{flex:1;display:flex;flex-direction:column}
+  .yd2 .ydhead.dhead{padding-bottom:0}
+  .yd2 .yhx{padding-top:6px}
+  .yd2 .dbar2{margin-top:auto}
+  .yd2 .ydbody{padding-bottom:14px}
+  .yd2 .dbar2 .ytb .iic circle{fill:#e5221a}
+  .yd2 .dbar2 .ytb .iic path{fill:#fff}
+  .yd2 .dbar2 .ytb:has(+.dtb){flex:0 1 auto;margin-right:0;padding:0 10px}
+  .yd2 .dbar2 .ytb+.dtb{flex:0 0 auto;padding:0 10px}
+  .yd2 .dbar2 .ytb+.dtb .iic{display:none}
+  @media (max-width:599px){.yd2 .dbar2 .ytb:has(+.dtb) .dtb-de{display:none}}
   /* 幅の狭いスマホ：配信サイトはロゴだけ（読み上げには名前が残る） */
   @media (max-width:359px){.d2 .dbar2 .dtb.vod:has(+.dtb) .dtb-lg+span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
   .sheet:not(.form) .d2 .dbar2 .dnav.u-btn.icon.sm{flex:none;width:40px;height:40px;border-radius:var(--r-m)}
