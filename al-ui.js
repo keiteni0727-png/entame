@@ -510,7 +510,7 @@ document.addEventListener("change", e => {
    おすすめの切り替えは3つ：「関連作品」＝登録済みの作品とつながる、まだ登録していない作品（これから始まるもの＋過去の作品。下の「関連作品」）、
    「今期の話題作」「名作」＝登録済みの作品とつながらない作品だけ。同じ作品が2つの一覧に出ないようにする。
    カード・小窓は3つとも同じ形（左上のシール・タイトル・つながり／話数／リスト数・札・時期）。
-   つながりは、アニメは AniList のつながり、ドラマ（TMDB にはつながりがない）は登録済みのドラマのタイトルとの一致で見る。
+   つながりは、アニメは AniList のつながり、ドラマ（TMDB にはつながりがない）は同じ番組のシーズンか、登録済みのドラマのタイトルとの一致で見る。
    取りに行くのは12時間に1回で、この端末に控える。「表示しない」は設定（master.alHide）に保存して、どの端末でも出さない */
 const K_AL = "entame.al.feed.v3";
 const K_ALUI = "entame.al.ui.v1";
@@ -588,12 +588,14 @@ async function alRefresh(force) {
   }
   if (tmOn)
     try {
-      tm = (await TM.upcoming(r.t, r.t6)).map(tmSlim);
+      /* 新しい番組と、前からある番組の新しいシーズン（続編） */
+      const own = items.filter(i => i.k === "d" && /^tv:/.test(i.tm || "")).map(i => i.tm.split(":")[1]);
+      tm = [...(await TM.upcoming(r.t, r.t6)), ...(await TM.newSeasons(r.t, r.t6, own))].map(tmSlim);
     } catch (e) {
       console.warn("TMDB", e);
     }
   if (al) {
-    alFeed = { at: Date.now(), tmOn, al, tm: tm || [], nets: (alFeed && alFeed.nets) || {}, airV: 1 };
+    alFeed = { at: Date.now(), tmOn, al, tm: tm || [], nets: (alFeed && alFeed.nets) || {}, airV: 2 };
     ls.set(K_AL, alFeed);
   }
   alFeedBusy = false;
@@ -605,8 +607,8 @@ async function alRefresh(force) {
 /* AniList につながらなかった（控えもない）ときの表示 */
 const alFailing = () => !alFeed && !alFeedBusy && !!alFeedFail;
 const alFailHtml = () => `<div class="al-fail" role="status"><p><b>AniListにつながりませんでした</b><small>電波の良いところで、もう一度ためしてください</small></p><button type="button" class="u-btn sm" data-alretry>もう一度</button></div>`;
-/* 前の形の控え（放送の日時がない）は読み直す */
-if (alFeed && !alFeed.airV) alFeed.at = 0;
+/* 前の形の控え（放送の日時・ドラマの新しいシーズンがない）は読み直す */
+if (alFeed && alFeed.airV !== 2) alFeed.at = 0;
 /* 開始日の並びのキーと、入るタブ（YYYY-MM／未定は "tbd"）。範囲の外・今日より前に始まったものは null */
 function alSlot(m, r) {
   const s = m.startDate || {};
@@ -635,7 +637,17 @@ function alNotesCalc() {
   const anime = own("a"),
     drama = own("d");
   const haveAl = new Set(anime.map(o => o.i.al).filter(Boolean));
-  const haveTm = new Set(items.map(i => String(i.tm || "").split(":").slice(0, 2).join(":")).filter(Boolean));
+  const tmShow = v => String(v || "").split(":").slice(0, 2).join(":");
+  /* ドラマが登録済みか：TMDB の番号で見る（「tv:123:2」はシーズンまで同じか、同じ番組で開始日が同じ）。
+     番号のない登録済みの作品だけ、タイトルで見る（続編が前作と同じ名前でも、登録済みにしない） */
+  const tmOwn = (m, mine) => {
+    const id = String(m.id),
+      sn = id.split(":")[2];
+    const day = alYmd(m.startDate || {});
+    if (items.some(i => i.tm && (sn ? String(i.tm) === id || (tmShow(i.tm) === tmShow(id) && !!day && i.from === day) : tmShow(i.tm) === id))) return true;
+    const names = sn ? [alNorm(m.title.native)] : mine;
+    return drama.some(o => !o.i.tm && names.includes(o.n));
+  };
   const out = [];
   const add = (m, rank, seqOf, isOwn) => {
     if (hide.has(String(m.id))) return;
@@ -662,8 +674,11 @@ function alNotesCalc() {
   const tm = alFeed.tm || [];
   tm.forEach((m, n) => {
     const mine = alNames(m);
-    const isOwn = haveTm.has(m.id) || drama.some(o => mine.includes(o.n));
+    const isOwn = tmOwn(m, mine);
     add(m, n / tm.length, () => {
+      /* 同じ番組の前のシーズンか、同じ名前の別の番組が登録済み */
+      const prev = !isOwn && (drama.find(o => o.i.tm && tmShow(o.i.tm) === tmShow(m.id)) || drama.find(o => o.n && mine.includes(o.n)));
+      if (prev) return { base: prev.i, rel: "PREQUEL" };
       /* ドラマ：シーズンの番号を外すと登録済みのタイトルになる（相棒 season25 → 相棒）か、登録済みのタイトルで始まる */
       const o = drama.find(o => o.n && mine.some(x => x !== o.n && (alNorm(TM.splitSeason(x).base) === o.n || (o.n.length >= 4 && x.startsWith(o.n)))));
       return o ? { base: o.i, rel: "PREQUEL" } : null;

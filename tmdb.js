@@ -171,16 +171,15 @@
 
   /* これから始まる日本のドラマ：初回の放送日が from〜to（YYYY-MM-DD）の番組（人気順）。
      アニメ・ドキュメンタリー・子ども向け・ニュース・リアリティ・トークは除く。
-     TMDB は番組の初回の放送日で探すため、同じ番組の新しいシーズンは出てこない */
+     番組の初回の放送日で探すため、同じ番組の新しいシーズンは下の newSeasons で探す */
   const TV_GENRE = { 10759: "アクション", 35: "コメディ", 80: "犯罪", 10751: "ファミリー", 9648: "ミステリー", 10765: "SF・ファンタジー", 10766: "連続ドラマ", 10768: "社会派", 37: "時代劇", 18: "ドラマ" };
-  async function upcoming(from, to) {
+  async function discoverJp(dates) {
     const l = [];
     for (let page = 1; page <= 5; page++) {
       const j = await get("/discover/tv", {
         with_origin_country: "JP",
         with_original_language: "ja",
-        "first_air_date.gte": from,
-        "first_air_date.lte": to,
+        ...dates,
         without_genres: "16,99,10762,10763,10764,10767",
         sort_by: "popularity.desc",
         page,
@@ -188,12 +187,33 @@
       l.push(...(j.results || []));
       if (page >= (j.total_pages || 1)) break;
     }
-    return l.map(x => {
+    return l;
+  }
+  const genresOf = ids => ids.map(g => TV_GENRE[g]).filter(g => g && g !== "ドラマ");
+  async function upcoming(from, to) {
+    return (await discoverJp({ "first_air_date.gte": from, "first_air_date.lte": to })).map(x => {
       const m = shape(x, "tv");
       if (x.poster_path) m.coverImage.large = `${IMG}w342${x.poster_path}`;
-      m.genres = (x.genre_ids || []).map(g => TV_GENRE[g]).filter(g => g && g !== "ドラマ");
+      m.genres = genresOf(x.genre_ids || []);
       return m;
     });
+  }
+  /* 前からある番組の新しいシーズン：シーズン2以降で、開始日が from〜to のもの。番号は「tv:123:2」。
+     探す番組は、その期間に放送のある日本のドラマ（人気順）と、own（登録済みの番組の番号。話の日付がまだ TMDB にない続編も拾うため）。
+     シーズンの一覧は番組ごとに聞くので、10件ずつ */
+  async function newSeasons(from, to, own) {
+    const found = await discoverJp({ "air_date.gte": from, "air_date.lte": to }).catch(() => []);
+    const ids = [...new Set([...own.map(Number), ...found.filter(x => !(x.first_air_date >= from)).map(x => x.id)])].filter(Boolean);
+    const out = [];
+    for (let i = 0; i < ids.length; i += 10) {
+      const l = await Promise.all(ids.slice(i, i + 10).map(id => get(`/tv/${id}`).catch(() => null)));
+      l.filter(Boolean).forEach(x =>
+        (x.seasons || [])
+          .filter(s => seasonNo(s) > 1 && s.air_date >= from && s.air_date <= to)
+          .forEach(s => out.push({ ...shapeSeason(x, s), genres: genresOf((x.genres || []).map(g => g.id)) })),
+      );
+    }
+    return out;
   }
 
   /* 小窓のPV（YouTube の予告編。日本語がなければ英語） */
@@ -204,5 +224,5 @@
     return { tr: v ? { id: v.key, site: "youtube", th: "" } : null };
   }
 
-  globalThis.TM = { search, detail, splitSeason, upcoming, more, hasKey: () => !!key() };
+  globalThis.TM = { search, detail, splitSeason, upcoming, newSeasons, more, hasKey: () => !!key() };
 })();

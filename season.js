@@ -24,15 +24,18 @@ function ncIn(m, c) {
   if (m.season && m.seasonYear) return m.seasonYear === c.y && m.season === AL_SEAS_EN[c.s];
   return s.year === c.y && !!s.month && s.month > c.s * 3 && s.month <= c.s * 3 + 3;
 }
-/* 曜日（0＝月〜6＝日、-1＝未定）と時刻：アニメは AniList の放送日時（深夜は「25:30」で前の日）、ドラマは開始日の曜日だけ */
+/* 曜日（0＝月〜6＝日、-1＝未定）・時刻・開始日（YYYY-MM-DD）：アニメは AniList の放送日時（深夜は「25:30」で前の日）、ドラマは開始日だけ。
+   開始日は放送日時の日（深夜の前の日にそろえる）。AniList の開始日と2日以上離れていれば、開始日のまま。日にちが未定なら後ろに並ぶ形（2027-01-99） */
 function ncSlot(m) {
+  const s = m.startDate || {};
+  const day = s.year ? `${s.year}-${String(s.month || 99).padStart(2, "0")}-${String((s.month && s.day) || 99).padStart(2, "0")}` : `${m.seasonYear || 9999}-99-99`;
+  const full = !!(s.year && s.month && s.day);
   if (m.air) {
     const j = jst(Math.floor(m.air / 60));
-    return { d: DOW.indexOf(j.dow), hm: j.hm, t: mins(j.hm) };
+    const a = new Date((m.air + (540 - 300) * 60) * 1000).toISOString().slice(0, 10);
+    return { d: DOW.indexOf(j.dow), hm: j.hm, t: mins(j.hm), day: full && Math.abs(Date.parse(a) - Date.parse(day)) > 86400e3 ? day : a };
   }
-  const s = m.startDate || {};
-  if (s.year && s.month && s.day) return { d: (new Date(Date.UTC(s.year, s.month - 1, s.day)).getUTCDay() + 6) % 7, hm: "", t: 9999 };
-  return { d: -1, hm: "", t: 9999 };
+  return { d: full ? (new Date(Date.parse(day)).getUTCDay() + 6) % 7 : -1, hm: "", t: 9999, day };
 }
 const NC_FMT = ["TV", "TV_SHORT", "ONA"];
 const NC_NET = ["NHK", "日本テレビ", "テレビ朝日", "TBS", "テレビ東京", "フジテレビ", "TOKYO MX"];
@@ -49,11 +52,14 @@ const ncNetRank = x => {
   const n = NC_NET.indexOf(ncNets(x)[0]);
   return n < 0 ? 99 : n;
 };
-const ncSort = (a, b) => a.sl.t - b.sl.t || (a.k === "d" ? ncNetRank(a) - ncNetRank(b) : 0) || a.r - b.r;
+/* 曜日の中の並び：開始日 → 放送時間（ドラマは時間が取れないので、同じ日の後ろに放送局の順） */
+const ncSort = (a, b) => (a.sl.day < b.sl.day ? -1 : a.sl.day > b.sl.day ? 1 : 0) || a.sl.t - b.sl.t || (a.k === "d" ? ncNetRank(a) - ncNetRank(b) : 0) || a.r - b.r;
 /* 開始日：1/9（金）〜／1月〜／2027年冬 */
-function ncStart(m) {
-  const s = m.startDate || {};
-  if (s.month && s.day) return `${s.month}/${s.day}〜`;
+function ncStart(x) {
+  const m = x.m,
+    s = m.startDate || {},
+    [, mo, d] = x.sl.day.split("-").map(Number);
+  if (d !== 99) return `${mo}/${d}〜`;
   if (s.month) return `${s.month}月〜`;
   return m.season ? `${m.seasonYear}年${AL_SEASON[m.season]}` : "未定";
 }
@@ -63,7 +69,7 @@ function ncCell(x) {
   const tag = x.seq ? x.seq.tag : "新作";
   const st = x.own ? `<span class="ptr"><span class="ncg-st">登録済</span></span>` : "";
   return `<div class="ncg${x.own ? " own" : ""}" data-alid="${esc(m.id)}" data-alk="${x.k}" data-nc="info" role="button" tabindex="0" aria-label="「${esc(alTitle(m))}」のくわしい情報">
-    <span class="ncg-p"><span class="ncg-tag${x.seq ? " seq" : ""}">${esc(tag)}</span><span class="pimg">${alImg(m, "ncg-im")}${st}${gridCap(alTitle(m), `<span class="pcr ncg-w">${esc(ncStart(m))}${x.sl.hm ? `<b>${esc(x.sl.hm)}</b>` : ""}</span>`)}</span></span></div>`;
+    <span class="ncg-p"><span class="ncg-tag${x.seq ? " seq" : ""}">${esc(tag)}</span><span class="pimg">${alImg(m, "ncg-im")}${st}${gridCap(alTitle(m), `<span class="pcr ncg-w">${esc(ncStart(x))}${x.sl.hm ? `<b>${esc(x.sl.hm)}</b>` : ""}</span>`)}</span></span></div>`;
 }
 /* 来クールのドラマの放送局を TMDB に聞く（al-ui.js の tmNetsLoad。控えに残す）。届いたら来クールを開いていれば描き直す */
 const ncNetBusy = new Set();
